@@ -1,5 +1,4 @@
-import QRCode from '../assets/common/qrCode';
-import Drawer from '../components/overview/drawer';
+import EngageSection from '../components/overview/engageSection';
 import HeroSection from '../components/overview/heroSection';
 import HowSection from '../components/overview/howSection';
 
@@ -8,6 +7,7 @@ export default function Home() {
     <main>
       <HeroSection />
       <HowSection />
+      <EngageSection />
     </main>
   );
 }

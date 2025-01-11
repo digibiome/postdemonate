@@ -31,7 +31,7 @@ export default function HowSection() {
   ];
   return (
     <section className="group">
-      <h2 className="p-4 text-3xl font-medium">
+      <h2 className="px-4 pb-4 pt-8 text-3xl font-medium">
         How to use <br />
         DonAid Playground
       </h2>
@@ -64,7 +64,10 @@ export default function HowSection() {
             <h3 className="sr-only">{name}</h3>
             <img src="https://placehold.co/360x240" alt="" />
             <p>{desc}</p>
-            <a href="#merchant-sites" className="justify-self-start inline-flex bg-blue-600 px-4 py-1 text-blue-100">
+            <a
+              href="#merchant-sites"
+              className="inline-flex justify-self-start rounded-md bg-blue-600 px-3 py-1 text-blue-100"
+            >
               Choose a Merchant
             </a>
           </li>

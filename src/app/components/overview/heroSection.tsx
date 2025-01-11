@@ -1,5 +1,5 @@
-import QRCode from "@/app/assets/common/qrCode";
-import Drawer from "./drawer";
+import QRCode from '@/app/assets/common/qrCode';
+import Drawer from '../client/drawer';
 
 export default function HeroSection() {
   return (
@@ -18,7 +18,9 @@ export default function HeroSection() {
           <QRCode className="size-4" />
           Got a tracking code?
         </a>
-        <h2 id="merchant-sites" className="py-2 text-xl font-medium">Merchant Sites</h2>
+        <h2 id="merchant-sites" className="py-2 text-xl font-medium">
+          Merchant Sites
+        </h2>
       </div>
       <Drawer />
     </section>

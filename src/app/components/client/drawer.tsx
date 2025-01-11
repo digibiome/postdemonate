@@ -70,7 +70,7 @@ export default function Drawer() {
             <h4 className="sr-only">About</h4>
             <img src="https://placehold.co/360" alt="" />
             <p className="py-4 text-sm text-stone-600">{text}</p>
-            <a href="#mcb" className="inline-flex bg-blue-600 px-4 py-1 text-blue-100">
+            <a href="#mcb" className="inline-flex rounded-md bg-blue-600 px-3 py-1 text-blue-100">
               {cta}
             </a>
           </article>

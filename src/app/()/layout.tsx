@@ -3,7 +3,7 @@ import { Work_Sans } from 'next/font/google';
 import '../globals.css';
 import DonaidSmall from '../assets/common/donaidSmall';
 import Link from 'next/link';
-import Nav from '../components/common/nav';
+import Nav from '../components/client/nav';
 import Hamburger from '../assets/common/hamburger';
 
 const WorkSans = Work_Sans({
@@ -42,6 +42,23 @@ export default function RootLayout({
           <Nav />
         </header>
         {children}
+        <footer className="border-t border-t-stone-300">
+          <p className="inline-flex">
+            <Link
+              href={`${process.env.HOMEPAGE_URL}`}
+              className="py-[0.5em] ps-[1em] font-bold tracking-[-0.5] text-blue-700"
+            >
+              <DonaidSmall className="me-[0.2em] inline-block h-[0.7em] w-auto align-baseline" />
+              DonAid
+            </Link>
+            <Link className="ms-[0.2em] py-[0.5em] pe-[1em]" href="/">
+              Donation tracking & audit
+            </Link>
+          </p>
+          <p className="flex justify-between px-4 pb-6 text-xs">
+            © Interum Ltd <a href={`${process.env.HOMEPAGE_URL}/terms`}>Terms & conditions</a>
+          </p>
+        </footer>
       </body>
     </html>
   );
