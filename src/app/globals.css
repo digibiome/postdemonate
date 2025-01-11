@@ -1,21 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --drawer-height: 41px;
+    --drawer-total: 5;
   }
 }
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .drawer-sandwich {
+    min-height: calc(100dvh - var(--drawer-height) * var(--drawer-total) - 40.5px);
+  }
+  .drawer-header {
+    min-height: var(--drawer-height);
+    top: calc(var(--drawer-height) * (var(--drawer-number) - 1));
+    bottom: calc(var(--drawer-height) * (var(--drawer-total) - var(--drawer-number)));
+  }
+  .drawer-body {
+    min-height: calc(100dvh - var(--drawer-height) * var(--drawer-total));
+  }
 }
