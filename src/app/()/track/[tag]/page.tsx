@@ -10,7 +10,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
       <article className="mx-2 -mt-8 mb-2 grid max-w-max grid-cols-[1fr_auto] gap-1.5 justify-self-center rounded-md border border-stone-300 bg-stone-50 p-4 sm:col-span-2 sm:col-start-2 sm:grid-cols-[auto_1fr_auto] sm:grid-rows-[auto_1fr] sm:gap-x-8 sm:gap-y-4 sm:p-6">
         <dl className="sm:row-start-1 sm:row-end-3">
           <dd className="sr-only">Donation Details</dd>
-          <dt className="text-2xl font-semibold leading-none sm:text-3xl">RM0.04</dt>
+          <dt className="text-2xl leading-none font-semibold sm:text-3xl">RM0.04</dt>
           <dt className="text-sm text-stone-500">
             <time dateTime="">4:30pm, today</time>
           </dt>
@@ -88,8 +88,9 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           <img className="size-10 sm:size-24" src="https://placehold.co/72" alt="QR Code" />
         </a>
       </article>
+      <p>{tag}</p>
       <aside className="px-2 py-5 text-center sm:col-start-2 sm:my-8 sm:mr-8 sm:text-right">
-        <h2 className="mb-3 text-xl font-medium leading-[1.1]">
+        <h2 className="mb-3 text-xl leading-[1.1] font-medium">
           Get <strong className="font-script">notified</strong> to see <br />
           the money arrive
         </h2>
@@ -113,7 +114,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
               This donation was made at <br />
               <a className="" href="#">
                 <img
-                  className="mb-[0.25em] mt-1 inline-block"
+                  className="mt-1 mb-[0.25em] inline-block"
                   src="https://placehold.co/28"
                   alt=""
                 />
@@ -135,7 +136,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                 </svg>
               </a>
             </p>
-            <p className="ml-1 max-w-[48ch] border-l border-stone-500 pb-4 pl-5 pr-2 text-sm text-stone-600">
+            <p className="ml-1 max-w-[48ch] border-l border-stone-500 pr-2 pb-4 pl-5 text-sm text-stone-600">
               Include a message for the merchant here to boost their CSR profile and possibly an
               affiliate promotion
               <img className="my-4" src="https://placehold.co/540" alt="" />

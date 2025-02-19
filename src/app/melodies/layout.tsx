@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { WorkSansType, CormorantType } from '../../assets/fonts';
+import { WorkSansType } from '../../assets/fonts';
 import '../globals.css';
 
 export const metadata: Metadata = {

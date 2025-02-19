@@ -1,4 +1,4 @@
-import { prisma} from '@/libraries/prisma';
+import { prisma } from '@/libraries/prisma';
 import { verify } from '@/services/partnership';
 import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';
 import { after } from 'next/server';
@@ -12,10 +12,7 @@ interface DonationRequest {
   timestamp: Date;
 }
 
-export async function create(donationRequest: DonationRequest){
-  after(() => {
-    append(donation);
-  });
+export async function create(donationRequest: DonationRequest) {
   const partnership = await verify(donationRequest.partnershipId, donationRequest.pointId);
   const tag = taggify({
     version: donationRequest.version,
@@ -29,8 +26,9 @@ export async function create(donationRequest: DonationRequest){
       tag: tag,
     },
   });
-  return donation
+  after(() => {
+    append(donation);
+  });
+  return donation;
 }
-export async function read(tag: string) {
-  
-}
+export async function read(tag: string) {}

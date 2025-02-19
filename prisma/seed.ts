@@ -1,6 +1,5 @@
 import { Currency, ReconciliationType, Type } from '@prisma/client';
-// import { formatTimestamp, taggify } from '@/libraries/utilities';
-import { prisma } from '@/libraries/actions';
+import { prisma } from '../src/libraries/prisma';
 
 async function main() {
   // SETUP

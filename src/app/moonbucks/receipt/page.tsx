@@ -1,16 +1,14 @@
 'use client';
-import { useSearchParams } from 'next/navigation';
-import DonaidSmall from '@/assets/graphics/donaidSmall';
-import Link from 'next/link';
-import { QRCodeSVG } from 'qrcode.react';
 import { LalezarType } from '@/assets/fonts';
+import { Suspense } from 'react';
+import QR from '@/components/shared/qr';
 
 export default function Receipt() {
-  const searchParams = useSearchParams();
-  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/track/${searchParams.get('tag')}`;
-  window.addEventListener('load', () => {
-    window.print();
-  });
+  if (typeof window !== 'undefined') {
+    window.addEventListener('load', () => {
+      window.print();
+    });
+  }
   return (
     <main className="font-mono">
       <header className="grid p-4 text-center">
@@ -62,36 +60,9 @@ export default function Receipt() {
           </p>
         </footer>
       </section>
-      <footer className="grid gap-2 border-t border-dashed border-current py-4">
-        <p>
-          <Link
-            href={`${process.env.NEXT_PUBLIC_HOME_URL}`}
-            className="ps-4 font-extrabold tracking-[-0.5]"
-          >
-            <DonaidSmall className="me-[0.2em] inline-block h-[0.7em] w-auto align-baseline brightness-0 grayscale" />
-            DonAid
-          </Link>
-          <Link className="ms-[0.2em] pe-4" href="/">
-            Donation Tracker
-          </Link>
-        </p>
-        <p className="px-4 text-sm">Scan the QR code or follow the link to track your donation</p>
-        <QRCodeSVG
-          className="h-auto w-full px-4 brightness-0 grayscale"
-          value={url}
-          size={128}
-          bgColor="transparent"
-          imageSettings={{
-            src: '/assets/donaid/donaid-qr-logo.svg',
-            width: 32,
-            height: 32,
-            excavate: true,
-          }}
-        />
-        <Link className="block px-4 text-sm" href={url}>
-          {url}
-        </Link>
-      </footer>
+      <Suspense>
+        <QR />
+      </Suspense>
     </main>
   );
 }

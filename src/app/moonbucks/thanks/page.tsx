@@ -1,4 +1,4 @@
-import { CormorantType, LalezarType } from '@/assets/fonts';
+import { LalezarType } from '@/assets/fonts';
 import DonaidSmall from '@/assets/graphics/donaidSmall';
 import Image from 'next/image';
 import Link from 'next/link';
