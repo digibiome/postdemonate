@@ -1,0 +1,18 @@
+model Merchant {
+  // belongsTo
+  id Int @id
+  org Org @relation(fields: [id], references: [id])
+  distributorId Int
+  distributor Distributor @relation(fields: [distributorId], references: [id])
+  // hasMany
+  partnerships Partnership[]
+  integrations Integration[]
+  sites Site[]
+  // for donationTag
+  tag String?
+  // for reconciliation
+  acknowledgementFrequency String? // 0 * * * * Every hour but add 12 mins for every merchant
+  remittanceAdviceFrequency String? // 0 19 * * * At 7PM
+  remittanceDue String? // 30 19 * * * At 7:30PM
+  remittanceSimulation RemittanceSimulation?
+}

@@ -1,0 +1,9 @@
+model Vendor {
+  // belongsTo
+  id Int @id
+  org Org @relation(fields: [id], references: [id])
+  distributorId Int
+  distributor Distributor @relation(fields: [distributorId], references: [id])
+  // hasMany
+  services Service[]
+}

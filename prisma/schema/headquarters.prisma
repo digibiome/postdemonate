@@ -1,0 +1,7 @@
+model Headquarters {
+  // belongsTo
+  id Int @id
+  org Org @relation(fields: [id], references: [id])
+  //hasMany
+  distributors Distributor[]
+}

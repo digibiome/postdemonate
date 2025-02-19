@@ -1,0 +1,7 @@
+model Profile {
+  id  Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  orgId Int
+  org Org @relation(fields: [orgId], references: [id])
+}

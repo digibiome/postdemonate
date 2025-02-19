@@ -1,0 +1,24 @@
+import type { Metadata } from 'next';
+import { NunitoType } from '../../assets/fonts';
+import '../globals.css';
+
+export const metadata: Metadata = {
+  title: 'Moonbucks | Membership Points',
+  description: 'Demo of over-the-counter donation through DonAid',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html className="scroll-smooth" lang="en">
+      <body
+        className={`${NunitoType.className} bg-stone-200 text-stone-800 antialiased print:bg-transparent print:text-current`}
+      >
+        {children}
+      </body>
+    </html>
+  );
+}

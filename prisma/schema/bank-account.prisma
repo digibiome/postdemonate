@@ -1,0 +1,17 @@
+model BankAccount {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  orgId Int
+  org Org @relation(fields: [orgId], references: [id])
+  // hasMany
+  trusteeship Trusteeship[]
+  // for Reconciliation
+  reconciliationType ReconciliationType?
+  reconciliationFrequency String? // 0 8,20 * * * Every 8AM & 8PM
+  paymentScheduleFrequency String? // 0 10 * * * Every 10AM
+  paymentSimulation PaymentSimulation?
+}
+enum ReconciliationType {
+  AUTO
+  MANUAL
+}

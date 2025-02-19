@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 @layer base {
   :root {
     --drawer-height: 41px;
@@ -10,13 +8,21 @@
 @layer components {
   .drawer-sandwich {
     min-height: calc(100dvh - var(--drawer-height) * var(--drawer-total) - 40.5px);
+    min-height: 100dvh;
+  }
+  .drawer {
+    margin-top: calc(var(--drawer-height) * -1);
+    margin-bottom: calc(var(--drawer-height) * var(--drawer-total));
   }
   .drawer-header {
+    z-index: calc(var(--drawer-total) - var(--drawer-number) + 1);
     min-height: var(--drawer-height);
     top: calc(var(--drawer-height) * (var(--drawer-number) - 1));
     bottom: calc(var(--drawer-height) * (var(--drawer-total) - var(--drawer-number)));
+    margin-top: calc(var(--drawer-height) * var(--drawer-number));
   }
   .drawer-body {
     min-height: calc(100dvh - var(--drawer-height) * var(--drawer-total));
+    margin-bottom: calc(var(--drawer-height) * var(--drawer-number) * -1);
   }
 }

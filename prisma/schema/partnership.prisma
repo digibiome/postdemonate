@@ -1,0 +1,12 @@
+model Partnership {
+  id  Int @id @default(autoincrement())
+  // belongsTo
+  serviceId Int
+  service Service @relation(fields: [serviceId], references: [id])
+  campaignId Int 
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  merchantId Int
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  // hasMany
+  donations Donation []
+}

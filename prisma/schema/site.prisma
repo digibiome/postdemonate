@@ -1,0 +1,10 @@
+model Site {
+  id  Int @id @default(autoincrement())
+  // belongsTo
+  merchantId Int
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  // hasMany
+  points Point[]
+  // for donationTag
+  tag String?
+}

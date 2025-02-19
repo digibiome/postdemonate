@@ -1,0 +1,14 @@
+model Distributor {
+  // belongsTo
+  id Int @id
+  org Org @relation(fields: [id], references: [id])
+  headquartersId Int
+  headquarters Headquarters @relation(fields: [headquartersId], references: [id])
+  // hasMany
+  services Service[]
+  charities Charity[]
+  merchants Merchant[]
+  platforms Platform[]
+  vendors Vendor[]
+  trustees Trustee[]
+}

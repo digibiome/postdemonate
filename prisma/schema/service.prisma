@@ -1,0 +1,14 @@
+model Service {
+    id  Int @id @default(autoincrement())
+    // belongsTo
+    distributorId Int
+    distributor Distributor @relation(fields: [distributorId], references: [id])
+    vendorId Int
+    vendor Vendor @relation(fields: [vendorId], references: [id])
+    // hasMany
+    trusteeships Trusteeship[]
+    partnerships Partnership[]
+    integrations Integration[]
+    // For donationTag
+    tag String?
+}

@@ -1,0 +1,10 @@
+model Campaign {
+  id  Int @id @default(autoincrement())
+  // belongsTo
+  charityId Int
+  charity Charity @relation(fields: [charityId], references: [id])
+  // hasMany
+  partnerships Partnership[]
+  // For donationTag
+  tag String?
+}

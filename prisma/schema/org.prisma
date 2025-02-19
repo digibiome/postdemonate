@@ -1,0 +1,27 @@
+model Org {
+  id Int @id @default(autoincrement())
+  profiles Profile[]
+  type Type @default(Contractor)
+  // belongsTo
+  contract Contractor?
+  charity Charity?
+  trustee Trustee?
+  merchant Merchant?
+  platform Platform?
+  vendor Vendor?
+  distributor Distributor?
+  headquarters Headquarters?
+  // hasMany
+  contracts Contract[]
+  bankAccounts BankAccount[]
+}
+enum Type {
+  Contractor
+  Charity
+  Trustee
+  Merchant
+  Platform
+  Vendor
+  Distributor
+  Headquarters
+}

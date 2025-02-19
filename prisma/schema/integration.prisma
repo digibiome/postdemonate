@@ -1,0 +1,10 @@
+model Integration {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  serviceId Int
+  service Service @relation(fields: [serviceId], references: [id])
+  platformId Int
+  platform Platform @relation(fields: [platformId], references: [id])
+  merchantId Int
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+}
