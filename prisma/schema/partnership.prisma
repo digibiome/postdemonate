@@ -8,5 +8,8 @@ model Partnership {
   merchantId Int
   merchant Merchant @relation(fields: [merchantId], references: [id])
   // hasMany
-  donations Donation []
+  donations Donation[]
+  acknowledgements Acknowledgement[]
+  // for public
+  message String?
 }

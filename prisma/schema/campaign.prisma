@@ -7,4 +7,10 @@ model Campaign {
   partnerships Partnership[]
   // For donationTag
   tag String?
+  // for public
+  name String?
+  slug String? @unique
+  summary String?
+  about String? @db.LongText
+  url String?
 }

@@ -11,4 +11,5 @@ model Service {
     integrations Integration[]
     // For donationTag
     tag String?
+    tagVersion Int @default(0)
 }

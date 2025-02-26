@@ -5,11 +5,14 @@ model BankAccount {
   org Org @relation(fields: [orgId], references: [id])
   // hasMany
   trusteeship Trusteeship[]
+  bankRecords BankRecord[]
+  settlements Settlement[]
   // for Reconciliation
-  reconciliationType ReconciliationType?
-  reconciliationFrequency String? // 0 8,20 * * * Every 8AM & 8PM
-  paymentScheduleFrequency String? // 0 10 * * * Every 10AM
-  paymentSimulation PaymentSimulation?
+  reconciliationType ReconciliationType @default(AUTO)
+  remittanceReconciliationFrequency String? // 0 8,20 * * * Every 8AM, & 8PM
+  settlementScheduleFrequency String? // 0 9 * * * Every 9AM
+  settlementSimulation SettlementSimulation?
+  settlementReconciliationFrequency String? // 0 11 * * * Every 11AM
 }
 enum ReconciliationType {
   AUTO

@@ -1,5 +1,0 @@
-model PaymentSimulation {
-  id Int @id
-  bankAccount BankAccount @relation(fields: [id], references: [id])
-  paymentFrequency String? // 0 12 * * * 12PM
-}

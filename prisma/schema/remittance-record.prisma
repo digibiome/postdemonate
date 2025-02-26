@@ -1,0 +1,7 @@
+model RemittanceRecord {
+  id Int @id
+  // belongsTo
+  remittanceId Int
+  remittance Remittance @relation(fields: [remittanceId], references: [id])
+  bankRecord BankRecord @relation(fields: [id], references: [id])
+}

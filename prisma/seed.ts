@@ -1,5 +1,8 @@
-import { Currency, ReconciliationType, Type } from '@prisma/client';
-import { prisma } from '../src/libraries/prisma';
+import { acknowledgementReconciliation } from '@/schedules/cronbee';
+import { Currency, ReconciliationType, Type, PrismaClient } from '@prisma/client';
+import { cronbee } from 'cronbee';
+
+const prisma = new PrismaClient();
 
 async function main() {
   // SETUP
@@ -80,14 +83,14 @@ async function main() {
               id: TRU.id,
             },
           },
-          reconciliationType: ReconciliationType.AUTO,
-          reconciliationFrequency: '0 8,20 * * *',
-          paymentScheduleFrequency: '0 10 * * *',
-          paymentSimulation: {
+          remittanceReconciliationFrequency: '0 8,20 * * *',
+          settlementScheduleFrequency: '0 9 * * *',
+          settlementSimulation: {
             create: {
-              paymentFrequency: '0 12 * * *',
+              settlementFrequency: '0 10 * * *',
             },
           },
+          settlementReconciliationFrequency: '0 11 * * *',
         },
       },
     },
@@ -158,6 +161,7 @@ async function main() {
       merchantId: MCG.id,
     },
   });
+  // await acknowledgementReconciliation(MIRACLESMCG.id, String(MCG.acknowledgementFrequency));
 
   // MERCHANT 2
   const BRIGHT = await prisma.charity.create({
@@ -224,6 +228,7 @@ async function main() {
       merchantId: CHRIS.id,
     },
   });
+  // await acknowledgementReconciliation(RUNRISECHRIS.id, String(CHRIS.acknowledgementFrequency));
 
   // MERCHANT 3
   const WGATE = await prisma.charity.create({
@@ -290,6 +295,7 @@ async function main() {
       merchantId: BESCO.id,
     },
   });
+  // await acknowledgementReconciliation(WELLBESCO.id, String(BESCO.acknowledgementFrequency));
 
   // MERCHANT 4
   const NEIGH = await prisma.charity.create({
@@ -356,6 +362,7 @@ async function main() {
       merchantId: M4M.id,
     },
   });
+  // await acknowledgementReconciliation(MELODIESM4M.id, String(M4M.acknowledgementFrequency));
 
   // MERCHANT 5
   const USAGI = await prisma.charity.create({
@@ -422,6 +429,7 @@ async function main() {
       merchantId: MOONBUCKS.id,
     },
   });
+  // await acknowledgementReconciliation(LUNAMOONBUCKS.id, String(MOONBUCKS.acknowledgementFrequency));
 }
 
 // execute the main function

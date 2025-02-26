@@ -6,6 +6,13 @@ model Charity {
   distributor Distributor @relation(fields: [distributorId], references: [id])
   // hasMany
   campaigns Campaign[]
+  settlementSchedules SettlementSchedule[]
   // For donationTag
   tag String?
+  // for public
+  name String?
+  slug String? @unique
+  summary String?
+  about String? @db.LongText
+  url String?
 }

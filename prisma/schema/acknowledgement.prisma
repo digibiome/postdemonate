@@ -1,0 +1,22 @@
+model Acknowledgement {
+  id  Int @id @default(autoincrement())
+  // belongsTo
+  partnershipId Int
+  partnership Partnership @relation(fields: [partnershipId], references: [id])
+  remittanceId Int?
+  remittance Remittance? @relation(fields: [remittanceId], references: [id])
+  // hasMany
+  donations Donation[]
+  // reconciliation
+  amount Int?
+  status AcknowledgementStatus @default(OPEN)
+  timestamp DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+enum AcknowledgementStatus {
+  OPEN
+  RESOLVING
+  CLOSED
+  DUE
+  REMITTED
+}

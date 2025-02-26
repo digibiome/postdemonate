@@ -1,21 +1,28 @@
  model Donation {
   id  Int @id @default(autoincrement())
-  // belongTo
+  // belongsTo
   partnershipId Int
   partnership Partnership @relation(fields: [partnershipId], references: [id])
   pointId Int
   point Point @relation(fields: [pointId], references: [id])
+  // reconciliation
+  acknowledgementId Int?
+  acknowledgement Acknowledgement? @relation(fields: [acknowledgementId], references: [id])
+  // reconciliation
+  settlementScheduleId Int?
+  settlementSchedule SettlementSchedule? @relation(fields: [settlementScheduleId], references: [id])
   // details
   version Int @default(0)
   amount Int @default(0)
   timestamp DateTime @default(now())
   tag String? @unique
-  status Status @default(VERIFIED)
+  status DonationStatus @default(ACKNOWLEDGED)
  }
- enum Status {
-  VERIFIED
-  BATCHED
-  BILLED
-  PAID
+ enum DonationStatus {
+  ACKNOWLEDGED
+  NOTIFIED
+  REMITTED
+  SCHEDULED
+  RELEASED
   REDIRECTED
  }

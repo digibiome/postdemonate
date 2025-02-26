@@ -7,4 +7,6 @@ model Site {
   points Point[]
   // for donationTag
   tag String?
+  // for public
+  name String?
 }

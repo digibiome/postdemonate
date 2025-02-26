@@ -1,0 +1,20 @@
+model Settlement {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  trusteeAccountId Int
+  trusteeAccount BankAccount @relation(fields: [trusteeAccountId], references: [id])
+  // hasMany
+  settlementSchedules SettlementSchedule[]
+  remittances Remittance[]
+  // reconciliation
+  amount Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  status SettlementStatus @default(DUE)
+}
+enum SettlementStatus {
+  DUE
+  NOTIFIED
+  RELEASED
+  REDIRECTED
+}

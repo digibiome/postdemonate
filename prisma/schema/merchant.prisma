@@ -8,6 +8,7 @@ model Merchant {
   partnerships Partnership[]
   integrations Integration[]
   sites Site[]
+  remittances Remittance[]
   // for donationTag
   tag String?
   // for reconciliation
@@ -15,4 +16,10 @@ model Merchant {
   remittanceAdviceFrequency String? // 0 19 * * * At 7PM
   remittanceDue String? // 30 19 * * * At 7:30PM
   remittanceSimulation RemittanceSimulation?
+  // for public
+  name String?
+  slug String? @unique
+  summary String?
+  about String? @db.LongText
+  url String?
 }
