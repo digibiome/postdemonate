@@ -1,4 +1,4 @@
-import { LalezarType } from '../../assets/fonts';
+import { LalezarType } from '../../sources/fonts';
 import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';

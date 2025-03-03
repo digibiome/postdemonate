@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { WorkSansType } from '@/assets/fonts';
+import { WorkSansType } from '@/sources/fonts';
 import '@/app/globals.css';
-import DonaidSmall from '@/assets/graphics/donaidSmall';
+import DonaidSmall from '@/sources/graphics/donaidSmall';
 import Link from 'next/link';
 import Nav from '@/components/shared/nav';
-import Hamburger from '@/assets/graphics/hamburger';
-import Forward from '@/assets/graphics/forward';
+import Hamburger from '@/sources/graphics/hamburger';
+import Forward from '@/sources/graphics/forward';
 
 export const metadata: Metadata = {
   title: 'DonAid | Donation tracking & audit',

@@ -1,5 +1,5 @@
 'use client';
-import { LalezarType } from '../../../assets/fonts';
+import { LalezarType } from '../../../sources/fonts';
 import { Suspense } from 'react';
 import QR from '../../../components/shared/qr-footer';
 

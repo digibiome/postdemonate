@@ -1,5 +1,5 @@
 'use client';
-import Cancel from '@/assets/graphics/cancel';
+import Cancel from '@/sources/graphics/cancel';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

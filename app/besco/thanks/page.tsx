@@ -1,4 +1,4 @@
-import DonaidSmall from '@/assets/graphics/donaidSmall';
+import DonaidSmall from '@/sources/graphics/donaidSmall';
 import Image from 'next/image';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';

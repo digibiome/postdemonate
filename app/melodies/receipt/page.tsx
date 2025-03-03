@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { CormorantType } from '../../../assets/fonts';
+import { CormorantType } from '../../../sources/fonts';
 import { Suspense } from 'react';
 import QR from '../../../components/shared/qr-footer';
 

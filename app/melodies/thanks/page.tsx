@@ -1,5 +1,5 @@
-import { CormorantType } from '../../../assets/fonts';
-import DonaidSmall from '../../../assets/graphics/donaidSmall';
+import { CormorantType } from '../../../sources/fonts';
+import DonaidSmall from '../../../sources/graphics/donaidSmall';
 import Image from 'next/image';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';

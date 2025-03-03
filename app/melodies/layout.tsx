@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { WorkSansType } from '@/assets/fonts';
+import { WorkSansType } from '@/sources/fonts';
 import '@/app/globals.css';
 
 export const metadata: Metadata = {

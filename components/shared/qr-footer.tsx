@@ -1,6 +1,6 @@
 'use client';
 
-import DonaidSmall from '@/assets/graphics/donaidSmall';
+import DonaidSmall from '@/sources/graphics/donaidSmall';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { NunitoType } from '@/assets/fonts';
+import { NunitoType } from '@/sources/fonts';
 import '@/app/globals.css';
 
 export const metadata: Metadata = {

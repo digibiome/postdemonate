@@ -1,5 +1,5 @@
-import { LalezarType } from '../../../assets/fonts';
-import DonaidSmall from '../../../assets/graphics/donaidSmall';
+import { LalezarType } from '../../../sources/fonts';
+import DonaidSmall from '../../../sources/graphics/donaidSmall';
 import Image from 'next/image';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';

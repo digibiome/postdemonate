@@ -1,4 +1,4 @@
-import QRCode from '@/assets/graphics/qrCode';
+import QRCode from '@/sources/graphics/qrCode';
 import Image from 'next/image';
 import Drawer from '@/components/overview/drawer';
 
