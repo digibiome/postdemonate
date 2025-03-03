@@ -119,17 +119,15 @@ export async function read(tag: string) {
               id: true,
               status: true,
               createdAt: true,
-              settlements: {
+              remittanceSettlement: {
                 select: {
-                  id: true,
-                  status: true,
-                  remittances: {
+                  settlement: {
                     select: {
                       id: true,
                       status: true,
                     },
                   },
-                },
+                }
               },
               remittanceRecords: {
                 select: {

@@ -5,7 +5,7 @@ model Remittance {
   merchant Merchant @relation(fields: [merchantId], references: [id])
   // hasMany
   acknowledgements Acknowledgement[]
-  settlements Settlement[]
+  remittanceSettlement RemittanceSettlement[]
   remittanceRecords RemittanceRecord[]
   // reconciliation
   amount Int

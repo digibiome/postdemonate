@@ -203,6 +203,15 @@ CREATE TABLE `RemittanceRecord` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `RemittanceSettlement` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `remittanceId` INTEGER NOT NULL,
+    `settlementId` INTEGER NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `RemittanceSimulation` (
     `id` INTEGER NOT NULL,
     `remittanceFrequency` VARCHAR(191) NULL,
@@ -323,15 +332,6 @@ CREATE TABLE `Vendor` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- CreateTable
-CREATE TABLE `_RemittanceToSettlement` (
-    `A` INTEGER NOT NULL,
-    `B` INTEGER NOT NULL,
-
-    UNIQUE INDEX `_RemittanceToSettlement_AB_unique`(`A`, `B`),
-    INDEX `_RemittanceToSettlement_B_index`(`B`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
 -- AddForeignKey
 ALTER TABLE `Acknowledgement` ADD CONSTRAINT `Acknowledgement_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `Partnership`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
@@ -429,6 +429,12 @@ ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_remittanceId_fke
 ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_settlementId_fkey` FOREIGN KEY (`settlementId`) REFERENCES `Settlement`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `RemittanceSimulation` ADD CONSTRAINT `RemittanceSimulation_id_fkey` FOREIGN KEY (`id`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -481,9 +487,3 @@ ALTER TABLE `Vendor` ADD CONSTRAINT `Vendor_id_fkey` FOREIGN KEY (`id`) REFERENC
 
 -- AddForeignKey
 ALTER TABLE `Vendor` ADD CONSTRAINT `Vendor_distributorId_fkey` FOREIGN KEY (`distributorId`) REFERENCES `Distributor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `_RemittanceToSettlement` ADD CONSTRAINT `_RemittanceToSettlement_A_fkey` FOREIGN KEY (`A`) REFERENCES `Remittance`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `_RemittanceToSettlement` ADD CONSTRAINT `_RemittanceToSettlement_B_fkey` FOREIGN KEY (`B`) REFERENCES `Settlement`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

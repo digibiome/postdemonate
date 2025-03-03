@@ -1,0 +1,7 @@
+model RemittanceSettlement {
+  id Int @id @default(autoincrement())
+  remittanceId Int
+  remittance Remittance @relation(fields: [remittanceId], references: [id])
+  settlementId Int
+  settlement Settlement @relation(fields: [settlementId], references: [id])
+}

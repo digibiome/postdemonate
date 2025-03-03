@@ -5,7 +5,7 @@ model Settlement {
   trusteeAccount BankAccount @relation(fields: [trusteeAccountId], references: [id])
   // hasMany
   settlementSchedules SettlementSchedule[]
-  remittances Remittance[]
+  remittanceSettlement RemittanceSettlement[]
   // reconciliation
   amount Int
   createdAt DateTime @default(now())
