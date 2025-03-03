@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { Suspense } from 'react';
-import QR from '../../../components/shared/qr';
+import QR from '../../../components/shared/qr-footer';
 
 export default function Receipt() {
   if (typeof window !== 'undefined') {

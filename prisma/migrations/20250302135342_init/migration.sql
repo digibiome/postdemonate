@@ -32,6 +32,7 @@ CREATE TABLE `BankRecord` (
     `status` ENUM('UNRECONCILED', 'RECONCILED') NOT NULL DEFAULT 'UNRECONCILED',
     `detailOne` VARCHAR(191) NULL,
     `detailTwo` VARCHAR(191) NULL,
+    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -45,7 +46,9 @@ CREATE TABLE `Campaign` (
     `slug` VARCHAR(191) NULL,
     `summary` VARCHAR(191) NULL,
     `about` LONGTEXT NULL,
+    `message` VARCHAR(191) NULL,
     `url` VARCHAR(191) NULL,
+    `cta` VARCHAR(191) NULL,
 
     UNIQUE INDEX `Campaign_slug_key`(`slug`),
     PRIMARY KEY (`id`)
@@ -157,6 +160,8 @@ CREATE TABLE `Partnership` (
     `campaignId` INTEGER NOT NULL,
     `merchantId` INTEGER NOT NULL,
     `message` VARCHAR(191) NULL,
+    `url` VARCHAR(191) NULL,
+    `cta` VARCHAR(191) NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -192,6 +197,7 @@ CREATE TABLE `Profile` (
 CREATE TABLE `RemittanceRecord` (
     `id` INTEGER NOT NULL,
     `remittanceId` INTEGER NOT NULL,
+    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -210,7 +216,7 @@ CREATE TABLE `Remittance` (
     `merchantId` INTEGER NOT NULL,
     `amount` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `dueBy` DATETIME(3) NOT NULL,
+    `dueBy` DATETIME(3) NULL,
     `updatedAt` DATETIME(3) NOT NULL,
     `status` ENUM('DUE', 'NOTIFIED', 'OVERDUE', 'RECEIVED', 'PROCESSING') NOT NULL DEFAULT 'DUE',
 
@@ -233,6 +239,7 @@ CREATE TABLE `Service` (
 CREATE TABLE `SettlementRecord` (
     `id` INTEGER NOT NULL,
     `settlementScheduleId` INTEGER NOT NULL,
+    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -247,7 +254,6 @@ CREATE TABLE `SettlementSchedule` (
     `updatedAt` DATETIME(3) NOT NULL,
     `status` ENUM('DUE', 'NOTIFIED', 'RELEASED', 'REDIRECTED') NOT NULL DEFAULT 'DUE',
 
-    UNIQUE INDEX `SettlementSchedule_charityId_settlementId_key`(`charityId`, `settlementId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -268,7 +274,6 @@ CREATE TABLE `Settlement` (
     `updatedAt` DATETIME(3) NOT NULL,
     `status` ENUM('DUE', 'NOTIFIED', 'RELEASED', 'REDIRECTED') NOT NULL DEFAULT 'DUE',
 
-    UNIQUE INDEX `Settlement_trusteeAccountId_status_key`(`trusteeAccountId`, `status`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 

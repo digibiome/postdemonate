@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { NunitoType } from '../../assets/fonts';
-import '../globals.css';
+import { NunitoType } from '@/assets/fonts';
+import '@/app/globals.css';
 
 export const metadata: Metadata = {
   title: 'Run & Rise | Casual Fundraising',

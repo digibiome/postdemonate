@@ -4,4 +4,5 @@ model RemittanceRecord {
   remittanceId Int
   remittance Remittance @relation(fields: [remittanceId], references: [id])
   bankRecord BankRecord @relation(fields: [id], references: [id])
+  timestamp DateTime @default(now())
 }

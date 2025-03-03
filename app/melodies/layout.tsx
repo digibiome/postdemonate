@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { WorkSansType } from '../../assets/fonts';
-import '../globals.css';
+import { WorkSansType } from '@/assets/fonts';
+import '@/app/globals.css';
 
 export const metadata: Metadata = {
   title: 'Melodies for Meals | Fundraising Concert',

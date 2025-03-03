@@ -10,6 +10,7 @@ model BankRecord {
   detailTwo String?
   remittanceRecord RemittanceRecord?
   settlementRecord SettlementRecord?
+  timestamp DateTime @default(now())
 }
 enum Ledger {
   CREDIT

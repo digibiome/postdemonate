@@ -12,4 +12,6 @@ model Partnership {
   acknowledgements Acknowledgement[]
   // for public
   message String?
+  url String?
+  cta String?
 }

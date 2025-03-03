@@ -65,13 +65,17 @@ export async function read(tag: string) {
       partnership: {
         select: {
           message: true,
+          url: true,
+          cta: true,
           campaign: {
             select: {
               name: true,
               slug: true,
               summary: true,
               about: true,
+              message: true,
               url: true,
+              cta: true,
               charity: {
                 select: {
                   name: true,
@@ -83,11 +87,81 @@ export async function read(tag: string) {
               },
             },
           },
+          service: {
+            select: {
+              trusteeships: {
+                select: {
+                  trustee: {
+                    select: {
+                      org: {
+                        select: {
+                          bankAccounts: {
+                            select: {
+                              settlementReconciliationFrequency: true,
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
       acknowledgement: {
         select: {
+          id: true,
           status: true,
+          remittance: {
+            select: {
+              id: true,
+              status: true,
+              createdAt: true,
+              settlements: {
+                select: {
+                  id: true,
+                  status: true,
+                  remittances: {
+                    select: {
+                      id: true,
+                      status: true,
+                    },
+                  },
+                },
+              },
+              remittanceRecords: {
+                select: {
+                  timestamp: true,
+                  bankRecord: {
+                    select: {
+                      id: true,
+                      timestamp: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      settlementSchedule: {
+        select: {
+          id: true,
+          status: true,
+          createdAt: true,
+          settlement: {
+            select: {
+              status: true,
+            },
+          },
+          settlementRecords: {
+            select: {
+              id: true,
+              timestamp: true,
+            },
+          },
         },
       },
     },

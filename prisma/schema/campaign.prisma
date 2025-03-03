@@ -12,5 +12,7 @@ model Campaign {
   slug String? @unique
   summary String?
   about String? @db.LongText
+  message String?
   url String?
+  cta String?
 }
