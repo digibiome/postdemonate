@@ -3,7 +3,7 @@ import { argument } from '../libraries/utilities';
 import { AcknowledgementStatus, DonationStatus, RemittanceStatus } from '@prisma/client';
 import { sendAt } from 'cron';
 
-const merchantId = Number(argument('--merchant'));
+const merchantId = Number(argument('--merchant-id'));
 const merchant = await prisma.merchant.findUnique({
   where: {
     id: merchantId,

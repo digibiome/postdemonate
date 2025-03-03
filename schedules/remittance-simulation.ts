@@ -2,7 +2,7 @@ import { prisma } from '../libraries/prisma';
 import { argument } from '../libraries/utilities';
 import { Ledger, RemittanceStatus } from '@prisma/client';
 
-const merchantId = Number(argument('--merchant'));
+const merchantId = Number(argument('--merchant-id'));
 const remittanceGroups = await prisma.remittance.groupBy({
   by: ['id'],
   _sum: {
