@@ -18,7 +18,7 @@ export default function Donate() {
       <picture className="relative h-full w-full">
         <Image
           className="h-full w-full rounded object-cover"
-          src="/assets/mcgyver/miracles-hero.jpg"
+          src="/assets/sites/mcgyver/miracles-hero.jpg"
           width={720}
           height={240}
           alt=""
@@ -28,14 +28,14 @@ export default function Donate() {
         <header className="order-first flex gap-4 md:order-none">
           <Image
             className="h-10 w-auto"
-            src="/assets/mcgyver/mcgyver-charity-logo.png"
+            src="/assets/sites/mcgyver/mcgyver-charity-logo.png"
             width={254}
             height={60}
             alt=""
           />
           <Image
             className="h-10 w-auto"
-            src="/assets/mcgyver/miracles-logo.png"
+            src="/assets/sites/mcgyver/miracles-logo.png"
             width={114}
             height={56}
             alt=""

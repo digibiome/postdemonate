@@ -19,7 +19,7 @@ export default function RunRise() {
       <header className="contents">
         <Image
           className="h-56 w-full rounded-lg object-cover"
-          src="/assets/runrise/runrise-hero.png"
+          src="/assets/sites/runrise/runrise-hero.png"
           width={1080}
           height={799}
           alt=""

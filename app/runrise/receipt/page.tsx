@@ -15,7 +15,7 @@ export default function Receipt() {
       <section className="grid grid-rows-[1fr_auto] p-4 uppercase">
         <Image
           className="-z-10 col-[1] row-[1/-1] h-[36rem] w-full object-cover brightness-125 grayscale"
-          src="/assets/runrise/runrise-hero.png"
+          src="/assets/sites/runrise/runrise-hero.png"
           width={720}
           height={240}
           alt=""

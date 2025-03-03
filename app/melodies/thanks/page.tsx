@@ -15,7 +15,7 @@ export default async function Thanks({
       <header className="grid grid-rows-[auto_auto_1fr] text-center">
         <Image
           className="col-[1] row-[1/-1] h-[50vh] w-full object-cover"
-          src="/assets/melodies/gala-hero.jpg"
+          src="/assets/sites/melodies/gala-hero.jpg"
           width={720}
           height={240}
           alt=""

@@ -14,7 +14,7 @@ export default function Receipt() {
       <header className="flex items-baseline gap-2 p-4">
         <Image
           className="h-4 w-auto brightness-0 grayscale"
-          src="/assets/besco/besco-logo.png"
+          src="/assets/sites/besco/besco-logo.png"
           width={196}
           height={48}
           alt=""

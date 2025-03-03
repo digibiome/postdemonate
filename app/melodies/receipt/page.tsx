@@ -18,7 +18,7 @@ export default function Receipt() {
       <section className="grid grid-rows-[1fr_auto] border-t border-dashed border-current p-4 text-center uppercase">
         <Image
           className="-z-10 col-[1] row-[1/-1] h-[42rem] w-full object-cover brightness-125 grayscale"
-          src="/assets/melodies/gala-hero.jpg"
+          src="/assets/sites/melodies/gala-hero.jpg"
           width={720}
           height={240}
           alt=""

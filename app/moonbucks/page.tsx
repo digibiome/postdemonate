@@ -30,7 +30,7 @@ export default function Moonbucks() {
           <li className="mx-4 flex gap-4 border-b border-stone-300 py-4">
             <Image
               className="h-24 w-auto rounded-lg bg-stone-300"
-              src="/assets/moonbucks/latte.png"
+              src="/assets/sites/moonbucks/latte.png"
               width={140}
               height={140}
               alt=""
@@ -46,7 +46,7 @@ export default function Moonbucks() {
           <li className="mx-4 flex gap-4 border-b border-stone-300 py-4">
             <Image
               className="h-24 w-auto rounded-lg bg-stone-300"
-              src="/assets/moonbucks/cake.png"
+              src="/assets/sites/moonbucks/cake.png"
               width={140}
               height={140}
               alt=""
@@ -62,7 +62,7 @@ export default function Moonbucks() {
           <li className="mx-4 flex gap-4 border-b border-stone-300 py-4">
             <Image
               className="h-24 w-auto rounded-lg bg-stone-300"
-              src="/assets/moonbucks/donation.png"
+              src="/assets/sites/moonbucks/donation.png"
               width={140}
               height={140}
               alt=""
@@ -85,7 +85,7 @@ export default function Moonbucks() {
       <footer className="rounded-t-3xl bg-green-950 text-green-50">
         <section className="grid gap-4 p-4">
           <figure className="flex items-center gap-6">
-            <Image src="/assets/moonbucks/card.png" width={155} height={98} alt="" />
+            <Image src="/assets/sites/moonbucks/card.png" width={155} height={98} alt="" />
             <figcaption className="py-2">
               <p className={`${LalezarType.className} text-xl`}>Donald Aiden</p>
               <p>200 points</p>

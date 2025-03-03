@@ -15,21 +15,21 @@ export default async function Thanks({
       <header className="flex gap-4 p-4">
         <Image
           className="me-auto h-8 w-auto"
-          src="/assets/mcgyver/mcgyver-logo.png"
+          src="/assets/sites/mcgyver/mcgyver-logo.png"
           width={48}
           height={48}
           alt=""
         />
         <Image
           className="h-8 w-auto"
-          src="/assets/mcgyver/mcgyver-charity-logo.png"
+          src="/assets/sites/mcgyver/mcgyver-charity-logo.png"
           width={254}
           height={60}
           alt=""
         />
         <Image
           className="h-8 w-auto"
-          src="/assets/mcgyver/miracles-logo.png"
+          src="/assets/sites/mcgyver/miracles-logo.png"
           width={140}
           height={56}
           alt=""
@@ -38,7 +38,7 @@ export default async function Thanks({
       <picture className="block px-4">
         <Image
           className="h-[20vh] w-full rounded object-cover"
-          src="/assets/mcgyver/miracles-hero.jpg"
+          src="/assets/sites/mcgyver/miracles-hero.jpg"
           width={720}
           height={240}
           alt=""

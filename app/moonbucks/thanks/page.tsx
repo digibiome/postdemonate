@@ -15,7 +15,7 @@ export default async function Thanks({
       <header className="grid grid-rows-[auto_auto_1fr] text-center text-stone-200">
         <Image
           className="col-[1] row-[1/-1] h-[50vh] object-cover"
-          src="/assets/moonbucks/luna-hero.jpg"
+          src="/assets/sites/moonbucks/luna-hero.jpg"
           width={720}
           height={240}
           alt=""

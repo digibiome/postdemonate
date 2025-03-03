@@ -5,7 +5,7 @@ export default async function McGyver() {
   return (
     <main className="grid min-h-svh grid-rows-[auto_1fr_auto]">
       <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-b border-stone-300 p-4 text-xl">
-        <Image src="/assets/mcgyver/mcgyver-logo.png" width={48} height={48} alt="" />
+        <Image src="/assets/sites/mcgyver/mcgyver-logo.png" width={48} height={48} alt="" />
         <h1 className="w-full">Order list</h1>
         <p className="text-right">RM</p>
       </header>
@@ -14,7 +14,7 @@ export default async function McGyver() {
           <figure className="flex gap-4">
             <Image
               className="mx-2 h-auto w-40 object-contain"
-              src="/assets/mcgyver/mcburgher.png"
+              src="/assets/sites/mcgyver/mcburgher.png"
               width={200}
               height={200}
               alt=""
@@ -38,7 +38,7 @@ export default async function McGyver() {
           <figure className="flex gap-4">
             <Image
               className="mx-2 h-auto w-40 object-contain"
-              src="/assets/mcgyver/mcwhurries.png"
+              src="/assets/sites/mcgyver/mcwhurries.png"
               width={50}
               height={50}
               alt=""

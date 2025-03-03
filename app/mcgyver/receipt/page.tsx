@@ -15,7 +15,7 @@ export default function Receipt() {
         <div className="flex justify-center gap-2">
           <Image
             className="brightness-0 grayscale"
-            src="/assets/mcgyver/mcgyver-logo.png"
+            src="/assets/sites/mcgyver/mcgyver-logo.png"
             width={48}
             height={48}
             alt=""
