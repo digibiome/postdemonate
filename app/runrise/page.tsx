@@ -1,19 +1,18 @@
 import { LalezarType } from '../../assets/fonts';
-import { create } from '../../services/donation';
+import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function RunRise() {
   async function handleDonation(formData: FormData) {
     'use server';
-    const donation = await create({
-      version: 0,
+    const tag = await add({
       partnershipId: 2,
       pointId: 2,
       amount: Number(formData.get('amount')),
       timestamp: new Date(),
     });
-    redirect(`/runrise/thanks?tag=${donation.tag}`);
+    redirect(`/runrise/thanks?tag=${tag}`);
   }
   return (
     <main className="grid min-h-dvh grid-rows-[auto_auto_1fr_auto] gap-5 p-6">

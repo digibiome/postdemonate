@@ -1,11 +1,18 @@
 import QRCode from '@/assets/graphics/qrCode';
+import Image from 'next/image';
 import Drawer from '@/components/overview/drawer';
 
 export default function HeroSection() {
   return (
     <section>
       <div className="drawer-sandwich grid grid-rows-1 gap-3 px-4 pt-4">
-        <img className="h-0 min-h-full w-full object-cover" src="https://placehold.co/360" alt="" />
+        <Image
+          className="h-0 min-h-full w-full object-cover"
+          width={1080}
+          height={1080}
+          src="/assets/sites/donaid/overview-hero.jpg"
+          alt=""
+        />
         <h1 className="text-3xl font-medium">DonAid Demo</h1>
         <p className="tracking-[-0.2]">Play with the DonAid system simulation. It’s on us</p>
         <a

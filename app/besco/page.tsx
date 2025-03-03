@@ -18,7 +18,7 @@ export default function Besco() {
       <header className="flex justify-between bg-stone-100 p-4">
         <Image
           className="h-6 w-auto"
-          src="/assets/besco/besco-logo.png"
+          src="/assets/sites/besco/besco-logo.png"
           width={196}
           height={48}
           alt=""
@@ -32,7 +32,7 @@ export default function Besco() {
         <li className="flex border-t border-stone-200 px-4 text-stone-600">
           <Image
             className="opacity-75"
-            src="/assets/besco/bread.png"
+            src="/assets/sites/besco/bread.png"
             width={140}
             height={140}
             alt=""
@@ -48,7 +48,7 @@ export default function Besco() {
         <li className="flex border-t border-stone-200 px-4 text-stone-600">
           <Image
             className="opacity-75"
-            src="/assets/besco/butter.png"
+            src="/assets/sites/besco/butter.png"
             width={140}
             height={140}
             alt=""
@@ -62,7 +62,7 @@ export default function Besco() {
           </dl>
         </li>
         <li className="flex border-t border-stone-200 bg-blue-50 px-4 text-stone-600">
-          <Image src="/assets/besco/mineral.png" width={140} height={140} alt="" />
+          <Image src="/assets/sites/besco/mineral.png" width={140} height={140} alt="" />
           <dl className="grid flex-grow content-center py-4">
             <dd className="text-lg leading-tight font-extrabold">Verdant Drinking Water</dd>
             <dt className="py-1">

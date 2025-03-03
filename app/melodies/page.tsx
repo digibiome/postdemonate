@@ -1,19 +1,18 @@
 import { CormorantType } from '../../assets/fonts';
-import { create } from '../../services/donation';
+import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function Melodies() {
   async function handleDonation(formData: FormData) {
     'use server';
-    const donation = await create({
-      version: 0,
+    const tag = await add({
       partnershipId: 4,
       pointId: 4,
       amount: Number(formData.get('amount')),
       timestamp: new Date(),
     });
-    redirect(`/melodies/thanks?tag=${donation.tag}`);
+    redirect(`/melodies/thanks?tag=${tag}`);
   }
   return (
     <main className="grid min-h-dvh grid-rows-[1fr_auto_auto]">

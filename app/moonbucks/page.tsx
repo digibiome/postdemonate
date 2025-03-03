@@ -1,19 +1,18 @@
 import { LalezarType } from '../../assets/fonts';
-import { create } from '../../services/donation';
+import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function Moonbucks() {
   async function handleDonation(formData: FormData) {
     'use server';
-    const donation = await create({
-      version: 0,
+    const tag = await add({
       partnershipId: 5,
       pointId: 5,
       amount: Number(formData.get('amount')),
       timestamp: new Date(),
     });
-    redirect(`/moonbucks/thanks?tag=${donation.tag}`);
+    redirect(`/moonbucks/thanks?tag=${tag}`);
   }
   return (
     <main className="grid min-h-dvh grid-rows-[auto_1fr_auto]">

@@ -14,14 +14,14 @@ export default async function Thanks({
       <header className="flex items-center justify-between p-4">
         <Image
           className="h-5 w-auto"
-          src="/assets/besco/besco-logo.png"
+          src="/assets/sites/besco/besco-logo.png"
           width={196}
           height={48}
           alt=""
         />
         <Image
           className="h-8 w-auto"
-          src="/assets/besco/watergate-logo.png"
+          src="/assets/sites/besco/watergate-logo.png"
           width={126}
           height={36}
           alt=""
@@ -30,7 +30,7 @@ export default async function Thanks({
       <picture className="block px-4">
         <Image
           className="h-[20vh] w-full rounded object-cover"
-          src="/assets/mcgyver/miracles-hero.jpg"
+          src="/assets/sites/besco/hopewell-hero.png"
           width={720}
           height={240}
           alt=""
@@ -77,7 +77,7 @@ export default async function Thanks({
           level={'H'}
           bgColor="transparent"
           imageSettings={{
-            src: '/assets/donaid/donaid-qr-logo.svg',
+            src: '/assets/sites/donaid/donaid-qr-logo.svg',
             width: 32,
             height: 32,
             excavate: true,

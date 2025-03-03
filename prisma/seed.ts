@@ -1,6 +1,4 @@
-import { acknowledgementReconciliation } from '@/schedules/cronbee';
-import { Currency, ReconciliationType, Type, PrismaClient } from '@prisma/client';
-import { cronbee } from 'cronbee';
+import { Currency, Type, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -182,7 +180,6 @@ async function main() {
       merchantId: MCG.id,
     },
   });
-  // await acknowledgementReconciliation(MIRACLESMCG.id, String(MCG.acknowledgementFrequency));
 
   // MERCHANT 2
   const BRIGHT = await prisma.charity.create({
@@ -270,7 +267,6 @@ async function main() {
       merchantId: CHRIS.id,
     },
   });
-  // await acknowledgementReconciliation(RUNRISECHRIS.id, String(CHRIS.acknowledgementFrequency));
 
   // MERCHANT 3
   const WGATE = await prisma.charity.create({
@@ -358,7 +354,6 @@ async function main() {
       merchantId: BESCO.id,
     },
   });
-  // await acknowledgementReconciliation(WELLBESCO.id, String(BESCO.acknowledgementFrequency));
 
   // MERCHANT 4
   const NEIGH = await prisma.charity.create({
@@ -446,7 +441,6 @@ async function main() {
       merchantId: M4M.id,
     },
   });
-  // await acknowledgementReconciliation(MELODIESM4M.id, String(M4M.acknowledgementFrequency));
 
   // MERCHANT 5
   const USAGI = await prisma.charity.create({
@@ -534,7 +528,6 @@ async function main() {
       merchantId: MOONBUCKS.id,
     },
   });
-  // await acknowledgementReconciliation(LUNAMOONBUCKS.id, String(MOONBUCKS.acknowledgementFrequency));
 }
 
 // execute the main function

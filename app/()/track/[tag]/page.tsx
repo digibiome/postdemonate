@@ -136,7 +136,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
             level={'H'}
             bgColor="transparent"
             imageSettings={{
-              src: '/assets/donaid/donaid-qr-logo.svg',
+              src: '/assets/sites/donaid/donaid-qr-logo.svg',
               width: 32,
               height: 32,
               excavate: true,
@@ -181,8 +181,8 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
             <p className="ml-1 max-w-[48ch] border-l border-stone-500 pr-2 pb-4 pl-5 text-sm text-stone-600">
               {`${donation.partnership.message}`}
               <Image
-                className="my-4 w-full"
-                src={`/campaigns/${donation.partnership.campaign.slug}/${merchant.slug}.png`}
+                className="my-4 w-full rounded"
+                src={`/assets/campaigns/${donation.partnership.campaign.slug}/${merchant.slug}.png`}
                 width={540}
                 height={540}
                 alt=""

@@ -8,9 +8,7 @@ type Props = {
   url?: string;
 };
 export default function QR({ className, url }: Props) {
-  if (!url) {
-    url = usePathname();
-  }
+  url = usePathname();
   return (
     <Link href={url}>
       <QRCodeSVG
@@ -20,7 +18,7 @@ export default function QR({ className, url }: Props) {
         level={'H'}
         bgColor="transparent"
         imageSettings={{
-          src: '/assets/donaid/donaid-qr-logo.svg',
+          src: '/assets/sites/donaid/donaid-qr-logo.svg',
           width: 32,
           height: 32,
           excavate: true,
