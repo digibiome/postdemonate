@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Nunito } from 'next/font/google';
 import '@/app/globals.css';
+import Head from 'next/head';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -18,6 +19,9 @@ export default function RootLayout({
 }>) {
   return (
     <html className="scroll-smooth" lang="en">
+      <Head>
+        <meta name="apple-mobile-web-app-title" content="DonAid" />
+      </Head>
       <body
         className={`${nunito.className} bg-stone-50 text-stone-800 antialiased print:bg-transparent print:text-current`}
       >

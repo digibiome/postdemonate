@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Nav from '@/components/shared/nav';
 import Hamburger from '@/sources/graphics/hamburger';
 import Forward from '@/sources/graphics/forward';
+import Head from 'next/head';
 
 export const metadata: Metadata = {
   title: 'DonAid | Donation tracking & audit',
@@ -19,6 +20,9 @@ export default function RootLayout({
 }>) {
   return (
     <html className="scroll-smooth" lang="en">
+      <Head>
+        <meta name="apple-mobile-web-app-title" content="DonAid" />
+      </Head>
       <body
         className={`${WorkSansType.className} grid min-h-dvh grid-rows-[auto_1fr_auto] bg-stone-200 text-stone-800 antialiased`}
       >

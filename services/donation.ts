@@ -9,20 +9,22 @@ export interface DonationRequest {
   partnershipId: number;
   pointId: number;
   amount: number;
+  timezone: string;
   timestamp: Date;
 }
 
 export async function add(donationRequest: DonationRequest) {
-  const partnership = await verify(donationRequest.partnershipId, donationRequest.pointId);
+  const {timezone, ...donationDetails } = donationRequest;
+  const partnership = await verify(donationDetails.partnershipId, donationDetails.pointId);
   const tag = taggify({
     ...partnership,
-    amount: formatAmount(donationRequest.amount),
-    timestamp: formatTimestamp(donationRequest.timestamp),
+    amount: formatAmount(donationDetails.amount),
+    timestamp: formatTimestamp(donationDetails.timestamp, timezone),
   });
-  const acknowledgement = await open(donationRequest.partnershipId);
+  const acknowledgement = await open(donationDetails.partnershipId);
   await prisma.donation.create({
     data: {
-      ...donationRequest,
+      ...donationDetails,
       tag: tag,
       acknowledgementId: acknowledgement.id,
     },

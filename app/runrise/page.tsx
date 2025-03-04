@@ -4,13 +4,16 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function RunRise() {
+  const now = new Date();
+  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     const tag = await add({
       partnershipId: 2,
       pointId: 2,
       amount: Number(formData.get('amount')),
-      timestamp: new Date(),
+      timezone: timezone,
+      timestamp: now,
     });
     redirect(`/runrise/thanks?tag=${tag}`);
   }

@@ -3,13 +3,16 @@ import Image from 'next/image';
 import { add } from '../../../services/donation';
 
 export default function Donate() {
+  const now = new Date();
+  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     const tag = await add({
       partnershipId: 1,
       pointId: 1,
       amount: Number(formData.get('amount')),
-      timestamp: new Date(),
+      timezone: timezone,
+      timestamp: now,
     });
     redirect(`/mcgyver/thanks?tag=${tag}`);
   }

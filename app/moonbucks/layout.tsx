@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { NunitoType } from '@/sources/fonts';
 import '@/app/globals.css';
+import Head from 'next/head';
 
 export const metadata: Metadata = {
   title: 'Moonbucks | Membership Points',
@@ -14,6 +15,9 @@ export default function RootLayout({
 }>) {
   return (
     <html className="scroll-smooth" lang="en">
+      <Head>
+        <meta name="apple-mobile-web-app-title" content="DonAid" />
+      </Head>
       <body
         className={`${NunitoType.className} bg-stone-200 text-stone-800 antialiased print:bg-transparent print:text-current`}
       >

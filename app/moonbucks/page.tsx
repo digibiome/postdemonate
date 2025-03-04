@@ -4,13 +4,16 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function Moonbucks() {
+  const now = new Date();
+  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     const tag = await add({
       partnershipId: 5,
       pointId: 5,
       amount: Number(formData.get('amount')),
-      timestamp: new Date(),
+      timezone: timezone,
+      timestamp: now,
     });
     redirect(`/moonbucks/thanks?tag=${tag}`);
   }

@@ -3,13 +3,16 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function Besco() {
+  const now = new Date();
+  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     const tag = await add({
       partnershipId: 3,
       pointId: 3,
       amount: Number(formData.get('amount')),
-      timestamp: new Date(),
+      timezone: timezone,
+      timestamp: now,
     });
     redirect(`/besco/thanks?tag=${tag}`);
   }
