@@ -1,4 +1,4 @@
-export function Campaign() {
+export default function Campaign() {
   return (
     <main>
       Campaign

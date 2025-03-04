@@ -1,4 +1,4 @@
-export function Merchant() {
+export default function Merchant() {
   return (
     <main>
       Merchant

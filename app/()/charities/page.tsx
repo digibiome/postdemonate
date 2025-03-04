@@ -1,4 +1,4 @@
-export function Charities() {
+export default function Charities() {
   return (
     <main>
       Charities
