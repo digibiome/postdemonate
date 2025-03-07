@@ -2,12 +2,14 @@ import { CormorantType } from '../../sources/fonts';
 import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
+import {revalidatePath} from "next/cache";
 
 export default function Melodies() {
   const now = new Date();
   const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
+    revalidatePath('/melodies', "page");
     const tag = await add({
       partnershipId: 4,
       pointId: 4,

@@ -1,12 +1,14 @@
 import { add } from '@/services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
+import {revalidatePath} from "next/cache";
 
 export default function Besco() {
   const now = new Date();
   const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
-    'use server';
+    "use server";
+    revalidatePath('/besco', "page");
     const tag = await add({
       partnershipId: 3,
       pointId: 3,

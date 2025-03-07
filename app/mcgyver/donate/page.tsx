@@ -1,12 +1,14 @@
 import { redirect } from 'next/navigation';
 import Image from 'next/image';
-import { add } from '../../../services/donation';
+import { add } from '@/services/donation';
+import {revalidatePath} from "next/cache";
 
 export default function Donate() {
   const now = new Date();
   const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
+    revalidatePath('/mcgyver/donate', "page");
     const tag = await add({
       partnershipId: 1,
       pointId: 1,

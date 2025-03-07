@@ -1,13 +1,15 @@
-import { LalezarType } from '../../sources/fonts';
-import { add } from '../../services/donation';
+import { LalezarType } from '@/sources/fonts';
+import { add } from '@/services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
+import {revalidatePath} from "next/cache";
 
 export default function Moonbucks() {
   const now = new Date();
   const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
+    revalidatePath('/moonbucks', "page");
     const tag = await add({
       partnershipId: 5,
       pointId: 5,

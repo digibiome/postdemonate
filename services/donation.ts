@@ -1,9 +1,7 @@
-import { prisma } from '../libraries/prisma';
+import { prisma } from '@/libraries/prisma';
 import { verify } from './partnership';
 import { open } from './acknowledgment';
-import { formatAmount, formatTimestamp, taggify } from '../libraries/utilities';
-import { after } from 'next/server';
-import { AcknowledgementStatus } from '@prisma/client';
+import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';
 
 export interface DonationRequest {
   partnershipId: number;
@@ -22,6 +20,7 @@ export async function add(donationRequest: DonationRequest) {
     timestamp: formatTimestamp(donationDetails.timestamp, timezone),
   });
   const acknowledgement = await open(donationDetails.partnershipId);
+  console.log(tag);
   await prisma.donation.create({
     data: {
       ...donationDetails,
