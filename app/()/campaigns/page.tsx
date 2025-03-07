@@ -55,7 +55,7 @@ export default function Campaigns() {
         <h2>Campaigns</h2>
         <ul>
           {charities.map((charity) => (
-            <li>
+            <li key={charity.slug}>
               <h3>{charity.name}</h3>
               <figure>
                 <Image src={`/assets/charities/${charity.slug}`} alt="" />
