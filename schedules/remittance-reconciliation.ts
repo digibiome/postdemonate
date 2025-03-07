@@ -1,4 +1,4 @@
-import { prisma } from '../libraries/prisma';
+import { prisma } from '@/libraries/prisma';
 import {
   AcknowledgementStatus,
   BankRecordStatus,
@@ -20,7 +20,7 @@ const unreconciledRemittances = await prisma.remittance.findMany({
   },
 });
 
-let reconciledRecords: Prisma.RemittanceRecordCreateManyInput[] = [];
+const reconciledRecords: Prisma.RemittanceRecordCreateManyInput[] = [];
 for (const rec of unreconciledBankRecords) {
   for (const rem of unreconciledRemittances) {
     const detail = rec.detailOne || '' + rec.detailTwo || '';

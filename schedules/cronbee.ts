@@ -24,6 +24,7 @@ const trusteeAccount = await prisma.bankAccount.findFirst({
     id: 1,
   },
   select: {
+    remittanceReconciliationFrequency: true,
     settlementScheduleFrequency: true,
     settlementReconciliationFrequency: true,
     settlementSimulation: {
@@ -39,7 +40,7 @@ async function acknowledgementReconciliation(
 ) {
   return await cronbee.ensure({
     taskName: `ack-${partnershipId}`,
-    taskRun: `pnpm dlx tsx schedules/acknowledgement-reconciliation.ts --partnership-id ${partnershipId}`,
+    taskRun: `pnpm tsx schedules/acknowledgement-reconciliation.ts --partnership-id ${partnershipId}`,
     cron: String(acknowledgementFrequency),
   });
 }
@@ -49,7 +50,7 @@ async function remittanceAdvice(
 ) {
   return await cronbee.ensure({
     taskName: `rem-${merchantId}`,
-    taskRun: `pnpm dlx tsx schedules/remittance-advice.ts --merchant-id ${merchantId}`,
+    taskRun: `pnpm tsx schedules/remittance-advice.ts --merchant-id ${merchantId}`,
     cron: String(remittanceAdviceFrequency),
   });
 }
@@ -59,7 +60,7 @@ async function remittanceSimulation(
 ) {
   return await cronbee.ensure({
     taskName: `rem-${merchantId}`,
-    taskRun: `pnpm dlx tsx schedules/remittance-simulatiom.ts --merchant-id ${merchantId}`,
+    taskRun: `pnpm tsx schedules/remittance-simulation.ts --merchant-id ${merchantId}`,
     cron: String(remittanceFrequency),
   });
 }
@@ -69,7 +70,7 @@ async function remittanceReconciliation (
 ) {
   return await cronbee.ensure({
     taskName: `rem-rec`,
-    taskRun: `pnpm dlx tsx schedules/remittance-reconciliation.ts`,
+    taskRun: `pnpm tsx schedules/remittance-reconciliation.ts`,
     cron: String(remittanceReconciliationFrequency),
   });
 }
@@ -77,21 +78,21 @@ async function remittanceReconciliation (
 async function settlementSchedule(settlementScheduleFrequency:string) {
   return await cronbee.ensure({
     taskName: `sch`,
-    taskRun: `pnpm dlx tsx schedules/settlement-schedule.ts`,
+    taskRun: `pnpm tsx schedules/settlement-schedule.ts`,
     cron: String(settlementScheduleFrequency),
   });
 }
-async function settlemementSimulation(settlementFrequency:string){
+async function settlementSimulation(settlementFrequency:string){
   return await cronbee.ensure({
     taskName: `stl`,
-    taskRun: `pnpm dlx tsx schedules/settlement-simulation.ts`,
+    taskRun: `pnpm tsx schedules/settlement-simulation.ts`,
     cron: String(settlementFrequency),
   });
 }
 async function settlementReconciliation(settlementReconciliationFrequency:string) {
   return await cronbee.ensure({
     taskName: `set-rec`,
-    taskRun: `pnpm dlx tsx schedules/settlement-reconciliation.ts`,
+    taskRun: `pnpm tsx schedules/settlement-reconciliation.ts`,
     cron: String(settlementReconciliationFrequency),
   });
 }
@@ -101,8 +102,9 @@ async function main() {
     await remittanceAdvice(partnership.merchantId, partnership.merchant.remittanceAdviceFrequency || '');
     await remittanceSimulation(partnership.merchantId, partnership.merchant.remittanceSimulation?.remittanceFrequency || '')
   }
+  await remittanceReconciliation(trusteeAccount?.remittanceReconciliationFrequency || '');
   await settlementSchedule(trusteeAccount?.settlementScheduleFrequency || '');
-  await settlemementSimulation(trusteeAccount?.settlementSimulation?.settlementFrequency || '');
+  await settlementSimulation(trusteeAccount?.settlementSimulation?.settlementFrequency || '');
   await settlementReconciliation(trusteeAccount?.settlementReconciliationFrequency || '')
 }
 main()

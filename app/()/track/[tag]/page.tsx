@@ -21,6 +21,11 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
   const rem = donation.acknowledgement?.remittance;
   const sch = donation.settlementSchedule;
 
+  function time(date: Date | string) {
+    'use client';
+    return formatRelative(date, now)
+  }
+
   return (
     <main className="grid">
       <Image
@@ -59,7 +64,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           <dd className="sr-only">Donation Details</dd>
           <dt className="text-2xl leading-none font-semibold sm:text-3xl">{`RM${donation.amount / 100}`}</dt>
           <dt className="text-sm text-stone-500 first-letter:uppercase">
-            <time dateTime="">{`${formatRelative(donation.timestamp, now)}`}</time>
+            <time dateTime="">{time(donation.timestamp)}</time>
           </dt>
         </dl>
         <dl className="col-span-2 flex flex-wrap gap-[0.5em] sm:col-span-1 sm:col-start-2 sm:grid sm:content-start">
@@ -171,7 +176,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
       <aside className="p-4 sm:col-span-2 sm:-ml-8">
         <ol>
           <li>
-            <Time text={`${formatRelative(donation.timestamp, now)}`} />
+            <Time text={`${time(donation.timestamp)}`} />
             <Description
               imageSrc={`/assets/merchants/${merchant.slug}/logo.png`}
               text={`This donation was made through `}
@@ -208,7 +213,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
             </p>
           </li>
           <li>
-            <Time text={`${formatRelative(donation.timestamp, now)}`} />
+            <Time text={`${time(donation.timestamp)}`} />
             <Description
               text={`${merchant.name} has verified the donation with DonAid`}
               linkHref={`/merchants/${merchant.slug}#ack?ack-id=${ack?.id}&?tag=${tag}`}
@@ -218,7 +223,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
 
           {rem && (
             <li>
-              <Time text={`${formatRelative(rem.createdAt, now)}`} />
+              <Time text={`${time(rem.createdAt)}`} />
               <Description
                 text={`DonAid has notified ${merchant.name} for remittance`}
                 linkHref={`/merchants/${merchant.slug}#rem?rem-id=${rem.id}`}
@@ -231,12 +236,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           )}
           {!rem && (
             <li>
-              <Time
-                text={`${formatRelative(
-                  sendAt(merchant.remittanceAdviceFrequency ?? '').toString(),
-                  now,
-                )}`}
-              />
+              <Time text={`${time(sendAt(merchant.remittanceAdviceFrequency ?? '').toString())}`} />
               <Description text={`DonAid will notify ${merchant.name} for remittance`} />
             </li>
           )}
@@ -244,14 +244,14 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
             <>
               <li>
                 <Time
-                  text={`${formatRelative(rem.remittanceRecords[0].bankRecord.timestamp, now)}`}
+                  text={`${time(rem.remittanceRecords[0].bankRecord.timestamp)}`}
                 />
                 <Description
                   text={`${merchant.name} transferred the money to the Trustee clearing account`}
                 />
               </li>
               <li>
-                <Time text={`${formatRelative(rem.remittanceRecords[0].timestamp, now)}`} />
+                <Time text={`${time(rem.remittanceRecords[0].timestamp)}`} />
                 <Description
                   text={`DonAid has confirmed the transfer`}
                   linkHref={`/accounting?rec-id=${rem.remittanceRecords[0].bankRecord.id}`}
@@ -263,14 +263,14 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           {!rem?.remittanceRecords && (
             <li>
               <Time
-                text={`${formatRelative(sendAt(merchant.remittanceDue ?? '').toString(), now)}`}
+                text={`${time(sendAt(merchant.remittanceDue ?? '').toString())}`}
               />
               <Description text={`${merchant.name} will remit the donation`} />
             </li>
           )}
           {sch && (
             <li>
-              <Time text={`${formatRelative(sch.createdAt, now)}`} />
+              <Time text={`${time(sch.createdAt)}`} />
               <Description
                 text={`DonAid notified ${charity.name} for the settlement`}
                 linkHref={`/charities/${charity.slug}#settlement?sch-id=${sch.id}`}
@@ -285,7 +285,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           )}
           {sch?.settlementRecords && (
             <li>
-              <Time text={`${formatRelative(sch.settlementRecords[0].timestamp, now)}`} />
+              <Time text={`${time(sch.settlementRecords[0].timestamp)}`} />
               <Description
                 text={`Donation has been released`}
                 imageSrc={`/assets/charities/${charity.slug}/logo.png`}
@@ -325,7 +325,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           {!sch && (
             <li>
               <Time
-                text={`${formatRelative(sendAt(donation.partnership.service.trusteeships[0].trustee.org.bankAccounts[0].settlementReconciliationFrequency ?? '').toString(), now)}`}
+                text={`${time(sendAt(donation.partnership.service.trusteeships[0].trustee.org.bankAccounts[0].settlementReconciliationFrequency ?? '').toString())}`}
               />
               <Description
                 text={`Donation shall be released`}

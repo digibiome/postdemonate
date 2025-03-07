@@ -1,5 +1,5 @@
-import { prisma } from '../libraries/prisma';
-import { argument } from '../libraries/utilities';
+import { prisma } from '@/libraries/prisma';
+import { argument } from '@/libraries/utilities';
 import { AcknowledgementStatus } from '@prisma/client';
 
 const partnershipId = Number(argument('--partnership-id'));
@@ -18,6 +18,15 @@ const donationGroups = await prisma.donation.groupBy({
 });
 for (const donationGroup of donationGroups) {
   if (!donationGroup.acknowledgementId) {
+    await prisma.acknowledgement.updateMany({
+      where: {
+        partnershipId: partnershipId,
+        status: AcknowledgementStatus.OPEN
+      },
+      data: {
+        status: AcknowledgementStatus.CLOSED,
+      },
+    });
     continue;
   }
   await prisma.acknowledgement.update({

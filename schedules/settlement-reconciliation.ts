@@ -1,4 +1,4 @@
-import { prisma } from '../libraries/prisma';
+import { prisma } from '@/libraries/prisma';
 import {
   BankRecordStatus,
   DonationStatus,

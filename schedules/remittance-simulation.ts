@@ -1,5 +1,5 @@
-import { prisma } from '../libraries/prisma';
-import { argument } from '../libraries/utilities';
+import { prisma } from '@/libraries/prisma';
+import { argument } from '@/libraries/utilities';
 import { Ledger, RemittanceStatus } from '@prisma/client';
 
 const merchantId = Number(argument('--merchant-id'));

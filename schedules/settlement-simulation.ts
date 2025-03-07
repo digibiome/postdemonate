@@ -1,4 +1,4 @@
-import { prisma } from '../libraries/prisma';
+import { prisma } from '@/libraries/prisma';
 import { Ledger, SettlementStatus } from '@prisma/client';
 
 const settlementSchedules = await prisma.settlementSchedule.findMany({
