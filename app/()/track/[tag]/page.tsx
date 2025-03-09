@@ -9,11 +9,10 @@ import { QRCodeSVG } from 'qrcode.react';
 
 export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
-  const now = new Date();
   const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/track/${tag}`;
   const donation = await read(tag);
   if (!donation) {
-    return 'not found';
+    return (<p className={`p-4`}>Not found</p>);
   }
   const charity = donation.partnership.campaign.charity;
   const merchant = donation.point.site.merchant;
@@ -23,6 +22,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
 
   function time(date: Date | string) {
     'use client';
+    const now = new Date();
     return formatRelative(date, now)
   }
 

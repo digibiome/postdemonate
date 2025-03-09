@@ -1,16 +1,10 @@
 'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
+import { Suspense } from 'react';
 
-type Props = {
-  className?: string;
-  url?: string;
-};
-export default function QR({ className, url }: Props) {
-  url = usePathname();
+export default function QR({ className, url }: { className?: string; url: string }) {
   return (
-    <Link href={url}>
+    <Suspense>
       <QRCodeSVG
         className={className}
         value={url}
@@ -24,6 +18,6 @@ export default function QR({ className, url }: Props) {
           excavate: true,
         }}
       />
-    </Link>
+    </Suspense>
   );
 }
