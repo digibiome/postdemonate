@@ -15,6 +15,9 @@ function Footer() {
     function print() {
       window.print();
     }
+    if (document.readyState === 'complete') {
+      return print();
+    }
     window.addEventListener('load', print);
     return () => window.removeEventListener('load', print);
   }, []);
