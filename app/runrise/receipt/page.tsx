@@ -1,15 +1,8 @@
-'use client';
 import Image from 'next/image';
-import { LalezarType } from '../../../sources/fonts';
-import { Suspense } from 'react';
-import QR from '../../../components/shared/receipt-footer';
+import { LalezarType } from '@/sources/fonts';
+import ReceiptFooter from '@/components/shared/receipt-footer';
 
 export default function Receipt() {
-  if (typeof window !== 'undefined') {
-    window.addEventListener('load', () => {
-      window.print();
-    });
-  }
   return (
     <main>
       <section className="grid grid-rows-[1fr_auto] p-4 uppercase">
@@ -31,9 +24,7 @@ export default function Receipt() {
           </div>
         </div>
       </section>
-      <Suspense>
-        <QR />
-      </Suspense>
+      <ReceiptFooter />
     </main>
   );
 }

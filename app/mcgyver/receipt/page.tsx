@@ -1,14 +1,7 @@
-'use client';
 import Image from 'next/image';
-import { Suspense } from 'react';
-import QR from '../../../components/shared/receipt-footer';
+import ReceiptFooter from '@/components/shared/receipt-footer';
 
 export default function Receipt() {
-  if (typeof window !== 'undefined') {
-    window.addEventListener('load', () => {
-      window.print();
-    });
-  }
   return (
     <main className="font-mono">
       <header className="grid gap-2 p-4">
@@ -72,9 +65,7 @@ export default function Receipt() {
           </p>
         </footer>
       </section>
-      <Suspense>
-        <QR />
-      </Suspense>
+      <ReceiptFooter />
     </main>
   );
 }

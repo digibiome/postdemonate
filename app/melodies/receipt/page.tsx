@@ -1,15 +1,8 @@
-'use client';
 import Image from 'next/image';
-import { CormorantType } from '../../../sources/fonts';
-import { Suspense } from 'react';
-import QR from '../../../components/shared/receipt-footer';
+import { CormorantType } from '@/sources/fonts';
+import ReceiptFooter from '@/components/shared/receipt-footer';
 
 export default function Receipt() {
-  if (typeof window !== 'undefined') {
-    window.addEventListener('load', () => {
-      window.print();
-    });
-  }
   return (
     <main>
       <header className="p-4 text-end">
@@ -30,9 +23,7 @@ export default function Receipt() {
           <p className="pb-4 text-xs text-stone-500">StarHill Banquet, KL</p>
         </div>
       </section>
-      <Suspense>
-        <QR />
-      </Suspense>
+      <ReceiptFooter />
     </main>
   );
 }

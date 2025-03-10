@@ -1,14 +1,7 @@
-'use client';
-import { LalezarType } from '../../../sources/fonts';
-import { Suspense } from 'react';
-import QR from '../../../components/shared/receipt-footer';
+import { LalezarType } from '@/sources/fonts';
+import ReceiptFooter from '@/components/shared/receipt-footer';
 
 export default function Receipt() {
-  if (typeof window !== 'undefined') {
-    window.addEventListener('load', () => {
-      window.print();
-    });
-  }
   return (
     <main className="font-mono">
       <header className="grid p-4 text-center">
@@ -60,9 +53,7 @@ export default function Receipt() {
           </p>
         </footer>
       </section>
-      <Suspense>
-        <QR />
-      </Suspense>
+      <ReceiptFooter />
     </main>
   );
 }

@@ -52,7 +52,7 @@ export default async function Thanks({
       />
       <nav className="sticky bottom-0 grid gap-4 bg-stone-50 px-4 py-6 text-center [box-shadow:0px_-8px_16px_theme(colors.stone.100)]">
         <Link href={track} className="rounded bg-[#000AFF] p-4 text-xl font-extrabold text-red-50">
-          Track donation
+          Track
         </Link>
         <Link
           href={receipt}
