@@ -3,10 +3,9 @@ import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import {revalidatePath} from "next/cache";
+import DonateForm from '@/components/shared/donate-form';
 
 export default function RunRise() {
-  const now = new Date();
-  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     revalidatePath('/runrise', "page");
@@ -14,8 +13,8 @@ export default function RunRise() {
       partnershipId: 2,
       pointId: 2,
       amount: Number(formData.get('amount')),
-      timezone: timezone,
-      timestamp: now,
+      timezone: String(formData.get('timezone')),
+      timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/runrise/thanks?tag=${tag}`);
   }
@@ -56,7 +55,7 @@ export default function RunRise() {
         </ul>
       </section>
       <footer>
-        <form className="grid" action={handleDonation}>
+        <DonateForm className="grid" action={handleDonation}>
           <button
             name="amount"
             value={10000}
@@ -64,7 +63,7 @@ export default function RunRise() {
           >
             Pay
           </button>
-        </form>
+        </DonateForm>
       </footer>
     </main>
   );

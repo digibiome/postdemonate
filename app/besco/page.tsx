@@ -2,10 +2,9 @@ import { add } from '@/services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import {revalidatePath} from "next/cache";
+import DonateForm from '@/components/shared/donate-form';
 
 export default function Besco() {
-  const now = new Date();
-  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     "use server";
     revalidatePath('/besco', "page");
@@ -13,8 +12,8 @@ export default function Besco() {
       partnershipId: 3,
       pointId: 3,
       amount: Number(formData.get('amount')),
-      timezone: timezone,
-      timestamp: now,
+      timezone: String(formData.get('timezone')),
+      timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/besco/thanks?tag=${tag}`);
   }
@@ -84,7 +83,7 @@ export default function Besco() {
       </ul>
       <footer className="p-4">
         <p className="py-2 text-center text-sm text-stone-500">GST (8%) RM 1.25</p>
-        <form className="grid" action={handleDonation}>
+        <DonateForm className="grid" action={handleDonation}>
           <button
             name="amount"
             value={100}
@@ -93,7 +92,7 @@ export default function Besco() {
             <span>Pay</span>
             <span>RM 10.00</span>
           </button>
-        </form>
+        </DonateForm>
       </footer>
     </main>
   );

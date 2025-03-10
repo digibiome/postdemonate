@@ -3,10 +3,9 @@ import { add } from '@/services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import {revalidatePath} from "next/cache";
+import DonateForm from '@/components/shared/donate-form';
 
 export default function Moonbucks() {
-  const now = new Date();
-  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     revalidatePath('/moonbucks', "page");
@@ -14,8 +13,8 @@ export default function Moonbucks() {
       partnershipId: 5,
       pointId: 5,
       amount: Number(formData.get('amount')),
-      timezone: timezone,
-      timestamp: now,
+      timezone: String(formData.get('timezone')),
+      timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/moonbucks/thanks?tag=${tag}`);
   }
@@ -118,7 +117,7 @@ export default function Moonbucks() {
           <p className="flex justify-between px-4">
             GST (8%) <span>1.71</span>
           </p>
-          <form className="grid p-4" action={handleDonation}>
+          <DonateForm className="grid p-4" action={handleDonation}>
             <button
               name="amount"
               value={20}
@@ -126,7 +125,7 @@ export default function Moonbucks() {
             >
               Pay RM 23.30
             </button>
-          </form>
+          </DonateForm>
         </section>
       </footer>
     </main>

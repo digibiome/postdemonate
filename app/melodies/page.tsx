@@ -3,10 +3,9 @@ import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import {revalidatePath} from "next/cache";
+import DonateForm from '@/components/shared/donate-form';
 
 export default function Melodies() {
-  const now = new Date();
-  const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   async function handleDonation(formData: FormData) {
     'use server';
     revalidatePath('/melodies', "page");
@@ -14,8 +13,8 @@ export default function Melodies() {
       partnershipId: 4,
       pointId: 4,
       amount: Number(formData.get('amount')),
-      timezone: timezone,
-      timestamp: now,
+      timezone: String(formData.get('timezone')),
+      timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/melodies/thanks?tag=${tag}`);
   }
@@ -72,7 +71,7 @@ export default function Melodies() {
         </dl>
       </section>
       <footer>
-        <form className="grid p-4" action={handleDonation}>
+        <DonateForm className="grid p-4" action={handleDonation}>
           <button
             name="amount"
             value={7500}
@@ -80,7 +79,7 @@ export default function Melodies() {
           >
             Make payment
           </button>
-        </form>
+        </DonateForm>
       </footer>
     </main>
   );
