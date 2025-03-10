@@ -12,7 +12,7 @@ export interface DonationRequest {
 }
 
 export async function add(donationRequest: DonationRequest) {
-  const {timezone, ...donationDetails } = donationRequest;
+  const { timezone, ...donationDetails } = donationRequest;
   const partnership = await verify(donationDetails.partnershipId, donationDetails.pointId);
   const tag = taggify({
     ...partnership,
@@ -128,7 +128,7 @@ export async function read(tag: string) {
                       status: true,
                     },
                   },
-                }
+                },
               },
               remittanceRecords: {
                 select: {
