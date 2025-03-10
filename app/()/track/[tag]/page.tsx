@@ -1,8 +1,8 @@
 import Description from '@/components/tracking/description';
 import Time from '@/components/tracking/time';
+import Timid from '@/components/tracking/timid';
 import { read } from '@/services/donation';
 import { sendAt } from 'cron';
-import { formatRelative } from 'date-fns';
 import Image from 'next/image';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
@@ -19,11 +19,6 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
   const ack = donation.acknowledgement;
   const rem = donation.acknowledgement?.remittance;
   const sch = donation.settlementSchedule;
-
-  function time(date: Date | string) {
-    const now = new Date();
-    return formatRelative(date, now);
-  }
 
   return (
     <main className="grid">
@@ -62,8 +57,8 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
         <dl className="order-first sm:row-start-1 sm:row-end-3">
           <dd className="sr-only">Donation Details</dd>
           <dt className="text-2xl leading-none font-semibold sm:text-3xl">{`RM${donation.amount / 100}`}</dt>
-          <dt className="text-sm text-stone-500 first-letter:uppercase">
-            <time dateTime="">{time(donation.timestamp)}</time>
+          <dt className="text-sm text-stone-500">
+            <Timid text={donation.timestamp} />
           </dt>
         </dl>
         <dl className="col-span-2 flex flex-wrap gap-[0.5em] sm:col-span-1 sm:col-start-2 sm:grid sm:content-start">
