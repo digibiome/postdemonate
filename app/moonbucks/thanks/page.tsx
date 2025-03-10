@@ -52,7 +52,7 @@ export default async function Thanks({
           </Link>
           <Link
             className="rounded-2xl border border-stone-300 px-4 pt-5 pb-4"
-            href={`/moonbucks/receipt?tag=${(await searchParams).tag}`}
+            href={receipt}
             target="_blank"
           >
             Print receipt
