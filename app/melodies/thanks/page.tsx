@@ -1,9 +1,7 @@
 import ThanksArticle from '@/components/shared/thanks-article';
 import { CormorantType } from '@/sources/fonts';
-import DonaidSmall from '@/sources/graphics/donaidSmall';
 import Image from 'next/image';
 import Link from 'next/link';
-import { QRCodeSVG } from 'qrcode.react';
 
 export default async function Thanks({
   searchParams,
@@ -49,13 +47,13 @@ export default async function Thanks({
         <nav className="sticky bottom-0 grid gap-4 bg-stone-100 px-4 py-6 text-center [box-shadow:0px_-8px_16px_theme(colors.stone.100)]">
           <Link
             className="rounded bg-blue-500 px-4 py-3 text-xl font-semibold text-red-50"
-            href={`/track/${(await searchParams).tag}`}
+            href={track}
           >
             Track donation
           </Link>
           <Link
             className="rounded border border-stone-300 px-4 py-3 text-xl"
-            href={`/melodies/receipt?tag=${(await searchParams).tag}`}
+            href={receipt}
             target="_blank"
           >
             Print receipt
