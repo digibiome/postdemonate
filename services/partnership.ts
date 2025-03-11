@@ -1,4 +1,4 @@
-import { prisma } from '../libraries/prisma';
+import { prisma } from '../libraries/globals';
 
 export async function verify(partnershipId: number, pointId: number) {
   const partnership = await prisma.partnership.findUnique({

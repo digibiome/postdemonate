@@ -1,4 +1,4 @@
-import { prisma } from '@/libraries/prisma';
+import { prisma } from '@/libraries/globals';
 import { verify } from './partnership';
 import { open } from './acknowledgment';
 import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';

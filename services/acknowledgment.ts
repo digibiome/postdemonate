@@ -1,4 +1,4 @@
-import { prisma } from '../libraries/prisma';
+import { prisma } from '../libraries/globals';
 import { AcknowledgementStatus } from '@prisma/client';
 
 export async function open(partnershipId: number) {
