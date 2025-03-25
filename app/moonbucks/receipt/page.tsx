@@ -1,7 +1,18 @@
+'use client';
 import { LalezarType } from '@/libraries/fonts';
 import ReceiptFooter from '@/components/shared/receipt-footer';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 export default function Receipt() {
+  const [randomNumber, setRandomNumber] = useState(420);
+  const [rendered, setRendered] = useState(false);
+  useLayoutEffect(() => {
+    setRandomNumber(Math.floor(Math.random() * 999));
+  }, []);
+  useEffect(() => {
+    rendered && window.print();
+    setRendered(!rendered);
+  }, [randomNumber]);
   return (
     <main className="font-mono">
       <header className="grid p-4 text-center">
@@ -10,7 +21,7 @@ export default function Receipt() {
       </header>
       <section className="border-t border-dashed border-current p-4">
         <header className="flex justify-between">
-          <p suppressHydrationWarning>Order #{Math.floor(Math.random() * 999)}</p>
+          <p suppressHydrationWarning>Order #{randomNumber}</p>
           <p>RM</p>
         </header>
         <ul>

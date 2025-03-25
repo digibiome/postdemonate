@@ -1,12 +1,23 @@
+'use client';
 import Image from 'next/image';
 import { CormorantType } from '@/libraries/fonts';
 import ReceiptFooter from '@/components/shared/receipt-footer';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 export default function Receipt() {
+  const [randomNumber, setRandomNumber] = useState(420);
+  const [rendered, setRendered] = useState(false);
+  useLayoutEffect(() => {
+    setRandomNumber(Math.floor(Math.random() * 999));
+  }, []);
+  useEffect(() => {
+    rendered && window.print();
+    setRendered(!rendered);
+  }, [randomNumber]);
   return (
     <main>
       <header className="p-4 text-end">
-        Table <span className="align-top text-6xl font-extralight">69</span>
+        Table <span className="align-top text-6xl font-extralight">{randomNumber}</span>
       </header>
       <section className="grid grid-rows-[1fr_auto] border-t border-dashed border-current p-4 text-center uppercase">
         <Image

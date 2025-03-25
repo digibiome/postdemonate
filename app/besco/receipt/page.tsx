@@ -1,7 +1,18 @@
+'use client';
 import Image from 'next/image';
 import ReceiptFooter from '@/components/shared/receipt-footer';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 export default function Receipt() {
+  const [randomNumber, setRandomNumber] = useState(420);
+  const [rendered, setRendered] = useState(false);
+  useLayoutEffect(() => {
+    setRandomNumber(Math.floor(Math.random() * 999));
+  }, []);
+  useEffect(() => {
+    rendered && window.print();
+    setRendered(!rendered);
+  }, [randomNumber]);
   return (
     <main className="font-mono">
       <header className="flex items-baseline gap-2 p-4">
@@ -13,9 +24,7 @@ export default function Receipt() {
           alt=""
         />
         <p>Sri Alam</p>
-        <p className="ms-auto text-xs" suppressHydrationWarning>
-          Receipt #{Math.floor(Math.random() * 999)}
-        </p>
+        <p className="ms-auto text-xs">Receipt #{randomNumber}</p>
       </header>
       <section className="border-t border-dashed border-current p-4">
         <header className="flex justify-between">

@@ -4,23 +4,12 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import QR from '@/components/shared/qr';
 import DonaidSmall from '@/libraries/graphics/donaidSmall';
-import { Suspense, useEffect } from 'react';
+import { Suspense } from 'react';
 
 function Footer() {
   const searchParams = useSearchParams();
   const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/track/${searchParams.get('tag')}`;
   const home = `${process.env.NEXT_PUBLIC_HOMEPAGE_URL}`;
-  useEffect(() => {
-    // named function for cleanup
-    function print() {
-      window.print();
-    }
-    if (document.readyState === 'complete') {
-      return print();
-    }
-    window.addEventListener('load', print);
-    return () => window.removeEventListener('load', print);
-  }, []);
   return (
     <footer className="grid gap-2 border-t border-dashed border-current py-4">
       <p>

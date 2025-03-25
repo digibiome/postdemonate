@@ -1,7 +1,18 @@
+'use client';
 import Image from 'next/image';
 import ReceiptFooter from '@/components/shared/receipt-footer';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 export default function Receipt() {
+  const [randomNumber, setRandomNumber] = useState(420);
+  const [rendered, setRendered] = useState(false);
+  useLayoutEffect(() => {
+    setRandomNumber(Math.floor(Math.random() * 999));
+  }, []);
+  useEffect(() => {
+    rendered && window.print();
+    setRendered(!rendered);
+  }, [randomNumber]);
   return (
     <main className="font-mono">
       <header className="grid gap-2 p-4">
@@ -20,7 +31,7 @@ export default function Receipt() {
       <section className="grid border-t border-dashed border-current p-4 text-center">
         <p>Your order number is:</p>
         <p className="text-4xl" suppressHydrationWarning>
-          {Math.floor(Math.random() * 999)}
+          {randomNumber}
         </p>
       </section>
       <section className="border-t border-dashed border-current p-4">
