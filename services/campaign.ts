@@ -1,3 +1,4 @@
+'use server';
 import { prisma } from '@/libraries/globals';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
 import { FeaturedCampaignStatus } from '@prisma/client';
@@ -56,7 +57,7 @@ export async function getAllOverviews() {
     },
   });
 }
-export async function getOverview(slug: string) {
+export async function getDetails(slug: string) {
   return await prisma.campaign.findFirstOrThrow({
     where: {
       slug: slug,
@@ -90,7 +91,7 @@ export async function getOverview(slug: string) {
     },
   });
 }
-export async function getSomeDonations(slug: string, take = 20) {
+export async function getSomeDonations(slug: string, take = 20, skip = 0) {
   const donations = await prisma.donation.findMany({
     where: {
       partnership: {
@@ -99,6 +100,7 @@ export async function getSomeDonations(slug: string, take = 20) {
         },
       },
     },
+    skip: skip,
     take: take,
     select: {
       tag: true,
@@ -125,6 +127,7 @@ export async function getSomeDonations(slug: string, take = 20) {
             select: {
               slug: true,
               name: true,
+              acknowledgementFrequency: true,
               remittanceAdviceFrequency: true,
             },
           },
@@ -158,6 +161,7 @@ export async function getSomeDonations(slug: string, take = 20) {
         select: {
           id: true,
           status: true,
+          createdAt: true,
           settlement: {
             select: {
               id: true,
@@ -182,31 +186,35 @@ export async function getSomeDonations(slug: string, take = 20) {
       acknowledgement,
       settlementSchedule,
     }) => ({
-      tag: tag,
-      amount: amount,
-      status: status,
-      timestamp: timestamp,
+      tag,
+      amount,
+      status,
+      timestamp: timestamp.toISOString(),
       merchantSlug: merchant.slug,
       merchantName: merchant.name,
       siteName: site.name,
       acknowledgementId: acknowledgement?.id,
       acknowledgementStatus: acknowledgement?.status,
-      acknowledgementTimestamp: acknowledgement?.timestamp,
+      acknowledgementTimestamp: acknowledgement?.timestamp.toISOString(),
+      acknowledgementNextDue: getFutureMatches(merchant.acknowledgementFrequency || '0 * * * *', {
+        startAt: timestamp.toISOString(),
+        matchCount: 1,
+      })[0],
       remittanceAdviceDueNotifyAt: getFutureMatches(
         merchant.remittanceAdviceFrequency || '0 11 * * *',
         {
-          startAt: timestamp.toUTCString(),
+          startAt: timestamp.toISOString(),
           matchCount: 1,
         },
       )[0],
       remittanceId: acknowledgement?.remittance?.id,
       remittanceStatus: acknowledgement?.remittance?.status,
-      remittanceAdviceTimestamp: acknowledgement?.remittance?.createdAt,
-      remittanceLastUpdated: acknowledgement?.remittance?.updatedAt,
+      remittanceAdviceTimestamp: acknowledgement?.remittance?.createdAt.toISOString(),
+      remittanceLastUpdated: acknowledgement?.remittance?.updatedAt.toISOString(),
       remittanceDueAt: getFutureMatches(
         trusteeships[0].bankAccount?.remittanceReconciliationFrequency || '0 0,12 * * *',
         {
-          startAt: timestamp.toUTCString(),
+          startAt: timestamp.toISOString(),
           matchCount: 1,
         },
       )[0],
@@ -217,7 +225,7 @@ export async function getSomeDonations(slug: string, take = 20) {
       settlementDueAt: getFutureMatches(
         trusteeships[0].bankAccount?.settlementReconciliationFrequency || '0 3 * * *',
         {
-          startAt: timestamp.toUTCString(),
+          startAt: timestamp.toISOString(),
           matchCount: 1,
         },
       )[0],

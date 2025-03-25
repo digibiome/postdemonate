@@ -1,4 +1,4 @@
-export default function Time({
+export default function Clock({
   className,
   strokeWidth = 1.5,
 }: {

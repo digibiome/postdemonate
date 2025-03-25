@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 
 const TimeWarp = dynamic(() => import('@/components/shared/time-warp'), { ssr: false });
 
-export default function Time({ className, text }: { className?: string; text: Date | string }) {
+export default function Time({ className, text }: { className?: string; text: string }) {
   return (
     <time
       className={`${className} relative inline-grid grid-cols-[auto_1fr] gap-[1em] font-semibold`}

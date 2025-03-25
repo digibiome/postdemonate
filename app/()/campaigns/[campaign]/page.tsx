@@ -1,15 +1,16 @@
 import Timid from '@/components/tracking/timid';
 import Money from '@/libraries/graphics/money';
 import People from '@/libraries/graphics/people';
-import Time from '@/libraries/graphics/time';
+import Clock from '@/libraries/graphics/clock';
 import { getMonthYear, RM } from '@/libraries/utilities';
-import { getOverview, getSomeDonations } from '@/services/campaign';
+import { getDetails, getSomeDonations } from '@/services/campaign';
+import { DonationStatus } from '@prisma/client';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default async function Campaign({ params }: { params: Promise<{ campaign: string }> }) {
   const campaignSlug = decodeURIComponent((await params).campaign);
-  const campaign = await getOverview(campaignSlug);
+  const campaign = await getDetails(campaignSlug);
   const donations = await getSomeDonations(campaignSlug);
 
   return (
@@ -100,7 +101,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
             </li>
             <li className="flex gap-3">
               <label htmlFor="period">
-                <Time className="mt-px size-5" />
+                <Clock className="mt-px size-5" />
                 <span className="sr-only">Campaign period</span>
               </label>
               <div className="flex grow items-center gap-1">
@@ -177,7 +178,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                   </figure>
                 </td>
                 <td>
-                  {donation.acknowledgementId && (
+                  {donation.acknowledgementId ? (
                     <p className="inline-grid">
                       <Link
                         className="lowercase first-letter:uppercase"
@@ -189,6 +190,11 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                         className="text-xs"
                         text={donation.acknowledgementTimestamp || donation.timestamp}
                       />
+                    </p>
+                  ) : (
+                    <p className="inline-grid">
+                      {donation.merchantName} will report the donation by
+                      <Timid className="text-xs" text={donation.acknowledgementNextDue} />
                     </p>
                   )}
                 </td>
@@ -213,12 +219,26 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                   )}
                 </td>
                 <td>
-                  <p className="inline-grid">
-                    <Link href={`/charity/${campaign.charity.slug}?stl=${donation.settlementId}`}>
-                      {donation.settlementStatus}
-                    </Link>
-                    <Timid className="text-xs" text={donation.settlementDueAt} />
-                  </p>
+                  {donation.settlementId ? (
+                    <p className="inline-grid">
+                      {donation.status === DonationStatus.SCHEDULED && (
+                        <span>{donation.settlementStatus}</span>
+                      )}
+                      {donation.status === DonationStatus.RELEASED && (
+                        <Link
+                          href={`/charity/${campaign.charity.slug}?stl=${donation.settlementId}`}
+                        >
+                          {donation.settlementStatus}
+                        </Link>
+                      )}
+                      <Timid className="text-xs" text={donation.settlementDueAt} />
+                    </p>
+                  ) : (
+                    <p className="inline-grid">
+                      <span>Released by</span>
+                      <Timid className="text-xs" text={donation.settlementDueAt} />
+                    </p>
+                  )}
                 </td>
               </tr>
             ))}

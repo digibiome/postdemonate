@@ -34,16 +34,15 @@ export async function reconcile() {
   const unreconciledCredits = await getUnreconciledCredits();
   const unreconciledRemittances = await getUnreconciledRemittances();
 
-  const reconciledRecords = unreconciledCredits.flatMap(
-    ({ id: creditId, detailOne, detailTwo }) =>
-      unreconciledRemittances
-        .filter(({ id: remittanceId }) =>
-          `${detailOne || ''}${detailTwo || ''}`.includes(`${remittanceId}`),
-        )
-        .map(({ id: remittanceId }) => ({
-          id: creditId,
-          remittanceId,
-        })),
+  const reconciledRecords = unreconciledCredits.flatMap(({ id: creditId, detailOne, detailTwo }) =>
+    unreconciledRemittances
+      .filter(({ id: remittanceId }) =>
+        `${detailOne || ''}${detailTwo || ''}`.includes(`${remittanceId}`),
+      )
+      .map(({ id: remittanceId }) => ({
+        id: creditId,
+        remittanceId,
+      })),
   );
   await prisma.remittanceRecord.createMany({ data: reconciledRecords });
 
@@ -142,6 +141,19 @@ async function totalClosedAcknowledgements(merchantId: number) {
     ..._sum,
   };
 }
+async function totalNotified(merchantId: number) {
+  return await prisma.remittance.groupBy({
+    by: ['id'],
+    _sum: {
+      amount: true,
+      count: true,
+    },
+    where: {
+      merchantId: merchantId,
+      status: RemittanceStatus.NOTIFIED,
+    },
+  });
+}
 async function updateAcknowledgements() {
   await prisma.acknowledgement.updateMany({
     where: {
@@ -185,19 +197,6 @@ async function reconcileCredits(recordIds: number[]) {
     },
     data: {
       status: BankRecordStatus.RECONCILED,
-    },
-  });
-}
-async function totalNotified(merchantId: number) {
-  return await prisma.remittance.groupBy({
-    by: ['id'],
-    _sum: {
-      amount: true,
-      count: true,
-    },
-    where: {
-      merchantId: merchantId,
-      status: RemittanceStatus.NOTIFIED,
     },
   });
 }

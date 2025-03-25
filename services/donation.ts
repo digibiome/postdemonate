@@ -2,6 +2,7 @@ import { prisma } from '@/libraries/globals';
 import { open } from './acknowledgment';
 import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';
 import { AcknowledgementStatus, DonationStatus } from '@prisma/client';
+import { getFutureMatches } from '@datasert/cronjs-matcher';
 
 export async function add(donation: {
   partnershipId: number;
@@ -54,10 +55,19 @@ export async function totalRemitted() {
     _count: true,
   });
 }
-export async function read(tag: string) {
-  return await prisma.donation.findUniqueOrThrow({
+export async function read(tagQuery: string) {
+  const {
+    amount,
+    timestamp,
+    tag,
+    status,
+    partnership,
+    point,
+    acknowledgement,
+    settlementSchedule,
+  } = await prisma.donation.findUniqueOrThrow({
     where: {
-      tag: tag,
+      tag: tagQuery,
     },
     select: {
       amount: true,
@@ -69,23 +79,6 @@ export async function read(tag: string) {
           site: {
             select: {
               name: true,
-              merchant: {
-                select: {
-                  name: true,
-                  slug: true,
-                  summary: true,
-                  about: true,
-                  url: true,
-                  acknowledgementFrequency: true,
-                  remittanceAdviceFrequency: true,
-                  remittanceDue: true,
-                  remittanceSimulation: {
-                    select: {
-                      remittanceFrequency: true,
-                    },
-                  },
-                },
-              },
             },
           },
         },
@@ -95,22 +88,33 @@ export async function read(tag: string) {
           message: true,
           url: true,
           cta: true,
-          campaign: {
+          merchant: {
             select: {
               name: true,
               slug: true,
               summary: true,
               about: true,
+              url: true,
+              acknowledgementFrequency: true,
+              remittanceAdviceFrequency: true,
+            },
+          },
+          campaign: {
+            select: {
+              name: true,
+              summary: true,
+              about: true,
               message: true,
               url: true,
               cta: true,
+              slug: true,
               charity: {
                 select: {
                   name: true,
-                  slug: true,
                   summary: true,
                   about: true,
                   url: true,
+                  slug: true,
                 },
               },
             },
@@ -119,17 +123,11 @@ export async function read(tag: string) {
             select: {
               trusteeships: {
                 select: {
-                  trustee: {
+                  bankAccount: {
                     select: {
-                      org: {
-                        select: {
-                          bankAccounts: {
-                            select: {
-                              settlementReconciliationFrequency: true,
-                            },
-                          },
-                        },
-                      },
+                      remittanceReconciliationFrequency: true,
+                      settlementScheduleFrequency: true,
+                      settlementReconciliationFrequency: true,
                     },
                   },
                 },
@@ -142,30 +140,17 @@ export async function read(tag: string) {
         select: {
           id: true,
           status: true,
+          timestamp: true,
           remittance: {
             select: {
               id: true,
               status: true,
               createdAt: true,
-              remittanceSettlement: {
-                select: {
-                  settlement: {
-                    select: {
-                      id: true,
-                      status: true,
-                    },
-                  },
-                },
-              },
+              dueBy: true,
               remittanceRecords: {
                 select: {
+                  id: true,
                   timestamp: true,
-                  bankRecord: {
-                    select: {
-                      id: true,
-                      timestamp: true,
-                    },
-                  },
                 },
               },
             },
@@ -177,11 +162,6 @@ export async function read(tag: string) {
           id: true,
           status: true,
           createdAt: true,
-          settlement: {
-            select: {
-              status: true,
-            },
-          },
           settlementRecords: {
             select: {
               id: true,
@@ -192,6 +172,77 @@ export async function read(tag: string) {
       },
     },
   });
+  const timestamped = timestamp.toISOString();
+  return {
+    amount,
+    timestamp: timestamped,
+    tag,
+    status,
+    siteName: point.site.name,
+    partnershipMessage: partnership.message,
+    partnershipMessageUrl: partnership.url,
+    partnershipCta: partnership.cta,
+    merchantName: partnership.merchant.name,
+    merchantSummary: partnership.merchant.summary,
+    merchantAbout: partnership.merchant.about,
+    merchantSlug: partnership.merchant.slug,
+    merchantUrl: partnership.merchant.url,
+    acknowledgmentNextDue: getFutureMatches(
+      partnership.merchant.acknowledgementFrequency || '0 * * * *',
+      {
+        startAt: timestamped,
+        matchCount: 1,
+      },
+    )[0],
+    remittanceAdviceDueNotifyAt: getFutureMatches(
+      partnership.merchant.remittanceAdviceFrequency || '0 11 * * *',
+      {
+        startAt: timestamped,
+        matchCount: 1,
+      },
+    )[0],
+    campaignName: partnership.campaign.name,
+    campaignSummary: partnership.campaign.summary,
+    campaignAbout: partnership.campaign.summary,
+    campaignMessage: partnership.campaign.message,
+    campaignUrl: partnership.campaign.url,
+    campaignCta: partnership.campaign.cta,
+    campaignSlug: partnership.campaign.slug,
+    charityName: partnership.campaign.charity.name,
+    charitySummary: partnership.campaign.charity.summary,
+    charityAbout: partnership.campaign.charity.about,
+    charityUrl: partnership.campaign.charity.url,
+    charitySlug: partnership.campaign.charity.slug,
+    remittanceNextDueAt: getFutureMatches(
+      partnership.service.trusteeships[0].bankAccount?.remittanceReconciliationFrequency ||
+        '0 0,12 * * *',
+      { startAt: timestamped, matchCount: 1 },
+    )[0],
+    settlementScheduleDueNotifyAt: getFutureMatches(
+      partnership.service.trusteeships[0].bankAccount?.settlementScheduleFrequency || '0 1 * * *',
+      { startAt: timestamped, matchCount: 1 },
+    )[0],
+    settlementNextDueAt: getFutureMatches(
+      partnership.service.trusteeships[0].bankAccount?.settlementReconciliationFrequency ||
+        '0 3 * * *',
+      { startAt: timestamped, matchCount: 1 },
+    )[0],
+    acknowledgementId: acknowledgement?.id,
+    acknowledgementStatus: acknowledgement?.status,
+    acknowledgementTimestamp: acknowledgement?.timestamp.toISOString(),
+    remittanceId: acknowledgement?.remittance?.id,
+    remittanceStatus: acknowledgement?.remittance?.status,
+    remittanceAdviceTimestamp: acknowledgement?.remittance?.createdAt.toISOString(),
+    remittanceDueBy: acknowledgement?.remittance?.dueBy?.toISOString(),
+    remittanceRecordId: acknowledgement?.remittance?.remittanceRecords[0].id,
+    remittanceRecordTimestamp:
+      acknowledgement?.remittance?.remittanceRecords[0].timestamp.toISOString(),
+    settlementScheduleId: settlementSchedule?.id,
+    settlementScheduleStatus: settlementSchedule?.status,
+    settlementScheduleTimestamp: settlementSchedule?.createdAt.toISOString(),
+    settlementRecordId: settlementSchedule?.settlementRecords[0].id,
+    settlementRecordTimestamp: settlementSchedule?.settlementRecords[0].timestamp.toISOString(),
+  };
 }
 async function verify(partnershipId: number, pointId: number) {
   const { service, campaign, merchant } = await prisma.partnership.findUniqueOrThrow({

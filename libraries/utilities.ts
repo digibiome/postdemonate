@@ -38,10 +38,6 @@ export function formatTimestamp(date: Date, timezone: string = 'UTC'): string {
 export function formatAmount(cent: number): number {
   return cent / 100;
 }
-export function argument(flag: string) {
-  const flagIndex = process.argv.findIndex((element) => element === flag);
-  return process.argv[flagIndex + 1];
-}
 
 export function addMonth(month: number, now = new Date()) {
   return new Date(now.setMonth(now.getMonth() + month));
