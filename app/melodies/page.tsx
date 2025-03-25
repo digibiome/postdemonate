@@ -1,14 +1,14 @@
-import { CormorantType } from '../../sources/fonts';
+import { CormorantType } from '../../libraries/fonts';
 import { add } from '../../services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import {revalidatePath} from "next/cache";
+import { revalidatePath } from 'next/cache';
 import DonateForm from '@/components/shared/donate-form';
 
 export default function Melodies() {
   async function handleDonation(formData: FormData) {
     'use server';
-    revalidatePath('/melodies', "page");
+    revalidatePath('/melodies', 'page');
     const tag = await add({
       partnershipId: 4,
       pointId: 4,

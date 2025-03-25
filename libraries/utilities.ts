@@ -42,3 +42,18 @@ export function argument(flag: string) {
   const flagIndex = process.argv.findIndex((element) => element === flag);
   return process.argv[flagIndex + 1];
 }
+
+export function addMonth(month: number, now = new Date()) {
+  return new Date(now.setMonth(now.getMonth() + month));
+}
+
+export function getMonthYear(date = new Date(), locale = 'en') {
+  return new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+export function RM(number: number) {
+  return `RM${new Intl.NumberFormat().format(number / 100)}`;
+}

@@ -9,16 +9,15 @@ model Remittance {
   remittanceRecords RemittanceRecord[]
   // reconciliation
   amount Int
+  count Int
   createdAt DateTime @default(now())
   dueBy DateTime?
   updatedAt DateTime @updatedAt
-  status RemittanceStatus @default(DUE)
-  @@unique(name: "merchantRemittance",[merchantId, status])
+  status RemittanceStatus @default(ISSUED)
 }
 enum RemittanceStatus {
-  DUE
+  ISSUED
   NOTIFIED
-  OVERDUE
+  DELAYED
   RECEIVED
-  PROCESSING
 }

@@ -1,5 +1,5 @@
 model RemittanceSimulation {
   id Int @id
   merchant Merchant @relation(fields: [id], references: [id])
-  remittanceFrequency String? // 30 19 * * * At 7:30PM DEMO FROM MERCHANT TO TRUSTEE
+  remittanceFrequency String? // 30 11 * * * At 7:30PM GMT+08 DEMO FROM MERCHANT TO TRUSTEE
 }

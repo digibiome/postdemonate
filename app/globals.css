@@ -4,6 +4,13 @@
     --drawer-height: 41px;
     --drawer-total: 5;
   }
+  th {
+    @apply text-start text-xs font-normal text-stone-500;
+  }
+  th,
+  td {
+    @apply px-1 py-0.5 align-baseline;
+  }
 }
 @layer components {
   .drawer-sandwich {

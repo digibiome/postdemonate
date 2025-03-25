@@ -9,6 +9,9 @@ model Service {
     trusteeships Trusteeship[]
     partnerships Partnership[]
     integrations Integration[]
+    featuredCharity FeaturedCharity[]
+    featuredCampaign FeaturedCampaign[]
+    featuredMerchant FeaturedMerchant[]
     // For donationTag
     tag String?
     tagVersion Int @default(0)

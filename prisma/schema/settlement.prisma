@@ -8,13 +8,13 @@ model Settlement {
   remittanceSettlement RemittanceSettlement[]
   // reconciliation
   amount Int
+  count Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  status SettlementStatus @default(DUE)
+  status SettlementStatus @default(SCHEDULED)
 }
 enum SettlementStatus {
-  DUE
+  SCHEDULED
   NOTIFIED
   RELEASED
-  REDIRECTED
 }

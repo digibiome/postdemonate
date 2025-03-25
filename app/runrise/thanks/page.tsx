@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ThanksArticle from '@/components/shared/thanks-article';
-import { LalezarType } from '@/sources/fonts';
+import { LalezarType } from '@/libraries/fonts';
 
 export default async function Thanks({
   searchParams,

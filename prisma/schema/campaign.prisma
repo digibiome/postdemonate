@@ -5,6 +5,7 @@ model Campaign {
   charity Charity @relation(fields: [charityId], references: [id])
   // hasMany
   partnerships Partnership[]
+  featured FeaturedCampaign[]
   // For donationTag
   tag String?
   // for public
@@ -12,7 +13,12 @@ model Campaign {
   slug String? @unique
   summary String?
   about String? @db.LongText
-  message String?
+  message String? @db.LongText
   url String?
   cta String?
+  progress Int @default(0)
+  target Int?
+  count Int @default(0)
+  launchedAt DateTime @default(now())
+  endedAt DateTime
 }

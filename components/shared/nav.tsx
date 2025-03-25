@@ -1,5 +1,5 @@
 'use client';
-import Cancel from '@/sources/graphics/cancel';
+import Cancel from '@/libraries/graphics/cancel';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -8,10 +8,10 @@ const Nav = () => {
   const pathname = usePathname();
   const navItems = [
     { name: 'Overview', url: '/' },
-    { name: 'Tracking', url: 'tracking' },
-    { name: 'Merchants', url: 'merchants' },
-    { name: 'Charities', url: 'charities' },
-    { name: 'Campaigns', url: 'campaigns' },
+    { name: 'Tracking', url: '/track' },
+    { name: 'Merchants', url: '/merchants' },
+    { name: 'Charities', url: '/charities' },
+    { name: 'Campaigns', url: '/campaigns' },
   ];
   return (
     <nav

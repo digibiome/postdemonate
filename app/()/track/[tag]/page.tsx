@@ -1,5 +1,5 @@
 import Description from '@/components/tracking/description';
-import Time from '@/components/tracking/time';
+import Time from '@/components/shared/time';
 import Timid from '@/components/tracking/timid';
 import { read } from '@/services/donation';
 import { sendAt } from 'cron';

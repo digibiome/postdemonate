@@ -1,4 +1,4 @@
-import { LalezarType } from '@/sources/fonts';
+import { LalezarType } from '@/libraries/fonts';
 import ReceiptFooter from '@/components/shared/receipt-footer';
 
 export default function Receipt() {

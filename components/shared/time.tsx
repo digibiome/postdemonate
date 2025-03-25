@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 
-const TimeWarp = dynamic(() => import('@/components/tracking/time-warp'), { ssr: false });
+const TimeWarp = dynamic(() => import('@/components/shared/time-warp'), { ssr: false });
 
 export default function Time({ className, text }: { className?: string; text: Date | string }) {
   return (
@@ -10,7 +10,9 @@ export default function Time({ className, text }: { className?: string; text: Da
       dateTime=""
     >
       <span className="size-[0.5em] self-center rounded-full bg-stone-800 outline-[0.25px] outline-offset-2"></span>
-      <TimeWarp text={text} className="first-letter:uppercase" />
+      <span className="first-letter:uppercase">
+        <TimeWarp text={text} />
+      </span>
       <span className="absolute col-[1/2] row-[1/2] -m-2 aspect-square w-full place-self-center rounded-full border outline-[0.25px] outline-offset-8 outline-stone-300"></span>
     </time>
   );

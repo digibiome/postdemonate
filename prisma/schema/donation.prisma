@@ -6,7 +6,7 @@
   pointId Int
   point Point @relation(fields: [pointId], references: [id])
   // reconciliation
-  acknowledgementId Int?
+  acknowledgementId Int
   acknowledgement Acknowledgement? @relation(fields: [acknowledgementId], references: [id])
   // reconciliation
   settlementScheduleId Int?
@@ -20,9 +20,8 @@
  }
  enum DonationStatus {
   ACKNOWLEDGED
-  NOTIFIED
+  ISSUED
   REMITTED
   SCHEDULED
   RELEASED
-  REDIRECTED
  }

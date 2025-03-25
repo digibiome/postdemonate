@@ -1,14 +1,14 @@
-import { LalezarType } from '@/sources/fonts';
+import { LalezarType } from '@/libraries/fonts';
 import { add } from '@/services/donation';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import {revalidatePath} from "next/cache";
+import { revalidatePath } from 'next/cache';
 import DonateForm from '@/components/shared/donate-form';
 
 export default function Moonbucks() {
   async function handleDonation(formData: FormData) {
     'use server';
-    revalidatePath('/moonbucks', "page");
+    revalidatePath('/moonbucks', 'page');
     const tag = await add({
       partnershipId: 5,
       pointId: 5,

@@ -1,5 +1,5 @@
 model SettlementSimulation {
   id Int @id
   bankAccount BankAccount @relation(fields: [id], references: [id])
-  settlementFrequency String? // 0 10 * * * 10AM DEMO FROM TRUSTEE TO CHARITY
+  settlementFrequency String? // 0 2 * * * 10AM GMT+08 DEMO FROM TRUSTEE TO CHARITY
 }

@@ -10,6 +10,7 @@ model SettlementSchedule {
   donations Donation[]
   // reconciliation
   amount Int
+  count Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   status SettlementScheduleStatus @default(DUE)

@@ -1,5 +1,5 @@
 import ThanksArticle from '@/components/shared/thanks-article';
-import { LalezarType } from '@/sources/fonts';
+import { LalezarType } from '@/libraries/fonts';
 import Image from 'next/image';
 import Link from 'next/link';
 

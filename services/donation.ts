@@ -1,42 +1,69 @@
 import { prisma } from '@/libraries/globals';
-import { verify } from './partnership';
 import { open } from './acknowledgment';
 import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';
+import { AcknowledgementStatus, DonationStatus } from '@prisma/client';
 
-export interface DonationRequest {
+export async function add(donation: {
   partnershipId: number;
   pointId: number;
   amount: number;
   timezone: string;
   timestamp: Date;
-}
-
-export async function add(donationRequest: DonationRequest) {
-  const { timezone, ...donationDetails } = donationRequest;
-  const partnership = await verify(donationDetails.partnershipId, donationDetails.pointId);
+}) {
+  const { timezone, ...details } = donation;
+  const partnership = await verify(details.partnershipId, details.pointId);
   const tag = taggify({
     ...partnership,
-    amount: formatAmount(donationDetails.amount),
-    timestamp: formatTimestamp(donationDetails.timestamp, timezone),
+    amount: formatAmount(details.amount),
+    timestamp: formatTimestamp(details.timestamp, timezone),
   });
-  const acknowledgement = await open(donationDetails.partnershipId);
-  console.log(tag);
+  const acknowledgement = await open(details.partnershipId);
   await prisma.donation.create({
     data: {
-      ...donationDetails,
+      ...details,
       tag: tag,
       acknowledgementId: acknowledgement.id,
     },
   });
   return tag;
 }
+export async function groupByAcknowledgement(partnershipId: number) {
+  return await prisma.donation.groupBy({
+    by: ['acknowledgementId'],
+    where: {
+      partnershipId: partnershipId,
+      acknowledgement: {
+        status: AcknowledgementStatus.OPEN,
+      },
+    },
+    _sum: {
+      amount: true,
+    },
+    _count: true,
+  });
+}
+export async function totalRemitted() {
+  return await prisma.donation.groupBy({
+    by: ['partnershipId'],
+    where: {
+      status: DonationStatus.REMITTED,
+    },
+    _sum: {
+      amount: true,
+    },
+    _count: true,
+  });
+}
 export async function read(tag: string) {
-  const donation = await prisma.donation.findUnique({
-    relationLoadStrategy: 'join',
+  return await prisma.donation.findUniqueOrThrow({
     where: {
       tag: tag,
     },
-    include: {
+    select: {
+      amount: true,
+      timestamp: true,
+      tag: true,
+      status: true,
       point: {
         select: {
           site: {
@@ -165,5 +192,78 @@ export async function read(tag: string) {
       },
     },
   });
-  return donation;
+}
+async function verify(partnershipId: number, pointId: number) {
+  const { service, campaign, merchant } = await prisma.partnership.findUniqueOrThrow({
+    where: {
+      id: partnershipId,
+      merchant: {
+        is: {
+          sites: {
+            every: {
+              points: {
+                every: {
+                  id: pointId,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    select: {
+      service: {
+        select: {
+          tag: true,
+          tagVersion: true,
+        },
+      },
+      campaign: {
+        select: {
+          tag: true,
+          charity: {
+            select: {
+              tag: true,
+            },
+          },
+        },
+      },
+      merchant: {
+        select: {
+          tag: true,
+          sites: {
+            select: {
+              tag: true,
+              points: {
+                select: {
+                  tag: true,
+                  currency: true,
+                },
+                where: {
+                  id: pointId,
+                },
+              },
+            },
+            where: {
+              points: {
+                every: {
+                  id: pointId,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  return {
+    version: service.tagVersion,
+    service: service.tag,
+    charity: campaign.charity.tag,
+    campaign: campaign.tag,
+    merchant: merchant.tag,
+    site: merchant.sites[0].tag,
+    point: merchant.sites[0].points[0].tag,
+    currency: merchant.sites[0].points[0].currency,
+  };
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { WorkSansType } from '@/sources/fonts';
+import { WorkSansType } from '@/libraries/fonts';
 import '@/app/globals.css';
 import Head from 'next/head';
 

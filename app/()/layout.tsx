@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { WorkSansType } from '@/sources/fonts';
+import { WorkSansType } from '@/libraries/fonts';
 import '@/app/globals.css';
-import DonaidSmall from '@/sources/graphics/donaidSmall';
+import DonaidSmall from '@/libraries/graphics/donaidSmall';
 import Link from 'next/link';
 import Nav from '@/components/shared/nav';
-import Hamburger from '@/sources/graphics/hamburger';
-import Forward from '@/sources/graphics/forward';
+import Hamburger from '@/libraries/graphics/hamburger';
+import Forward from '@/libraries/graphics/forward';
 import Head from 'next/head';
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
       <body
-        className={`${WorkSansType.className} grid min-h-dvh grid-rows-[auto_1fr_auto] bg-stone-200 text-stone-800 antialiased`}
+        className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 grid-rows-[auto_1fr_auto] bg-stone-200 text-stone-800 antialiased`}
       >
         <header className="flex border-b-[0.5px] border-b-stone-400">
           <p className="me-auto inline-flex">

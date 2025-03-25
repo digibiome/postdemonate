@@ -9,12 +9,13 @@ model Merchant {
   integrations Integration[]
   sites Site[]
   remittances Remittance[]
+  featured FeaturedMerchant[]
   // for donationTag
   tag String?
   // for reconciliation
   acknowledgementFrequency String? // 0 * * * * Every hour but add 12 mins for every merchant
-  remittanceAdviceFrequency String? // 0 19 * * * At 7PM
-  remittanceDue String? // 30 19 * * * At 7:30PM
+  remittanceAdviceFrequency String? // 0 11 * * * At 7PM GMT+08
+  remittanceDue String? // 30 11 * * * At 7:30PM GMT+08
   remittanceSimulation RemittanceSimulation?
   // for public
   name String?
@@ -22,4 +23,6 @@ model Merchant {
   summary String?
   about String? @db.LongText
   url String?
+  donationCollected Int @default(0)
+  donationCount Int @default(0)
 }

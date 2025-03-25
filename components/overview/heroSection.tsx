@@ -1,8 +1,13 @@
-import QRCode from '@/sources/graphics/qrCode';
+import QRCode from '@/libraries/graphics/qrCode';
 import Image from 'next/image';
 import Drawer from '@/components/overview/drawer';
+import { redirect } from 'next/navigation';
 
 export default function HeroSection() {
+  async function handleSearch(formdata: FormData) {
+    'use server';
+    redirect(`/track/${formdata.get('tag')}`);
+  }
   return (
     <section>
       <div className="drawer-sandwich grid grid-rows-1 gap-3 px-4 pt-4">
@@ -21,13 +26,13 @@ export default function HeroSection() {
         >
           Choose a Merchant
         </a>
-        <a
+        <form
           className="inline-flex min-w-[28ch] items-center gap-2 justify-self-start rounded-md border border-stone-400 py-2 ps-3 pe-4"
-          href={`${process.env.TRACKING_URL}`}
+          action={handleSearch}
         >
           <QRCode className="size-4" />
-          Got a tracking code?
-        </a>
+          <input type="text" name="tag" placeholder="Already got a tag?" />
+        </form>
         <h2 id="merchant-sites" className="py-2 text-xl font-medium">
           Merchant Sites
         </h2>

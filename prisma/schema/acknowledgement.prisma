@@ -9,14 +9,14 @@ model Acknowledgement {
   donations Donation[]
   // reconciliation
   amount Int?
+  count Int?
   status AcknowledgementStatus @default(OPEN)
   timestamp DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 enum AcknowledgementStatus {
   OPEN
-  RESOLVING
   CLOSED
-  DUE
+  ISSUED
   REMITTED
 }

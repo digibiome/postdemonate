@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { CormorantType } from '@/sources/fonts';
+import { CormorantType } from '@/libraries/fonts';
 import ReceiptFooter from '@/components/shared/receipt-footer';
 
 export default function Receipt() {

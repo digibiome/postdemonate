@@ -7,6 +7,7 @@ model Charity {
   // hasMany
   campaigns Campaign[]
   settlementSchedules SettlementSchedule[]
+  featured FeaturedCharity[]
   // For donationTag
   tag String?
   // for public
@@ -15,4 +16,6 @@ model Charity {
   summary String?
   about String? @db.LongText
   url String?
+  donationReceived Int @default(0)
+  donationCount Int @default(0)
 }

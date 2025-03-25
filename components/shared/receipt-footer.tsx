@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import QR from '@/components/shared/qr';
-import DonaidSmall from '@/sources/graphics/donaidSmall';
+import DonaidSmall from '@/libraries/graphics/donaidSmall';
 import { Suspense, useEffect } from 'react';
 
 function Footer() {

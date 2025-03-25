@@ -1,8 +1,16 @@
 import Link from 'next/link';
-import DonaidSmall from '@/sources/graphics/donaidSmall';
+import DonaidSmall from '@/libraries/graphics/donaidSmall';
 import { QRCodeSVG } from 'qrcode.react';
 
-export default function ThanksArticle({ home, url, className}: { home: string; url: string; className?: string; }) {
+export default function ThanksArticle({
+  home,
+  url,
+  className,
+}: {
+  home: string;
+  url: string;
+  className?: string;
+}) {
   return (
     <article className={className}>
       <header className="inline-flex px-2 pt-2 text-xl">

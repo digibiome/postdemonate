@@ -4,7 +4,8 @@ CREATE TABLE `Acknowledgement` (
     `partnershipId` INTEGER NOT NULL,
     `remittanceId` INTEGER NULL,
     `amount` INTEGER NULL,
-    `status` ENUM('OPEN', 'RESOLVING', 'CLOSED', 'DUE', 'REMITTED') NOT NULL DEFAULT 'OPEN',
+    `count` INTEGER NULL,
+    `status` ENUM('OPEN', 'CLOSED', 'DUE', 'REMITTED') NOT NULL DEFAULT 'OPEN',
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
@@ -46,9 +47,14 @@ CREATE TABLE `Campaign` (
     `slug` VARCHAR(191) NULL,
     `summary` VARCHAR(191) NULL,
     `about` LONGTEXT NULL,
-    `message` VARCHAR(191) NULL,
+    `message` LONGTEXT NULL,
     `url` VARCHAR(191) NULL,
     `cta` VARCHAR(191) NULL,
+    `progress` INTEGER NOT NULL DEFAULT 0,
+    `target` INTEGER NULL,
+    `count` INTEGER NOT NULL DEFAULT 0,
+    `launchedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
 
     UNIQUE INDEX `Campaign_slug_key`(`slug`),
     PRIMARY KEY (`id`)
@@ -64,6 +70,8 @@ CREATE TABLE `Charity` (
     `summary` VARCHAR(191) NULL,
     `about` LONGTEXT NULL,
     `url` VARCHAR(191) NULL,
+    `donationReceived` INTEGER NOT NULL DEFAULT 0,
+    `donationCount` INTEGER NOT NULL DEFAULT 0,
 
     UNIQUE INDEX `Charity_slug_key`(`slug`),
     PRIMARY KEY (`id`)
@@ -98,15 +106,51 @@ CREATE TABLE `Donation` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `partnershipId` INTEGER NOT NULL,
     `pointId` INTEGER NOT NULL,
-    `acknowledgementId` INTEGER NULL,
+    `acknowledgementId` INTEGER NOT NULL,
     `settlementScheduleId` INTEGER NULL,
     `version` INTEGER NOT NULL DEFAULT 0,
     `amount` INTEGER NOT NULL DEFAULT 0,
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `tag` VARCHAR(191) NULL,
-    `status` ENUM('ACKNOWLEDGED', 'NOTIFIED', 'REMITTED', 'SCHEDULED', 'RELEASED', 'REDIRECTED') NOT NULL DEFAULT 'ACKNOWLEDGED',
+    `status` ENUM('ACKNOWLEDGED', 'DUE', 'REMITTED', 'SCHEDULED', 'RELEASED') NOT NULL DEFAULT 'ACKNOWLEDGED',
 
     UNIQUE INDEX `Donation_tag_key`(`tag`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `FeaturedCampaign` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `serviceId` INTEGER NOT NULL,
+    `campaignId` INTEGER NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `FeaturedCharity` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `serviceId` INTEGER NOT NULL,
+    `charityId` INTEGER NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `FeaturedMerchant` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `serviceId` INTEGER NOT NULL,
+    `merchantId` INTEGER NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
+
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -140,6 +184,8 @@ CREATE TABLE `Merchant` (
     `summary` VARCHAR(191) NULL,
     `about` LONGTEXT NULL,
     `url` VARCHAR(191) NULL,
+    `donationCollected` INTEGER NOT NULL DEFAULT 0,
+    `donationCount` INTEGER NOT NULL DEFAULT 0,
 
     UNIQUE INDEX `Merchant_slug_key`(`slug`),
     PRIMARY KEY (`id`)
@@ -159,7 +205,7 @@ CREATE TABLE `Partnership` (
     `serviceId` INTEGER NOT NULL,
     `campaignId` INTEGER NOT NULL,
     `merchantId` INTEGER NOT NULL,
-    `message` VARCHAR(191) NULL,
+    `message` LONGTEXT NULL,
     `url` VARCHAR(191) NULL,
     `cta` VARCHAR(191) NULL,
 
@@ -224,12 +270,12 @@ CREATE TABLE `Remittance` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `merchantId` INTEGER NOT NULL,
     `amount` INTEGER NOT NULL,
+    `count` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `dueBy` DATETIME(3) NULL,
     `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('DUE', 'NOTIFIED', 'OVERDUE', 'RECEIVED', 'PROCESSING') NOT NULL DEFAULT 'DUE',
+    `status` ENUM('DUE', 'NOTIFIED', 'DELAYED', 'RECEIVED') NOT NULL DEFAULT 'DUE',
 
-    UNIQUE INDEX `Remittance_merchantId_status_key`(`merchantId`, `status`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -259,6 +305,7 @@ CREATE TABLE `SettlementSchedule` (
     `settlementId` INTEGER NOT NULL,
     `charityId` INTEGER NOT NULL,
     `amount` INTEGER NOT NULL,
+    `count` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `status` ENUM('DUE', 'NOTIFIED', 'RELEASED', 'REDIRECTED') NOT NULL DEFAULT 'DUE',
@@ -279,9 +326,10 @@ CREATE TABLE `Settlement` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `trusteeAccountId` INTEGER NOT NULL,
     `amount` INTEGER NOT NULL,
+    `count` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('DUE', 'NOTIFIED', 'RELEASED', 'REDIRECTED') NOT NULL DEFAULT 'DUE',
+    `status` ENUM('SCHEDULED', 'NOTIFIED', 'RELEASED') NOT NULL DEFAULT 'SCHEDULED',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -375,10 +423,28 @@ ALTER TABLE `Donation` ADD CONSTRAINT `Donation_partnershipId_fkey` FOREIGN KEY 
 ALTER TABLE `Donation` ADD CONSTRAINT `Donation_pointId_fkey` FOREIGN KEY (`pointId`) REFERENCES `Point`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Donation` ADD CONSTRAINT `Donation_acknowledgementId_fkey` FOREIGN KEY (`acknowledgementId`) REFERENCES `Acknowledgement`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `Donation` ADD CONSTRAINT `Donation_acknowledgementId_fkey` FOREIGN KEY (`acknowledgementId`) REFERENCES `Acknowledgement`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Donation` ADD CONSTRAINT `Donation_settlementScheduleId_fkey` FOREIGN KEY (`settlementScheduleId`) REFERENCES `SettlementSchedule`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCampaign` ADD CONSTRAINT `FeaturedCampaign_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCampaign` ADD CONSTRAINT `FeaturedCampaign_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `Campaign`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCharity` ADD CONSTRAINT `FeaturedCharity_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCharity` ADD CONSTRAINT `FeaturedCharity_charityId_fkey` FOREIGN KEY (`charityId`) REFERENCES `Charity`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedMerchant` ADD CONSTRAINT `FeaturedMerchant_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedMerchant` ADD CONSTRAINT `FeaturedMerchant_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Headquarters` ADD CONSTRAINT `Headquarters_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { NunitoType } from '@/sources/fonts';
+import { NunitoType } from '@/libraries/fonts';
 import '@/app/globals.css';
 import Head from 'next/head';
 
