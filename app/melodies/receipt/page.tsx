@@ -11,9 +11,11 @@ export default function Receipt() {
     setRandomNumber(Math.floor(Math.random() * 999));
   }, []);
   useEffect(() => {
-    rendered && window.print();
-    setRendered(!rendered);
-  }, [randomNumber]);
+    if (rendered) {
+      window.print();
+    }
+    setRendered(true);
+  }, [randomNumber, rendered]);
   return (
     <main>
       <header className="p-4 text-end">

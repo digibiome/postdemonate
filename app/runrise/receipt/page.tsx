@@ -1,8 +1,17 @@
+'use client';
 import Image from 'next/image';
 import { LalezarType } from '@/libraries/fonts';
 import ReceiptFooter from '@/components/shared/receipt-footer';
+import { useEffect, useState } from 'react';
 
 export default function Receipt() {
+  const [rendered, setRendered] = useState(false);
+  useEffect(() => {
+    if (rendered) {
+      window.print();
+    }
+    setRendered(true);
+  }, [rendered]);
   return (
     <main>
       <section className="grid grid-rows-[1fr_auto] p-4 uppercase">

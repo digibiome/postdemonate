@@ -10,9 +10,11 @@ export default function Receipt() {
     setRandomNumber(Math.floor(Math.random() * 999));
   }, []);
   useEffect(() => {
-    rendered && window.print();
-    setRendered(!rendered);
-  }, [randomNumber]);
+    if (rendered) {
+      window.print();
+    }
+    setRendered(true);
+  }, [randomNumber, rendered]);
   return (
     <main className="font-mono">
       <header className="grid gap-2 p-4">

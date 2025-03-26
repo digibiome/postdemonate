@@ -186,10 +186,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                       >
                         {donation.acknowledgementStatus}
                       </Link>
-                      <Timid
-                        className="text-xs"
-                        text={donation.acknowledgementTimestamp || donation.timestamp}
-                      />
+                      <Timid className="text-xs" text={donation.timestamp} />
                     </p>
                   ) : (
                     <p className="inline-grid">
