@@ -2,6 +2,7 @@
 import { prisma } from '@/libraries/globals';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
 import { FeaturedCampaignStatus } from '@prisma/client';
+import { revalidatePath } from 'next/cache';
 
 export async function getFeaturedOverview() {
   return await prisma.campaign.findFirst({
@@ -18,12 +19,6 @@ export async function getFeaturedOverview() {
       summary: true,
       progress: true,
       target: true,
-      charity: {
-        select: {
-          name: true,
-          slug: true,
-        },
-      },
     },
   });
 }
@@ -36,29 +31,11 @@ export async function getAllOverviews() {
       summary: true,
       progress: true,
       target: true,
-      featured: {
-        where: {
-          status: FeaturedCampaignStatus.ACTIVE,
-        },
-        select: {
-          status: true,
-          campaign: {
-            select: {
-              charity: {
-                select: {
-                  name: true,
-                  slug: true,
-                },
-              },
-            },
-          },
-        },
-      },
     },
   });
 }
 export async function getDetails(slug: string) {
-  return await prisma.campaign.findFirstOrThrow({
+  const campaign = await prisma.campaign.findFirstOrThrow({
     where: {
       slug: slug,
     },
@@ -90,6 +67,20 @@ export async function getDetails(slug: string) {
       },
     },
   });
+  return {
+    campaignName: campaign.name,
+    campaignSlug: campaign.slug,
+    campaignUrl: campaign.url,
+    campaignAbout: campaign.about,
+    campaignProgress: campaign.progress,
+    campaignTarget: campaign.target,
+    campaignCount: campaign.count,
+    campaignStart: campaign.launchedAt,
+    campaignEnd: campaign.endedAt,
+    charityName: campaign.charity.name,
+    charitySlug: campaign.charity.slug,
+    merchants: campaign.partnerships.flatMap(({ merchant: { name, slug } }) => ({ name, slug })),
+  };
 }
 export async function getSomeDonations(slug: string, take = 20, skip = 0) {
   const donations = await prisma.donation.findMany({

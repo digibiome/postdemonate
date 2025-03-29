@@ -178,7 +178,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                 height={540}
                 alt=""
               />
-              <a className="" href={`${donation.partnershipMessageUrl}`}>
+              <a className="" href={`https://${donation.partnershipMessageUrl}`}>
                 {`${donation.partnershipCta}`}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -283,7 +283,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                     height={540}
                     alt=""
                   />
-                  <a className="" href={`${donation.campaignUrl}`}>
+                  <a className="" href={`https://${donation.campaignUrl}`}>
                     {`${donation.campaignCta}`}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"

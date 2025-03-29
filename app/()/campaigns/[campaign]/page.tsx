@@ -1,7 +1,7 @@
 import Timid from '@/components/tracking/timid';
+import Clock from '@/libraries/graphics/clock';
 import Money from '@/libraries/graphics/money';
 import People from '@/libraries/graphics/people';
-import Clock from '@/libraries/graphics/clock';
 import { getMonthYear, RM } from '@/libraries/utilities';
 import { getDetails, getSomeDonations } from '@/services/campaign';
 import { DonationStatus } from '@prisma/client';
@@ -23,19 +23,19 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
           <Link href="/">Home</Link> <span className="text-xs">{` > `}</span>
           <Link href="/campaigns">Campaigns</Link>
         </nav>
-        <h1 className="text-2xl font-semibold">{campaign.name}</h1>
+        <h1 className="text-2xl font-semibold">{campaign.campaignName}</h1>
         <Link
           className="flex items-center gap-1.5 text-sm tracking-[-0.02em]"
-          href={`/charities/${campaign.charity.slug}`}
+          href={`/charities/${campaign.charitySlug}`}
         >
           <Image
             className="rounded-full border border-stone-300 bg-white p-1"
-            src={`/assets/charities/${campaign.charity.slug}/logo.png`}
+            src={`/assets/charities/${campaign.charitySlug}/logo.png`}
             alt=""
             width={28}
             height={28}
           />
-          <span>{campaign.charity.name}</span>
+          <span>{campaign.charityName}</span>
         </Link>
       </header>
 
@@ -57,7 +57,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         <a className="ms-auto py-2" href="mailto:campaign@donaid.com">
           Contact
         </a>
-        <a className="py-2" href={campaign.url || undefined}>
+        <a className="py-2" href={`https://${campaign.campaignUrl}` || undefined}>
           Visit site
         </a>
       </aside>
@@ -65,12 +65,12 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
       <article className="hidden gap-4 py-5 group-[:has(#overview:checked)]:grid">
         <Image
           className="rounded-xl"
-          src={`/assets/campaigns/${campaign.slug}/hero.png`}
+          src={`/assets/campaigns/${campaign.campaignSlug}/hero.png`}
           alt=""
           width={720}
           height={240}
         />
-        <p className="px-1 text-sm leading-[1.4] tracking-[-0.01em] text-balance whitespace-pre-line">{`${campaign.about}`}</p>
+        <p className="px-1 text-sm leading-[1.4] tracking-[-0.01em] text-balance whitespace-pre-line">{`${campaign.campaignAbout}`}</p>
         <aside className="my-1 rounded-xl bg-stone-800 text-sm text-stone-300">
           <h2 id="numbers" className="sr-only">
             Campaign numbers
@@ -78,7 +78,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
           <ul aria-labelledby="numbers" className="grid gap-3 px-5 pt-4">
             <li className="flex gap-3">
               <People className="mt-px size-5" />
-              <p>{`${campaign.count} donations`}</p>
+              <p>{`${campaign.campaignCount} donations`}</p>
             </li>
             <li className="flex gap-3">
               <label htmlFor="progress">
@@ -89,13 +89,15 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                 <progress
                   id="progress"
                   className="col-span-2 h-1 w-full"
-                  value={campaign.progress}
-                  max={campaign.target || campaign.progress}
+                  value={campaign.campaignProgress}
+                  max={campaign.campaignTarget || campaign.campaignProgress}
                 >
-                  {RM(campaign.progress)} / {RM(campaign.target || campaign.progress)}
+                  {RM(campaign.campaignProgress)} /{' '}
+                  {RM(campaign.campaignTarget || campaign.campaignProgress)}
                 </progress>
                 <p className="text-xs">
-                  {RM(campaign.progress)} / {RM(campaign.target || campaign.progress)}
+                  {RM(campaign.campaignProgress)} /{' '}
+                  {RM(campaign.campaignTarget || campaign.campaignProgress)}
                 </p>
               </div>
             </li>
@@ -105,16 +107,16 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                 <span className="sr-only">Campaign period</span>
               </label>
               <div className="flex grow items-center gap-1">
-                <span aria-hidden>{getMonthYear(campaign.launchedAt)}</span>
+                <span aria-hidden>{getMonthYear(campaign.campaignStart)}</span>
                 <progress
                   id="period"
                   className="col-span-2 h-1 flex-1 appearance-none"
-                  value={campaign.progress}
-                  max={campaign.target || campaign.progress}
+                  value={campaign.campaignProgress}
+                  max={campaign.campaignTarget || campaign.campaignProgress}
                 >
-                  RM {campaign.progress} / {campaign.target}
+                  RM {campaign.campaignProgress} / {campaign.campaignTarget}
                 </progress>
-                <span aria-hidden>{getMonthYear(campaign.endedAt)}</span>
+                <span aria-hidden>{getMonthYear(campaign.campaignEnd)}</span>
               </div>
             </li>
           </ul>
@@ -124,7 +126,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
             <span className="flex-1 border-t border-t-current/25 pt-[0.25em]"></span>
           </h2>
           <ul className="px-5 pb-6" aria-labelledby="merchants">
-            {campaign.partnerships.map(({ merchant }) => (
+            {campaign.merchants.map((merchant) => (
               <li className="flex gap-3" key={merchant.slug}>
                 <Image
                   className="p-1"
@@ -223,7 +225,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                       )}
                       {donation.status === DonationStatus.RELEASED && (
                         <Link
-                          href={`/charity/${campaign.charity.slug}?stl=${donation.settlementId}`}
+                          href={`/charity/${campaign.charitySlug}?stl=${donation.settlementId}`}
                         >
                           {donation.settlementStatus}
                         </Link>

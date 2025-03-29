@@ -5,9 +5,55 @@ CREATE TABLE `Acknowledgement` (
     `remittanceId` INTEGER NULL,
     `amount` INTEGER NULL,
     `count` INTEGER NULL,
-    `status` ENUM('OPEN', 'CLOSED', 'DUE', 'REMITTED') NOT NULL DEFAULT 'OPEN',
+    `status` ENUM('OPEN', 'CLOSED', 'ISSUED', 'REMITTED') NOT NULL DEFAULT 'OPEN',
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Session` (
+    `id` VARCHAR(191) NOT NULL,
+    `expiresAt` DATETIME(3) NOT NULL,
+    `token` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+    `ipAddress` TEXT NULL,
+    `userAgent` TEXT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+
+    UNIQUE INDEX `Session_token_key`(`token`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Account` (
+    `id` VARCHAR(191) NOT NULL,
+    `accountId` TEXT NOT NULL,
+    `providerId` TEXT NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `accessToken` TEXT NULL,
+    `refreshToken` TEXT NULL,
+    `idToken` TEXT NULL,
+    `accessTokenExpiresAt` DATETIME(3) NULL,
+    `refreshTokenExpiresAt` DATETIME(3) NULL,
+    `scope` TEXT NULL,
+    `password` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Verification` (
+    `id` VARCHAR(191) NOT NULL,
+    `identifier` TEXT NOT NULL,
+    `value` TEXT NOT NULL,
+    `expiresAt` DATETIME(3) NOT NULL,
+    `createdAt` DATETIME(3) NULL,
+    `updatedAt` DATETIME(3) NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -112,7 +158,7 @@ CREATE TABLE `Donation` (
     `amount` INTEGER NOT NULL DEFAULT 0,
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `tag` VARCHAR(191) NULL,
-    `status` ENUM('ACKNOWLEDGED', 'DUE', 'REMITTED', 'SCHEDULED', 'RELEASED') NOT NULL DEFAULT 'ACKNOWLEDGED',
+    `status` ENUM('ACKNOWLEDGED', 'ISSUED', 'REMITTED', 'SCHEDULED', 'RELEASED') NOT NULL DEFAULT 'ACKNOWLEDGED',
 
     UNIQUE INDEX `Donation_tag_key`(`tag`),
     PRIMARY KEY (`id`)
@@ -233,7 +279,7 @@ CREATE TABLE `Point` (
 -- CreateTable
 CREATE TABLE `Profile` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `userId` INTEGER NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
     `orgId` INTEGER NOT NULL,
 
     PRIMARY KEY (`id`)
@@ -274,7 +320,7 @@ CREATE TABLE `Remittance` (
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `dueBy` DATETIME(3) NULL,
     `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('DUE', 'NOTIFIED', 'DELAYED', 'RECEIVED') NOT NULL DEFAULT 'DUE',
+    `status` ENUM('ISSUED', 'NOTIFIED', 'DELAYED', 'RECEIVED') NOT NULL DEFAULT 'ISSUED',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -364,11 +410,18 @@ CREATE TABLE `Trusteeship` (
 
 -- CreateTable
 CREATE TABLE `User` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `id` VARCHAR(191) NOT NULL,
+    `name` TEXT NOT NULL,
     `email` VARCHAR(191) NOT NULL,
-    `password` VARCHAR(191) NULL,
+    `emailVerified` BOOLEAN NOT NULL,
+    `image` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+    `phoneNumber` VARCHAR(191) NULL,
+    `phoneNumberVerified` BOOLEAN NULL,
 
     UNIQUE INDEX `User_email_key`(`email`),
+    UNIQUE INDEX `User_phoneNumber_key`(`phoneNumber`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -385,6 +438,12 @@ ALTER TABLE `Acknowledgement` ADD CONSTRAINT `Acknowledgement_partnershipId_fkey
 
 -- AddForeignKey
 ALTER TABLE `Acknowledgement` ADD CONSTRAINT `Acknowledgement_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Session` ADD CONSTRAINT `Session_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Account` ADD CONSTRAINT `Account_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `BankAccount` ADD CONSTRAINT `BankAccount_orgId_fkey` FOREIGN KEY (`orgId`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

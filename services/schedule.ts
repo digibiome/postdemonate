@@ -1,4 +1,5 @@
-import { prisma, scheduler } from '@/libraries/globals';
+import CronJobManager from 'cron-job-manager';
+import { prisma } from '@/libraries/globals';
 import { reconcile as ackReconcile } from '@/services/acknowledgment';
 import { advise, reconcile as remReconcile, simulate as remSimulate } from '@/services/remittance';
 import {
@@ -6,6 +7,8 @@ import {
   simulate as stlSimulate,
   reconcile as stlReconcile,
 } from '@/services/settlement';
+
+const scheduler = new CronJobManager();
 
 export async function startScheduling() {
   const partnerships = await getAllPartnershipsToSchedule();
