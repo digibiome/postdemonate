@@ -19,3 +19,17 @@ model Charity {
   donationReceived Int @default(0)
   donationCount Int @default(0)
 }
+model FeaturedCharity {
+  id Int @id @default(autoincrement())
+  serviceId Int
+  service Service @relation(fields: [serviceId], references: [id])
+  charityId Int
+  charity Charity @relation(fields: [charityId], references: [id])
+  startedAt DateTime @default(now())
+  endedAt DateTime
+  status FeaturedCharityStatus @default(ACTIVE)
+}
+enum FeaturedCharityStatus {
+  ACTIVE
+  ENDED
+}

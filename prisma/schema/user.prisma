@@ -11,7 +11,14 @@ model User {
   phoneNumberVerified Boolean?
   sessions            Session[]
   accounts            Account[]
-
+  tracking            Tracking[]
   @@unique([email])
   @@unique([phoneNumber])
+}
+model Profile {
+  id  Int @id @default(autoincrement())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  orgId Int
+  org Org @relation(fields: [orgId], references: [id])
 }

@@ -103,6 +103,6 @@ export const auth = betterAuth({
     //       ...data,
     //     };
     //   }, options), // pass options here
-    //   nextCookies(),
+    nextCookies(),
   ],
 });

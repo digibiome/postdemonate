@@ -1,7 +1,7 @@
 model Org {
   id Int @id @default(autoincrement())
   profiles Profile[]
-  type Type @default(Contractor)
+  type OrgType @default(Contractor)
   // belongsTo
   contract Contractor?
   charity Charity?
@@ -15,7 +15,7 @@ model Org {
   contracts Contract[]
   bankAccounts BankAccount[]
 }
-enum Type {
+enum OrgType {
   Contractor
   Charity
   Trustee

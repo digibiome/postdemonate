@@ -1,4 +1,4 @@
-import { Currency, Type } from '@prisma/client';
+import { Currency, OrgType } from '@prisma/client';
 import { prisma } from '@/libraries/globals';
 import { addMonth } from '@/libraries/utilities';
 
@@ -8,7 +8,7 @@ async function main() {
     data: {
       org: {
         create: {
-          type: Type.Headquarters,
+          type: OrgType.Headquarters,
         },
       },
     },
@@ -22,7 +22,7 @@ async function main() {
       },
       org: {
         create: {
-          type: Type.Distributor,
+          type: OrgType.Distributor,
         },
       },
     },
@@ -36,7 +36,7 @@ async function main() {
       },
       org: {
         create: {
-          type: Type.Vendor,
+          type: OrgType.Vendor,
         },
       },
     },
@@ -57,7 +57,7 @@ async function main() {
       },
       org: {
         create: {
-          type: Type.Trustee,
+          type: OrgType.Trustee,
         },
       },
     },
@@ -121,7 +121,7 @@ async function main() {
       },
       org: {
         create: {
-          type: Type.Charity,
+          type: OrgType.Charity,
         },
       },
     },
@@ -181,7 +181,7 @@ async function main() {
       },
       org: {
         create: {
-          type: Type.Merchant,
+          type: OrgType.Merchant,
         },
       },
     },
@@ -232,7 +232,7 @@ The foundation's impact extends beyond test scores. They believe in fostering ho
       },
       org: {
         create: {
-          type: Type.Charity,
+          type: OrgType.Charity,
         },
       },
     },
@@ -280,7 +280,7 @@ It's nothing huge, just a few laps around the field, but every bit counts, right
       },
       org: {
         create: {
-          type: Type.Merchant,
+          type: OrgType.Merchant,
         },
       },
     },
@@ -329,7 +329,7 @@ Beyond infrastructure, the Watergate Foundation emphasizes ethical practices and
       },
       org: {
         create: {
-          type: Type.Charity,
+          type: OrgType.Charity,
         },
       },
     },
@@ -376,7 +376,7 @@ Beyond water access, Besco invests in programs that foster community resilience 
       },
       org: {
         create: {
-          type: Type.Merchant,
+          type: OrgType.Merchant,
         },
       },
     },
@@ -426,7 +426,7 @@ Beyond providing meals, Neighbourly Network offers a range of additional service
       },
       org: {
         create: {
-          type: Type.Charity,
+          type: OrgType.Charity,
         },
       },
     },
@@ -475,7 +475,7 @@ In essence, Melodies for Meals galas are more than just social gatherings; they 
       },
       org: {
         create: {
-          type: Type.Merchant,
+          type: OrgType.Merchant,
         },
       },
     },
@@ -525,7 +525,7 @@ The heart of Usage Shelter lies in its dedicated team of volunteers and staff, w
       },
       org: {
         create: {
-          type: Type.Charity,
+          type: OrgType.Charity,
         },
       },
     },
@@ -574,7 +574,7 @@ Moonbucks believes in building strong, lasting relationships with its customers 
       },
       org: {
         create: {
-          type: Type.Merchant,
+          type: OrgType.Merchant,
         },
       },
     },

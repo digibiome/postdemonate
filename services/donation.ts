@@ -1,3 +1,4 @@
+'use server';
 import { prisma } from '@/libraries/globals';
 import { open } from './acknowledgment';
 import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';

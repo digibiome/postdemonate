@@ -1,8 +1,0 @@
-model SettlementRecord {
-  id Int @id
-  // belongsTo
-  settlementScheduleId Int
-  settlementSchedule SettlementSchedule @relation(fields: [settlementScheduleId], references: [id])
-  bankRecord BankRecord @relation(fields: [id], references: [id])
-  timestamp DateTime @default(now())
-}

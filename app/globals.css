@@ -14,8 +14,9 @@
 }
 @layer components {
   .drawer-sandwich {
-    min-height: calc(100dvh - var(--drawer-height) * var(--drawer-total) - 40.5px);
-    min-height: 100dvh;
+    @apply min-h-[calc(100lvh-var(--drawer-height)*var(--drawer-total)-40.5px)] sm:min-h-lvh;
+    /* min-height: calc(100lvh - var(--drawer-height) * var(--drawer-total) - 40.5px); */
+    /* min-height: 100lvh; */
   }
   .drawer {
     margin-top: calc(var(--drawer-height) * -1);
@@ -29,7 +30,7 @@
     margin-top: calc(var(--drawer-height) * var(--drawer-number));
   }
   .drawer-body {
-    min-height: calc(100dvh - var(--drawer-height) * var(--drawer-total));
+    min-height: calc(100lvh - var(--drawer-height) * var(--drawer-total));
     margin-bottom: calc(var(--drawer-height) * var(--drawer-number) * -1);
   }
 }

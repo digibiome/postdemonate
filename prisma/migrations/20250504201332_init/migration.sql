@@ -85,6 +85,24 @@ CREATE TABLE `BankRecord` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `RemittanceRecord` (
+    `id` INTEGER NOT NULL,
+    `remittanceId` INTEGER NOT NULL,
+    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `SettlementRecord` (
+    `id` INTEGER NOT NULL,
+    `settlementScheduleId` INTEGER NOT NULL,
+    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Campaign` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `charityId` INTEGER NOT NULL,
@@ -107,6 +125,18 @@ CREATE TABLE `Campaign` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `FeaturedCampaign` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `serviceId` INTEGER NOT NULL,
+    `campaignId` INTEGER NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Charity` (
     `id` INTEGER NOT NULL,
     `distributorId` INTEGER NOT NULL,
@@ -124,10 +154,13 @@ CREATE TABLE `Charity` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `Contract` (
+CREATE TABLE `FeaturedCharity` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `contractorId` INTEGER NOT NULL,
-    `orgId` INTEGER NOT NULL,
+    `serviceId` INTEGER NOT NULL,
+    `charityId` INTEGER NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -135,6 +168,15 @@ CREATE TABLE `Contract` (
 -- CreateTable
 CREATE TABLE `Contractor` (
     `id` INTEGER NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Contract` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `contractorId` INTEGER NOT NULL,
+    `orgId` INTEGER NOT NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -161,42 +203,6 @@ CREATE TABLE `Donation` (
     `status` ENUM('ACKNOWLEDGED', 'ISSUED', 'REMITTED', 'SCHEDULED', 'RELEASED') NOT NULL DEFAULT 'ACKNOWLEDGED',
 
     UNIQUE INDEX `Donation_tag_key`(`tag`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `FeaturedCampaign` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `serviceId` INTEGER NOT NULL,
-    `campaignId` INTEGER NOT NULL,
-    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `endedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `FeaturedCharity` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `serviceId` INTEGER NOT NULL,
-    `charityId` INTEGER NOT NULL,
-    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `endedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `FeaturedMerchant` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `serviceId` INTEGER NOT NULL,
-    `merchantId` INTEGER NOT NULL,
-    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `endedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
-
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -238,6 +244,38 @@ CREATE TABLE `Merchant` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `Site` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `merchantId` INTEGER NOT NULL,
+    `tag` VARCHAR(191) NULL,
+    `name` VARCHAR(191) NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Point` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `siteId` INTEGER NOT NULL,
+    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'BTC',
+    `tag` INTEGER NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `FeaturedMerchant` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `serviceId` INTEGER NOT NULL,
+    `merchantId` INTEGER NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `endedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Org` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `type` ENUM('Contractor', 'Charity', 'Trustee', 'Merchant', 'Platform', 'Vendor', 'Distributor', 'Headquarters') NOT NULL DEFAULT 'Contractor',
@@ -267,29 +305,15 @@ CREATE TABLE `Platform` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `Point` (
+CREATE TABLE `Remittance` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `siteId` INTEGER NOT NULL,
-    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'BTC',
-    `tag` INTEGER NULL,
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `Profile` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `userId` VARCHAR(191) NOT NULL,
-    `orgId` INTEGER NOT NULL,
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `RemittanceRecord` (
-    `id` INTEGER NOT NULL,
-    `remittanceId` INTEGER NOT NULL,
-    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `merchantId` INTEGER NOT NULL,
+    `amount` INTEGER NOT NULL,
+    `count` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `dueBy` DATETIME(3) NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('ISSUED', 'NOTIFIED', 'DELAYED', 'RECEIVED') NOT NULL DEFAULT 'ISSUED',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -312,20 +336,6 @@ CREATE TABLE `RemittanceSimulation` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `Remittance` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `merchantId` INTEGER NOT NULL,
-    `amount` INTEGER NOT NULL,
-    `count` INTEGER NOT NULL,
-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `dueBy` DATETIME(3) NULL,
-    `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('ISSUED', 'NOTIFIED', 'DELAYED', 'RECEIVED') NOT NULL DEFAULT 'ISSUED',
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
 CREATE TABLE `Service` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `distributorId` INTEGER NOT NULL,
@@ -337,10 +347,14 @@ CREATE TABLE `Service` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `SettlementRecord` (
-    `id` INTEGER NOT NULL,
-    `settlementScheduleId` INTEGER NOT NULL,
-    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+CREATE TABLE `Settlement` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `trusteeAccountId` INTEGER NOT NULL,
+    `amount` INTEGER NOT NULL,
+    `count` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    `status` ENUM('SCHEDULED', 'NOTIFIED', 'RELEASED') NOT NULL DEFAULT 'SCHEDULED',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -368,24 +382,11 @@ CREATE TABLE `SettlementSimulation` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `Settlement` (
+CREATE TABLE `Tracking` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `trusteeAccountId` INTEGER NOT NULL,
-    `amount` INTEGER NOT NULL,
-    `count` INTEGER NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `donationId` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('SCHEDULED', 'NOTIFIED', 'RELEASED') NOT NULL DEFAULT 'SCHEDULED',
-
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `Site` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `merchantId` INTEGER NOT NULL,
-    `tag` VARCHAR(191) NULL,
-    `name` VARCHAR(191) NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -426,6 +427,15 @@ CREATE TABLE `User` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `Profile` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `userId` VARCHAR(191) NOT NULL,
+    `orgId` INTEGER NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `Vendor` (
     `id` INTEGER NOT NULL,
     `distributorId` INTEGER NOT NULL,
@@ -452,7 +462,25 @@ ALTER TABLE `BankAccount` ADD CONSTRAINT `BankAccount_orgId_fkey` FOREIGN KEY (`
 ALTER TABLE `BankRecord` ADD CONSTRAINT `BankRecord_bankAccountId_fkey` FOREIGN KEY (`bankAccountId`) REFERENCES `BankAccount`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_settlementScheduleId_fkey` FOREIGN KEY (`settlementScheduleId`) REFERENCES `SettlementSchedule`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Campaign` ADD CONSTRAINT `Campaign_charityId_fkey` FOREIGN KEY (`charityId`) REFERENCES `Charity`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCampaign` ADD CONSTRAINT `FeaturedCampaign_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCampaign` ADD CONSTRAINT `FeaturedCampaign_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `Campaign`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Charity` ADD CONSTRAINT `Charity_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -461,13 +489,19 @@ ALTER TABLE `Charity` ADD CONSTRAINT `Charity_id_fkey` FOREIGN KEY (`id`) REFERE
 ALTER TABLE `Charity` ADD CONSTRAINT `Charity_distributorId_fkey` FOREIGN KEY (`distributorId`) REFERENCES `Distributor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `FeaturedCharity` ADD CONSTRAINT `FeaturedCharity_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedCharity` ADD CONSTRAINT `FeaturedCharity_charityId_fkey` FOREIGN KEY (`charityId`) REFERENCES `Charity`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Contractor` ADD CONSTRAINT `Contractor_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Contract` ADD CONSTRAINT `Contract_contractorId_fkey` FOREIGN KEY (`contractorId`) REFERENCES `Contractor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Contract` ADD CONSTRAINT `Contract_orgId_fkey` FOREIGN KEY (`orgId`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `Contractor` ADD CONSTRAINT `Contractor_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Distributor` ADD CONSTRAINT `Distributor_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -488,24 +522,6 @@ ALTER TABLE `Donation` ADD CONSTRAINT `Donation_acknowledgementId_fkey` FOREIGN 
 ALTER TABLE `Donation` ADD CONSTRAINT `Donation_settlementScheduleId_fkey` FOREIGN KEY (`settlementScheduleId`) REFERENCES `SettlementSchedule`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `FeaturedCampaign` ADD CONSTRAINT `FeaturedCampaign_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `FeaturedCampaign` ADD CONSTRAINT `FeaturedCampaign_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `Campaign`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `FeaturedCharity` ADD CONSTRAINT `FeaturedCharity_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `FeaturedCharity` ADD CONSTRAINT `FeaturedCharity_charityId_fkey` FOREIGN KEY (`charityId`) REFERENCES `Charity`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `FeaturedMerchant` ADD CONSTRAINT `FeaturedMerchant_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `FeaturedMerchant` ADD CONSTRAINT `FeaturedMerchant_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `Headquarters` ADD CONSTRAINT `Headquarters_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -524,6 +540,18 @@ ALTER TABLE `Merchant` ADD CONSTRAINT `Merchant_id_fkey` FOREIGN KEY (`id`) REFE
 ALTER TABLE `Merchant` ADD CONSTRAINT `Merchant_distributorId_fkey` FOREIGN KEY (`distributorId`) REFERENCES `Distributor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `Site` ADD CONSTRAINT `Site_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Point` ADD CONSTRAINT `Point_siteId_fkey` FOREIGN KEY (`siteId`) REFERENCES `Site`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedMerchant` ADD CONSTRAINT `FeaturedMerchant_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FeaturedMerchant` ADD CONSTRAINT `FeaturedMerchant_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Partnership` ADD CONSTRAINT `Partnership_serviceId_fkey` FOREIGN KEY (`serviceId`) REFERENCES `Service`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -539,19 +567,7 @@ ALTER TABLE `Platform` ADD CONSTRAINT `Platform_id_fkey` FOREIGN KEY (`id`) REFE
 ALTER TABLE `Platform` ADD CONSTRAINT `Platform_distributorId_fkey` FOREIGN KEY (`distributorId`) REFERENCES `Distributor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Point` ADD CONSTRAINT `Point_siteId_fkey` FOREIGN KEY (`siteId`) REFERENCES `Site`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `Profile` ADD CONSTRAINT `Profile_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `Profile` ADD CONSTRAINT `Profile_orgId_fkey` FOREIGN KEY (`orgId`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Remittance` ADD CONSTRAINT `Remittance_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -563,19 +579,13 @@ ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_settleme
 ALTER TABLE `RemittanceSimulation` ADD CONSTRAINT `RemittanceSimulation_id_fkey` FOREIGN KEY (`id`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Remittance` ADD CONSTRAINT `Remittance_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `Service` ADD CONSTRAINT `Service_distributorId_fkey` FOREIGN KEY (`distributorId`) REFERENCES `Distributor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Service` ADD CONSTRAINT `Service_vendorId_fkey` FOREIGN KEY (`vendorId`) REFERENCES `Vendor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_settlementScheduleId_fkey` FOREIGN KEY (`settlementScheduleId`) REFERENCES `SettlementSchedule`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Settlement` ADD CONSTRAINT `Settlement_trusteeAccountId_fkey` FOREIGN KEY (`trusteeAccountId`) REFERENCES `BankAccount`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `SettlementSchedule` ADD CONSTRAINT `SettlementSchedule_settlementId_fkey` FOREIGN KEY (`settlementId`) REFERENCES `Settlement`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -587,10 +597,10 @@ ALTER TABLE `SettlementSchedule` ADD CONSTRAINT `SettlementSchedule_charityId_fk
 ALTER TABLE `SettlementSimulation` ADD CONSTRAINT `SettlementSimulation_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankAccount`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Settlement` ADD CONSTRAINT `Settlement_trusteeAccountId_fkey` FOREIGN KEY (`trusteeAccountId`) REFERENCES `BankAccount`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Tracking` ADD CONSTRAINT `Tracking_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Site` ADD CONSTRAINT `Site_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Tracking` ADD CONSTRAINT `Tracking_donationId_fkey` FOREIGN KEY (`donationId`) REFERENCES `Donation`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Trustee` ADD CONSTRAINT `Trustee_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -606,6 +616,12 @@ ALTER TABLE `Trusteeship` ADD CONSTRAINT `Trusteeship_trusteeId_fkey` FOREIGN KE
 
 -- AddForeignKey
 ALTER TABLE `Trusteeship` ADD CONSTRAINT `Trusteeship_bankAccountId_fkey` FOREIGN KEY (`bankAccountId`) REFERENCES `BankAccount`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Profile` ADD CONSTRAINT `Profile_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Profile` ADD CONSTRAINT `Profile_orgId_fkey` FOREIGN KEY (`orgId`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Vendor` ADD CONSTRAINT `Vendor_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -29,7 +29,7 @@ export default function RootLayout({
         className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 grid-rows-[auto_1fr_auto] bg-stone-200 text-stone-800 antialiased`}
       >
         <AuthProvider>
-          <header className="flex border-b-[0.5px] border-b-stone-400">
+          <header className="flex border-b-[0.5px] border-b-stone-400 sm:border-none text-stone-500">
             <p className="me-auto inline-flex">
               <Link
                 href={`${process.env.HOME_URL}`}

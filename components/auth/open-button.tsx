@@ -1,12 +1,14 @@
 'use client';
 import Forward from '@/libraries/graphics/forward';
-import { useContext } from 'react';
-import { AuthContext } from './context';
+// import { useContext } from 'react';
+// import { AuthContext } from './context';
+import { authClient } from '@/libraries/globals';
 
 export function OpenAuthDialogButton() {
-  const { authData } = useContext(AuthContext);
+  const { data: sessionData } = authClient.useSession();
+  // const { authData } = useContext(AuthContext);
   return (
-    authData === null && (
+    sessionData === null && (
       <button
         className="py-[0.5em] text-stone-500"
         onClick={() => {

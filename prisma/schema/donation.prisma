@@ -17,6 +17,8 @@
   timestamp DateTime @default(now())
   tag String? @unique
   status DonationStatus @default(ACKNOWLEDGED)
+  // tracking
+  tracking Tracking[]
  }
  enum DonationStatus {
   ACKNOWLEDGED

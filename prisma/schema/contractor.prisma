@@ -5,3 +5,11 @@ model Contractor {
   // hasMany
   contracts Contract[]
 }
+model Contract {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  contractorId Int
+  contractor Contractor @relation(fields: [contractorId], references: [id])
+  orgId Int
+  org Org @relation(fields: [orgId], references: [id])
+}

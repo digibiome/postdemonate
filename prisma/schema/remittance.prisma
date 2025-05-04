@@ -21,3 +21,15 @@ enum RemittanceStatus {
   DELAYED
   RECEIVED
 }
+model RemittanceSettlement {
+  id Int @id @default(autoincrement())
+  remittanceId Int
+  remittance Remittance @relation(fields: [remittanceId], references: [id])
+  settlementId Int
+  settlement Settlement @relation(fields: [settlementId], references: [id])
+}
+model RemittanceSimulation {
+  id Int @id
+  merchant Merchant @relation(fields: [id], references: [id])
+  remittanceFrequency String? // 30 11 * * * At 7:30PM GMT+08 DEMO FROM MERCHANT TO TRUSTEE
+}

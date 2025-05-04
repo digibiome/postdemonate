@@ -1,0 +1,58 @@
+model BankAccount {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  orgId Int
+  org Org @relation(fields: [orgId], references: [id])
+  // hasMany
+  trusteeship Trusteeship[]
+  bankRecords BankRecord[]
+  settlements Settlement[]
+  // for Reconciliation
+  reconciliationType ReconciliationType @default(AUTO)
+  remittanceReconciliationFrequency String? // 0 0,12 * * * Every 8AM, & 8PM GMT+08
+  settlementScheduleFrequency String? // 0 1 * * * Every 9AM GMT+08
+  settlementSimulation SettlementSimulation?
+  settlementReconciliationFrequency String? // 0 3 * * * Every 11AM GMT+08
+}
+enum ReconciliationType {
+  AUTO
+  MANUAL
+}
+model BankRecord {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  bankAccountId Int
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id])
+  amount Int
+  ledger Ledger @default(CREDIT)
+  status BankRecordStatus @default(UNRECONCILED)
+  detailOne String?
+  detailTwo String?
+  remittanceRecord RemittanceRecord?
+  settlementRecord SettlementRecord?
+  timestamp DateTime @default(now())
+}
+enum Ledger {
+  CREDIT
+  DEBIT
+}
+enum BankRecordStatus {
+  UNRECONCILED
+  RECONCILED
+}
+model RemittanceRecord {
+  id Int @id
+  // belongsTo
+  remittanceId Int
+  remittance Remittance @relation(fields: [remittanceId], references: [id])
+  bankRecord BankRecord @relation(fields: [id], references: [id])
+  timestamp DateTime @default(now())
+}
+model SettlementRecord {
+  id Int @id
+  // belongsTo
+  settlementScheduleId Int
+  settlementSchedule SettlementSchedule @relation(fields: [settlementScheduleId], references: [id])
+  bankRecord BankRecord @relation(fields: [id], references: [id])
+  timestamp DateTime @default(now())
+}
