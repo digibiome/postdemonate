@@ -58,6 +58,7 @@ export async function totalRemitted() {
 }
 export async function read(tagQuery: string) {
   const {
+    id,
     amount,
     timestamp,
     tag,
@@ -71,6 +72,7 @@ export async function read(tagQuery: string) {
       tag: tagQuery,
     },
     select: {
+      id: true,
       amount: true,
       timestamp: true,
       tag: true,
@@ -175,6 +177,7 @@ export async function read(tagQuery: string) {
   });
   const timestamped = timestamp.toISOString();
   return {
+    id,
     amount,
     timestamp: timestamped,
     tag,

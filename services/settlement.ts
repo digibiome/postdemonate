@@ -6,6 +6,8 @@ import {
   SettlementScheduleStatus,
   SettlementStatus,
 } from '@prisma/client';
+import { notifyDelivery } from './tracking';
+import { getDateTimeLocale, RM } from '@/libraries/utilities';
 
 export async function reconcile() {
   const unreconciledBankRecords = await prisma.bankRecord.findMany({
@@ -20,13 +22,16 @@ export async function reconcile() {
     },
   });
 
-  const reconciledRecords = unreconciledBankRecords.flatMap(({id: recordId, detailOne, detailTwo}) =>
-    unreconciledSettlementSchedules
-      .filter(({id: scheduleId}) => `${detailOne || ''}${detailTwo || ''}`.includes(`${scheduleId}`))
-      .map(({id: scheduleId}) => ({
-        id: recordId,
-        settlementScheduleId: scheduleId,
-      })),
+  const reconciledRecords = unreconciledBankRecords.flatMap(
+    ({ id: recordId, detailOne, detailTwo }) =>
+      unreconciledSettlementSchedules
+        .filter(({ id: scheduleId }) =>
+          `${detailOne || ''}${detailTwo || ''}`.includes(`${scheduleId}`),
+        )
+        .map(({ id: scheduleId }) => ({
+          id: recordId,
+          settlementScheduleId: scheduleId,
+        })),
   );
   await prisma.settlementRecord.createMany({
     data: reconciledRecords,
@@ -74,6 +79,81 @@ export async function reconcile() {
     data: {
       status: DonationStatus.RELEASED,
     },
+  });
+  const releasedDonations = await prisma.donation.findMany({
+    where: {
+      settlementScheduleId: {
+        in: reconciledRecords.flatMap(({ settlementScheduleId }) => settlementScheduleId),
+      },
+    },
+    select: {
+      amount: true,
+      timestamp: true,
+      settlementSchedule: {
+        select: {
+          settlement: {
+            select: {
+              updatedAt: true,
+            },
+          },
+        },
+      },
+      tracking: {
+        select: {
+          user: {
+            select: {
+              phoneNumber: true,
+            },
+          },
+        },
+      },
+      point: {
+        select: {
+          site: {
+            select: {
+              name: true,
+              merchant: {
+                select: {
+                  slug: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      partnership: {
+        select: {
+          campaign: {
+            select: {
+              name: true,
+              charity: {
+                select: {
+                  name: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  releasedDonations.map((donation) => {
+    donation.tracking.map((tracking) => {
+      notifyDelivery({
+        phoneNumber: tracking.user.phoneNumber ?? '',
+        donation: {
+          amount: RM(donation.amount),
+          timestamp: getDateTimeLocale(donation.timestamp),
+          merchant: donation.point.site.name ?? '',
+          merchantSlug: donation.point.site.merchant.slug ?? '',
+          campaign: donation.partnership.campaign.name ?? '',
+          charity: donation.partnership.campaign.charity.name ?? '',
+          charitySlug: donation.partnership.campaign.charity.slug ?? '',
+          releasedAt: getDateTimeLocale(donation.settlementSchedule?.settlement.updatedAt),
+        },
+      });
+    });
   });
 }
 

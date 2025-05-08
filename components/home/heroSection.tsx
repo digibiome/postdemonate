@@ -1,6 +1,6 @@
 import QRCode from '@/libraries/graphics/qrCode';
 import Image from 'next/image';
-import Drawer from '@/components/overview/drawer';
+import Drawer from '@/components/home/drawer';
 import { redirect } from 'next/navigation';
 
 export default function HeroSection() {
@@ -15,7 +15,7 @@ export default function HeroSection() {
           className="h-0 min-h-full w-full rounded-xl object-cover object-top [grid-area:1/1]"
           width={1080}
           height={1080}
-          src="/assets/sites/donaid/overview-hero.jpg"
+          src="/assets/sites/donaid/demo-hero.jpg"
           alt=""
         />
         <div className="relative isolate grid grid-rows-1 gap-2 px-4 pt-4 pb-5 text-white [grid-area:1/1] sm:grid-cols-[auto_1fr] sm:px-8 sm:pt-8 sm:pb-9">

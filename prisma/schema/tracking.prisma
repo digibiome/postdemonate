@@ -5,4 +5,5 @@ model Tracking {
   donationId Int
   donation Donation @relation(fields: [donationId], references: [id])
   createdAt DateTime @default(now())
+  @@unique(fields: [userId, donationId], name: "tracker")
 }

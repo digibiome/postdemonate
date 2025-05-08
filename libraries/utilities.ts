@@ -53,3 +53,15 @@ export function getMonthYear(date = new Date(), locale = 'en') {
 export function RM(number: number) {
   return `RM${new Intl.NumberFormat().format(number / 100)}`;
 }
+
+export function getDateTimeLocale(
+  date = new Date(),
+  locale = 'en',
+  timeZone = 'Asia/Kuala_Lumpur',
+) {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: timeZone,
+    timeStyle: 'short',
+    dateStyle: 'medium',
+  }).format(date);
+}
