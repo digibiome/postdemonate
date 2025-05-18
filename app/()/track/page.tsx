@@ -78,14 +78,14 @@ export default async function Track() {
                 <Link href={`/merchants/${donation.partnership.merchant.slug}`}>
                   <Image
                     className="object-contain p-1.5"
-                    src="/assets/merchants/mcgyver/logo.png"
+                    src={`/assets/merchants/${donation.partnership.merchant.slug}/logo.png`}
                     alt=""
                     width={40}
                     height={40}
                   />
                 </Link>
                 <span className="grid grow leading-none">
-                  McGyver
+                  {donation.partnership.merchant.name}
                   <span className="text-xs leading-none text-stone-500">
                     Verified <PlainTimeDate text={donation.timestamp.toISOString()} />
                   </span>
