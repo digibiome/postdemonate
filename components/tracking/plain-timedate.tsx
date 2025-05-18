@@ -1,3 +1,4 @@
+'use client';
 export default function PlainTimeDate({ text }: { text: string }) {
   const date = new Date(text);
   return (
