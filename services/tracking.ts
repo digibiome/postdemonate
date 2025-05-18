@@ -2,6 +2,100 @@
 import { prisma } from '@/libraries/globals';
 import { getDateTimeLocale, RM } from '@/libraries/utilities';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
+
+export async function getTrackerDonations(userId: string) {
+  return await prisma.tracking.findMany({
+    where: {
+      userId: userId,
+    },
+    take: 10,
+    select: {
+      donation: {
+        select: {
+          tag: true,
+          amount: true,
+          status: true,
+          timestamp: true,
+          partnership: {
+            select: {
+              service: {
+                select: {
+                  trusteeships: {
+                    select: {
+                      trustee: {
+                        select: {
+                          org: {
+                            select: {
+                              bankAccounts: {
+                                select: {
+                                  settlementScheduleFrequency: true,
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+              merchant: {
+                select: {
+                  name: true,
+                  slug: true,
+                  remittanceAdviceFrequency: true,
+                },
+              },
+              campaign: {
+                select: {
+                  name: true,
+                  slug: true,
+                  charity: {
+                    select: {
+                      name: true,
+                      slug: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          acknowledgement: {
+            select: {
+              remittance: {
+                select: {
+                  id: true,
+                  status: true,
+                  createdAt: true,
+                  remittanceRecords: {
+                    select: {
+                      id: true,
+                      timestamp: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          settlementSchedule: {
+            select: {
+              id: true,
+              status: true,
+              createdAt: true,
+              settlementRecords: {
+                select: {
+                  id: true,
+                  timestamp: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
 export async function isFollowing({ userId, donationId }: { userId: string; donationId: number }) {
   const tracking = await prisma.tracking.findFirst({
     where: {

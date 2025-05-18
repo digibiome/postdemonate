@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import McGyver from '@/libraries/graphics/mcgyver';
-import RunRise from '@/libraries/graphics/runrise';
-import Besco from '@/libraries/graphics/besco';
-import Melodies from '@/libraries/graphics/melodies';
-import Moonbucks from '@/libraries/graphics/moonbucks';
+import McGyver from '@/components/graphics/mcgyver';
+import RunRise from '@/components/graphics/runrise';
+import Besco from '@/components/graphics/besco';
+import Melodies from '@/components/graphics/melodies';
+import Moonbucks from '@/components/graphics/moonbucks';
 import ShortForm from '../shared/short-form';
-import QRCode from '@/libraries/graphics/qrCode';
+import QRCode from '@/components/graphics/qrCode';
 
 export default function Drawer() {
   const items = [
@@ -78,7 +78,7 @@ export default function Drawer() {
           style={{ '--drawer-number': index + 1 } as React.CSSProperties}
         >
           <header
-            className="drawer-header sticky flex justify-between border-t border-t-stone-300 bg-stone-200 px-4 py-2"
+            className="drawer-header sticky flex justify-between border-t border-t-stone-300 border-b border-b-transparent bg-stone-200 px-4 py-2 lg:px-14"
             onClick={(event) => {
               const element = event.currentTarget as HTMLElement;
               const nextElement = element.nextElementSibling as HTMLElement;
@@ -89,7 +89,6 @@ export default function Drawer() {
             }}
           >
             <h3 className="inline-flex items-center gap-2">
-              {/* <Image className='rounded-full' src={`/assets/merchants/${merchant}/logo.png`} alt="" width={24} height={24} /> */}
               {icon}
               {name}
             </h3>
@@ -97,9 +96,9 @@ export default function Drawer() {
               {type}
             </p>
           </header>
-          <article className="drawer-body grid grid-rows-1 px-4 pb-6 sm:grid-cols-[auto_auto] sm:items-center sm:justify-center sm:gap-12">
+          <article className="drawer-body grid grid-rows-1 px-4 pb-6 sm:grid-cols-[auto_auto] sm:items-center sm:justify-center sm:gap-12 lg:px-14">
             <Image
-              src={`/assets/sites/donaid/${hash}-start.jpg`}
+              src={`/assets/donaid/${hash}-start.jpg`}
               alt="huhu"
               className="h-full w-full rounded-xl object-cover sm:aspect-square sm:h-auto sm:max-w-sm"
               width={720}

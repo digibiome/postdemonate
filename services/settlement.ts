@@ -9,6 +9,37 @@ import {
 import { notifyDelivery } from './tracking';
 import { getDateTimeLocale, RM } from '@/libraries/utilities';
 
+export async function receipt(settlementScheduleId: number) {
+  return await prisma.settlementSchedule.findUnique({
+    where: {
+      id: settlementScheduleId,
+    },
+    select: {
+      id: true,
+      status: true,
+      amount: true,
+      updatedAt: true,
+      charity: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+      settlementRecords: {
+        select: {
+          id: true,
+          timestamp: true,
+          bankRecord: {
+            select: {
+              amount: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
 export async function reconcile() {
   const unreconciledBankRecords = await prisma.bankRecord.findMany({
     where: {
@@ -70,23 +101,15 @@ export async function reconcile() {
       status: SettlementStatus.RELEASED,
     },
   });
-  await prisma.donation.updateMany({
-    where: {
-      settlementScheduleId: {
-        in: reconciledRecords.flatMap(({ settlementScheduleId }) => settlementScheduleId),
-      },
-    },
-    data: {
-      status: DonationStatus.RELEASED,
-    },
-  });
   const releasedDonations = await prisma.donation.findMany({
     where: {
       settlementScheduleId: {
         in: reconciledRecords.flatMap(({ settlementScheduleId }) => settlementScheduleId),
       },
+      status: DonationStatus.SCHEDULED,
     },
     select: {
+      id: true,
       amount: true,
       timestamp: true,
       settlementSchedule: {
@@ -138,6 +161,16 @@ export async function reconcile() {
       },
     },
   });
+  await prisma.donation.updateMany({
+    where: {
+      id: {
+        in: releasedDonations.flatMap(({ id }) => id),
+      },
+    },
+    data: {
+      status: DonationStatus.RELEASED,
+    },
+  });
   releasedDonations.map((donation) => {
     donation.tracking.map((tracking) => {
       notifyDelivery({
@@ -157,6 +190,61 @@ export async function reconcile() {
   });
 }
 
+export async function report(settlementScheduleId: number) {
+  return await prisma.settlementSchedule.findUnique({
+    where: {
+      id: settlementScheduleId,
+    },
+    select: {
+      id: true,
+      amount: true,
+      count: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+      charity: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+      donations: {
+        select: {
+          tag: true,
+          timestamp: true,
+          amount: true,
+        },
+      },
+    },
+  });
+}
+export async function advice(settlementId: number) {
+  return await prisma.settlement.findUnique({
+    where: {
+      id: settlementId,
+    },
+    select: {
+      id: true,
+      amount: true,
+      createdAt: true,
+      updatedAt: true,
+      status: true,
+      settlementSchedules: {
+        select: {
+          id: true,
+          amount: true,
+          charity: {
+            select: {
+              name: true,
+              id: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
 export async function schedule() {
   const { settlementTotal, settlementCount, settlementScheduleInput } = await prepareSchedules();
   const { id: settlementId, settlementSchedules } = await prisma.settlement.create({

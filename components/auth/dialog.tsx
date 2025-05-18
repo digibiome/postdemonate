@@ -2,6 +2,7 @@
 import { useContext, useRef, useState } from 'react';
 import { authClient } from '@/libraries/globals';
 import { AuthContext } from './context';
+import clsx from 'clsx';
 
 export default function AuthDialog() {
   const { data: sessionData } = authClient.useSession();
@@ -45,43 +46,42 @@ export default function AuthDialog() {
       }
     }
   }
+  const submitStyle = clsx('rounded-xl bg-blue-600 p-4 text-blue-100');
   return (
-    <dialog ref={dialogRef} className="backdrop:bg-stone-700/75" id="auth-dialog">
-      <section className="fixed inset-0 isolate grid grid-rows-1">
-        <button
-          className="grid items-end px-4 py-2 text-end text-sm text-stone-50"
-          onClick={() => dialogRef.current?.close()}
-        >
-          <span className="absolute inset-0 -z-10"></span>
+    <dialog ref={dialogRef} className="group" id="auth-dialog">
+      <section className="dialog__bg">
+        <button className="dialog__bgclose" onClick={() => dialogRef.current?.close()}>
           Close
         </button>
         {step === 'phone' && (
-          <form className="grid gap-2 bg-stone-200 px-4 pt-4 pb-6" action={handlePhone}>
-            <h3 className="text-2xl font-semibold">Let's get started</h3>
-            <label htmlFor="phone-input">WhatsApp Number</label>
+          <form className="dialog__fg" action={handlePhone}>
+            <h3 className="dialog__title">Account</h3>
+            <label className="mx-3" htmlFor="phone-input">
+              WhatsApp Number
+            </label>
             <input
-              className="rounded border border-stone-500 px-4 py-3"
+              className="mx-3 rounded-xl border border-stone-500 p-4"
               type="tel"
               name="phone"
               id="phone-input"
               onChange={(e) => setPhone(e.target.value)}
               value={phone}
             />
-            <button name="otp-request" className="rounded bg-blue-600 px-4 py-3 text-blue-100">
-              <span>Request OTP</span>
+            <button name="otp-request" className={`mx-3 mb-5 sm:mb-3 ${submitStyle}`}>
+              Request OTP
             </button>
           </form>
         )}
         {step === 'otp' && (
-          <form className="grid gap-2 bg-stone-200 px-4 pt-4 pb-6" action={handleOtp}>
-            <h3 className="text-2xl font-semibold">Enter one-time pin</h3>
-            <fieldset className="flex gap-2">
+          <form className="dialog__fg" action={handleOtp}>
+            <h3 className="dialog__title">Enter one-time pin</h3>
+            <fieldset className="mx-3 flex gap-2">
               <label htmlFor="phone-mirror" className="sr-only">
                 WhatsApp Number
               </label>
               <input
                 readOnly
-                className="grow rounded border border-stone-300 px-4 py-3 text-stone-500"
+                className="grow rounded-xl border border-stone-300 px-4 py-3 text-stone-500"
                 type="tel"
                 name="phone"
                 id="phone-mirror"
@@ -89,16 +89,18 @@ export default function AuthDialog() {
                 onChange={(e) => setPhone(e.target.value)}
               />
               <button
-                className="rounded border border-stone-400 px-4 py-3 text-stone-600"
+                className="rounded-xl border border-stone-400 px-4 py-3 text-stone-600"
                 type="button"
                 onClick={() => setStep('phone')}
               >
                 Change
               </button>
             </fieldset>
-            <label htmlFor="otp-input">6-digit pin</label>
+            <label className="mx-3" htmlFor="otp-input">
+              6-digit pin
+            </label>
             <input
-              className="rounded border border-stone-500 px-4 py-3"
+              className="mx-3 rounded-xl border border-stone-500 px-4 py-3"
               type="number"
               pattern="[0-9]*"
               inputMode="numeric"
@@ -106,7 +108,7 @@ export default function AuthDialog() {
               name="otp"
               id="otp-input"
             />
-            <button name="otp-validate" className="rounded bg-blue-600 px-4 py-3 text-blue-100">
+            <button name="otp-validate" className={`mx-3 mb-5 sm:mb-3 ${submitStyle}`}>
               <span>Create account</span>
             </button>
           </form>

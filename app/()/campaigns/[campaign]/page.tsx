@@ -1,148 +1,129 @@
-import Timid from '@/components/tracking/timid';
-import Clock from '@/libraries/graphics/clock';
-import Money from '@/libraries/graphics/money';
-import People from '@/libraries/graphics/people';
+// import Timid from '@/components/tracking/timid';
+import Clock from '@/components/graphics/clock';
+import Money from '@/components/graphics/money';
+import People from '@/components/graphics/people';
 import { getMonthYear, RM } from '@/libraries/utilities';
-import { getDetails, getSomeDonations } from '@/services/campaign';
-import { DonationStatus } from '@prisma/client';
+import { getDetails } from '@/services/campaign';
+// import { DonationStatus } from '@prisma/client';
 import Image from 'next/image';
 import Link from 'next/link';
+import News from '@/components/graphics/news';
+import Shop from '@/components/graphics/shop';
 
 export default async function Campaign({ params }: { params: Promise<{ campaign: string }> }) {
   const campaignSlug = decodeURIComponent((await params).campaign);
   const campaign = await getDetails(campaignSlug);
-  const donations = await getSomeDonations(campaignSlug);
+  // const donations = await getSomeDonations(campaignSlug);
 
   return (
-    <main
-      className="group grid grid-cols-1 grid-rows-[auto_auto_1fr] overflow-x-hidden p-4"
-      aria-labelledby="hero"
-    >
-      <header className="grid gap-1">
-        <nav className="text-sm text-stone-500">
-          <Link href="/">Home</Link> <span className="text-xs">{` > `}</span>
-          <Link href="/campaigns">Campaigns</Link>
-        </nav>
-        <h1 className="text-2xl font-semibold">{campaign.campaignName}</h1>
-        <Link
-          className="flex items-center gap-1.5 text-sm tracking-[-0.02em]"
-          href={`/charities/${campaign.charitySlug}`}
-        >
+    <main className="partner__profile group" aria-labelledby="hero">
+      <header className="partner__header">
+        <hgroup className="grid gap-2">
+          <h1 className="text-xs leading-none">Campaign</h1>
+          <h2 className="text-xl sm:text-3xl leading-none">{campaign.campaignName}</h2>
+        </hgroup>
+        <Link className="flex items-center text-sm" href={`/charities/${campaign.charitySlug}`}>
           <Image
-            className="rounded-full border border-stone-300 bg-white p-1"
+            className="rounded-xl border border-stone-300 bg-white p-1"
             src={`/assets/charities/${campaign.charitySlug}/logo.png`}
             alt=""
-            width={28}
-            height={28}
+            width={32}
+            height={32}
           />
-          <span>{campaign.charityName}</span>
+          <span className="rounded-xl bg-white px-3 py-1.25">{campaign.charityName}</span>
         </Link>
       </header>
 
-      <aside className="-mb-px flex gap-4 border-b border-b-stone-300 text-sm">
-        <fieldset className="flex gap-4">
-          <label className="inline-flex">
+      <nav className="partner__tabs">
+        <fieldset className="me-4 flex shrink-0 gap-4">
+          <label className="inline-flex items-center gap-2">
             <input className="peer sr-only" type="radio" name="menu" id="overview" defaultChecked />
-            <span className="border-b-2 border-b-transparent py-2 peer-checked:border-b-stone-700">
+            <span className="inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 text-stone-500 peer-checked:border-b-stone-700 peer-checked:font-medium peer-checked:text-stone-700">
+              <News className="size-3.5" />
               Overview
             </span>
           </label>
-          <label className="inline-flex">
+          {/* <label className="inline-flex">
             <input className="peer sr-only" type="radio" name="menu" id="donations" />
-            <span className="border-b-2 border-b-transparent py-2 peer-checked:border-b-stone-700">
+            <span className="inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 text-stone-500 peer-checked:border-b-stone-700 peer-checked:font-medium peer-checked:text-stone-700">
+              <Money className="size-3" />
               Donations
             </span>
-          </label>
+          </label> */}
         </fieldset>
-        <a className="ms-auto py-2" href="mailto:campaign@donaid.com">
+        <a
+          className="my-1 ms-auto me-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
+          href="mailto:campaign@donaid.com"
+        >
           Contact
         </a>
-        <a className="py-2" href={`https://${campaign.campaignUrl}` || undefined}>
+        <a
+          className="my-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
+          href={`https://${campaign.campaignUrl}` || undefined}
+        >
           Visit site
         </a>
-      </aside>
+      </nav>
 
-      <article className="hidden gap-4 py-5 group-[:has(#overview:checked)]:grid">
-        <Image
-          className="rounded-xl"
-          src={`/assets/campaigns/${campaign.campaignSlug}/hero.png`}
-          alt=""
-          width={720}
-          height={240}
-        />
-        <p className="px-1 text-sm leading-[1.4] tracking-[-0.01em] text-balance whitespace-pre-line">{`${campaign.campaignAbout}`}</p>
-        <aside className="my-1 rounded-xl bg-stone-800 text-sm text-stone-300">
-          <h2 id="numbers" className="sr-only">
-            Campaign numbers
-          </h2>
-          <ul aria-labelledby="numbers" className="grid gap-3 px-5 pt-4">
-            <li className="flex gap-3">
-              <People className="mt-px size-5" />
-              <p>{`${campaign.campaignCount} donations`}</p>
-            </li>
-            <li className="flex gap-3">
-              <label htmlFor="progress">
-                <Money className="mt-1 size-5" />
-                <span className="sr-only">Campaign progress</span>
-              </label>
-              <div className="grow">
-                <progress
-                  id="progress"
-                  className="col-span-2 h-1 w-full"
-                  value={campaign.campaignProgress}
-                  max={campaign.campaignTarget || campaign.campaignProgress}
-                >
-                  {RM(campaign.campaignProgress)} /{' '}
-                  {RM(campaign.campaignTarget || campaign.campaignProgress)}
-                </progress>
-                <p className="text-xs">
-                  {RM(campaign.campaignProgress)} /{' '}
-                  {RM(campaign.campaignTarget || campaign.campaignProgress)}
-                </p>
-              </div>
-            </li>
-            <li className="flex gap-3">
-              <label htmlFor="period">
-                <Clock className="mt-px size-5" />
-                <span className="sr-only">Campaign period</span>
-              </label>
-              <div className="flex grow items-center gap-1">
-                <span aria-hidden>{getMonthYear(campaign.campaignStart)}</span>
-                <progress
-                  id="period"
-                  className="col-span-2 h-1 flex-1 appearance-none"
-                  value={campaign.campaignProgress}
-                  max={campaign.campaignTarget || campaign.campaignProgress}
-                >
-                  RM {campaign.campaignProgress} / {campaign.campaignTarget}
-                </progress>
-                <span aria-hidden>{getMonthYear(campaign.campaignEnd)}</span>
-              </div>
-            </li>
-          </ul>
-          <h2 className="flex items-baseline gap-2 pt-6 pb-1 text-xs" id="merchants">
-            <span className="w-4 border-t border-t-current/25 pt-[0.25em]"></span>
-            Collected from
-            <span className="flex-1 border-t border-t-current/25 pt-[0.25em]"></span>
-          </h2>
-          <ul className="px-5 pb-6" aria-labelledby="merchants">
+      <article className="partner__content group-[:has(#overview:checked)]:grid">
+        <picture className="partner__bg">
+          <Image
+            className="partner__img"
+            src={`/assets/campaigns/${campaign.campaignSlug}/hero.png`}
+            alt=""
+            width={720}
+            height={240}
+          />
+        </picture>
+        <p className="partner__desc">{`${campaign.campaignAbout}`}</p>
+        <ul aria-label="Campaign numbers" className="partner__numbers">
+          <li className="partner__number">
+            <People className="partner__numbericon" />
+            <p className="partner__numbertext">{`${campaign.campaignCount} donations`}</p>
+          </li>
+          <li className="partner__number">
+            <Money className="partner__numbericon" />
+            <p className="partner__numbertext">{`${RM(campaign.campaignProgress)} collected`}</p>
+          </li>
+          <li className="partner__number">
+            <Clock className="partner__numbericon" />
+            <p className="partner__numbertext">
+              <span>{getMonthYear(campaign.campaignStart)}</span>
+              {` - `}
+              <span>{getMonthYear(campaign.campaignEnd)}</span>
+            </p>
+          </li>
+        </ul>
+        <aside className="partner__ship">
+          <h3 id="merchant-list" className="partner__number flex-row sm:flex-row-reverse">
+            {/* inline-flex items-center sm:flex-row-reverse */}
+            <Shop className="partner__numbericon" />
+            {/* size-7 rounded-xl bg-stone-700 p-1.5 sm:size-8 sm:p-2" */}
+            <span className="partner__numbertext">Collected from</span>
+          </h3>
+          <ul aria-labelledby="merchant-list">
             {campaign.merchants.map((merchant) => (
-              <li className="flex gap-3" key={merchant.slug}>
+              <li className="partner__number sm:flex-flow-reverse flex-row" key={merchant.slug}>
+                {/* flex items-center sm:flex-row-reverse */}
                 <Image
-                  className="p-1"
+                  className="partner__numbericon border-[0.5px] border-stone-300 bg-stone-200"
                   src={`/assets/merchants/${merchant.slug}/logo.png`}
-                  width={24}
-                  height={24}
+                  width={32}
+                  height={32}
                   alt=""
                 />
-                <Link href={`/merchants/${merchant.slug}`}>{merchant.name}</Link>
+                {/* size-6 rounded-xl border-[0.5px] border-stone-300 bg-stone-200 sm:size-8 sm:p-0.5 */}
+                <Link className="partner__numbertext" href={`/merchants/${merchant.slug}`}>
+                  {merchant.name}
+                </Link>
+                {/* rounded-xl bg-stone-700 px-3 py-1 */}
               </li>
             ))}
           </ul>
         </aside>
       </article>
 
-      <article className="hidden grid-cols-1 items-start overflow-x-auto py-6 text-sm group-[:has(#donations:checked)]:grid">
+      {/* <article className="hidden grid-cols-1 items-start overflow-x-auto py-6 text-sm group-[:has(#donations:checked)]:grid">
         <table className="w-max table-auto">
           <thead>
             <tr>
@@ -243,7 +224,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
             ))}
           </tbody>
         </table>
-      </article>
+      </article> */}
     </main>
   );
 }

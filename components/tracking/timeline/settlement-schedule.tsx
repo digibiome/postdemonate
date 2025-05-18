@@ -1,0 +1,39 @@
+'use client';
+import dynamic from 'next/dynamic';
+import type { Donation } from '@/services/donation';
+import Link from 'next/link';
+import Forward from '@/components/graphics/forward';
+import clsx from 'clsx';
+const PlainTimeDate = dynamic(() => import('@/components/tracking/plain-timedate'), { ssr: false });
+
+export default function SettlementScheduleTimeline({
+  className,
+  donation,
+}: {
+  className?: string;
+  donation: Donation;
+}) {
+  return (
+    <li className={clsx(className, 'border-y-[0.5px] border-y-stone-300 px-5 py-4')}>
+      {donation.settlementScheduleTimestamp ? (
+        <time className="timeline__time" dateTime="">
+          <PlainTimeDate text={donation.settlementScheduleTimestamp} />
+        </time>
+      ) : (
+        <time className="timeline__time font-normal text-stone-400" dateTime="">
+          <PlainTimeDate text={donation.settlementScheduleDueNotifyAt} />
+        </time>
+      )}
+      {donation.settlementScheduleId ? (
+        <p className="timeline__status">
+          DonAid notified {donation.charityName} & trustee for the settlement
+          <Link className="timeline__report" href={`/sch/${donation.settlementScheduleId}`}>
+            Settlement schedule <Forward className="timeline__linkicon" />
+          </Link>
+        </p>
+      ) : (
+        <p className="timeline__status text-stone-400">DonAid will schedule donation release</p>
+      )}
+    </li>
+  );
+}

@@ -1,5 +1,4 @@
 interface Tag {
-  version: number | null;
   service: string | null;
   charity: string | null;
   campaign: string | null;
@@ -9,12 +8,13 @@ interface Tag {
   currency: string | null;
   amount: number | null;
   timestamp: string | null;
+  version: string | null;
 }
 
 export function taggify(elements: Tag): string {
   return Object.values(elements).join('-');
 }
-export function formatTimestamp(date: Date, timezone: string = 'UTC'): string {
+export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpur'): string {
   const p: Record<string, string> = new Intl.DateTimeFormat('en', {
     year: 'numeric',
     month: '2-digit',
@@ -51,7 +51,9 @@ export function getMonthYear(date = new Date(), locale = 'en') {
 }
 
 export function RM(number: number) {
-  return `RM${new Intl.NumberFormat().format(number / 100)}`;
+  return new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(
+    number / 100,
+  );
 }
 
 export function getDateTimeLocale(

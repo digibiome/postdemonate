@@ -1,7 +1,7 @@
 'use server';
 import { prisma } from '@/libraries/globals';
 import { open } from './acknowledgment';
-import { formatAmount, formatTimestamp, taggify } from '@/libraries/utilities';
+import { formatAmount, formatTimestamp } from '@/libraries/utilities';
 import { AcknowledgementStatus, DonationStatus } from '@prisma/client';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
 
@@ -13,12 +13,13 @@ export async function add(donation: {
   timestamp: Date;
 }) {
   const { timezone, ...details } = donation;
-  const partnership = await verify(details.partnershipId, details.pointId);
-  const tag = taggify({
+  const { version, ...partnership } = await verify(details.partnershipId, details.pointId);
+  const tag = Object.values({
     ...partnership,
     amount: formatAmount(details.amount),
     timestamp: formatTimestamp(details.timestamp, timezone),
-  });
+    version: `V${version}`,
+  }).join('-');
   const acknowledgement = await open(details.partnershipId);
   await prisma.donation.create({
     data: {
@@ -29,6 +30,72 @@ export async function add(donation: {
   });
   return tag;
 }
+export type Donation = {
+  id: number;
+  amount: number;
+  timestamp: string;
+  tag: string | null;
+  status: DonationStatus;
+  siteName: string | null;
+  partnershipMessage: string | null;
+  partnershipMessageUrl: string | null;
+  partnershipCta: string | null;
+  merchantName: string | null;
+  merchantSummary: string | null;
+  merchantAbout: string | null;
+  merchantSlug: string | null;
+  merchantUrl: string | null;
+  acknowledgmentNextDue: string;
+  remittanceAdviceDueNotifyAt: string;
+  campaignName: string | null;
+  campaignSummary: string | null;
+  campaignAbout: string | null;
+  campaignMessage: string | null;
+  campaignUrl: string | null;
+  campaignCta: string | null;
+  campaignSlug: string | null;
+  charityName: string | null;
+  charitySummary: string | null;
+  charityAbout: string | null;
+  charityUrl: string | null;
+  charitySlug: string | null;
+  remittanceNextDueAt: string;
+  settlementScheduleDueNotifyAt: string;
+  settlementNextDueAt: string;
+  acknowledgementId: number | undefined;
+  acknowledgementStatus: AcknowledgementStatus | undefined;
+  acknowledgementTimestamp: string | undefined;
+  remittanceId: number | undefined;
+  remittanceStatus: string | undefined;
+  remittanceAdviceTimestamp: string | undefined;
+  remittanceDueBy: string | undefined;
+  remittanceRecordId: number | undefined;
+  remittanceRecordTimestamp: string | undefined;
+  remittanceSupplementaries:
+    | {
+        id: number;
+        createdAt: Date;
+        balance: number;
+      }[]
+    | undefined;
+  settlementScheduleId: number | undefined;
+  settlementScheduleStatus: string | undefined;
+  settlementScheduleTimestamp: string | undefined;
+  settlementRecordId: number | undefined;
+  settlementRecordTimestamp: string | undefined;
+};
+export type DonationTag = {
+  service: string | null;
+  charity: string | null;
+  campaign: string | null;
+  merchant: string | null;
+  site: string | null;
+  point: number | null;
+  currency: string | null;
+  amount: number | null;
+  timestamp: string | null;
+  version: string | null;
+};
 export async function groupByAcknowledgement(partnershipId: number) {
   return await prisma.donation.groupBy({
     by: ['acknowledgementId'],
@@ -44,19 +111,7 @@ export async function groupByAcknowledgement(partnershipId: number) {
     _count: true,
   });
 }
-export async function totalRemitted() {
-  return await prisma.donation.groupBy({
-    by: ['partnershipId'],
-    where: {
-      status: DonationStatus.REMITTED,
-    },
-    _sum: {
-      amount: true,
-    },
-    _count: true,
-  });
-}
-export async function read(tagQuery: string) {
+export async function read(tagQuery: string): Promise<Donation> {
   const {
     id,
     amount,
@@ -156,6 +211,13 @@ export async function read(tagQuery: string) {
                   timestamp: true,
                 },
               },
+              remittanceSupplementaries: {
+                select: {
+                  id: true,
+                  createdAt: true,
+                  balance: true,
+                },
+              },
             },
           },
         },
@@ -238,15 +300,28 @@ export async function read(tagQuery: string) {
     remittanceStatus: acknowledgement?.remittance?.status,
     remittanceAdviceTimestamp: acknowledgement?.remittance?.createdAt.toISOString(),
     remittanceDueBy: acknowledgement?.remittance?.dueBy?.toISOString(),
-    remittanceRecordId: acknowledgement?.remittance?.remittanceRecords[0].id,
+    remittanceRecordId: acknowledgement?.remittance?.remittanceRecords[0]?.id,
     remittanceRecordTimestamp:
-      acknowledgement?.remittance?.remittanceRecords[0].timestamp.toISOString(),
+      acknowledgement?.remittance?.remittanceRecords[0]?.timestamp.toISOString(),
+    remittanceSupplementaries: acknowledgement?.remittance?.remittanceSupplementaries,
     settlementScheduleId: settlementSchedule?.id,
     settlementScheduleStatus: settlementSchedule?.status,
     settlementScheduleTimestamp: settlementSchedule?.createdAt.toISOString(),
-    settlementRecordId: settlementSchedule?.settlementRecords[0].id,
-    settlementRecordTimestamp: settlementSchedule?.settlementRecords[0].timestamp.toISOString(),
+    settlementRecordId: settlementSchedule?.settlementRecords[0]?.id,
+    settlementRecordTimestamp: settlementSchedule?.settlementRecords[0]?.timestamp.toISOString(),
   };
+}
+export async function totalRemitted() {
+  return await prisma.donation.groupBy({
+    by: ['partnershipId'],
+    where: {
+      status: DonationStatus.REMITTED,
+    },
+    _sum: {
+      amount: true,
+    },
+    _count: true,
+  });
 }
 async function verify(partnershipId: number, pointId: number) {
   const { service, campaign, merchant } = await prisma.partnership.findUniqueOrThrow({

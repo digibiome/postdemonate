@@ -2,10 +2,8 @@
 import { prisma } from '@/libraries/globals';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
 import { FeaturedCharityStatus } from '@prisma/client';
-import { revalidatePath } from 'next/cache';
 
 export async function getFeaturedOverview() {
-  revalidatePath('/charities', 'page');
   return await prisma.charity.findFirst({
     where: {
       featured: {
@@ -18,6 +16,12 @@ export async function getFeaturedOverview() {
       name: true,
       slug: true,
       summary: true,
+      campaigns: {
+        select: {
+          progress: true,
+          count: true,
+        },
+      },
     },
   });
 }
@@ -32,8 +36,7 @@ export async function getAllOverviews() {
   });
 }
 export async function getDetails(slug: string) {
-  revalidatePath('/charities/[charity]', 'page');
-  const campaign = await prisma.campaign.findFirstOrThrow({
+  return await prisma.charity.findFirst({
     where: {
       slug: slug,
     },
@@ -42,46 +45,25 @@ export async function getDetails(slug: string) {
       slug: true,
       url: true,
       about: true,
-      progress: true,
-      target: true,
-      count: true,
-      launchedAt: true,
-      endedAt: true,
-      charity: {
+      campaigns: {
         select: {
-          name: true,
-          slug: true,
-        },
-      },
-      partnerships: {
-        select: {
-          merchant: {
+          id: true,
+          partnerships: {
             select: {
-              name: true,
-              slug: true,
+              donations: {
+                select: {
+                  id: true,
+                  amount: true,
+                },
+              },
             },
           },
         },
       },
     },
   });
-  return {
-    campaignName: campaign.name,
-    campaignSlug: campaign.slug,
-    campaignUrl: campaign.url,
-    campaignAbout: campaign.about,
-    campaignProgress: campaign.progress,
-    campaignTarget: campaign.target,
-    campaignCount: campaign.count,
-    campaignStart: campaign.launchedAt,
-    campaignEnd: campaign.endedAt,
-    charityName: campaign.charity.name,
-    charitySlug: campaign.charity.slug,
-    merchants: campaign.partnerships.flatMap(({ merchant: { name, slug } }) => ({ name, slug })),
-  };
 }
 export async function getSomeDonations(slug: string, take = 20, skip = 0) {
-  revalidatePath('/charities/[charity]', 'page');
   const donations = await prisma.donation.findMany({
     where: {
       partnership: {

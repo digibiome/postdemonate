@@ -2,39 +2,59 @@
 
 import { authClient } from '@/libraries/globals';
 import { follow, isFollowing, unfollow } from '@/services/tracking';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
+import { FollowContext } from './context';
+import clsx from 'clsx';
 
-export default function Follow({ donationId }: { donationId: number }) {
-  const [following, setFollowing] = useState(false);
+export default function Follow({
+  className,
+  donationId,
+}: {
+  className?: string;
+  donationId: number;
+}) {
+  const { following, setFollowing } = useContext(FollowContext);
   const { data: sessionData } = authClient.useSession();
-  const userId = sessionData?.user.id;
-  const tracker = {
-    userId: userId ?? '',
-    donationId: donationId,
-  };
+  const tracker = useMemo(
+    () => ({
+      userId: sessionData?.user.id ?? '',
+      donationId: donationId,
+    }),
+    [sessionData, donationId],
+  );
   useEffect(() => {
     async function updateFollowing() {
       setFollowing(await isFollowing(tracker));
     }
     updateFollowing();
-  }, [tracker, sessionData]);
+  }, [following, setFollowing, tracker]);
+  const followStyle = clsx(className, 'flex justify-center items-center gap-2');
   return (
     <>
-      {userId ? (
+      {sessionData ? (
         <>
           {following ? (
-            <button type="button" onClick={async () => setFollowing(await unfollow(tracker))}>
+            <button
+              className={followStyle}
+              type="button"
+              onClick={async () => setFollowing(await unfollow(tracker))}
+            >
               Unfollow
             </button>
           ) : (
-            <button type="button" onClick={async () => setFollowing(await follow(tracker))}>
+            <button
+              className={followStyle}
+              type="button"
+              onClick={async () => setFollowing(await follow(tracker))}
+            >
               Follow
             </button>
           )}
         </>
       ) : (
         <button
-          className="inline-flex items-center gap-[0.25em] rounded border border-stone-500 px-[0.5em] py-[0.25em]"
+          className={followStyle}
+          type="button"
           onClick={() => {
             const authDialog: HTMLDialogElement | null = document.querySelector('#auth-dialog');
             if (authDialog) {
@@ -42,7 +62,7 @@ export default function Follow({ donationId }: { donationId: number }) {
             }
           }}
         >
-          WhatsApp{' '}
+          WhatsApp
           <svg
             className="size-4"
             xmlns="http://www.w3.org/2000/svg"

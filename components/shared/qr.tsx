@@ -12,7 +12,7 @@ export default function QR({ className, url }: { className?: string; url: string
         level={'H'}
         bgColor="transparent"
         imageSettings={{
-          src: '/assets/sites/donaid/donaid-qr-logo.svg',
+          src: '/assets/donaid/donaid-qr-logo.svg',
           width: 32,
           height: 32,
           excavate: true,

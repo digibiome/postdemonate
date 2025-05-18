@@ -33,24 +33,189 @@ export async function advise(merchantId: number) {
 export async function reconcile() {
   const unreconciledCredits = await getUnreconciledCredits();
   const unreconciledRemittances = await getUnreconciledRemittances();
-
   const reconciledRecords = unreconciledCredits.flatMap(({ id: creditId, detailOne, detailTwo }) =>
     unreconciledRemittances
-      .filter(({ id: remittanceId }) =>
-        `${detailOne || ''}${detailTwo || ''}`.includes(`${remittanceId}`),
-      )
+      .filter(({ id: remittanceId }) => `${detailOne || ''}${detailTwo || ''}` == `${remittanceId}`)
       .map(({ id: remittanceId }) => ({
         id: creditId,
         remittanceId,
       })),
   );
   await prisma.remittanceRecord.createMany({ data: reconciledRecords });
-
+  // update
   await reconcileCredits(reconciledRecords.flatMap(({ id }) => id));
   await updateStatusReceived(reconciledRecords.flatMap(({ remittanceId }) => remittanceId));
-
   await updateAcknowledgements();
   await updateDonations();
+  // delay
+  const delayedRemittances = await prisma.remittance.findMany({
+    where: {
+      dueBy: {
+        lte: new Date(),
+      },
+      OR: [{ status: RemittanceStatus.NOTIFIED }, { status: RemittanceStatus.DELAYED }],
+    },
+    select: {
+      id: true,
+      amount: true,
+      dueBy: true,
+      acknowledgements: {
+        select: {
+          donations: {
+            select: {
+              id: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  await prisma.remittanceSupplementary.createMany({
+    data: delayedRemittances.flatMap(({ id, amount }) => ({ remittanceId: id, balance: amount })),
+  });
+  await prisma.remittance.updateMany({
+    where: {
+      id: {
+        in: delayedRemittances.flatMap(({ id }) => id),
+      },
+    },
+    data: {
+      status: RemittanceStatus.DELAYED,
+    },
+  });
+  await prisma.donation.updateMany({
+    where: {
+      id: {
+        in: delayedRemittances.flatMap(({ acknowledgements }) => {
+          return acknowledgements.flatMap(({ donations }) => {
+            return donations.flatMap(({ id }) => id);
+          });
+        }),
+      },
+    },
+    data: {
+      status: DonationStatus.DELAYED,
+    },
+  });
+}
+export async function receipt(remittanceId: number) {
+  return await prisma.remittance.findUnique({
+    where: {
+      id: remittanceId,
+    },
+    select: {
+      id: true,
+      status: true,
+      amount: true,
+      updatedAt: true,
+      merchant: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+      remittanceRecords: {
+        select: {
+          id: true,
+          timestamp: true,
+          bankRecord: {
+            select: {
+              amount: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+export async function report(remittanceId: number) {
+  return await prisma.remittance.findUnique({
+    where: {
+      id: remittanceId,
+    },
+    select: {
+      id: true,
+      count: true,
+      amount: true,
+      status: true,
+      dueBy: true,
+      updatedAt: true,
+      acknowledgements: {
+        select: {
+          id: true,
+          timestamp: true,
+          updatedAt: true,
+          amount: true,
+          partnership: {
+            select: {
+              merchant: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+          donations: {
+            select: {
+              tag: true,
+              amount: true,
+              timestamp: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+export async function supplement(remittanceSupplementaryId: number) {
+  return await prisma.remittanceSupplementary.findUnique({
+    where: {
+      id: remittanceSupplementaryId,
+    },
+    select: {
+      id: true,
+      createdAt: true,
+      remittance: {
+        select: {
+          id: true,
+          count: true,
+          amount: true,
+          status: true,
+          dueBy: true,
+          updatedAt: true,
+          acknowledgements: {
+            select: {
+              id: true,
+              timestamp: true,
+              updatedAt: true,
+              amount: true,
+              partnership: {
+                select: {
+                  merchant: {
+                    select: {
+                      id: true,
+                      name: true,
+                      slug: true,
+                    },
+                  },
+                },
+              },
+              donations: {
+                select: {
+                  tag: true,
+                  amount: true,
+                  timestamp: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
 }
 export async function simulate(merchantId: number) {
   const remittanceGroups = await totalNotified(merchantId);
@@ -117,7 +282,7 @@ async function getUnreconciledCredits() {
 async function getUnreconciledRemittances() {
   return prisma.remittance.findMany({
     where: {
-      status: RemittanceStatus.NOTIFIED,
+      OR: [{ status: RemittanceStatus.NOTIFIED }, { status: RemittanceStatus.DELAYED }],
     },
     select: {
       id: true,
