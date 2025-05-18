@@ -1,3 +1,5 @@
+import { getFutureMatches } from '@datasert/cronjs-matcher';
+
 interface Tag {
   service: string | null;
   charity: string | null;
@@ -66,4 +68,11 @@ export function getDateTimeLocale(
     timeStyle: 'short',
     dateStyle: 'medium',
   }).format(date);
+}
+
+export function getfutureDate(frequency: string, from: string) {
+  return getFutureMatches(frequency, {
+    startAt: from,
+    matchCount: 1,
+  })[0];
 }

@@ -7,7 +7,7 @@ import Money from '@/components/graphics/money';
 import { report } from '@/services/acknowledgment';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
-import { RM } from '@/libraries/utilities';
+import { getfutureDate, RM } from '@/libraries/utilities';
 
 export default async function AcknowledgementReport({
   params,
@@ -22,6 +22,14 @@ export default async function AcknowledgementReport({
   const donationCount = ack.donations.length;
   const firstDonation = ack.donations[0];
   const lastDonation = ack.donations[donationCount - 1];
+  const ackEnd = getfutureDate(
+    ack.partnership.merchant.acknowledgementFrequency ?? '0 * * * *',
+    ack.timestamp.toISOString(),
+  );
+  let currentAmount = 0;
+  ack.donations.forEach((donation) => {
+    currentAmount = currentAmount + donation.amount;
+  });
   return (
     <>
       <header className="grid gap-4 px-4 pt-6 sm:px-9">
@@ -66,8 +74,7 @@ export default async function AcknowledgementReport({
                 <DateText className="text-stone-400" text={ack.timestamp.toISOString()} />{' '}
                 <TimeText text={ack.timestamp.toISOString()} />
                 {` - `}
-                <DateText className="text-stone-400" text={ack.updatedAt.toISOString()} />{' '}
-                <TimeText text={ack.updatedAt.toISOString()} />
+                <DateText className="text-stone-400" text={ackEnd} /> <TimeText text={ackEnd} />
               </time>
             </li>
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
@@ -86,7 +93,7 @@ export default async function AcknowledgementReport({
           </ul>
           <p className="grow text-end">
             <span className="block text-xs">{donationCount} donations</span>
-            <span className="block text-xl text-stone-700">{RM(ack.amount || 0)}</span>
+            <span className="block text-xl text-stone-700">{RM(ack.amount || currentAmount)}</span>
           </p>
         </section>
       </header>

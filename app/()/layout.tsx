@@ -47,7 +47,7 @@ export default function RootLayout({
           <AuthDialog />
           <footer className="border-t border-t-stone-300 px-4 lg:px-14">
             <p className="inline-flex">
-              <Link href={`${process.env.NEXT_PUBLIC_HOMEPAGE_URL}`} className="py-2">
+              <Link href={`${process.env.NEXT_PUBLIC_HOME_URL}`} className="py-2">
                 <DonaidSmall className="me-[0.2em] inline-block h-[0.7em] w-auto align-baseline" />
                 <span className="px-1 font-bold tracking-[-0.5] text-blue-700">DonAid</span>
                 <span>Donation tracking & audit</span>
@@ -55,7 +55,7 @@ export default function RootLayout({
             </p>
             <p className="flex justify-between pb-2 text-xs">
               © Interum Ltd{' '}
-              <a href={`${process.env.NEXT_PUBLIC_HOMEPAGE_URL}/terms`}>Terms & conditions</a>
+              <a href={`${process.env.NEXT_PUBLIC_HOME_URL}/terms`}>Terms & conditions</a>
             </p>
           </footer>
         </AuthProvider>
