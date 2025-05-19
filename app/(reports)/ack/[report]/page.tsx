@@ -8,13 +8,18 @@ import { report } from '@/services/acknowledgment';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
 import { getfutureDate, RM } from '@/libraries/utilities';
+import clsx from 'clsx';
 
 export default async function AcknowledgementReport({
   params,
+  searchParams,
 }: {
   params: Promise<{ report: string }>;
+  searchParams: Promise<{ tag: string }>;
 }) {
   const reportId = Number(decodeURIComponent((await params).report));
+  const tag = decodeURIComponent((await searchParams).tag);
+  console.log('tag', tag);
   const ack = await report(reportId);
   if (!ack) {
     return;
@@ -127,7 +132,15 @@ export default async function AcknowledgementReport({
           </thead>
           <tbody>
             {ack.donations.map((donation) => (
-              <tr key={donation.tag} className="border-b-[0.5px] border-b-stone-300 bg-stone-100">
+              <tr
+                key={donation.tag}
+                className={clsx(
+                  '[&_td]:border-b-[0.5px] [&_td]:border-b-stone-300',
+                  donation.tag === tag
+                    ? '[&_td]:sticky [&_td]:top-[-0.5px] [&_td]:bottom-0 [&_td]:z-10 [&_td]:bg-stone-700 [&_td]:text-stone-200'
+                    : '[&_td]:bg-stone-100',
+                )}
+              >
                 <td className="py-2 ps-4 align-middle sm:ps-9">
                   <time className="flex flex-wrap items-baseline gap-x-2 text-sm">
                     <TimeText text={donation.timestamp.toISOString()} />
