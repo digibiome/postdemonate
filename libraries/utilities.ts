@@ -73,6 +73,6 @@ export function getDateTimeLocale(
 export function getfutureDate(frequency: string, from: string) {
   return getFutureMatches(frequency, {
     startAt: from,
-    matchCount: 1,
-  })[0];
+    matchCount: 2,
+  })[1];
 }
