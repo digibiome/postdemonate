@@ -141,23 +141,21 @@ export async function report(remittanceId: number) {
       status: true,
       dueBy: true,
       updatedAt: true,
+      createdAt: true,
+      merchant: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          tag: true,
+        },
+      },
       acknowledgements: {
         select: {
           id: true,
           timestamp: true,
           updatedAt: true,
           amount: true,
-          partnership: {
-            select: {
-              merchant: {
-                select: {
-                  id: true,
-                  name: true,
-                  slug: true,
-                },
-              },
-            },
-          },
           donations: {
             select: {
               tag: true,
@@ -165,6 +163,20 @@ export async function report(remittanceId: number) {
               timestamp: true,
             },
           },
+          partnership: {
+            select: {
+              campaign: {
+                select: {
+                  tag: true,
+                  charity: {
+                    select: {
+                      tag: true,
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
       },
     },

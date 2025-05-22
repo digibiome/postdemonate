@@ -7,7 +7,7 @@ import Money from '@/components/graphics/money';
 import { report } from '@/services/acknowledgment';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
-import { getfutureDate, RM } from '@/libraries/utilities';
+import { formatTimestamp, getfutureDate, ID, RM } from '@/libraries/utilities';
 import clsx from 'clsx';
 
 export default async function AcknowledgementReport({
@@ -24,6 +24,7 @@ export default async function AcknowledgementReport({
   if (!ack) {
     return;
   }
+  const ackTag = `ACK-${ack.partnership.service.tag}-${ack.partnership.merchant.tag}-${ack.partnership.campaign.tag}-${ack.partnership.campaign.charity.tag}-${formatTimestamp(ack.timestamp)}-V${ack.partnership.service.tagVersion}`;
   const donationCount = ack.donations.length;
   const firstDonation = ack.donations[0];
   const lastDonation = ack.donations[donationCount - 1];
@@ -42,7 +43,7 @@ export default async function AcknowledgementReport({
           <h1 className="space-x-1">
             <Link
               className="ms-0.5 space-x-2 sm:ms-0 sm:space-x-1"
-              href={`${process.env.NEXT_PUBLIC_HOME_URL}`}
+              href={`${process.env.NEXT_PUBLIC_DEMO_URL}`}
             >
               <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
               <span className="font-bold tracking-[-0.5] text-blue-700">DonAid</span>
@@ -52,7 +53,7 @@ export default async function AcknowledgementReport({
           </h1>
           <p className="inline-flex flex-row-reverse items-center gap-x-1 sm:flex-row">
             <span className="inline-flex flex-row-reverse items-baseline gap-x-1 sm:flex-row">
-              <span className="text-xs text-stone-400">{ack.partnership.merchant.id}</span>
+              <span className="text-xs text-stone-400">{ID(ack.partnership.merchant.id)}</span>
               <span>{ack.partnership.merchant.name}</span>
             </span>
             <Image
@@ -68,8 +69,8 @@ export default async function AcknowledgementReport({
           <ul className="text-sm">
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <QRCode className="inline-block h-3 w-3 align-middle" />
-              <span className="font-mono text-[0.625rem] text-stone-500">{ack.id}</span>
-              <span className="rounded-xl border-[0.5px] border-stone-300 px-0.5 text-xs leading-none">
+              <span className="font-mono text-xs leading-none text-stone-500">{ackTag}</span>
+              <span className="rounded-xl border-[0.5px] border-stone-400 px-1.25 text-xs leading-none">
                 {ack.status}
               </span>
             </li>
@@ -109,7 +110,9 @@ export default async function AcknowledgementReport({
         </h2>
         <p className="inline-flex shrink-0 flex-row-reverse items-center gap-x-1 sm:flex-row">
           <span className="inline-flex flex-row-reverse items-baseline gap-x-1 sm:flex-row">
-            <span className="text-xs text-stone-400">{ack.partnership.campaign.charity.id}</span>
+            <span className="text-xs text-stone-400">
+              {ID(ack.partnership.campaign.charity.id)}
+            </span>
             <span>{ack.partnership.campaign.charity.name}</span>
           </span>
           <Image

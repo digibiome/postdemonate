@@ -2,6 +2,7 @@
 import { prisma } from '@/libraries/globals';
 import { AcknowledgementStatus } from '@prisma/client';
 import { groupByAcknowledgement } from './donation';
+import { getfutureDate } from '@/libraries/utilities';
 
 async function close({
   acknowledgementId,
@@ -46,21 +47,41 @@ async function close({
   });
 }
 export async function open(partnershipId: number) {
-  return (
-    (await prisma.acknowledgement.findFirst({
-      where: {
-        partnershipId: partnershipId,
-        status: AcknowledgementStatus.OPEN,
+  const currentAck = await prisma.acknowledgement.findFirst({
+    where: {
+      partnershipId: partnershipId,
+      status: AcknowledgementStatus.OPEN,
+    },
+    select: {
+      id: true,
+      timestamp: true,
+      partnership: {
+        select: {
+          merchant: {
+            select: {
+              acknowledgementFrequency: true,
+            },
+          },
+        },
       },
-      select: {
-        id: true,
-      },
-    })) ||
-    (await prisma.acknowledgement.create({
-      data: { partnershipId: partnershipId },
-      select: { id: true },
-    }))
-  );
+    },
+  });
+  if (currentAck) {
+    const ackClosingTime = getfutureDate(
+      currentAck.partnership.merchant.acknowledgementFrequency ?? '0 * * * *',
+      currentAck.timestamp.toISOString(),
+    );
+    console.log()
+    if (new Date(ackClosingTime).getTime() > new Date().getTime()) {
+      return { id: currentAck.id };
+    }
+  }
+  return await prisma.acknowledgement.create({
+    data: {
+      partnershipId: partnershipId,
+    },
+    select: { id: true },
+  });
 }
 export async function reconcile(partnershipId: number) {
   const donationGroups = await groupByAcknowledgement(partnershipId);
@@ -88,22 +109,31 @@ export async function report(acknowledgementId: number) {
       updatedAt: true,
       partnership: {
         select: {
+          service: {
+            select: {
+              tag: true,
+              tagVersion: true,
+            },
+          },
           merchant: {
             select: {
               id: true,
               name: true,
               slug: true,
+              tag: true,
               acknowledgementFrequency: true,
             },
           },
           campaign: {
             select: {
               name: true,
+              tag: true,
               charity: {
                 select: {
                   id: true,
                   name: true,
                   slug: true,
+                  tag: true,
                 },
               },
             },

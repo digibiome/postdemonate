@@ -26,7 +26,7 @@ export default function RemittanceTimeline({
       )}
       {donation.remittanceRecordId ? (
         <p className="timeline__status">
-          DonAid has notified {donation.merchantName} for remittance
+          D{donation.merchantName} has remitted the donations
           <Link className="timeline__report" href={`/rec/${donation.remittanceRecordId}`}>
             Remittance receipt <Forward className="timeline__linkicon" />
           </Link>

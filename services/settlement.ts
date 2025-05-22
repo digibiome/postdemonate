@@ -116,7 +116,7 @@ export async function reconcile() {
         select: {
           settlement: {
             select: {
-              updatedAt: true,
+              createdAt: true,
             },
           },
         },
@@ -183,7 +183,7 @@ export async function reconcile() {
           campaign: donation.partnership.campaign.name ?? '',
           charity: donation.partnership.campaign.charity.name ?? '',
           charitySlug: donation.partnership.campaign.charity.slug ?? '',
-          releasedAt: getDateTimeLocale(donation.settlementSchedule?.settlement.updatedAt),
+          releasedAt: getDateTimeLocale(donation.settlementSchedule?.settlement.createdAt),
         },
       });
     });

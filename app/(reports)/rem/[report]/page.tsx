@@ -7,7 +7,7 @@ import Money from '@/components/graphics/money';
 import { report } from '@/services/remittance';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
-import { RM } from '@/libraries/utilities';
+import { formatTimestamp, ID, RM } from '@/libraries/utilities';
 
 export default async function RemittanceReport({
   params,
@@ -19,6 +19,7 @@ export default async function RemittanceReport({
   if (!rem) {
     return;
   }
+  const remTag = `REM-KUL-${rem.merchant.tag}-${formatTimestamp(rem.createdAt)}`;
   const acknowledgementCount = rem.acknowledgements.length;
   const firstDonation = rem.acknowledgements[0].donations[0];
   const lastDonation =
@@ -37,19 +38,17 @@ export default async function RemittanceReport({
               <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
               <span className="font-bold tracking-[-0.5] text-blue-700">DonAid</span>
             </Link>
-            <span>Remittance Report</span>
+            <span>Remittance Advice</span>
             <span className="text-xs">v0</span>
           </h1>
           <p className="inline-flex flex-row-reverse items-center gap-x-1 sm:flex-row">
             <span className="inline-flex flex-row-reverse items-baseline gap-x-1 sm:flex-row">
-              <span className="text-xs text-stone-400">
-                {rem.acknowledgements[0].partnership.merchant.id}
-              </span>
-              <span>{rem.acknowledgements[0].partnership.merchant.name}</span>
+              <span className="text-xs text-stone-400">{ID(rem.merchant.id)}</span>
+              <span>{rem.merchant.name}</span>
             </span>
             <Image
               className="rounded-xl border border-stone-300 bg-white p-1"
-              src={`/assets/merchants/${rem.acknowledgements[0].partnership.merchant.slug}/logo.png`}
+              src={`/assets/merchants/${rem.merchant.slug}/logo.png`}
               alt="Merchant"
               width={24}
               height={24}
@@ -60,7 +59,7 @@ export default async function RemittanceReport({
           <ul className="text-sm">
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <QRCode className="inline-block h-3 w-3 align-middle" />
-              <span className="font-mono text-[0.625rem] text-stone-500">{rem.id}</span>
+              <span className="font-mono text-[0.625rem] text-stone-500">{remTag}</span>
               <span className="rounded-xl border-[0.5px] border-stone-300 px-0.5 text-xs leading-none">
                 {rem.status}
               </span>
@@ -110,7 +109,7 @@ export default async function RemittanceReport({
               <span className="block text-xs">Amount Payable</span>
               <span className="block text-xl text-stone-700">
                 <span className="text-xs leading-none text-stone-500">
-                  Due by <DateText text={rem.dueBy?.toISOString() || ''} />
+                  Due by <DateText text={rem.dueBy?.toISOString() || new Date().toISOString()} />
                 </span>{' '}
                 {RM(rem.amount || 0)}
               </span>
@@ -143,7 +142,11 @@ export default async function RemittanceReport({
                   </time>
                 </td>
                 <td className="py-2 align-middle font-mono text-[0.625rem] leading-none text-stone-500">
-                  {acknowledgement.id}
+                  <Link href={`/ack/${acknowledgement.id}`}>
+                    ACK-KUL-{rem.merchant.tag}-{acknowledgement.partnership.campaign.tag}-
+                    {acknowledgement.partnership.campaign.charity.tag}-
+                    {formatTimestamp(acknowledgement.timestamp)}
+                  </Link>
                 </td>
                 <td className="py-2 pe-4 align-middle sm:pe-9">
                   {RM(acknowledgement.amount || 0)}

@@ -73,6 +73,9 @@ export function getDateTimeLocale(
 export function getfutureDate(frequency: string, from: string) {
   return getFutureMatches(frequency, {
     startAt: from,
-    matchCount: 2,
-  })[1];
+    matchCount: 1,
+  })[0];
+}
+export function ID(id: number) {
+  return `ID${id.toString().padStart(4, '0')}`;
 }

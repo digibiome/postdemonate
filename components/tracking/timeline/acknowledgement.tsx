@@ -21,7 +21,10 @@ export default function AcknowledgementTimeline({
       </time>
       <p className="timeline__status">
         Donation verified
-        <Link className="timeline__report" href={`/ack/${donation.acknowledgementId}`}>
+        <Link
+          className="timeline__report"
+          href={`/ack/${donation.acknowledgementId}?tag=${donation.tag}`}
+        >
           Acknowledgement report <Forward className="timeline__linkicon" />
         </Link>
       </p>
