@@ -590,6 +590,7 @@ async function reception(tags: string[]) {
       tag: true,
       amount: true,
       timestamp: true,
+      dueRelease: true,
       point: {
         select: {
           site: {
@@ -613,19 +614,6 @@ async function reception(tags: string[]) {
                 select: {
                   name: true,
                   slug: true,
-                },
-              },
-            },
-          },
-          service: {
-            select: {
-              trusteeships: {
-                select: {
-                  bankAccount: {
-                    select: {
-                      settlementReconciliationFrequency: true,
-                    },
-                  },
                 },
               },
             },
@@ -661,11 +649,7 @@ async function reception(tags: string[]) {
         campaign: donation.partnership.campaign.name ?? '',
         charity: donation.partnership.campaign.charity.name ?? '',
         status: `We will let you know once the donation has been released tentatively at ${getDateTimeLocale(
-          getFutureDate(
-            donation.partnership.service.trusteeships[0].bankAccount
-              ?.settlementReconciliationFrequency || '0 3 * * *',
-            donation.timestamp,
-          ),
+          donation.dueRelease,
         )}`,
       });
       return whatsapp(text);

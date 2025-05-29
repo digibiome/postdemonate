@@ -1,6 +1,6 @@
 'use server';
 import { prisma } from '@/libraries/globals';
-import { getDateTimeLocale, getFutureDate, RM, whatsapp } from '@/libraries/utilities';
+import { getDateTimeLocale, RM, whatsapp } from '@/libraries/utilities';
 import { DonationStatus } from '@prisma/client';
 
 // tracking report
@@ -119,6 +119,7 @@ export async function follow({ userId, donationTag }: { userId: string; donation
           amount: true,
           timestamp: true,
           status: true,
+          dueRelease: true,
           point: {
             select: {
               site: {
@@ -145,19 +146,6 @@ export async function follow({ userId, donationTag }: { userId: string; donation
                   },
                 },
               },
-              service: {
-                select: {
-                  trusteeships: {
-                    select: {
-                      bankAccount: {
-                        select: {
-                          settlementReconciliationFrequency: true,
-                        },
-                      },
-                    },
-                  },
-                },
-              },
             },
           },
         },
@@ -165,18 +153,15 @@ export async function follow({ userId, donationTag }: { userId: string; donation
     },
   });
   if (tracker.user.phoneNumber) {
-    const status = DonationStatus.RELEASED
-      ? 'This donation has been released'
-      : `We will let you know once the donation has been released tentatively at ${getDateTimeLocale(
-          getFutureDate(
-            tracker.donation.partnership.service.trusteeships[0].bankAccount
-              ?.settlementReconciliationFrequency || '0 3 * * *',
-            tracker.donation.timestamp,
-          ),
-        )}`;
+    const status =
+      tracker.donation.status === DonationStatus.RELEASED
+        ? 'This donation has been released'
+        : `We will let you know once the donation has been released tentatively at ${getDateTimeLocale(
+            tracker.donation.dueRelease,
+          )}`;
     const text = message(tracker.user.phoneNumber, {
       tag: tracker.donation.tag,
-      amount: RM(tracker.donation.amount ?? 0),
+      amount: RM(tracker.donation.amount),
       timestamp: getDateTimeLocale(tracker.donation.timestamp),
       merchant: tracker.donation.point.site.name ?? '',
       campaign: tracker.donation.partnership.campaign.name ?? '',
