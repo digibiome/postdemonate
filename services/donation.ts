@@ -2,7 +2,7 @@
 import { prisma } from '@/libraries/globals';
 import { open } from './acknowledgment';
 import { verify } from './partnership';
-import { formatAmount, formatTimestamp, getFutureDate } from '@/libraries/utilities';
+import { formatAmount, formatTimestamp, setReleasedBy } from '@/libraries/utilities';
 import { Currency } from '@prisma/client';
 
 export type DonationDTO = {
@@ -56,6 +56,8 @@ export async function add({
     charityTag,
   });
 
+  const dueRelease = setReleasedBy(timestamp);
+
   // record donation
   await prisma.donation.create({
     data: {
@@ -65,11 +67,7 @@ export async function add({
       timestamp,
       tag,
       acknowledgementTag,
-      dueRelease: getFutureDate(
-        point.site.merchant.partnerships[0].service.trusteeships[0].bankAccount
-          ?.settlementReconciliationFrequency || '0 3 * * *',
-        timestamp,
-      ),
+      dueRelease,
     },
   });
 

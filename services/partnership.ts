@@ -22,6 +22,7 @@ export async function verify(partnershipId: number, pointId: number) {
           merchant: {
             select: {
               tag: true,
+              remittanceDue: true,
               partnerships: {
                 where: {
                   id: partnershipId,

@@ -100,3 +100,12 @@ export async function whatsapp(
     console.error(error);
   }
 }
+
+export function setReleasedBy(
+  timestamp: Date,
+  remittanceDue = '30 11 * * *',
+  settlementReconciliationFrequency = '0 3 * * *',
+) {
+  const rem = getFutureDate(remittanceDue, timestamp);
+  return getFutureDate(settlementReconciliationFrequency, rem);
+}
