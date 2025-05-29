@@ -1,18 +1,21 @@
 model Acknowledgement {
   id  Int @id @default(autoincrement())
+  tag String @unique
   // belongsTo
   partnershipId Int
   partnership Partnership @relation(fields: [partnershipId], references: [id])
-  remittanceId Int?
-  remittance Remittance? @relation(fields: [remittanceId], references: [id])
+  remittanceTag String?
+  remittance Remittance? @relation(fields: [remittanceTag], references: [tag])
   // hasMany
   donations Donation[]
   // reconciliation
   amount Int?
   count Int?
-  status AcknowledgementStatus @default(OPEN)
-  timestamp DateTime @default(now())
+  dueClose DateTime
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  closedAt DateTime?
+  status AcknowledgementStatus @default(OPEN)
 }
 enum AcknowledgementStatus {
   OPEN

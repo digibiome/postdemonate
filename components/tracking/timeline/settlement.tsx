@@ -16,56 +16,61 @@ export default function SettlementTimeline({
 }) {
   return (
     <li className={clsx(className, 'border-y-[0.5px] border-y-stone-300 px-5 py-4')}>
-      {donation.settlementRecordTimestamp ? (
-        <time className="timeline__time" dateTime="">
-          <PlainTimeDate text={donation.settlementRecordTimestamp} />
-        </time>
-      ) : (
-        <time className="timeline__time font-normal text-stone-400" dateTime="">
-          <PlainTimeDate text={donation.settlementNextDueAt} />
-        </time>
-      )}
-      {donation.settlementRecordId ? (
+      {donation.settlementSchedule ? (
         <>
+          <time className="timeline__time" dateTime="">
+            <PlainTimeDate date={donation.settlementSchedule.settlementRecords[0].timestamp} />
+          </time>
           <p className="timeline__status">
             DonAid has confirmed the donation release
-            <Link className="timeline__report" href={`/stl/${donation.settlementRecordId}`}>
+            <Link
+              className="timeline__report"
+              href={`/stl/${donation.settlementSchedule.settlementRecords[0].tag}`}
+            >
               Settlement receipt <Forward className="timeline__linkicon" />
             </Link>
           </p>
           <p className="timeline__desc">
             <span>This campaign is organised by</span>
-            <Link className="timeline__profilelink" href={`/charities/${donation.charitySlug}`}>
+            <Link
+              className="timeline__profilelink"
+              href={`/charities/${donation.partnership.campaign.charity.slug}`}
+            >
               <Image
                 className="timeline__profile"
-                src={`/assets/charities/${donation.charitySlug}/logo.png`}
+                src={`/assets/charities/${donation.partnership.campaign.charity.slug}/logo.png`}
                 alt=""
                 width={40}
                 height={40}
               />
               <span className="timeline__profilename">
-                {donation.charityName}
+                {donation.partnership.campaign.charity.name}
                 <Forward className="timeline__linkicon" />
               </span>
             </Link>
           </p>
           <Image
             className="timeline__image"
-            src={`/assets/campaigns/${donation.campaignSlug}/${donation.charitySlug}.png`}
+            src={`/assets/campaigns/${donation.partnership.campaign.slug}/${donation.partnership.campaign.charity.slug}.png`}
             width={540}
             height={540}
             alt=""
           />
           <p className="timeline__message">
-            {`${donation.campaignMessage}`}
-            <a className="timeline__ctalink" href={`https://${donation.campaignUrl}`}>
-              {`${donation.campaignCta}`}
+            {`${donation.partnership.campaign.message}`}
+            <a className="timeline__ctalink" href={`https://${donation.partnership.campaign.url}`}>
+              {`${donation.partnership.campaign.cta}`}
               <Forward className="timeline__ctaicon" />
             </a>
           </p>
         </>
       ) : (
-        <p className="timeline__status text-stone-400">Trustee will release the donation</p>
+        <>
+          <time className="timeline__time font-normal text-stone-400" dateTime="">
+            <PlainTimeDate date={donation.dueRelease} />
+          </time>
+          <p className="timeline__status text-stone-400">Donation will be released</p>
+        </>
       )}
     </li>
   );

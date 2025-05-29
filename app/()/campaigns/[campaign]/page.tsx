@@ -20,17 +20,17 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
       <header className="partner__header">
         <hgroup className="grid gap-2">
           <h1 className="text-xs leading-none">Campaign</h1>
-          <h2 className="text-xl sm:text-3xl leading-none">{campaign.campaignName}</h2>
+          <h2 className="text-xl leading-none sm:text-3xl">{campaign.name}</h2>
         </hgroup>
-        <Link className="flex items-center text-sm" href={`/charities/${campaign.charitySlug}`}>
+        <Link className="flex items-center text-sm" href={`/charities/${campaign.charity.slug}`}>
           <Image
             className="rounded-xl border border-stone-300 bg-white p-1"
-            src={`/assets/charities/${campaign.charitySlug}/logo.png`}
+            src={`/assets/charities/${campaign.charity.slug}/logo.png`}
             alt=""
             width={32}
             height={32}
           />
-          <span className="rounded-xl bg-white px-3 py-1.25">{campaign.charityName}</span>
+          <span className="rounded-xl bg-white px-3 py-1.25">{campaign.charity.name}</span>
         </Link>
       </header>
 
@@ -59,7 +59,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         </a>
         <a
           className="my-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
-          href={`https://${campaign.campaignUrl}` || undefined}
+          href={`https://${campaign.url}` || undefined}
         >
           Visit site
         </a>
@@ -69,28 +69,28 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         <picture className="partner__bg">
           <Image
             className="partner__img"
-            src={`/assets/campaigns/${campaign.campaignSlug}/hero.png`}
+            src={`/assets/campaigns/${campaign.slug}/hero.png`}
             alt=""
             width={720}
             height={240}
           />
         </picture>
-        <p className="partner__desc">{`${campaign.campaignAbout}`}</p>
+        <p className="partner__desc">{`${campaign.about}`}</p>
         <ul aria-label="Campaign numbers" className="partner__numbers">
           <li className="partner__number">
             <People className="partner__numbericon" />
-            <p className="partner__numbertext">{`${campaign.campaignCount} donations`}</p>
+            <p className="partner__numbertext">{`${campaign.count} donations`}</p>
           </li>
           <li className="partner__number">
             <Money className="partner__numbericon" />
-            <p className="partner__numbertext">{`${RM(campaign.campaignProgress)} collected`}</p>
+            <p className="partner__numbertext">{`${RM(campaign.progress)} collected`}</p>
           </li>
           <li className="partner__number">
             <Clock className="partner__numbericon" />
             <p className="partner__numbertext">
-              <span>{getMonthYear(campaign.campaignStart)}</span>
+              <span>{getMonthYear(campaign.launchedAt)}</span>
               {` - `}
-              <span>{getMonthYear(campaign.campaignEnd)}</span>
+              <span>{getMonthYear(campaign.endedAt)}</span>
             </p>
           </li>
         </ul>
@@ -102,7 +102,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
             <span className="partner__numbertext">Collected from</span>
           </h3>
           <ul aria-labelledby="merchant-list">
-            {campaign.merchants.map((merchant) => (
+            {campaign.partnerships.map(({ merchant }) => (
               <li className="partner__number sm:flex-flow-reverse flex-row" key={merchant.slug}>
                 {/* flex items-center sm:flex-row-reverse */}
                 <Image

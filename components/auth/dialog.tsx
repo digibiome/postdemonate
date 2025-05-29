@@ -1,23 +1,28 @@
 'use client';
-import { useContext, useRef, useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 import { authClient } from '@/libraries/globals';
-import { AuthContext } from './context';
 import clsx from 'clsx';
 
 export default function AuthDialog() {
-  const { data: sessionData } = authClient.useSession();
+  // values
   const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+
+  // sanitise phone
+  function sanitise(event: ChangeEvent<HTMLInputElement>) {
+    return setPhone('+' + event.target.value.replace(/[^0-9]/g, ''));
+  }
+
+  // states
   const [step, setStep] = useState('phone');
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const { setAuthData } = useContext(AuthContext);
 
   async function handlePhone() {
-    const validatedPhone = String(phone);
-    if (validatedPhone.length > 0) {
+    if (phone.length > 0) {
+      console.log(phone);
       try {
-        console.log(validatedPhone);
         await authClient.phoneNumber.sendOtp({
-          phoneNumber: String(validatedPhone),
+          phoneNumber: phone,
         });
       } catch (error) {
         console.log(error);
@@ -26,22 +31,18 @@ export default function AuthDialog() {
       }
     }
   }
-  async function handleOtp(formData: FormData) {
-    const rawPhone = formData.get('phone') || '';
-    const validatedPhone = String(rawPhone);
-    const rawOtp = formData.get('otp') || '';
-    const validatedOtp = String(rawOtp);
-    if (validatedOtp.length === 6) {
-      console.log(validatedPhone, validatedOtp);
+  async function handleOtp() {
+    if (otp.length === 6) {
+      console.log(phone, otp);
       try {
         await authClient.phoneNumber.verify({
-          phoneNumber: validatedPhone,
-          code: validatedOtp,
+          phoneNumber: phone,
+          code: otp,
         });
       } catch (error) {
         console.log(error);
       } finally {
-        setAuthData(sessionData);
+        // setAuthData(sessionData);
         dialogRef.current?.close();
       }
     }
@@ -64,7 +65,7 @@ export default function AuthDialog() {
               type="tel"
               name="phone"
               id="phone-input"
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={sanitise}
               value={phone}
             />
             <button name="otp-request" className={`mx-3 mb-5 sm:mb-3 ${submitStyle}`}>
@@ -86,7 +87,7 @@ export default function AuthDialog() {
                 name="phone"
                 id="phone-mirror"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={sanitise}
               />
               <button
                 className="rounded-xl border border-stone-400 px-4 py-3 text-stone-600"
@@ -107,6 +108,8 @@ export default function AuthDialog() {
               autoComplete="one-time-code"
               name="otp"
               id="otp-input"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
             />
             <button name="otp-validate" className={`mx-3 mb-5 sm:mb-3 ${submitStyle}`}>
               <span>Create account</span>

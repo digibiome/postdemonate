@@ -13,28 +13,35 @@ export default function RemittanceTimeline({
   className?: string;
   donation: Donation;
 }) {
+  if (!donation.acknowledgement.remittance) {
+    return <></>;
+  }
   return (
     <li className={clsx(className, 'border-y-[0.5px] border-y-stone-300 px-5 py-4')}>
-      {donation.remittanceRecordTimestamp ? (
-        <time className="timeline__time" dateTime="">
-          <PlainTimeDate text={donation.remittanceRecordTimestamp} />
-        </time>
+      {donation.acknowledgement.remittance.receivedAt ? (
+        <>
+          <time className="timeline__time" dateTime="">
+            <PlainTimeDate date={donation.acknowledgement.remittance.receivedAt} />
+          </time>
+          <p className="timeline__status">
+            {donation.partnership.merchant.name} has remitted the donations
+            <Link
+              className="timeline__report"
+              href={`/rec/${donation.acknowledgement.remittance.remittanceRecords[0].tag}`}
+            >
+              Remittance receipt <Forward className="timeline__linkicon" />
+            </Link>
+          </p>
+        </>
       ) : (
-        <time className="timeline__time font-normal text-stone-400" dateTime="">
-          <PlainTimeDate text={donation.remittanceNextDueAt} />
-        </time>
-      )}
-      {donation.remittanceRecordId ? (
-        <p className="timeline__status">
-          D{donation.merchantName} has remitted the donations
-          <Link className="timeline__report" href={`/rec/${donation.remittanceRecordId}`}>
-            Remittance receipt <Forward className="timeline__linkicon" />
-          </Link>
-        </p>
-      ) : (
-        <p className="timeline__status text-stone-400">
-          {donation.merchantName} will remit the donation
-        </p>
+        <>
+          <time className="timeline__time font-normal text-stone-400" dateTime="">
+            <PlainTimeDate date={donation.acknowledgement.remittance.dueBy} />
+          </time>
+          <p className="timeline__status text-stone-400">
+            Expecting remittance from {donation.partnership.merchant.name}
+          </p>
+        </>
       )}
     </li>
   );

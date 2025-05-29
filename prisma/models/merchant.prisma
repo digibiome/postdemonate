@@ -13,9 +13,9 @@ model Merchant {
   // for donationTag
   tag String?
   // for reconciliation
-  acknowledgementFrequency String? // 0 * * * * Every hour but add 12 mins for every merchant
-  remittanceAdviceFrequency String? // 0 11 * * * At 7PM GMT+08
-  remittanceDue String? // 30 11 * * * At 7:30PM GMT+08
+  acknowledgementFrequency String @default("0 * * * *") // Every hour but add 12 mins for every merchant
+  remittanceAdviceFrequency String @default("0 11 * * *") //  At 7PM GMT+08
+  remittanceDue String @default("30 11 * * *") // 30 11 * * * At 7:30PM GMT+08
   remittanceSimulation RemittanceSimulation?
   // for public
   name String?
@@ -46,7 +46,7 @@ model Point {
   // hasMany
   donations Donation[]
   // for donationTag
-  currency Currency @default(BTC)
+  currency Currency @default(MYR)
   tag Int?
 }
 enum Currency {

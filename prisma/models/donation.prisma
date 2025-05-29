@@ -1,21 +1,22 @@
  model Donation {
   id  Int @id @default(autoincrement())
+  tag String @unique
   // belongsTo
   partnershipId Int
   partnership Partnership @relation(fields: [partnershipId], references: [id])
   pointId Int
   point Point @relation(fields: [pointId], references: [id])
   // reconciliation
-  acknowledgementId Int
-  acknowledgement Acknowledgement? @relation(fields: [acknowledgementId], references: [id])
+  acknowledgementTag String
+  acknowledgement Acknowledgement @relation(fields: [acknowledgementTag], references: [tag])
   // reconciliation
-  settlementScheduleId Int?
-  settlementSchedule SettlementSchedule? @relation(fields: [settlementScheduleId], references: [id])
+  dueRelease DateTime
+  settlementScheduleTag String?
+  settlementSchedule SettlementSchedule? @relation(fields: [settlementScheduleTag], references: [tag])
   // details
-  version Int @default(0)
+  currency Currency @default(MYR)
   amount Int @default(0)
   timestamp DateTime @default(now())
-  tag String? @unique
   status DonationStatus @default(ACKNOWLEDGED)
   // tracking
   tracking Tracking[]

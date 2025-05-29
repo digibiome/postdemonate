@@ -1,9 +1,9 @@
 'use client';
-export default function Datelone({ text }: { text: string }) {
+export default function Datelone({ date }: { date: Date }) {
   const parts = new Intl.DateTimeFormat('en', {
     timeStyle: 'short',
     hour12: true,
-  }).formatToParts(new Date(text));
+  }).formatToParts(date);
   return (
     <>
       {parts.find(({ type }) => type === 'hour')?.value}:

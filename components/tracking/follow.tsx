@@ -6,21 +6,15 @@ import { useContext, useEffect, useMemo } from 'react';
 import { FollowContext } from './context';
 import clsx from 'clsx';
 
-export default function Follow({
-  className,
-  donationId,
-}: {
-  className?: string;
-  donationId: number;
-}) {
+export default function Follow({ className, tag }: { className?: string; tag: string }) {
   const { following, setFollowing } = useContext(FollowContext);
   const { data: sessionData } = authClient.useSession();
   const tracker = useMemo(
     () => ({
       userId: sessionData?.user.id ?? '',
-      donationId: donationId,
+      donationTag: tag,
     }),
-    [sessionData, donationId],
+    [sessionData, tag],
   );
   useEffect(() => {
     async function updateFollowing() {

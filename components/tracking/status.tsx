@@ -7,10 +7,10 @@ import { FollowContext } from './context';
 import clsx from 'clsx';
 
 export default function Follow({
-  donationId,
+  donationTag,
   donationStatus,
 }: {
-  donationId: number;
+  donationTag: string;
   donationStatus: string;
 }) {
   const { following, setFollowing } = useContext(FollowContext);
@@ -18,9 +18,9 @@ export default function Follow({
   const tracker = useMemo(
     () => ({
       userId: sessionData?.user.id ?? '',
-      donationId: donationId,
+      donationTag: donationTag,
     }),
-    [sessionData, donationId],
+    [sessionData, donationTag],
   );
   useEffect(() => {
     async function updateFollowing() {

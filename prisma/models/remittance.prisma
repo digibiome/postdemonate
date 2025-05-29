@@ -1,5 +1,6 @@
 model Remittance {
   id Int @id @default(autoincrement())
+  tag String @unique
   // belongsTo
   merchantId Int
   merchant Merchant @relation(fields: [merchantId], references: [id])
@@ -10,11 +11,14 @@ model Remittance {
   remittanceSupplementaries RemittanceSupplementary[]
   
   // reconciliation
+  currency Currency @default(MYR)
   amount Int
+  balance Int
   count Int
+  dueBy DateTime
   createdAt DateTime @default(now())
-  dueBy DateTime?
   updatedAt DateTime @updatedAt
+  receivedAt DateTime?
   status RemittanceStatus @default(ISSUED)
 }
 enum RemittanceStatus {
@@ -22,23 +26,25 @@ enum RemittanceStatus {
   NOTIFIED
   DELAYED
   RECEIVED
+  ANNOUNCED
 }
 model RemittanceSettlement {
   id Int @id @default(autoincrement())
-  remittanceId Int
-  remittance Remittance @relation(fields: [remittanceId], references: [id])
-  settlementId Int
-  settlement Settlement @relation(fields: [settlementId], references: [id])
+  remittanceTag String
+  remittance Remittance @relation(fields: [remittanceTag], references: [tag])
+  settlementTag String
+  settlement Settlement @relation(fields: [settlementTag], references: [tag])
 }
 model RemittanceSimulation {
   id Int @id
   merchant Merchant @relation(fields: [id], references: [id])
-  remittanceFrequency String? // 30 11 * * * At 7:30PM GMT+08 DEMO FROM MERCHANT TO TRUSTEE
+  remittanceFrequency String @default("30 11 * * *") // At 7:30PM GMT+08 DEMO FROM MERCHANT TO TRUSTEE
 }
 model RemittanceSupplementary {
   id Int @id @default(autoincrement())
-  remittanceId Int
-  remittance Remittance @relation(fields: [remittanceId], references: [id])
+  tag String @unique
+  remittanceTag String
+  remittance Remittance @relation(fields: [remittanceTag], references: [tag])
   balance Int
   createdAt DateTime @default(now())
 }

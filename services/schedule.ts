@@ -2,9 +2,13 @@ import CronJobManager from 'cron-job-manager';
 import { prisma } from '@/libraries/globals';
 
 import { reconcile as ackReconcile } from '@/services/acknowledgment';
-import { advise, reconcile as remReconcile, simulate as remSimulate } from '@/services/remittance';
 import {
-  schedule,
+  advise as remAdvise,
+  reconcile as remReconcile,
+  simulate as remSimulate,
+} from '@/services/remittance';
+import {
+  advise as stlAdvise,
   simulate as stlSimulate,
   reconcile as stlReconcile,
 } from '@/services/settlement';
@@ -18,18 +22,36 @@ export async function startScheduling() {
   for (const partnership of partnerships) {
     scheduler.add(
       `ack-${partnership.id}`,
-      partnership.merchant.acknowledgementFrequency || '0 * * * *',
-      async () => await ackReconcile(partnership.id),
+      partnership.merchant.acknowledgementFrequency,
+      async () =>
+        await ackReconcile(
+          {
+            partnershipId: partnership.id,
+            serviceTag: partnership.service.tag,
+            serviceTagVersion: partnership.service.tagVersion,
+            merchantTag: partnership.merchant.tag,
+            campaignTag: partnership.campaign.tag,
+            charityTag: partnership.campaign.charity.tag,
+          },
+          partnership.merchant.id,
+        ),
     );
     scheduler.add(
-      `adv-${partnership.merchantId}`,
-      partnership.merchant.remittanceAdviceFrequency || '0 11 * * *',
-      async () => await advise(partnership.merchantId),
+      `adv-${partnership.merchant.id}`,
+      partnership.merchant.remittanceAdviceFrequency,
+      async () =>
+        await remAdvise({
+          merchantId: partnership.merchant.id,
+          remittanceDue: partnership.merchant.remittanceDue,
+          serviceTag: partnership.service.tag || '',
+          serviceTagVersion: partnership.service.tagVersion,
+          merchantTag: partnership.merchant.tag || '',
+        }),
     );
     scheduler.add(
-      `rem-${partnership.merchantId}`,
+      `rem-${partnership.merchant.id}`,
       partnership.merchant.remittanceSimulation?.remittanceFrequency || '30 11 * * *',
-      async () => await remSimulate(partnership.merchantId),
+      async () => await remSimulate(partnership.merchant.id),
     );
   }
   scheduler.add(
@@ -41,7 +63,7 @@ export async function startScheduling() {
   scheduler.add(
     `sch`,
     trusteeAccount.settlementScheduleFrequency || '0 1 * * *',
-    async () => await schedule(),
+    async () => await stlAdvise(),
   );
   scheduler.add(
     `stl`,
@@ -62,11 +84,29 @@ async function getAllPartnershipsToSchedule() {
   return await prisma.partnership.findMany({
     select: {
       id: true,
-      merchantId: true,
+      service: {
+        select: {
+          tag: true,
+          tagVersion: true,
+        },
+      },
+      campaign: {
+        select: {
+          tag: true,
+          charity: {
+            select: {
+              tag: true,
+            },
+          },
+        },
+      },
       merchant: {
         select: {
+          id: true,
+          tag: true,
           acknowledgementFrequency: true,
           remittanceAdviceFrequency: true,
+          remittanceDue: true,
           remittanceSimulation: {
             select: {
               remittanceFrequency: true,

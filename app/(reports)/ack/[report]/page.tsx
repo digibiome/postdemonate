@@ -1,13 +1,13 @@
-import DonaidSmall from '@/components/graphics/donaidSmall';
 import Link from 'next/link';
 import Image from 'next/image';
+import DonaidSmall from '@/components/graphics/donaidSmall';
 import QRCode from '@/components/graphics/qrCode';
 import Clock from '@/components/graphics/clock';
 import Money from '@/components/graphics/money';
-import { report } from '@/services/acknowledgment';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
-import { formatTimestamp, getfutureDate, ID, RM } from '@/libraries/utilities';
+import { report } from '@/services/acknowledgment';
+import { getFutureDate, ID, RM } from '@/libraries/utilities';
 import clsx from 'clsx';
 
 export default async function AcknowledgementReport({
@@ -17,34 +17,34 @@ export default async function AcknowledgementReport({
   params: Promise<{ report: string }>;
   searchParams: Promise<{ tag: string }>;
 }) {
-  const reportId = Number(decodeURIComponent((await params).report));
   const tag = decodeURIComponent((await searchParams).tag);
   console.log('tag', tag);
-  const ack = await report(reportId);
+  const ack = await report(decodeURIComponent((await params).report));
   if (!ack) {
     return;
   }
-  const ackTag = `ACK-${ack.partnership.service.tag}-${ack.partnership.merchant.tag}-${ack.partnership.campaign.tag}-${ack.partnership.campaign.charity.tag}-${formatTimestamp(ack.timestamp)}-V${ack.partnership.service.tagVersion}`;
   const donationCount = ack.donations.length;
   const firstDonation = ack.donations[0];
   const lastDonation = ack.donations[donationCount - 1];
-  const ackEnd = getfutureDate(
-    ack.partnership.merchant.acknowledgementFrequency ?? '0 * * * *',
-    ack.timestamp.toISOString(),
-  );
+  const ackEnd =
+    ack.closedAt ||
+    getFutureDate(ack.partnership.merchant.acknowledgementFrequency ?? '0 * * * *', ack.createdAt);
   let currentAmount = 0;
-  ack.donations.forEach((donation) => {
-    currentAmount = currentAmount + donation.amount;
-  });
+  if (ack.amount) {
+    currentAmount = ack.amount;
+  } else {
+    let amount = 0;
+    ack.donations.forEach((donation) => {
+      amount = amount + donation.amount;
+    });
+    currentAmount = amount;
+  }
   return (
     <>
       <header className="grid gap-4 px-4 pt-6 sm:px-9">
         <header className="flex flex-wrap justify-between gap-y-2">
           <h1 className="space-x-1">
-            <Link
-              className="ms-0.5 space-x-2 sm:ms-0 sm:space-x-1"
-              href={`${process.env.NEXT_PUBLIC_DEMO_URL}`}
-            >
+            <Link className="ms-0.5 space-x-2 sm:ms-0 sm:space-x-1" href="/">
               <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
               <span className="font-bold tracking-[-0.5] text-blue-700">DonAid</span>
             </Link>
@@ -69,7 +69,7 @@ export default async function AcknowledgementReport({
           <ul className="text-sm">
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <QRCode className="inline-block h-3 w-3 align-middle" />
-              <span className="font-mono text-xs leading-none text-stone-500">{ackTag}</span>
+              <span className="font-mono text-xs leading-none text-stone-500">{ack.tag}</span>
               <span className="rounded-xl border-[0.5px] border-stone-400 px-1.25 text-xs leading-none">
                 {ack.status}
               </span>
@@ -77,29 +77,26 @@ export default async function AcknowledgementReport({
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <Clock className="inline-block h-3 w-3 align-middle" />
               <time>
-                <DateText className="text-stone-400" text={ack.timestamp.toISOString()} />{' '}
-                <TimeText text={ack.timestamp.toISOString()} />
+                <DateText className="text-stone-400" date={ack.createdAt} />{' '}
+                <TimeText date={ack.createdAt} />
                 {` - `}
-                <DateText className="text-stone-400" text={ackEnd} /> <TimeText text={ackEnd} />
+                <DateText className="text-stone-400" date={ackEnd} /> <TimeText date={ackEnd} />
               </time>
             </li>
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <Money className="inline-block h-3 w-3 align-middle" />
               <time>
-                <DateText className="text-stone-400" text={firstDonation.timestamp.toISOString()} />{' '}
-                <TimeText text={firstDonation.timestamp.toISOString()} />
+                <DateText className="text-stone-400" date={firstDonation.timestamp} />{' '}
+                <TimeText date={firstDonation.timestamp} />
                 {` - `}
-                <DateText
-                  className="text-stone-400"
-                  text={lastDonation.timestamp.toISOString()}
-                />{' '}
-                <TimeText text={lastDonation.timestamp.toISOString()} />
+                <DateText className="text-stone-400" date={lastDonation.timestamp} />{' '}
+                <TimeText date={lastDonation.timestamp} />
               </time>
             </li>
           </ul>
           <p className="grow text-end">
             <span className="block text-xs">{donationCount} donations</span>
-            <span className="block text-xl text-stone-700">{RM(ack.amount || currentAmount)}</span>
+            <span className="block text-xl text-stone-700">{RM(currentAmount)}</span>
           </p>
         </section>
       </header>
@@ -146,15 +143,15 @@ export default async function AcknowledgementReport({
               >
                 <td className="py-2 ps-4 align-middle sm:ps-9">
                   <time className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                    <TimeText text={donation.timestamp.toISOString()} />
+                    <TimeText date={donation.timestamp} />
                     <DateText
                       className="text-xs leading-none text-stone-400"
-                      text={donation.timestamp.toISOString()}
+                      date={donation.timestamp}
                     />
                   </time>
                 </td>
                 <td className="py-2 align-middle font-mono text-[0.625rem] leading-none text-stone-500">
-                  {donation.tag}
+                  <Link href={`/track/${donation.tag}`}>{donation.tag}</Link>
                 </td>
                 <td className="py-2 pe-4 align-middle sm:pe-9">{RM(donation.amount)}</td>
               </tr>
@@ -164,7 +161,7 @@ export default async function AcknowledgementReport({
       </section>
       <footer className="flex flex-wrap items-baseline gap-y-2 px-4 py-6 sm:justify-between sm:px-9">
         <h1 className="space-x-1">
-          <Link href={`${process.env.NEXT_PUBLIC_HOME_URL}`}>
+          <Link href="/">
             <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
             <span className="hidden font-bold tracking-[-0.5] text-blue-700 sm:inline">DonAid</span>
           </Link>
@@ -172,9 +169,10 @@ export default async function AcknowledgementReport({
           <span className="hidden text-xs sm:inline">v0</span>
         </h1>
         <p className="space-x-1 text-sm text-stone-500">
-          <TimeText text={ack.updatedAt.toISOString()} />
+          Report updated:
+          <TimeText date={ack.updatedAt} />
           <span>{` · `}</span>
-          <DateText text={ack.updatedAt.toISOString()} />
+          <DateText date={ack.updatedAt} />
         </p>
       </footer>
     </>

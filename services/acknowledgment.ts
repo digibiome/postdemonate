@@ -1,60 +1,66 @@
 'use server';
 import { prisma } from '@/libraries/globals';
-import { AcknowledgementStatus } from '@prisma/client';
-import { groupByAcknowledgement } from './donation';
-import { getfutureDate } from '@/libraries/utilities';
+import { AcknowledgementStatus, DonationStatus } from '@prisma/client';
+import { formatTimestamp, getFutureDate } from '@/libraries/utilities';
 
-async function close({
-  acknowledgementId,
-  amount,
-  count,
-}: {
-  acknowledgementId: number;
-  amount: number;
-  count: number;
-}) {
-  const ack = await prisma.acknowledgement.update({
+type AckDTO = {
+  partnershipId: number;
+  serviceTag: string | null;
+  merchantTag: string | null;
+  campaignTag: string | null;
+  charityTag: string | null;
+  serviceTagVersion: number;
+};
+
+// for ack generation
+async function create(ackDTO: AckDTO) {
+  const now = new Date();
+  const merchant = await prisma.merchant.findFirstOrThrow({
     where: {
-      id: acknowledgementId,
-    },
-    data: {
-      amount: amount,
-      count: count,
-      status: AcknowledgementStatus.CLOSED,
-    },
-    select: {
-      amount: true,
-      partnership: {
-        select: {
-          campaign: {
-            select: {
-              id: true,
-              progress: true,
-            },
-          },
+      partnerships: {
+        some: {
+          id: ackDTO.partnershipId,
         },
       },
     },
-  });
-  const additional = ack.amount ?? 0;
-  await prisma.campaign.update({
-    where: {
-      id: ack.partnership.campaign.id,
+    select: {
+      acknowledgementFrequency: true,
     },
+  });
+  const ack = await prisma.acknowledgement.create({
     data: {
-      progress: ack.partnership.campaign.progress + additional,
+      tag: [
+        'ACK',
+        ackDTO.serviceTag,
+        ackDTO.merchantTag,
+        ackDTO.campaignTag,
+        ackDTO.charityTag,
+        formatTimestamp(now),
+        ackDTO.serviceTagVersion,
+      ].join('-'),
+      partnershipId: ackDTO.partnershipId,
+      createdAt: now,
+      dueClose: getFutureDate(merchant.acknowledgementFrequency ?? '0 * * * *', now),
     },
+    select: { tag: true },
   });
+  console.log('acknowledgement created:');
+  console.dir(ack);
+  return {
+    tag: ack.tag,
+    acknowledgementFrequency: merchant.acknowledgementFrequency,
+  };
 }
-export async function open(partnershipId: number) {
+export async function open(ackDTO: AckDTO) {
+  // find open ack if any
   const currentAck = await prisma.acknowledgement.findFirst({
     where: {
-      partnershipId: partnershipId,
+      partnershipId: ackDTO.partnershipId,
       status: AcknowledgementStatus.OPEN,
     },
     select: {
-      id: true,
-      timestamp: true,
+      tag: true,
+      createdAt: true,
       partnership: {
         select: {
           merchant: {
@@ -66,74 +72,211 @@ export async function open(partnershipId: number) {
       },
     },
   });
-  if (currentAck) {
-    const ackClosingTime = getfutureDate(
-      currentAck.partnership.merchant.acknowledgementFrequency ?? '0 * * * *',
-      currentAck.timestamp.toISOString(),
-    );
-    console.log()
-    if (new Date(ackClosingTime).getTime() > new Date().getTime()) {
-      return { id: currentAck.id };
-    }
+
+  // if there's no open ack, return a new ack
+  if (!currentAck) {
+    return await create(ackDTO);
   }
-  return await prisma.acknowledgement.create({
-    data: {
-      partnershipId: partnershipId,
+  // check ack due time
+  const ackClosingTime = getFutureDate(
+    currentAck.partnership.merchant.acknowledgementFrequency,
+    currentAck.createdAt,
+  );
+  if (new Date(ackClosingTime).getTime() > new Date().getTime()) {
+    console.log('no new ack opened');
+    return {
+      tag: currentAck.tag,
+      acknowledgementFrequency: currentAck.partnership.merchant.acknowledgementFrequency,
+    };
+  }
+  // ack is due a new one
+  // total up donations for the due ack
+  const { _sum, _count } = await prisma.donation.aggregate({
+    where: {
+      acknowledgementTag: currentAck.tag,
     },
-    select: { id: true },
+    _sum: {
+      amount: true,
+    },
+    _count: {
+      tag: true,
+    },
+  });
+  console.log(
+    'total donation for %i: RM %i, %i donations',
+    currentAck.tag,
+    _sum.amount,
+    _count.tag,
+  );
+
+  // close the due ack
+  const closedAck = await prisma.acknowledgement.update({
+    where: {
+      tag: currentAck.tag,
+    },
+    data: {
+      closedAt: new Date(),
+      status: AcknowledgementStatus.CLOSED,
+      amount: _sum.amount || 0,
+      count: _count.tag || 0,
+    },
+  });
+  console.log('closed ack:');
+  console.dir(closedAck);
+  // return a new ack
+  return await create(ackDTO);
+}
+export async function close(merchantId: number) {
+  // candidate acks to close, so total up donations for each ack
+  const closingAcks = await prisma.donation.groupBy({
+    by: ['acknowledgementTag'],
+    where: {
+      partnership: {
+        merchantId: merchantId,
+      },
+      acknowledgement: {
+        status: AcknowledgementStatus.OPEN,
+      },
+    },
+    _sum: {
+      amount: true,
+    },
+    _count: true,
+  });
+  console.log('closing acks:');
+  console.dir(closingAcks);
+
+  // update the acks with the total amount and count
+  for await (const closingAck of closingAcks) {
+    const closedAck = await prisma.acknowledgement.update({
+      where: {
+        tag: closingAck.acknowledgementTag,
+        status: AcknowledgementStatus.OPEN,
+      },
+      data: {
+        amount: closingAck._sum.amount || 0,
+        count: closingAck._count || 0,
+        closedAt: new Date(),
+        status: AcknowledgementStatus.CLOSED,
+      },
+    });
+    console.log('closed ack');
+    console.dir(closedAck);
+  }
+  // return the closed acks
+  // should be the same array as closing acks but updated status
+  return await prisma.acknowledgement.findMany({
+    where: {
+      tag: {
+        in: closingAcks.flatMap(({ acknowledgementTag }) => acknowledgementTag),
+      },
+      status: AcknowledgementStatus.CLOSED,
+    },
   });
 }
-export async function reconcile(partnershipId: number) {
-  const donationGroups = await groupByAcknowledgement(partnershipId);
-  await Promise.all(
-    donationGroups.map(async ({ acknowledgementId, _sum: { amount }, _count: count }) => {
-      await close({
-        acknowledgementId,
-        amount: amount || 0,
-        count: count || 0,
-      });
-    }),
-  );
-  return await open(partnershipId);
+
+// for ack reconciliation
+export async function reconcile(ackDTO: AckDTO, merchantId: number) {
+  await close(merchantId);
+  await open(ackDTO);
 }
-export async function report(acknowledgementId: number) {
+
+// for remittance advice
+export async function compile(merchantId: number) {
+  // total for all closed acks
+  const { _sum } = await prisma.acknowledgement.aggregate({
+    _sum: {
+      amount: true,
+      count: true,
+    },
+    where: {
+      partnership: {
+        merchantId: merchantId,
+      },
+      status: AcknowledgementStatus.CLOSED,
+    },
+  });
+  console.log('ack total %i | %i donations', _sum.amount, _sum.count);
+  return _sum;
+}
+
+// for remittance reconciliation
+export async function issued(merchantId: number, remittanceTag: string) {
+  // link the candidate acks
+  const issuedAcks = await prisma.acknowledgement.updateMany({
+    where: {
+      partnership: {
+        merchantId: merchantId,
+      },
+      status: AcknowledgementStatus.CLOSED,
+    },
+    data: {
+      remittanceTag: remittanceTag,
+      status: AcknowledgementStatus.ISSUED,
+    },
+  });
+  console.log('issued acks:', issuedAcks.count);
+
+  // prisma cannot update relations in updateMany
+  // link the donations to the remittance
+  const issuedDonations = await prisma.donation.updateMany({
+    where: {
+      acknowledgement: {
+        remittanceTag: remittanceTag,
+      },
+    },
+    data: {
+      status: DonationStatus.ISSUED,
+    },
+  });
+  console.log('issued donations:', issuedDonations.count);
+
+  // mysql cannot update and return
+  // return the updated acks
+  return await prisma.acknowledgement.findMany({
+    where: {
+      partnership: {
+        merchantId,
+      },
+      remittanceTag,
+    },
+  });
+}
+
+// for reporting
+export async function report(tag: string) {
   return await prisma.acknowledgement.findUnique({
     where: {
-      id: acknowledgementId,
+      tag,
     },
     select: {
       id: true,
-      timestamp: true,
+      tag: true,
       amount: true,
-      status: true,
+      count: true,
+      dueClose: true,
+      createdAt: true,
       updatedAt: true,
+      closedAt: true,
+      status: true,
       partnership: {
         select: {
-          service: {
-            select: {
-              tag: true,
-              tagVersion: true,
-            },
-          },
           merchant: {
             select: {
               id: true,
               name: true,
               slug: true,
-              tag: true,
               acknowledgementFrequency: true,
             },
           },
           campaign: {
             select: {
               name: true,
-              tag: true,
               charity: {
                 select: {
                   id: true,
                   name: true,
                   slug: true,
-                  tag: true,
                 },
               },
             },

@@ -1,8 +1,8 @@
 'use client';
-export default function TimeMeridiem({ text }: { text: string }) {
+export default function TimeMeridiem({ date }: { date: Date }) {
   const parts = new Intl.DateTimeFormat('en', {
     dateStyle: 'medium',
-  }).formatToParts(new Date(text));
+  }).formatToParts(date);
   return (
     <>
       {parts.find(({ type }) => type === 'day')?.value}{' '}

@@ -5,9 +5,8 @@ import Table from '@/components/graphics/table';
 import SearchTag from '@/components/shared/search';
 import PlainTimeDate from '@/components/tracking/plain-timedate';
 import { auth } from '@/libraries/auth';
-import { RM } from '@/libraries/utilities';
+import { getFutureDate, RM } from '@/libraries/utilities';
 import { getTrackerDonations } from '@/services/tracking';
-import { getFutureMatches } from '@datasert/cronjs-matcher';
 import { headers } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -57,87 +56,87 @@ export default async function Track() {
             />
           </header>
           <div className="columns-1 space-y-4 px-5 py-3 text-stone-600 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5">
-            {tracking.map(({ donation }) => (
-              <article
-                key={donation.tag}
-                className="w-full break-inside-avoid rounded-[1.125rem] border-[0.5px] border-stone-300"
-              >
-                <Link href={`/campaigns/${donation.partnership.campaign.slug}`}>
-                  <Image
-                    className="h-auto w-full rounded-t-[1.125rem]"
-                    src={`/assets/campaigns/${donation.partnership.campaign.slug}/hero.png`}
-                    width={640}
-                    height={440}
-                    alt=""
-                  />
-                </Link>
-                <p className="flex gap-1 border-y-[0.5px] border-y-stone-300 bg-stone-100 px-1.5 py-3">
-                  <Link href={`/track/${donation.tag}`}>
-                    <QRCode className="box-content size-8 p-1 text-stone-500" strokeWidth={1} />
-                  </Link>
-                  <Link
-                    className="grid grow"
-                    href={`/campaigns/${donation.partnership.campaign.slug}`}
-                  >
-                    <span className="text-xl leading-none font-semibold">
-                      {RM(donation.amount)}
-                      <span className="ms-1 text-xs leading-none text-stone-500">
-                        {donation.status}
-                      </span>
-                    </span>
-                    <span className="text-xs leading-none">
-                      {donation.partnership.campaign.name}
-                    </span>
-                  </Link>
-                </p>
-                <details className="group">
-                  <summary className="pointer-none: flex list-none gap-1 bg-stone-100 px-1.5 py-3">
-                    <Link href={`/merchants/${donation.partnership.merchant.slug}`}>
-                      <Image
-                        className="object-contain p-1.5"
-                        src={`/assets/merchants/${donation.partnership.merchant.slug}/logo.png`}
-                        alt=""
-                        width={40}
-                        height={40}
-                      />
-                    </Link>
-                    <span className="grid grow leading-none">
-                      {donation.partnership.merchant.name}
-                      <span className="text-xs leading-none text-stone-500">
-                        Verified <PlainTimeDate text={donation.timestamp.toISOString()} />
-                      </span>
-                    </span>
-                    <Forward
-                      className="box-content size-3 rotate-90 cursor-pointer rounded-full border-[0.5px] border-stone-300 p-3 transition-transform group-open:-rotate-90"
-                      strokeWidth={1}
+            {tracking.map(({ donation }) =>
+              donation.partnership.service.trusteeships[0].bankAccount ? (
+                <article
+                  key={donation.tag}
+                  className="w-full break-inside-avoid rounded-[1.125rem] border-[0.5px] border-stone-300"
+                >
+                  <Link href={`/campaigns/${donation.partnership.campaign.slug}`}>
+                    <Image
+                      className="h-auto w-full rounded-t-[1.125rem]"
+                      src={`/assets/campaigns/${donation.partnership.campaign.slug}/hero.png`}
+                      width={640}
+                      height={440}
+                      alt=""
                     />
-                  </summary>
-                  {donation.acknowledgement && (
+                  </Link>
+                  <p className="relative isolate flex gap-1 border-y-[0.5px] border-y-stone-300 bg-stone-100 px-1.5 py-3">
+                    <Link href={`/track/${donation.tag}`}>
+                      <span className="absolute inset-0 z-0 rounded-xl"></span>
+                      <QRCode className="box-content size-8 p-1 text-stone-500" strokeWidth={1} />
+                    </Link>
+                    <span className="grid grow">
+                      <span className="text-xl leading-none font-semibold">
+                        {RM(donation.amount)}
+                        <span className="ms-1 text-xs leading-none text-stone-500">
+                          {donation.status}
+                        </span>
+                      </span>
+                      <Link
+                        href={`/campaigns/${donation.partnership.campaign.slug}`}
+                        className="relative z-10 text-xs leading-none"
+                      >
+                        {donation.partnership.campaign.name}
+                      </Link>
+                    </span>
+                  </p>
+                  <details className="group">
+                    <summary className="pointer-none: flex list-none gap-1 bg-stone-100 px-1.5 py-3">
+                      <Link href={`/merchants/${donation.partnership.merchant.slug}`}>
+                        <Image
+                          className="object-contain p-1.5"
+                          src={`/assets/merchants/${donation.partnership.merchant.slug}/logo.png`}
+                          alt=""
+                          width={40}
+                          height={40}
+                        />
+                      </Link>
+                      <span className="grid grow leading-none">
+                        <Link href={`/merchants/${donation.partnership.merchant.slug}`}>
+                          {donation.partnership.merchant.name}
+                        </Link>
+                        <span className="text-xs leading-none text-stone-500">
+                          Verified <PlainTimeDate date={donation.timestamp} />
+                        </span>
+                      </span>
+                      <Forward
+                        className="box-content size-3 rotate-90 cursor-pointer rounded-full border-[0.5px] border-stone-300 p-3 transition-transform group-open:-rotate-90"
+                        strokeWidth={1}
+                      />
+                    </summary>
                     <div className="py-2">
-                      <p className="flex items-center gap-2 px-1.5">
+                      <p className="relative flex items-center gap-2 px-1.5">
                         <Table className="box-content size-4.5 p-2.5 text-stone-500" />
                         {donation.acknowledgement.remittance ? (
-                          <span className="text-sm leading-none">
+                          <Link
+                            href={`/rem/${donation.acknowledgement.remittance.tag}`}
+                            className="text-sm leading-none"
+                          >
+                            <span className="inset-o absolute"></span>
                             {donation.acknowledgement.remittance.status}
                             <span className="text-stone-500 italic">
-                              <PlainTimeDate
-                                text={donation.acknowledgement.remittance.createdAt.toISOString()}
-                              />
+                              <PlainTimeDate date={donation.acknowledgement.remittance.createdAt} />
                             </span>
-                          </span>
+                          </Link>
                         ) : (
                           <span className="grid gap-y-0.5 text-xs leading-none">
                             <span className="text-sm leading-none text-stone-500">
                               <PlainTimeDate
-                                text={
-                                  getFutureMatches(
-                                    donation.partnership.merchant.remittanceAdviceFrequency || '',
-                                    {
-                                      startAt: donation.timestamp.toISOString(),
-                                      matchCount: 1,
-                                    },
-                                  )[0]
-                                }
+                                date={getFutureDate(
+                                  donation.partnership.merchant.remittanceAdviceFrequency,
+                                  donation.timestamp,
+                                )}
                               />
                             </span>
                             Remittance advice
@@ -147,62 +146,65 @@ export default async function Track() {
                       <p className="flex items-center gap-2 px-1.5">
                         <Stack className="box-content size-4.5 p-2.5 text-stone-500" />
                         {donation.settlementSchedule ? (
-                          <span className="grid gap-y-0.5 text-xs leading-none">
+                          <Link
+                            href={`/sch/${donation.settlementSchedule.tag}`}
+                            className="grid gap-y-0.5 text-xs leading-none"
+                          >
+                            <span className="inset-o absolute"></span>
                             <span className="text-sm leading-none text-stone-500">
-                              <PlainTimeDate
-                                text={donation.settlementSchedule.createdAt.toISOString()}
-                              />
+                              <PlainTimeDate date={donation.settlementSchedule.createdAt} />
                             </span>
                             {donation.settlementSchedule.status}
-                          </span>
+                          </Link>
                         ) : (
                           <span className="grid gap-y-0.5 text-xs leading-none">
                             <span className="text-sm leading-none text-stone-500">
                               <PlainTimeDate
-                                text={
-                                  getFutureMatches(
-                                    donation.partnership.service.trusteeships[0].trustee.org
-                                      .bankAccounts[0].settlementScheduleFrequency || '',
-                                    {
-                                      startAt: donation.timestamp.toISOString(),
-                                      matchCount: 1,
-                                    },
-                                  )[0]
-                                }
+                                date={getFutureDate(
+                                  donation.partnership.service.trusteeships[0].bankAccount
+                                    .settlementScheduleFrequency,
+                                  donation.timestamp,
+                                )}
                               />
                             </span>
-                            Settlement schedule
+                            Settlement advice
                           </span>
                         )}
                       </p>
                     </div>
-                  )}
-                </details>
-                <p className="flex gap-1 rounded-b-[1.125rem] border-y-[0.5px] border-y-stone-300 bg-stone-100 px-1.5 py-3">
-                  <Image
-                    className="object-contain p-1.5"
-                    src={`/assets/charities/${donation.partnership.campaign.charity.slug}/logo.png`}
-                    alt=""
-                    width={40}
-                    height={40}
-                  />
-                  <span className="grid grow items-center">
-                    <span className="leading-none">
-                      {donation.partnership.campaign.charity.name}
+                  </details>
+                  <p className="relative flex gap-1 rounded-b-[1.125rem] border-y-[0.5px] border-y-stone-300 bg-stone-100 px-1.5 py-3">
+                    <Image
+                      className="object-contain p-1.5"
+                      src={`/assets/charities/${donation.partnership.campaign.charity.slug}/logo.png`}
+                      alt=""
+                      width={40}
+                      height={40}
+                    />
+                    <span className="grid grow items-center">
+                      <Link
+                        href={`/charities/${donation.partnership.campaign.charity.slug}`}
+                        className="leading-none"
+                      >
+                        <span className="absolute inset-0 rounded-b-xl"></span>
+                        {donation.partnership.campaign.charity.name}
+                      </Link>
+                      {donation.settlementSchedule?.releasedAt ? (
+                        <span className="leading none text-xs text-stone-500">
+                          <PlainTimeDate date={donation.settlementSchedule?.releasedAt} />
+                        </span>
+                      ) : (
+                        <span className="leading none text-xs text-stone-500">
+                          <PlainTimeDate date={donation.dueRelease} />
+                        </span>
+                      )}
                     </span>
-                    {donation.settlementSchedule ? (
-                      <span className="leading none text-xs text-stone-500">
-                        <PlainTimeDate
-                          text={donation.settlementSchedule.settlementRecords[0].timestamp.toISOString()}
-                        />
-                      </span>
-                    ) : (
-                      <></>
-                    )}
-                  </span>
-                </p>
-              </article>
-            ))}
+                  </p>
+                </article>
+              ) : (
+                <p key={donation.tag}>Trustee has no bank account</p>
+              ),
+            )}
           </div>
         </main>
       )}

@@ -1,11 +1,13 @@
 'use server';
 import { open } from '@/services/acknowledgment';
-import { formatAmount, formatTimestamp } from './utilities';
+import { formatAmount, formatTimestamp, getFutureDate } from './utilities';
 import { prisma } from './globals';
 
 const serviceTag = 'KUL';
 const pointTag = 1;
 const currency = 'MYR';
+const serviceTagVersion = 0;
+const settlementReconciliationFrequency = '0 3 * * *';
 
 export async function batchDonateMcGyver() {
   const merchantTag = 'MCG';
@@ -21,7 +23,14 @@ export async function batchDonateMcGyver() {
       return a - b;
     },
   ); // hourly
-  const { id: acknowledgementId } = await open(partnershipId);
+  const ack = await open({
+    partnershipId,
+    serviceTag,
+    merchantTag,
+    campaignTag,
+    charityTag,
+    serviceTagVersion,
+  });
   const now = new Date();
   const donations = Array.from({ length: donationCount }, (v, i) => {
     const amount = donationValues[getRandomInt(0, 2)];
@@ -43,7 +52,8 @@ export async function batchDonateMcGyver() {
         formatTimestamp(timestamp),
         'V0',
       ].join('-'),
-      acknowledgementId,
+      acknowledgementTag: ack.tag,
+      dueRelease: getFutureDate(settlementReconciliationFrequency, timestamp),
     };
   });
   await prisma.donation.createMany({ data: donations });
@@ -76,7 +86,14 @@ export async function batchDonateHourly() {
         return a - b;
       },
     ); // hourly
-    const { id: acknowledgementId } = await open(merchant.partnershipId);
+    const ack = await open({
+      partnershipId: merchant.partnershipId,
+      serviceTag,
+      merchantTag: merchant.merchantTag,
+      campaignTag: merchant.campaignTag,
+      charityTag: merchant.charityTag,
+      serviceTagVersion,
+    });
     const now = new Date();
     const donations = Array.from({ length: merchant.donationCount }, (v, i) => {
       const timestamp = new Date(now.getTime() + donationTimes[i]);
@@ -97,7 +114,8 @@ export async function batchDonateHourly() {
           formatTimestamp(timestamp),
           'V0',
         ].join('-'),
-        acknowledgementId,
+        acknowledgementTag: ack.tag,
+        dueRelease: getFutureDate(settlementReconciliationFrequency, timestamp),
       };
     });
     await prisma.donation.createMany({ data: donations });
@@ -131,7 +149,14 @@ export async function batchDonateHalfDaily() {
     ).sort(function (a, b) {
       return a - b;
     }); // halfdaily
-    const { id: acknowledgementId } = await open(merchant.partnershipId);
+    const ack = await open({
+      partnershipId: merchant.partnershipId,
+      serviceTag,
+      merchantTag: merchant.merchantTag,
+      campaignTag: merchant.campaignTag,
+      charityTag: merchant.charityTag,
+      serviceTagVersion,
+    });
     const now = new Date();
     const donations = Array.from({ length: merchant.donationCount }, (v, i) => {
       const timestamp = new Date(now.getTime() + donationTimes[i]);
@@ -152,7 +177,8 @@ export async function batchDonateHalfDaily() {
           formatTimestamp(timestamp),
           'V0',
         ].join('-'),
-        acknowledgementId,
+        acknowledgementTag: ack.tag,
+        dueRelease: getFutureDate(settlementReconciliationFrequency, timestamp),
       };
     });
     await prisma.donation.createMany({ data: donations });

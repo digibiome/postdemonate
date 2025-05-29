@@ -1,5 +1,6 @@
 model Settlement {
   id Int @id @default(autoincrement())
+  tag String @unique
   // belongsTo
   trusteeAccountId Int
   trusteeAccount BankAccount @relation(fields: [trusteeAccountId], references: [id])
@@ -9,8 +10,10 @@ model Settlement {
   // reconciliation
   amount Int
   count Int
+  dueBy DateTime
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  releasedAt DateTime?
   status SettlementStatus @default(SCHEDULED)
 }
 enum SettlementStatus {
@@ -20,19 +23,23 @@ enum SettlementStatus {
 }
 model SettlementSchedule {
   id Int @id @default(autoincrement())
+  tag String @unique
   // belongsTo
-  settlementId Int
-  settlement Settlement @relation(fields: [settlementId], references: [id])
+  settlementTag String
+  settlement Settlement @relation(fields: [settlementTag], references: [tag])
   charityId Int
   charity Charity @relation(fields: [charityId], references: [id])
   // hasMany
   settlementRecords SettlementRecord[]
   donations Donation[]
   // reconciliation
+  currency Currency @default(MYR)
   amount Int
+  balance Int
   count Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  releasedAt DateTime?
   status SettlementScheduleStatus @default(DUE)
 }
 enum SettlementScheduleStatus {
@@ -40,9 +47,10 @@ enum SettlementScheduleStatus {
   NOTIFIED
   RELEASED
   REDIRECTED
+  ANNOUNCED
 }
 model SettlementSimulation {
   id Int @id
   bankAccount BankAccount @relation(fields: [id], references: [id])
-  settlementFrequency String? // 0 2 * * * 10AM GMT+08 DEMO FROM TRUSTEE TO CHARITY
+  settlementFrequency String @default("0 2 * * *") // 10AM GMT+08 DEMO FROM TRUSTEE TO CHARITY
 }

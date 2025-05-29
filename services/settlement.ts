@@ -6,19 +6,432 @@ import {
   SettlementScheduleStatus,
   SettlementStatus,
 } from '@prisma/client';
-import { notifyDelivery } from './tracking';
-import { getDateTimeLocale, RM } from '@/libraries/utilities';
+import {
+  formatTimestamp,
+  getDateTimeLocale,
+  getFutureDate,
+  RM,
+  whatsapp,
+} from '@/libraries/utilities';
 
-export async function receipt(settlementScheduleId: number) {
-  return await prisma.settlementSchedule.findUnique({
+// for settlement advice
+export async function advise() {
+  // total up remitted donations and group them by charity
+  const tally = await prepare();
+
+  // create and link settlement schedules
+  const settlement = await scheduled(tally);
+
+  // update status to notified
+  // TODO: email charities and trustee
+  return await issued(settlement);
+}
+async function prepare() {
+  // get all charity partnerships and total up remitted donations by partnership
+  const partnerships = await partners();
+  const remitteds = await remitted();
+
+  // tally the remitted donations for each charity through their partnerships
+  return tally(partnerships, remitteds);
+}
+type Partnerships = Awaited<ReturnType<typeof partners>>;
+async function partners() {
+  // find all partnerships for settlement
+  // TODO: query partnership instead
+  const partners = await prisma.charity.findMany({
     where: {
-      id: settlementScheduleId,
+      campaigns: {
+        some: {
+          partnerships: {
+            some: {},
+          },
+        },
+      },
     },
     select: {
       id: true,
+      tag: true,
+      campaigns: {
+        select: {
+          partnerships: {
+            select: {
+              id: true,
+              service: {
+                select: {
+                  currency: true,
+                  tag: true,
+                  tagVersion: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  return partners.flatMap(({ id: charityId, tag: charityTag, campaigns }) =>
+    campaigns.flatMap(({ partnerships }) =>
+      partnerships.map(({ id: partnershipId, service }) => ({
+        charityId,
+        charityTag,
+        partnershipId,
+        serviceTag: service.tag,
+        versionTag: service.tagVersion,
+        currency: service.currency,
+      })),
+    ),
+  );
+}
+type Remitteds = Awaited<ReturnType<typeof remitted>>;
+async function remitted() {
+  // group remitted donations by partnership
+  return await prisma.donation.groupBy({
+    by: ['partnershipId'],
+    where: {
+      status: DonationStatus.REMITTED,
+    },
+    _sum: {
+      amount: true,
+    },
+    _count: true,
+  });
+}
+type SettlementScheduleInput = {
+  charityId: number;
+  tag: string;
+  amount: number;
+  balance: number;
+  count: number;
+  createdAt: Date;
+};
+type Tally = Awaited<ReturnType<typeof tally>>;
+function tally(partnerships: Partnerships, remitteds: Remitteds) {
+  // initialise outputs
+  // TODO: procedural to functional
+  let inputs: (SettlementScheduleInput & { version: number })[] = [];
+  let total = 0;
+  let count = 0;
+  const now = new Date();
+
+  // go through all partnerships with remitted donations
+  for (const {
+    partnershipId: _id,
+    _sum: { amount: _amount },
+    _count,
+  } of remitteds) {
+    // don't tally partnerships with null amount
+    // TODO: add guard what to do and find out why the amount is null
+    if (!_amount) {
+      continue;
+    }
+
+    // add numbers to settlement
+    total += _amount;
+    count += _count;
+
+    // match the charity to the partnership
+    // since prisma groupBy cannot select nested relationships
+    const charityIdx = partnerships.findIndex(({ partnershipId }) => partnershipId === _id);
+    if (charityIdx === -1) {
+      continue;
+    }
+    const matched = partnerships[charityIdx];
+
+    // accumulate if exists, otherwise add new charity schedule
+    const scheduleIdx = inputs.findIndex(({ charityId }) => charityId === matched.charityId);
+    if (scheduleIdx === -1) {
+      inputs.push({
+        charityId: matched.charityId,
+        tag: ['SCH', matched.serviceTag, matched.charityTag, matched.currency].join('-'),
+        amount: _amount,
+        balance: _amount,
+        count: _count,
+        version: matched.versionTag,
+        createdAt: now,
+      });
+    } else {
+      inputs[scheduleIdx].amount += _amount;
+      inputs[scheduleIdx].balance += _amount;
+      inputs[scheduleIdx].count += _count;
+    }
+  }
+  // primitives to create settlement and settlement schedules
+  return {
+    total,
+    count,
+    createdAt: now,
+    settlementScheduleInputs: inputs.map(({ version, ...input }) => ({
+      ...input,
+      tag: [input.tag, input.amount, formatTimestamp(now), `V${version}`].join('-'),
+    })),
+  };
+}
+type ScheduledSettlement = Awaited<ReturnType<typeof scheduled>>;
+async function scheduled(tally: Tally) {
+  // create settlement based on the tallied remitted donations to the charity
+  const scheduled = await prisma.settlement.create({
+    data: {
+      trusteeAccountId: 1,
+      amount: tally.total,
+      count: tally.count,
+      dueBy: getFutureDate('0 3 * * *'),
+      tag: ['PAY', 'KUL', 'MYR', tally.total, formatTimestamp(tally.createdAt), 'V0'].join('-'),
+      createdAt: tally.createdAt,
+      settlementSchedules: {
+        createMany: {
+          data: tally.settlementScheduleInputs,
+        },
+      },
+    },
+    select: {
+      tag: true,
+      settlementSchedules: {
+        select: {
+          tag: true,
+          charityId: true,
+        },
+      },
+    },
+  });
+  console.log('settlement created:');
+  console.dir(scheduled);
+
+  // link donation to settlement schedule
+  for await (const schedule of scheduled.settlementSchedules) {
+    const donations = await prisma.donation.updateMany({
+      where: {
+        partnership: {
+          campaign: {
+            charityId: schedule.charityId,
+          },
+        },
+        status: DonationStatus.REMITTED,
+      },
+      data: {
+        settlementScheduleTag: schedule.tag,
+        status: DonationStatus.SCHEDULED,
+      },
+    });
+    console.log('scheduled donation count:', donations.count);
+  }
+  return scheduled;
+}
+async function issued(settlement: ScheduledSettlement) {
+  const issued = await prisma.settlement.update({
+    where: {
+      tag: settlement.tag,
+    },
+    data: {
+      status: SettlementStatus.NOTIFIED,
+      settlementSchedules: {
+        updateMany: {
+          where: {
+            settlementTag: settlement.tag,
+          },
+          data: {
+            status: SettlementScheduleStatus.NOTIFIED,
+          },
+        },
+      },
+    },
+    select: {
+      tag: true,
+      settlementSchedules: {
+        select: {
+          tag: true,
+        },
+      },
+    },
+  });
+  console.log('issued settlement:');
+  console.dir(issued);
+  return issued;
+}
+
+// for settlement reconciliation
+export async function reconcile() {
+  // get all unreconciled undebit
+  const undebits = await undebit();
+  console.log('unreconciled debits:');
+  console.log(undebits);
+
+  // get all unreconciled notified settlement schedules or with balance
+  const unpays = await unpay();
+  console.log('unreconciled settlement schedules:');
+  console.log(unpays);
+
+  // match undebits to unpays and update bank
+  const recs = await match(undebits, unpays);
+
+  // update settlement schedules based on matched records
+  await balance(recs);
+
+  // TODO: check for delays and incomplete settlements
+}
+type Undebits = Awaited<ReturnType<typeof undebit>>;
+async function undebit() {
+  return await prisma.bankRecord.findMany({
+    where: {
+      ledger: Ledger.DEBIT,
+      status: BankRecordStatus.UNRECONCILED,
+    },
+  });
+}
+type Unpays = Awaited<ReturnType<typeof unpay>>;
+async function unpay() {
+  return await prisma.settlementSchedule.findMany({
+    where: {
+      OR: [
+        { status: SettlementScheduleStatus.NOTIFIED },
+        // { status: SettlementScheduleStatus.DELAYED },
+        { balance: { gt: 0 } },
+      ],
+    },
+  });
+}
+type Recs = Awaited<ReturnType<typeof match>>;
+async function match(undebits: Undebits, unpays: Unpays) {
+  // match undebits to unpays
+  const recs = undebits.flatMap(({ id, amount, detailOne, detailTwo }) =>
+    unpays
+      .filter(({ tag }) => detailOne == tag || detailTwo == tag)
+      .map(({ tag, balance }) => ({ id, tag, balance: balance - amount })),
+  );
+  console.log('matched records:');
+  console.dir(recs);
+
+  // save matched records
+  const records = await prisma.settlementRecord.createMany({
+    data: recs.map(({ id, tag }) => ({ id, tag })),
+  });
+  console.log('settlement schedule record count:', records.count);
+
+  // update credit lines
+  const credits = await prisma.bankRecord.updateMany({
+    where: {
+      id: { in: recs.flatMap(({ id }) => id) },
+    },
+    data: {
+      status: BankRecordStatus.RECONCILED,
+    },
+  });
+  console.log('reconciled debits count:', credits.count);
+  return recs;
+}
+async function balance(recs: Recs) {
+  // group settlement schedules by balance
+  const balances = Map.groupBy(recs, (rec) => (rec.balance > 0 ? 'partial' : 'full'));
+  console.log('balances:');
+  console.dir(balances);
+
+  // partition balances
+  const partialBalances = balances.get('partial');
+  const fullBalances = balances.get('full');
+
+  if (partialBalances) {
+    // update partial settlement schedules
+    for await (const partialBalance of partialBalances) {
+      const partial = await prisma.settlementSchedule.updateMany({
+        where: {
+          tag: partialBalance.tag,
+          OR: [
+            { status: SettlementScheduleStatus.NOTIFIED },
+            // { status: SettlementScheduleStatus.DELAYED }
+          ],
+        },
+        data: {
+          balance: partialBalance.balance,
+          // status: SettlementScheduleStatus.DELAYED,
+        },
+      });
+      console.log('partial settlement schedules count:', partial.count);
+    }
+  }
+  if (fullBalances) {
+    // update full settlement schedules
+    const full = await received(fullBalances.map(({ tag }) => tag));
+    console.log('full settlement schedules:');
+    console.dir(full);
+  }
+
+  return balances;
+}
+async function received(tags: string[]) {
+  // update settlement schedules to received
+  const received = await prisma.settlementSchedule.updateMany({
+    where: {
+      tag: { in: tags },
+      OR: [
+        { status: SettlementScheduleStatus.NOTIFIED },
+        // { status: SettlementScheduleStatus.DELAYED }
+      ],
+    },
+    data: {
+      releasedAt: new Date(),
+      balance: 0,
+      status: SettlementScheduleStatus.RELEASED,
+    },
+  });
+  console.log('settlement schedules received count:', received.count);
+
+  // update settlements to received only if all settlement schedules are released
+  const settlements = await prisma.settlement.updateMany({
+    where: {
+      settlementSchedules: {
+        every: {
+          tag: { in: tags },
+          status: SettlementScheduleStatus.RELEASED,
+        },
+      },
+    },
+    data: {
+      releasedAt: new Date(),
+      status: SettlementStatus.RELEASED,
+    },
+  });
+  console.log('settlements remitted count:', settlements.count);
+
+  // update donations to released
+  const donations = await prisma.donation.updateMany({
+    where: {
+      settlementSchedule: {
+        tag: { in: tags },
+        status: SettlementScheduleStatus.RELEASED,
+      },
+    },
+    data: {
+      status: DonationStatus.RELEASED,
+    },
+  });
+  console.log('donations released count:', donations.count);
+
+  // return settlement schedules that are now received
+  const schedules = await prisma.settlementSchedule.findMany({
+    where: {
+      tag: { in: tags },
+      status: SettlementScheduleStatus.RELEASED,
+    },
+  });
+
+  // notify trackers
+  await delivery(tags);
+  return schedules;
+}
+
+// for reports
+export async function receipt(tag: string) {
+  return await prisma.settlementSchedule.findUnique({
+    where: {
+      tag: tag,
+    },
+    select: {
+      tag: true,
       status: true,
       amount: true,
+      balance: true,
+      createdAt: true,
       updatedAt: true,
+      releasedAt: true,
       charity: {
         select: {
           id: true,
@@ -40,96 +453,188 @@ export async function receipt(settlementScheduleId: number) {
     },
   });
 }
-export async function reconcile() {
-  const unreconciledBankRecords = await prisma.bankRecord.findMany({
+export async function report(tag: string) {
+  return await prisma.settlementSchedule.findUnique({
     where: {
-      ledger: Ledger.DEBIT,
-      status: BankRecordStatus.UNRECONCILED,
-    },
-  });
-  const unreconciledSettlementSchedules = await prisma.settlementSchedule.findMany({
-    where: {
-      status: SettlementScheduleStatus.NOTIFIED,
-    },
-  });
-
-  const reconciledRecords = unreconciledBankRecords.flatMap(
-    ({ id: recordId, detailOne, detailTwo }) =>
-      unreconciledSettlementSchedules
-        .filter(({ id: scheduleId }) =>
-          `${detailOne || ''}${detailTwo || ''}`.includes(`${scheduleId}`),
-        )
-        .map(({ id: scheduleId }) => ({
-          id: recordId,
-          settlementScheduleId: scheduleId,
-        })),
-  );
-  await prisma.settlementRecord.createMany({
-    data: reconciledRecords,
-  });
-  await prisma.bankRecord.updateMany({
-    where: {
-      id: {
-        in: reconciledRecords.flatMap(({ id }) => id),
-      },
-    },
-    data: {
-      status: BankRecordStatus.RECONCILED,
-    },
-  });
-  await prisma.settlementSchedule.updateMany({
-    where: {
-      id: {
-        in: reconciledRecords.flatMap(({ settlementScheduleId }) => settlementScheduleId),
-      },
-    },
-    data: {
-      status: SettlementScheduleStatus.RELEASED,
-    },
-  });
-  await prisma.settlement.updateMany({
-    where: {
-      settlementSchedules: {
-        some: {
-          id: {
-            in: reconciledRecords.flatMap(({ settlementScheduleId }) => settlementScheduleId),
-          },
-        },
-      },
-    },
-    data: {
-      status: SettlementStatus.RELEASED,
-    },
-  });
-  const releasedDonations = await prisma.donation.findMany({
-    where: {
-      settlementScheduleId: {
-        in: reconciledRecords.flatMap(({ settlementScheduleId }) => settlementScheduleId),
-      },
-      status: DonationStatus.SCHEDULED,
+      tag: tag,
     },
     select: {
-      id: true,
+      tag: true,
+      amount: true,
+      count: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+      releasedAt: true,
+      charity: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+      donations: {
+        select: {
+          tag: true,
+          timestamp: true,
+          amount: true,
+        },
+      },
+    },
+  });
+}
+export async function payment(tag: string) {
+  return await prisma.settlement.findUnique({
+    where: {
+      tag,
+    },
+    select: {
+      tag: true,
+      amount: true,
+      createdAt: true,
+      updatedAt: true,
+      releasedAt: true,
+      status: true,
+      settlementSchedules: {
+        select: {
+          tag: true,
+          amount: true,
+          charity: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+// for settlement simulation
+export async function simulate() {
+  // collect schedules to pay
+  const schedules = await pay();
+
+  // simulate settlement
+  const records = await prisma.bankRecord.createMany({
+    data: schedules.flatMap(({ tag, amount }) => {
+      return {
+        bankAccountId: 1,
+        ledger: Ledger.DEBIT,
+        amount: amount,
+        detailOne: tag,
+      };
+    }),
+  });
+  console.log('settlement count:', records.count);
+  return records;
+}
+async function pay() {
+  const schedules = await prisma.settlementSchedule.findMany({
+    where: {
+      status: SettlementStatus.NOTIFIED,
+    },
+    select: {
+      tag: true,
+      amount: true,
+    },
+  });
+  console.log('settlement schedules to pay:');
+  console.dir(schedules);
+  return schedules;
+}
+
+// notification
+type DeliveryDTO = {
+  amount: string;
+  timestamp: string;
+  merchant: string;
+  merchantSlug: string;
+  campaign: string;
+  charity: string;
+  charitySlug: string;
+  releasedAt: string;
+};
+function message(to: string, delivery: DeliveryDTO) {
+  return JSON.stringify({
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'template',
+    template: {
+      name: 'released',
+      language: {
+        code: 'en',
+      },
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            {
+              type: 'text',
+              parameter_name: 'amount',
+              text: `${delivery.amount}`,
+            },
+            {
+              type: 'text',
+              parameter_name: 'timestamp',
+              text: `${delivery.timestamp}`,
+            },
+            {
+              type: 'text',
+              parameter_name: 'merchant',
+              text: `${delivery.merchant}`,
+            },
+            {
+              type: 'text',
+              parameter_name: 'campaign',
+              text: `${delivery.campaign}`,
+            },
+            {
+              type: 'text',
+              parameter_name: 'charity',
+              text: `${delivery.charity}`,
+            },
+            {
+              type: 'text',
+              parameter_name: 'released_at',
+              text: `${delivery.releasedAt}`,
+            },
+          ],
+        },
+        {
+          type: 'button',
+          sub_type: 'URL',
+          index: 0,
+          parameters: [{ type: 'text', text: `merchants/${delivery.merchantSlug}` }],
+        },
+        {
+          type: 'button',
+          sub_type: 'URL',
+          index: 1,
+          parameters: [{ type: 'text', text: `charities/${delivery.charitySlug}` }],
+        },
+      ],
+    },
+  });
+}
+async function delivery(tags: string[]) {
+  const released = await prisma.donation.findMany({
+    where: {
+      settlementSchedule: {
+        tag: { in: tags },
+        status: SettlementScheduleStatus.RELEASED,
+      },
+      status: DonationStatus.RELEASED,
+      tracking: {
+        some: {},
+      },
+    },
+    select: {
+      tag: true,
       amount: true,
       timestamp: true,
-      settlementSchedule: {
-        select: {
-          settlement: {
-            select: {
-              createdAt: true,
-            },
-          },
-        },
-      },
-      tracking: {
-        select: {
-          user: {
-            select: {
-              phoneNumber: true,
-            },
-          },
-        },
-      },
       point: {
         select: {
           site: {
@@ -159,264 +664,55 @@ export async function reconcile() {
           },
         },
       },
-    },
-  });
-  await prisma.donation.updateMany({
-    where: {
-      id: {
-        in: releasedDonations.flatMap(({ id }) => id),
+      settlementSchedule: {
+        select: {
+          releasedAt: true,
+        },
+      },
+      tracking: {
+        select: {
+          user: {
+            select: {
+              phoneNumber: true,
+            },
+          },
+        },
       },
     },
-    data: {
-      status: DonationStatus.RELEASED,
-    },
   });
-  releasedDonations.map((donation) => {
+  released.map((donation) => {
+    if (!donation.settlementSchedule || !donation.settlementSchedule.releasedAt) {
+      return;
+    }
     donation.tracking.map((tracking) => {
-      notifyDelivery({
-        phoneNumber: tracking.user.phoneNumber ?? '',
-        donation: {
-          amount: RM(donation.amount),
-          timestamp: getDateTimeLocale(donation.timestamp),
-          merchant: donation.point.site.name ?? '',
-          merchantSlug: donation.point.site.merchant.slug ?? '',
-          campaign: donation.partnership.campaign.name ?? '',
-          charity: donation.partnership.campaign.charity.name ?? '',
-          charitySlug: donation.partnership.campaign.charity.slug ?? '',
-          releasedAt: getDateTimeLocale(donation.settlementSchedule?.settlement.createdAt),
-        },
+      if (
+        !tracking.user.phoneNumber ||
+        !donation.settlementSchedule ||
+        !donation.settlementSchedule.releasedAt
+      ) {
+        return;
+      }
+      const text = message(tracking.user.phoneNumber, {
+        amount: RM(donation.amount),
+        timestamp: getDateTimeLocale(donation.timestamp),
+        merchant: donation.point.site.name ?? '',
+        merchantSlug: donation.point.site.merchant.slug ?? '',
+        campaign: donation.partnership.campaign.name ?? '',
+        charity: donation.partnership.campaign.charity.name ?? '',
+        charitySlug: donation.partnership.campaign.charity.slug ?? '',
+        releasedAt: getDateTimeLocale(donation.settlementSchedule.releasedAt),
       });
+      return whatsapp(text);
     });
   });
-}
-
-export async function report(settlementScheduleId: number) {
-  return await prisma.settlementSchedule.findUnique({
+  await prisma.settlementSchedule.updateMany({
     where: {
-      id: settlementScheduleId,
-    },
-    select: {
-      id: true,
-      amount: true,
-      count: true,
-      status: true,
-      createdAt: true,
-      updatedAt: true,
-      charity: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-        },
+      tag: {
+        in: tags,
       },
-      donations: {
-        select: {
-          tag: true,
-          timestamp: true,
-          amount: true,
-        },
-      },
-    },
-  });
-}
-export async function advice(settlementId: number) {
-  return await prisma.settlement.findUnique({
-    where: {
-      id: settlementId,
-    },
-    select: {
-      id: true,
-      amount: true,
-      createdAt: true,
-      updatedAt: true,
-      status: true,
-      settlementSchedules: {
-        select: {
-          id: true,
-          amount: true,
-          charity: {
-            select: {
-              name: true,
-              id: true,
-            },
-          },
-        },
-      },
-    },
-  });
-}
-export async function schedule() {
-  const { settlementTotal, settlementCount, settlementScheduleInput } = await prepareSchedules();
-  const { id: settlementId, settlementSchedules } = await prisma.settlement.create({
-    data: {
-      trusteeAccountId: 1,
-      amount: settlementTotal,
-      count: settlementCount,
-      settlementSchedules: {
-        createMany: {
-          data: settlementScheduleInput,
-        },
-      },
-    },
-    select: {
-      id: true,
-      settlementSchedules: {
-        select: {
-          id: true,
-          charityId: true,
-        },
-      },
-    },
-  });
-
-  await Promise.all(
-    settlementSchedules.map(async (settlementSchedule) => await linkDonations(settlementSchedule)),
-  );
-  await notify(settlementId);
-}
-
-export async function simulate() {
-  const settlementSchedules = await prisma.settlementSchedule.findMany({
-    where: {
-      status: SettlementStatus.NOTIFIED,
-    },
-    select: {
-      id: true,
-      amount: true,
-    },
-  });
-  await prisma.bankRecord.createMany({
-    data: settlementSchedules.flatMap(({ id, amount }) => {
-      return {
-        bankAccountId: 1,
-        ledger: Ledger.DEBIT,
-        amount: amount,
-        detailOne: `${id}`,
-      };
-    }),
-  });
-}
-
-async function getCharitiesWithPartnerships() {
-  const charities = await prisma.charity.findMany({
-    select: {
-      id: true,
-      campaigns: {
-        select: {
-          partnerships: {
-            select: {
-              id: true,
-            },
-          },
-        },
-      },
-    },
-  });
-  return charities.flatMap(({ id: charityId, campaigns }) =>
-    campaigns.flatMap(({ partnerships }) =>
-      partnerships.map(({ id: partnershipId }) => ({
-        charityId,
-        partnershipId,
-      })),
-    ),
-  );
-}
-
-async function linkDonations({ id, charityId }: { id: number; charityId: number }) {
-  await prisma.donation.updateMany({
-    where: {
-      partnership: {
-        campaign: {
-          charityId: charityId,
-        },
-      },
-      status: DonationStatus.REMITTED,
     },
     data: {
-      settlementScheduleId: id,
-      status: DonationStatus.SCHEDULED,
+      status: SettlementScheduleStatus.ANNOUNCED,
     },
-  });
-}
-
-async function notify(settlementId: number) {
-  await prisma.settlement.update({
-    where: {
-      id: settlementId,
-    },
-    data: {
-      status: SettlementStatus.NOTIFIED,
-      settlementSchedules: {
-        updateMany: {
-          where: {
-            settlementId: settlementId,
-          },
-          data: {
-            status: SettlementScheduleStatus.NOTIFIED,
-          },
-        },
-      },
-    },
-  });
-}
-
-async function prepareSchedules() {
-  const charitiesPartnerships = await getCharitiesWithPartnerships();
-  const donationGroups = await totalRemittedDonations();
-
-  let settlementScheduleInput: { charityId: number; amount: number; count: number }[] = [];
-  let settlementTotal = 0;
-  let settlementCount = 0;
-
-  for (const {
-    partnershipId,
-    _sum: { amount },
-    _count: count,
-  } of donationGroups) {
-    if (!amount) {
-      continue;
-    }
-    settlementTotal += amount;
-    settlementCount += count;
-
-    const charityIdx = charitiesPartnerships.findIndex(
-      ({ partnershipId: id }) => id === partnershipId,
-    );
-    if (charityIdx === -1) {
-      continue;
-    }
-    const matchedCharityId = charitiesPartnerships[charityIdx].charityId;
-
-    // accumulate if exists, otherwise add new charity schedule
-    const scheduleIdx = settlementScheduleInput.findIndex(
-      ({ charityId }) => charityId === matchedCharityId,
-    );
-    if (scheduleIdx === -1) {
-      settlementScheduleInput.push({
-        charityId: matchedCharityId,
-        amount: amount,
-        count: count,
-      });
-    } else {
-      settlementScheduleInput[scheduleIdx].amount += amount;
-      settlementScheduleInput[scheduleIdx].count += count;
-    }
-  }
-  return {
-    settlementTotal,
-    settlementCount,
-    settlementScheduleInput,
-  };
-}
-async function totalRemittedDonations() {
-  return await prisma.donation.groupBy({
-    by: ['partnershipId'],
-    where: {
-      status: DonationStatus.REMITTED,
-    },
-    _sum: {
-      amount: true,
-    },
-    _count: true,
   });
 }

@@ -1,21 +1,6 @@
 import { getFutureMatches } from '@datasert/cronjs-matcher';
 
-interface Tag {
-  service: string | null;
-  charity: string | null;
-  campaign: string | null;
-  merchant: string | null;
-  site: string | null;
-  point: number | null;
-  currency: string | null;
-  amount: number | null;
-  timestamp: string | null;
-  version: string | null;
-}
-
-export function taggify(elements: Tag): string {
-  return Object.values(elements).join('-');
-}
+// tag numeric timestamp with date and time
 export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpur'): string {
   const p: Record<string, string> = new Intl.DateTimeFormat('en', {
     year: 'numeric',
@@ -37,14 +22,17 @@ export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpu
   return `${p.year}${p.month}${p.day}-${p.hour}:${p.minute}:${p.second}.${p.fractionalSecond}`;
 }
 
+// format cent to base currency without currency symbol
 export function formatAmount(cent: number): number {
   return cent / 100;
 }
 
+// for campaign period
 export function addMonth(month: number, now = new Date()) {
   return new Date(now.setMonth(now.getMonth() + month));
 }
 
+// for periods on profiles
 export function getMonthYear(date = new Date(), locale = 'en') {
   return new Intl.DateTimeFormat(locale, {
     month: 'short',
@@ -52,12 +40,14 @@ export function getMonthYear(date = new Date(), locale = 'en') {
   }).format(date);
 }
 
+// get money in RM from cent
 export function RM(number: number) {
   return new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(
     number / 100,
   );
 }
 
+// locale datetime phrasing
 export function getDateTimeLocale(
   date = new Date(),
   locale = 'en',
@@ -70,12 +60,43 @@ export function getDateTimeLocale(
   }).format(date);
 }
 
-export function getfutureDate(frequency: string, from: string) {
-  return getFutureMatches(frequency, {
-    startAt: from,
+// for report dues
+export function getFutureDate(frequency: string, from = new Date()) {
+  const next = getFutureMatches(frequency, {
+    startAt: from.toISOString(),
     matchCount: 1,
   })[0];
+  return new Date(next);
 }
+
+// prettify partner IDs for reports
 export function ID(id: number) {
   return `ID${id.toString().padStart(4, '0')}`;
+}
+
+// message tracker through whatsapp
+export async function whatsapp(
+  text: string,
+  from = process.env.WHATSAPP_PHONE_NUMBER_ID,
+  token = process.env.WHATSAPP_SYSTEM_USER_ACCESS_TOKEN,
+) {
+  if (!from || !token) {
+    throw new Error('WhatsApp configuration is missing');
+  }
+  const headers = new Headers();
+  headers.append('Content-Type', 'application/json');
+  headers.append('Authorization', `Bearer ${token}`);
+
+  try {
+    const response = await fetch(`https://graph.facebook.com/v22.0/${from}/messages`, {
+      method: 'POST',
+      headers,
+      body: text,
+    });
+    const result = await response.json();
+    console.dir(result);
+    return result;
+  } catch (error) {
+    console.error(error);
+  }
 }

@@ -1,14 +1,18 @@
 -- CreateTable
 CREATE TABLE `Acknowledgement` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `tag` VARCHAR(191) NOT NULL,
     `partnershipId` INTEGER NOT NULL,
-    `remittanceId` INTEGER NULL,
+    `remittanceTag` VARCHAR(191) NULL,
     `amount` INTEGER NULL,
     `count` INTEGER NULL,
-    `status` ENUM('OPEN', 'CLOSED', 'ISSUED', 'REMITTED') NOT NULL DEFAULT 'OPEN',
-    `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `dueClose` DATETIME(3) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
+    `closedAt` DATETIME(3) NULL,
+    `status` ENUM('OPEN', 'CLOSED', 'ISSUED', 'REMITTED') NOT NULL DEFAULT 'OPEN',
 
+    UNIQUE INDEX `Acknowledgement_tag_key`(`tag`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -63,9 +67,9 @@ CREATE TABLE `BankAccount` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `orgId` INTEGER NOT NULL,
     `reconciliationType` ENUM('AUTO', 'MANUAL') NOT NULL DEFAULT 'AUTO',
-    `remittanceReconciliationFrequency` VARCHAR(191) NULL,
-    `settlementScheduleFrequency` VARCHAR(191) NULL,
-    `settlementReconciliationFrequency` VARCHAR(191) NULL,
+    `remittanceReconciliationFrequency` VARCHAR(191) NOT NULL DEFAULT '0 0,12 * * *',
+    `settlementScheduleFrequency` VARCHAR(191) NOT NULL DEFAULT '0 1 * * *',
+    `settlementReconciliationFrequency` VARCHAR(191) NOT NULL DEFAULT '0 3 * * *',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -87,7 +91,7 @@ CREATE TABLE `BankRecord` (
 -- CreateTable
 CREATE TABLE `RemittanceRecord` (
     `id` INTEGER NOT NULL,
-    `remittanceId` INTEGER NOT NULL,
+    `tag` VARCHAR(191) NOT NULL,
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     PRIMARY KEY (`id`)
@@ -96,7 +100,7 @@ CREATE TABLE `RemittanceRecord` (
 -- CreateTable
 CREATE TABLE `SettlementRecord` (
     `id` INTEGER NOT NULL,
-    `settlementScheduleId` INTEGER NOT NULL,
+    `tag` VARCHAR(191) NOT NULL,
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     PRIMARY KEY (`id`)
@@ -192,14 +196,15 @@ CREATE TABLE `Distributor` (
 -- CreateTable
 CREATE TABLE `Donation` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `tag` VARCHAR(191) NOT NULL,
     `partnershipId` INTEGER NOT NULL,
     `pointId` INTEGER NOT NULL,
-    `acknowledgementId` INTEGER NOT NULL,
-    `settlementScheduleId` INTEGER NULL,
-    `version` INTEGER NOT NULL DEFAULT 0,
+    `acknowledgementTag` VARCHAR(191) NOT NULL,
+    `dueRelease` DATETIME(3) NOT NULL,
+    `settlementScheduleTag` VARCHAR(191) NULL,
+    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'MYR',
     `amount` INTEGER NOT NULL DEFAULT 0,
     `timestamp` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `tag` VARCHAR(191) NULL,
     `status` ENUM('ACKNOWLEDGED', 'ISSUED', 'REMITTED', 'DELAYED', 'SCHEDULED', 'RELEASED') NOT NULL DEFAULT 'ACKNOWLEDGED',
 
     UNIQUE INDEX `Donation_tag_key`(`tag`),
@@ -228,9 +233,9 @@ CREATE TABLE `Merchant` (
     `id` INTEGER NOT NULL,
     `distributorId` INTEGER NOT NULL,
     `tag` VARCHAR(191) NULL,
-    `acknowledgementFrequency` VARCHAR(191) NULL,
-    `remittanceAdviceFrequency` VARCHAR(191) NULL,
-    `remittanceDue` VARCHAR(191) NULL,
+    `acknowledgementFrequency` VARCHAR(191) NOT NULL DEFAULT '0 * * * *',
+    `remittanceAdviceFrequency` VARCHAR(191) NOT NULL DEFAULT '0 11 * * *',
+    `remittanceDue` VARCHAR(191) NOT NULL DEFAULT '30 11 * * *',
     `name` VARCHAR(191) NULL,
     `slug` VARCHAR(191) NULL,
     `summary` VARCHAR(191) NULL,
@@ -257,7 +262,7 @@ CREATE TABLE `Site` (
 CREATE TABLE `Point` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `siteId` INTEGER NOT NULL,
-    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'BTC',
+    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'MYR',
     `tag` INTEGER NULL,
 
     PRIMARY KEY (`id`)
@@ -307,22 +312,27 @@ CREATE TABLE `Platform` (
 -- CreateTable
 CREATE TABLE `Remittance` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `tag` VARCHAR(191) NOT NULL,
     `merchantId` INTEGER NOT NULL,
+    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'MYR',
     `amount` INTEGER NOT NULL,
+    `balance` INTEGER NOT NULL,
     `count` INTEGER NOT NULL,
+    `dueBy` DATETIME(3) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `dueBy` DATETIME(3) NULL,
     `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('ISSUED', 'NOTIFIED', 'DELAYED', 'RECEIVED') NOT NULL DEFAULT 'ISSUED',
+    `receivedAt` DATETIME(3) NULL,
+    `status` ENUM('ISSUED', 'NOTIFIED', 'DELAYED', 'RECEIVED', 'ANNOUNCED') NOT NULL DEFAULT 'ISSUED',
 
+    UNIQUE INDEX `Remittance_tag_key`(`tag`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
 CREATE TABLE `RemittanceSettlement` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `remittanceId` INTEGER NOT NULL,
-    `settlementId` INTEGER NOT NULL,
+    `remittanceTag` VARCHAR(191) NOT NULL,
+    `settlementTag` VARCHAR(191) NOT NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -330,7 +340,7 @@ CREATE TABLE `RemittanceSettlement` (
 -- CreateTable
 CREATE TABLE `RemittanceSimulation` (
     `id` INTEGER NOT NULL,
-    `remittanceFrequency` VARCHAR(191) NULL,
+    `remittanceFrequency` VARCHAR(191) NOT NULL DEFAULT '30 11 * * *',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -338,10 +348,12 @@ CREATE TABLE `RemittanceSimulation` (
 -- CreateTable
 CREATE TABLE `RemittanceSupplementary` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `remittanceId` INTEGER NOT NULL,
+    `tag` VARCHAR(191) NOT NULL,
+    `remittanceTag` VARCHAR(191) NOT NULL,
     `balance` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
+    UNIQUE INDEX `RemittanceSupplementary_tag_key`(`tag`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -350,6 +362,7 @@ CREATE TABLE `Service` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `distributorId` INTEGER NOT NULL,
     `vendorId` INTEGER NOT NULL,
+    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'MYR',
     `tag` VARCHAR(191) NULL,
     `tagVersion` INTEGER NOT NULL DEFAULT 0,
 
@@ -359,34 +372,43 @@ CREATE TABLE `Service` (
 -- CreateTable
 CREATE TABLE `Settlement` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `tag` VARCHAR(191) NOT NULL,
     `trusteeAccountId` INTEGER NOT NULL,
     `amount` INTEGER NOT NULL,
     `count` INTEGER NOT NULL,
+    `dueBy` DATETIME(3) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
+    `releasedAt` DATETIME(3) NULL,
     `status` ENUM('SCHEDULED', 'NOTIFIED', 'RELEASED') NOT NULL DEFAULT 'SCHEDULED',
 
+    UNIQUE INDEX `Settlement_tag_key`(`tag`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
 CREATE TABLE `SettlementSchedule` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `settlementId` INTEGER NOT NULL,
+    `tag` VARCHAR(191) NOT NULL,
+    `settlementTag` VARCHAR(191) NOT NULL,
     `charityId` INTEGER NOT NULL,
+    `currency` ENUM('BTC', 'MYR', 'USD', 'GBP') NOT NULL DEFAULT 'MYR',
     `amount` INTEGER NOT NULL,
+    `balance` INTEGER NOT NULL,
     `count` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
-    `status` ENUM('DUE', 'NOTIFIED', 'RELEASED', 'REDIRECTED') NOT NULL DEFAULT 'DUE',
+    `releasedAt` DATETIME(3) NULL,
+    `status` ENUM('DUE', 'NOTIFIED', 'RELEASED', 'REDIRECTED', 'ANNOUNCED') NOT NULL DEFAULT 'DUE',
 
+    UNIQUE INDEX `SettlementSchedule_tag_key`(`tag`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
 CREATE TABLE `SettlementSimulation` (
     `id` INTEGER NOT NULL,
-    `settlementFrequency` VARCHAR(191) NULL,
+    `settlementFrequency` VARCHAR(191) NOT NULL DEFAULT '0 2 * * *',
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -395,10 +417,11 @@ CREATE TABLE `SettlementSimulation` (
 CREATE TABLE `Tracking` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `userId` VARCHAR(191) NOT NULL,
-    `donationId` INTEGER NOT NULL,
+    `donationTag` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `followingMessageId` VARCHAR(191) NULL,
 
-    UNIQUE INDEX `Tracking_userId_donationId_key`(`userId`, `donationId`),
+    UNIQUE INDEX `Tracking_userId_donationTag_key`(`userId`, `donationTag`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -458,7 +481,7 @@ CREATE TABLE `Vendor` (
 ALTER TABLE `Acknowledgement` ADD CONSTRAINT `Acknowledgement_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `Partnership`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Acknowledgement` ADD CONSTRAINT `Acknowledgement_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `Acknowledgement` ADD CONSTRAINT `Acknowledgement_remittanceTag_fkey` FOREIGN KEY (`remittanceTag`) REFERENCES `Remittance`(`tag`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Session` ADD CONSTRAINT `Session_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
@@ -473,13 +496,13 @@ ALTER TABLE `BankAccount` ADD CONSTRAINT `BankAccount_orgId_fkey` FOREIGN KEY (`
 ALTER TABLE `BankRecord` ADD CONSTRAINT `BankRecord_bankAccountId_fkey` FOREIGN KEY (`bankAccountId`) REFERENCES `BankAccount`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_tag_fkey` FOREIGN KEY (`tag`) REFERENCES `Remittance`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `RemittanceRecord` ADD CONSTRAINT `RemittanceRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_settlementScheduleId_fkey` FOREIGN KEY (`settlementScheduleId`) REFERENCES `SettlementSchedule`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_tag_fkey` FOREIGN KEY (`tag`) REFERENCES `SettlementSchedule`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `SettlementRecord` ADD CONSTRAINT `SettlementRecord_id_fkey` FOREIGN KEY (`id`) REFERENCES `BankRecord`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -527,10 +550,10 @@ ALTER TABLE `Donation` ADD CONSTRAINT `Donation_partnershipId_fkey` FOREIGN KEY 
 ALTER TABLE `Donation` ADD CONSTRAINT `Donation_pointId_fkey` FOREIGN KEY (`pointId`) REFERENCES `Point`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Donation` ADD CONSTRAINT `Donation_acknowledgementId_fkey` FOREIGN KEY (`acknowledgementId`) REFERENCES `Acknowledgement`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Donation` ADD CONSTRAINT `Donation_acknowledgementTag_fkey` FOREIGN KEY (`acknowledgementTag`) REFERENCES `Acknowledgement`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Donation` ADD CONSTRAINT `Donation_settlementScheduleId_fkey` FOREIGN KEY (`settlementScheduleId`) REFERENCES `SettlementSchedule`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `Donation` ADD CONSTRAINT `Donation_settlementScheduleTag_fkey` FOREIGN KEY (`settlementScheduleTag`) REFERENCES `SettlementSchedule`(`tag`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Headquarters` ADD CONSTRAINT `Headquarters_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -581,16 +604,16 @@ ALTER TABLE `Platform` ADD CONSTRAINT `Platform_distributorId_fkey` FOREIGN KEY 
 ALTER TABLE `Remittance` ADD CONSTRAINT `Remittance_merchantId_fkey` FOREIGN KEY (`merchantId`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_remittanceTag_fkey` FOREIGN KEY (`remittanceTag`) REFERENCES `Remittance`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_settlementId_fkey` FOREIGN KEY (`settlementId`) REFERENCES `Settlement`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `RemittanceSettlement` ADD CONSTRAINT `RemittanceSettlement_settlementTag_fkey` FOREIGN KEY (`settlementTag`) REFERENCES `Settlement`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `RemittanceSimulation` ADD CONSTRAINT `RemittanceSimulation_id_fkey` FOREIGN KEY (`id`) REFERENCES `Merchant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `RemittanceSupplementary` ADD CONSTRAINT `RemittanceSupplementary_remittanceId_fkey` FOREIGN KEY (`remittanceId`) REFERENCES `Remittance`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `RemittanceSupplementary` ADD CONSTRAINT `RemittanceSupplementary_remittanceTag_fkey` FOREIGN KEY (`remittanceTag`) REFERENCES `Remittance`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Service` ADD CONSTRAINT `Service_distributorId_fkey` FOREIGN KEY (`distributorId`) REFERENCES `Distributor`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -602,7 +625,7 @@ ALTER TABLE `Service` ADD CONSTRAINT `Service_vendorId_fkey` FOREIGN KEY (`vendo
 ALTER TABLE `Settlement` ADD CONSTRAINT `Settlement_trusteeAccountId_fkey` FOREIGN KEY (`trusteeAccountId`) REFERENCES `BankAccount`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `SettlementSchedule` ADD CONSTRAINT `SettlementSchedule_settlementId_fkey` FOREIGN KEY (`settlementId`) REFERENCES `Settlement`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `SettlementSchedule` ADD CONSTRAINT `SettlementSchedule_settlementTag_fkey` FOREIGN KEY (`settlementTag`) REFERENCES `Settlement`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `SettlementSchedule` ADD CONSTRAINT `SettlementSchedule_charityId_fkey` FOREIGN KEY (`charityId`) REFERENCES `Charity`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -614,7 +637,7 @@ ALTER TABLE `SettlementSimulation` ADD CONSTRAINT `SettlementSimulation_id_fkey`
 ALTER TABLE `Tracking` ADD CONSTRAINT `Tracking_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Tracking` ADD CONSTRAINT `Tracking_donationId_fkey` FOREIGN KEY (`donationId`) REFERENCES `Donation`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Tracking` ADD CONSTRAINT `Tracking_donationTag_fkey` FOREIGN KEY (`donationTag`) REFERENCES `Donation`(`tag`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Trustee` ADD CONSTRAINT `Trustee_id_fkey` FOREIGN KEY (`id`) REFERENCES `Org`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

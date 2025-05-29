@@ -1,9 +1,9 @@
-import Timid from '@/components/tracking/timid';
 import { RM } from '@/libraries/utilities';
 import { read } from '@/services/donation';
+import { QRCodeSVG } from 'qrcode.react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { QRCodeSVG } from 'qrcode.react';
+import Timid from '@/components/tracking/timid';
 import Follow from '@/components/tracking/follow';
 import Account from '@/components/tracking/account';
 import Forward from '@/components/graphics/forward';
@@ -16,6 +16,7 @@ import SettlementScheduleTimeline from '@/components/tracking/timeline/settlemen
 import SettlementTimeline from '@/components/tracking/timeline/settlement';
 import QRDialog from '@/components/tracking/qr-dialog';
 import QRButton from '@/components/tracking/qr-button';
+import RemittanceSupplementaryTimeline from '@/components/tracking/timeline/remittance-supplementary';
 
 export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
@@ -41,7 +42,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           <picture className="col-[1] row-[2] mx-5 my-4 overflow-hidden rounded-xl bg-stone-900/90">
             <Image
               className="h-full w-full rounded-xl [mask-image:linear-gradient(white_50%,transparent)] object-cover"
-              src={`/assets/campaigns/${donation.campaignSlug}/hero.png`}
+              src={`/assets/campaigns/${donation.partnership.campaign.slug}/hero.png`}
               width={720}
               height={240}
               alt=""
@@ -49,8 +50,8 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           </picture>
           <article className="relative isolate col-[1] row-[2] flex flex-col px-7 py-6 sm:grid sm:grid-cols-2 sm:grid-rows-[auto_1fr_auto]">
             <h2 className="sm: order-3 mt-auto px-1.5 py-4 text-2xl leading-[1.1] text-white sm:col-[1/3] sm:row-[2]">
-              {donation.campaignName}
-              <Link href={`/campaigns/${donation.campaignSlug}`}>
+              {donation.partnership.campaign.name}
+              <Link href={`/campaigns/${donation.partnership.campaign.slug}`}>
                 {/* <span className="absolute inset-x-5 inset-y-4 z-0 rounded-xl"></span> */}
                 <span className="sr-only">Visit Campaign</span>
                 <Forward className="hidden size-3" />
@@ -66,14 +67,14 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                   <p className="grid items-center rounded-xl bg-stone-200 px-3 py-1 text-lg leading-none font-medium">
                     {RM(donation.amount)}
                   </p>
-                  <Status donationId={donation.id} donationStatus={donation.status} />
+                  <Status donationTag={donation.tag} donationStatus={donation.status} />
                 </dt>
               </div>
               <div className="relative order-1 flex items-stretch sm:col-[1/2] sm:row-[1]">
                 <dd>
                   <Image
                     className="aspect-square h-full w-auto rounded-xl border-[0.5px] border-stone-300 bg-stone-200 object-contain p-2"
-                    src={`/assets/merchants/${donation.merchantSlug}/logo.png`}
+                    src={`/assets/merchants/${donation.partnership.merchant.slug}/logo.png`}
                     alt=""
                     width={24}
                     height={24}
@@ -81,12 +82,12 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                   <span className="sr-only">From</span>
                 </dd>
                 <dt className="grid grow content-center rounded-xl bg-stone-200 px-3 py-1 sm:grow-0">
-                  <p className="text-sm leading-none font-medium">{` ${donation.merchantName}`}</p>
+                  <p className="text-sm leading-none font-medium">{` ${donation.partnership.merchant.name}`}</p>
                   <p className="text-xs leading-none text-stone-500 first-letter:uppercase">
-                    <Timid text={donation.timestamp} />
+                    <Timid date={donation.timestamp} />
                   </p>
-                  <Link className="" href={`/merchants/${donation.merchantSlug}`}>
-                    <span className="sr-only">{`Visit ${donation.merchantName}`}</span>
+                  <Link className="" href={`/merchants/${donation.partnership.merchant.slug}`}>
+                    <span className="sr-only">{`Visit ${donation.partnership.merchant.name}`}</span>
                   </Link>
                 </dt>
               </div>
@@ -94,7 +95,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                 <dd>
                   <Image
                     className="h-full w-auto rounded-xl border-[0.5px] border-stone-300 bg-stone-200 p-2"
-                    src={`/assets/charities/${donation.charitySlug}/logo.png`}
+                    src={`/assets/charities/${donation.partnership.campaign.charity.slug}/logo.png`}
                     alt=""
                     width={24}
                     height={24}
@@ -102,12 +103,12 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
                   <span className="sr-only">To</span>
                 </dd>
                 <dt className="relative grow rounded-xl bg-stone-200 px-3 py-1 sm:grow-0">
-                  {` ${donation.charityName}`}
+                  {` ${donation.partnership.campaign.charity.name}`}
                   <Link
                     className="before:absolute before:inset-0"
-                    href={`/charities/${donation.charitySlug}`}
+                    href={`/charities/${donation.partnership.campaign.charity.slug}`}
                   >
-                    <span className="sr-only">{`Visit ${donation.charityName}`}</span>
+                    <span className="sr-only">{`Visit ${donation.partnership.campaign.charity.name}`}</span>
                     <Forward className="hidden size-3" />
                   </Link>
                 </dt>
@@ -149,12 +150,13 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
               Get notified to see the money arrive
             </span>
           </h2>
-          <Follow className="col-[1] row-[2]" donationId={donation.id} />
+          <Follow className="col-[1] row-[2]" tag={donation.tag} />
         </aside>
         <aside className="text-stone-600" id="timeline">
           <ol>
             <AcknowledgementTimeline donation={donation} />
             <RemittanceAdviceTimeline donation={donation} />
+            <RemittanceSupplementaryTimeline donation={donation} />
             <RemittanceTimeline donation={donation} />
             <SettlementScheduleTimeline donation={donation} />
             <SettlementTimeline donation={donation} />

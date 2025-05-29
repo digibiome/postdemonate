@@ -2,10 +2,10 @@
 import dynamic from 'next/dynamic';
 const Datelone = dynamic(() => import('@/components/reports/datelone'), { ssr: false });
 
-export default function DateText({ className, text }: { className?: string; text: string }) {
+export default function DateText({ className, date }: { className?: string; date: Date }) {
   return (
     <span className={className}>
-      <Datelone text={text} />
+      <Datelone date={date} />
     </span>
   );
 }

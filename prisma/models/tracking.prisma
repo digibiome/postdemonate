@@ -2,8 +2,9 @@ model Tracking {
   id Int @id @default(autoincrement())
   userId String
   user User @relation(fields: [userId], references: [id])
-  donationId Int
-  donation Donation @relation(fields: [donationId], references: [id])
+  donationTag String
+  donation Donation @relation(fields: [donationTag], references: [tag])
   createdAt DateTime @default(now())
-  @@unique(fields: [userId, donationId], name: "tracker")
+  followingMessageId String?
+  @@unique(fields: [userId, donationTag], name: "tracker")
 }

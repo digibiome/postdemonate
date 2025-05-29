@@ -14,36 +14,32 @@ export default async function SettlementSchedule({
 }: {
   params: Promise<{ report: string }>;
 }) {
-  const reportId = Number(decodeURIComponent((await params).report));
-  const stl = await report(reportId);
-  if (!stl) {
+  const sch = await report(decodeURIComponent((await params).report));
+  if (!sch) {
     return;
   }
-  const firstDonation = stl.donations[0];
-  const lastDonation = stl.donations[stl.count - 1];
+  const firstDonation = sch.donations[0];
+  const lastDonation = sch.donations[sch.count - 1];
   return (
     <>
       <header className="grid gap-4 px-4 pt-6 sm:px-9">
         <header className="flex flex-wrap justify-between gap-y-2">
           <h1 className="space-x-1">
-            <Link
-              className="ms-0.5 space-x-2 sm:ms-0 sm:space-x-1"
-              href={`${process.env.NEXT_PUBLIC_HOME_URL}`}
-            >
+            <Link className="ms-0.5 space-x-2 sm:ms-0 sm:space-x-1" href="/">
               <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
               <span className="font-bold tracking-[-0.5] text-blue-700">DonAid</span>
             </Link>
-            <span>Settlement Schedule</span>
+            <span>Settlement Advice</span>
             <span className="text-xs">v0</span>
           </h1>
           <p className="inline-flex flex-row-reverse items-center gap-x-1 sm:flex-row">
             <span className="inline-flex flex-row-reverse items-baseline gap-x-1 sm:flex-row">
-              <span className="text-xs text-stone-400">{stl.charity.id}</span>
-              <span>{stl.charity.name}</span>
+              <span className="text-xs text-stone-400">{sch.charity.id}</span>
+              <span>{sch.charity.name}</span>
             </span>
             <Image
               className="rounded-xl border border-stone-300 bg-white p-1"
-              src={`/assets/charities/${stl.charity.slug}/logo.png`}
+              src={`/assets/charities/${sch.charity.slug}/logo.png`}
               alt="Charity"
               width={24}
               height={24}
@@ -54,43 +50,38 @@ export default async function SettlementSchedule({
           <ul className="text-sm">
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <QRCode className="inline-block h-3 w-3 align-middle" />
-              <span className="font-mono text-[0.625rem] text-stone-500">{stl.id}</span>
+              <span className="font-mono text-[0.625rem] text-stone-500">{sch.tag}</span>
               <span className="rounded-xl border-[0.5px] border-stone-300 px-0.5 text-xs leading-none">
-                {stl.status}
+                {sch.status}
               </span>
             </li>
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <Clock className="inline-block h-3 w-3 align-middle" />
               <time>
-                <DateText className="text-stone-400" text={firstDonation.timestamp.toISOString()} />{' '}
-                <TimeText
-                  text={new Date(stl.createdAt.getTime() - 24 * 60 * 60 * 1000).toISOString()}
-                />
-                {` - `}
                 <DateText
                   className="text-stone-400"
-                  text={lastDonation.timestamp.toISOString()}
+                  date={new Date(sch.createdAt.getTime() - 24 * 60 * 60 * 1000)}
                 />{' '}
-                <TimeText text={stl.createdAt.toISOString()} />
+                <TimeText date={new Date(sch.createdAt.getTime() - 24 * 60 * 60 * 1000)} />
+                {` - `}
+                <DateText className="text-stone-400" date={sch.createdAt} />{' '}
+                <TimeText date={sch.createdAt} />
               </time>
             </li>
             <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <Money className="inline-block h-3 w-3 align-middle" />
               <time>
-                <DateText className="text-stone-400" text={firstDonation.timestamp.toISOString()} />{' '}
-                <TimeText text={firstDonation.timestamp.toISOString()} />
+                <DateText className="text-stone-400" date={firstDonation.timestamp} />{' '}
+                <TimeText date={firstDonation.timestamp} />
                 {` - `}
-                <DateText
-                  className="text-stone-400"
-                  text={lastDonation.timestamp.toISOString()}
-                />{' '}
-                <TimeText text={lastDonation.timestamp.toISOString()} />
+                <DateText className="text-stone-400" date={lastDonation.timestamp} />{' '}
+                <TimeText date={lastDonation.timestamp} />
               </time>
             </li>
           </ul>
           <p className="grow text-end">
-            <span className="block text-xs">{stl.count} donations</span>
-            <span className="block text-xl text-stone-700">{RM(stl.amount || 0)}</span>
+            <span className="block text-xs">{sch.count} donations</span>
+            <span className="block text-xl text-stone-700">{RM(sch.amount)}</span>
           </p>
         </section>
       </header>
@@ -99,26 +90,26 @@ export default async function SettlementSchedule({
           <thead>
             <tr className="border-b-[0.5px] border-b-stone-300">
               <th className="ps-4 sm:ps-9">Time</th>
-              <th>Acknowledgement Report</th>
+              <th>Donation</th>
               <th className="pe-4 sm:pe-9">Amount</th>
             </tr>
           </thead>
           <tbody>
-            {stl.donations.map((donation) => (
+            {sch.donations.map((donation) => (
               <tr key={donation.tag} className="border-b-[0.5px] border-b-stone-300 bg-stone-100">
                 <td className="py-2 ps-4 align-middle sm:ps-9">
                   <time className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                    <TimeText text={donation.timestamp.toISOString()} />
+                    <TimeText date={donation.timestamp} />
                     <DateText
                       className="text-xs leading-none text-stone-400"
-                      text={donation.timestamp.toISOString()}
+                      date={donation.timestamp}
                     />
                   </time>
                 </td>
                 <td className="py-2 align-middle font-mono text-[0.625rem] leading-none text-stone-500">
                   {donation.tag}
                 </td>
-                <td className="py-2 pe-4 align-middle sm:pe-9">{RM(donation.amount || 0)}</td>
+                <td className="py-2 pe-4 align-middle sm:pe-9">{RM(donation.amount)}</td>
               </tr>
             ))}
           </tbody>
@@ -126,7 +117,7 @@ export default async function SettlementSchedule({
       </section>
       <footer className="flex flex-wrap items-baseline gap-y-2 px-4 py-6 sm:justify-between sm:px-9">
         <h1 className="space-x-1">
-          <Link href={`${process.env.NEXT_PUBLIC_HOME_URL}`}>
+          <Link href="/">
             <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
             <span className="hidden font-bold tracking-[-0.5] text-blue-700 sm:inline">DonAid</span>
           </Link>
@@ -134,9 +125,9 @@ export default async function SettlementSchedule({
           <span className="hidden text-xs sm:inline">v0</span>
         </h1>
         <p className="space-x-1 text-sm text-stone-500">
-          <TimeText text={stl.updatedAt.toISOString()} />
+          <TimeText date={sch.updatedAt} />
           <span>{` · `}</span>
-          <DateText text={stl.updatedAt.toISOString()} />
+          <DateText date={sch.updatedAt} />
         </p>
       </footer>
     </>

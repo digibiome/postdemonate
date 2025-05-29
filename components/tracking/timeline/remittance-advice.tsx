@@ -4,6 +4,7 @@ import type { Donation } from '@/services/donation';
 import Link from 'next/link';
 import Forward from '@/components/graphics/forward';
 import clsx from 'clsx';
+import { getFutureDate } from '@/libraries/utilities';
 const PlainTimeDate = dynamic(() => import('@/components/tracking/plain-timedate'), { ssr: false });
 
 export default function RemittanceAdviceTimeline({
@@ -15,26 +16,32 @@ export default function RemittanceAdviceTimeline({
 }) {
   return (
     <li className={clsx(className, 'border-y-[0.5px] border-y-stone-300 px-5 py-4')}>
-      {donation.remittanceAdviceTimestamp ? (
-        <time className="timeline__time" dateTime="">
-          <PlainTimeDate text={donation.remittanceAdviceTimestamp} />
-        </time>
+      {donation.acknowledgement.remittance ? (
+        <>
+          <time className="timeline__time" dateTime="">
+            <PlainTimeDate date={donation.acknowledgement.remittance.createdAt} />
+          </time>
+          <p className="timeline__status">
+            DonAid has notified {donation.partnership.merchant.name} for remittance
+            <Link
+              className="timeline__report"
+              href={`/rem/${donation.acknowledgement.remittance.tag}`}
+            >
+              Remittance advice <Forward className="timeline__linkicon" />
+            </Link>
+          </p>
+        </>
       ) : (
-        <time className="timeline__time font-normal text-stone-400" dateTime="">
-          <PlainTimeDate text={donation.remittanceAdviceDueNotifyAt} />
-        </time>
-      )}
-      {donation.remittanceId ? (
-        <p className="timeline__status">
-          DonAid has notified {donation.merchantName} for remittance
-          <Link className="timeline__report" href={`/rem/${donation.remittanceId}`}>
-            Remittance advice <Forward className="timeline__linkicon" />
-          </Link>
-        </p>
-      ) : (
-        <p className="timeline__status text-stone-400">
-          DonAid will notify {donation.merchantName} for remittance
-        </p>
+        <>
+          <time className="timeline__time font-normal text-stone-400" dateTime="">
+            <PlainTimeDate
+              date={getFutureDate(donation.partnership.merchant.remittanceAdviceFrequency)}
+            />
+          </time>
+          <p className="timeline__status text-stone-400">
+            DonAid will notify {donation.partnership.merchant.name} for remittance
+          </p>
+        </>
       )}
     </li>
   );

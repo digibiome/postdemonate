@@ -2,10 +2,10 @@
 import dynamic from 'next/dynamic';
 const TimeMeridiem = dynamic(() => import('@/components/reports/time-meridiem'), { ssr: false });
 
-export default function TimeText({ className, text }: { className?: string; text: string }) {
+export default function TimeText({ className, date }: { className?: string; date: Date }) {
   return (
     <span className={className}>
-      <TimeMeridiem text={text} />
+      <TimeMeridiem date={date} />
     </span>
   );
 }

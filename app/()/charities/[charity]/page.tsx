@@ -1,7 +1,7 @@
-import Money from '@/components/graphics/money';
 import { RM } from '@/libraries/utilities';
 import { getDetails } from '@/services/charity';
 import Image from 'next/image';
+import Money from '@/components/graphics/money';
 import News from '@/components/graphics/news';
 import QRCode from '@/components/graphics/qrCode';
 import Flag from '@/components/graphics/flag';

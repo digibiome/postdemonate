@@ -64,7 +64,7 @@ export async function getDetails(slug: string) {
   });
 }
 export async function getSomeDonations(slug: string, take = 20, skip = 0) {
-  const donations = await prisma.donation.findMany({
+  return await prisma.donation.findMany({
     where: {
       partnership: {
         campaign: {
@@ -118,7 +118,7 @@ export async function getSomeDonations(slug: string, take = 20, skip = 0) {
         select: {
           id: true,
           status: true,
-          timestamp: true,
+          createdAt: true,
           remittance: {
             select: {
               id: true,
@@ -144,63 +144,4 @@ export async function getSomeDonations(slug: string, take = 20, skip = 0) {
       },
     },
   });
-  return donations.map(
-    ({
-      tag,
-      amount,
-      status,
-      timestamp,
-      partnership: {
-        merchant,
-        service: { trusteeships },
-      },
-      point: { site },
-      acknowledgement,
-      settlementSchedule,
-    }) => ({
-      tag,
-      amount,
-      status,
-      timestamp: timestamp.toISOString(),
-      merchantSlug: merchant.slug,
-      merchantName: merchant.name,
-      siteName: site.name,
-      acknowledgementId: acknowledgement?.id,
-      acknowledgementStatus: acknowledgement?.status,
-      acknowledgementTimestamp: acknowledgement?.timestamp.toISOString(),
-      acknowledgementNextDue: getFutureMatches(merchant.acknowledgementFrequency || '0 * * * *', {
-        startAt: timestamp.toISOString(),
-        matchCount: 1,
-      })[0],
-      remittanceAdviceDueNotifyAt: getFutureMatches(
-        merchant.remittanceAdviceFrequency || '0 11 * * *',
-        {
-          startAt: timestamp.toISOString(),
-          matchCount: 1,
-        },
-      )[0],
-      remittanceId: acknowledgement?.remittance?.id,
-      remittanceStatus: acknowledgement?.remittance?.status,
-      remittanceAdviceTimestamp: acknowledgement?.remittance?.createdAt.toISOString(),
-      remittanceLastUpdated: acknowledgement?.remittance?.updatedAt.toISOString(),
-      remittanceDueAt: getFutureMatches(
-        trusteeships[0].bankAccount?.remittanceReconciliationFrequency || '0 0,12 * * *',
-        {
-          startAt: timestamp.toISOString(),
-          matchCount: 1,
-        },
-      )[0],
-      settlementScheduleId: settlementSchedule?.id,
-      settlementScheduleStatus: settlementSchedule?.status,
-      settlementId: settlementSchedule?.settlement.id,
-      settlementStatus: settlementSchedule?.settlement.status,
-      settlementDueAt: getFutureMatches(
-        trusteeships[0].bankAccount?.settlementReconciliationFrequency || '0 3 * * *',
-        {
-          startAt: timestamp.toISOString(),
-          matchCount: 1,
-        },
-      )[0],
-    }),
-  );
 }

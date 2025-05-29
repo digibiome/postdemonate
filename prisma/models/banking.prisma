@@ -9,10 +9,10 @@ model BankAccount {
   settlements Settlement[]
   // for Reconciliation
   reconciliationType ReconciliationType @default(AUTO)
-  remittanceReconciliationFrequency String? // 0 0,12 * * * Every 8AM, & 8PM GMT+08
-  settlementScheduleFrequency String? // 0 1 * * * Every 9AM GMT+08
+  remittanceReconciliationFrequency String @default("0 0,12 * * *") // Every 8AM, & 8PM GMT+08
+  settlementScheduleFrequency String @default("0 1 * * *") // Every 9AM GMT+08
   settlementSimulation SettlementSimulation?
-  settlementReconciliationFrequency String? // 0 3 * * * Every 11AM GMT+08
+  settlementReconciliationFrequency String @default("0 3 * * *") // Every 11AM GMT+08
 }
 enum ReconciliationType {
   AUTO
@@ -43,16 +43,16 @@ enum BankRecordStatus {
 model RemittanceRecord {
   id Int @id
   // belongsTo
-  remittanceId Int
-  remittance Remittance @relation(fields: [remittanceId], references: [id])
+  tag String
+  remittance Remittance @relation(fields: [tag], references: [tag])
   bankRecord BankRecord @relation(fields: [id], references: [id])
   timestamp DateTime @default(now())
 }
 model SettlementRecord {
   id Int @id
   // belongsTo
-  settlementScheduleId Int
-  settlementSchedule SettlementSchedule @relation(fields: [settlementScheduleId], references: [id])
+  tag String
+  settlementSchedule SettlementSchedule @relation(fields: [tag], references: [tag])
   bankRecord BankRecord @relation(fields: [id], references: [id])
   timestamp DateTime @default(now())
 }

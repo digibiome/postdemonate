@@ -13,6 +13,7 @@ model Service {
     featuredCampaign FeaturedCampaign[]
     featuredMerchant FeaturedMerchant[]
     // For donationTag
+    currency Currency @default(MYR) // for remittance and settlement
     tag String?
     tagVersion Int @default(0)
 }
