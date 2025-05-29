@@ -17,16 +17,20 @@ export default function AuthDialog() {
   const [step, setStep] = useState('phone');
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  const [loading, setLoading] = useState(false);
+
   async function handlePhone() {
     if (phone.length > 0) {
       console.log(phone);
       try {
+        setLoading(true);
         await authClient.phoneNumber.sendOtp({
           phoneNumber: phone,
         });
       } catch (error) {
         console.log(error);
       } finally {
+        setLoading(false);
         setStep('otp');
       }
     }
@@ -35,6 +39,7 @@ export default function AuthDialog() {
     if (otp.length === 6) {
       console.log(phone, otp);
       try {
+        setLoading(true);
         await authClient.phoneNumber.verify({
           phoneNumber: phone,
           code: otp,
@@ -42,7 +47,7 @@ export default function AuthDialog() {
       } catch (error) {
         console.log(error);
       } finally {
-        // setAuthData(sessionData);
+        setLoading(false);
         dialogRef.current?.close();
       }
     }
@@ -69,7 +74,7 @@ export default function AuthDialog() {
               value={phone}
             />
             <button name="otp-request" className={`mx-3 mb-5 sm:mb-3 ${submitStyle}`}>
-              Request OTP
+              {loading ? 'Loading' : 'Request OTP'}
             </button>
           </form>
         )}
@@ -112,7 +117,7 @@ export default function AuthDialog() {
               onChange={(e) => setOtp(e.target.value)}
             />
             <button name="otp-validate" className={`mx-3 mb-5 sm:mb-3 ${submitStyle}`}>
-              <span>Create account</span>
+              {loading ? 'Loading' : 'Create account'}
             </button>
           </form>
         )}

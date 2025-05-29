@@ -25,7 +25,7 @@ export default function SettlementTimeline({
             DonAid has confirmed the donation release
             <Link
               className="timeline__report"
-              href={`/stl/${donation.settlementSchedule.settlementRecords[0].tag}`}
+              href={`/rep/${donation.settlementSchedule.settlementRecords[0].tag}`}
             >
               Settlement receipt <Forward className="timeline__linkicon" />
             </Link>
