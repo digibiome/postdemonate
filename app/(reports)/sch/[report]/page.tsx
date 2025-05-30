@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import QRCode from '@/components/graphics/qrCode';
 import Clock from '@/components/graphics/clock';
-import Money from '@/components/graphics/money';
+// import Money from '@/components/graphics/money';
 import { report } from '@/services/settlement';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
@@ -18,8 +18,8 @@ export default async function SettlementSchedule({
   if (!sch) {
     return;
   }
-  const firstDonation = sch.donations[0];
-  const lastDonation = sch.donations[sch.count - 1];
+  // const firstDonation = sch.donations[0];
+  // const lastDonation = sch.donations[sch.count - 1];
   return (
     <>
       <header className="grid gap-4 px-4 pt-6 sm:px-9">

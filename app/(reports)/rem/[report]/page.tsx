@@ -3,7 +3,7 @@ import Image from 'next/image';
 import DonaidSmall from '@/components/graphics/donaidSmall';
 import QRCode from '@/components/graphics/qrCode';
 import Clock from '@/components/graphics/clock';
-import Money from '@/components/graphics/money';
+// import Money from '@/components/graphics/money';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
 import { report } from '@/services/remittance';
@@ -19,11 +19,11 @@ export default async function RemittanceReport({
     return;
   }
   const acknowledgementCount = rem.acknowledgements.length;
-  const firstDonation = rem.acknowledgements[0].donations[0];
-  const lastDonation =
-    rem.acknowledgements[acknowledgementCount - 1].donations[
-      rem.acknowledgements[acknowledgementCount - 1].donations.length - 1
-    ];
+  // const firstDonation = rem.acknowledgements[0].donations[0];
+  // const lastDonation =
+  //   rem.acknowledgements[acknowledgementCount - 1].donations[
+  //     rem.acknowledgements[acknowledgementCount - 1].donations.length - 1
+  //   ];
   return (
     <>
       <header className="grid gap-4 px-4 pt-6 sm:px-9">

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import QRCode from '@/components/graphics/qrCode';
 import Clock from '@/components/graphics/clock';
-import Money from '@/components/graphics/money';
+// import Money from '@/components/graphics/money';
 import TimeText from '@/components/reports/time-text';
 import DateText from '@/components/reports/date-text';
 import { supplement } from '@/services/remittance';
@@ -18,12 +18,12 @@ export default async function RemittanceSuppelementaryReport({
   if (!supp) {
     return;
   }
-  const acknowledgementCount = supp.remittance.acknowledgements.length;
-  const firstDonation = supp.remittance.acknowledgements[0].donations[0];
-  const lastDonation =
-    supp.remittance.acknowledgements[acknowledgementCount - 1].donations[
-      supp.remittance.acknowledgements[acknowledgementCount - 1].donations.length - 1
-    ];
+  // const acknowledgementCount = supp.remittance.acknowledgements.length;
+  // const firstDonation = supp.remittance.acknowledgements[0].donations[0];
+  // const lastDonation =
+  //   supp.remittance.acknowledgements[acknowledgementCount - 1].donations[
+  //     supp.remittance.acknowledgements[acknowledgementCount - 1].donations.length - 1
+  //   ];
   return (
     <>
       <header className="grid gap-4 px-4 pt-6 sm:px-9">
