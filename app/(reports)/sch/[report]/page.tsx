@@ -68,7 +68,7 @@ export default async function SettlementSchedule({
                 <TimeText date={sch.createdAt} />
               </time>
             </li>
-            <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
+            {/* <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
               <Money className="inline-block h-3 w-3 align-middle" />
               <time>
                 <DateText className="text-stone-400" date={firstDonation.timestamp} />{' '}
@@ -77,7 +77,7 @@ export default async function SettlementSchedule({
                 <DateText className="text-stone-400" date={lastDonation.timestamp} />{' '}
                 <TimeText date={lastDonation.timestamp} />
               </time>
-            </li>
+            </li> */}
           </ul>
           <p className="grow text-end">
             <span className="block text-xs">{sch.count} donations</span>
