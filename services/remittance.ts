@@ -495,7 +495,7 @@ async function collect(merchantId: number) {
     },
     where: {
       merchantId: merchantId,
-      status: RemittanceStatus.NOTIFIED,
+      OR: [{ status: RemittanceStatus.NOTIFIED }, { status: RemittanceStatus.DELAYED }],
     },
   });
   console.log('remittances to collect:');
