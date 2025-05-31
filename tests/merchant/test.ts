@@ -3,7 +3,7 @@ import { prisma } from '@/libraries/globals';
 export async function partner() {
   return await prisma.merchant.findFirstOrThrow({
     where: {
-      tag: 'BESCO',
+      tag: 'CHRIS',
     },
     select: {
       id: true,
