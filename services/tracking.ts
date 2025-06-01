@@ -10,6 +10,11 @@ export async function getTrackerDonations(userId: string) {
       userId: userId,
     },
     take: 10,
+    orderBy: {
+      donation: {
+        timestamp: 'desc',
+      },
+    },
     select: {
       donation: {
         select: {
