@@ -26,7 +26,10 @@ export default function SettlementScheduleTimeline({
           </time>
           <p className="timeline__status">
             DonAid notified {donation.partnership.campaign.charity.name} for the settlement
-            <Link className="timeline__report" href={`/sch/${donation.settlementSchedule.tag}`}>
+            <Link
+              className="timeline__report"
+              href={`/sch/${donation.settlementSchedule.tag}?tag=${donation.tag}`}
+            >
               Settlement Advice <Forward className="timeline__linkicon" />
             </Link>
           </p>

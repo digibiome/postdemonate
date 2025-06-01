@@ -101,7 +101,7 @@ export async function whatsapp(
   }
 }
 
-export function setReleasedBy(
+export function getReleasedBy(
   timestamp: Date,
   remittanceDue = '30 11 * * *',
   settlementReconciliationFrequency = '0 3 * * *',

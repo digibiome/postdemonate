@@ -2,7 +2,7 @@
 import { prisma } from '@/libraries/globals';
 import { open } from './acknowledgment';
 import { verify } from './partnership';
-import { formatAmount, formatTimestamp, setReleasedBy } from '@/libraries/utilities';
+import { formatAmount, formatTimestamp, getReleasedBy } from '@/libraries/utilities';
 import { Currency } from '@prisma/client';
 
 export type DonationDTO = {
@@ -56,7 +56,7 @@ export async function add({
     charityTag,
   });
 
-  const dueRelease = setReleasedBy(timestamp);
+  const dueRelease = getReleasedBy(timestamp);
 
   // record donation
   await prisma.donation.create({

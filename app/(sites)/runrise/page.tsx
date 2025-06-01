@@ -19,10 +19,10 @@ export default function RunRise() {
     redirect(`/runrise/thanks?tag=${tag}`);
   }
   return (
-    <main className="grid min-h-dvh grid-rows-[auto_auto_1fr_auto] gap-5 p-6">
+    <main className="grid min-h-dvh max-w-screen-lg grid-rows-[auto_auto_1fr_auto] gap-5 p-6 lg:mx-auto">
       <header className="contents">
         <Image
-          className="h-56 w-full rounded-lg object-cover"
+          className="h-56 lg:h-64 w-full rounded-lg object-cover"
           src="/assets/sites/runrise/runrise-hero.png"
           width={1080}
           height={799}

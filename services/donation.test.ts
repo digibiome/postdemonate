@@ -1,5 +1,5 @@
 import { prisma } from '@/libraries/globals';
-import { formatAmount, formatTimestamp, getFutureDate, setReleasedBy } from '@/libraries/utilities';
+import { formatAmount, formatTimestamp, getFutureDate, getReleasedBy } from '@/libraries/utilities';
 import { register } from '@/services/partnership.test';
 import { open } from '@/services/acknowledgment';
 import { tag, settlementReconciliationFrequency } from '@/services/partnership.test';
@@ -47,7 +47,7 @@ export async function donate({
         `V${tag.version}`,
       ].join('-'),
       acknowledgementTag: ack.tag,
-      dueRelease: setReleasedBy(new Date(timestamp.getTime() + i)),
+      dueRelease: getReleasedBy(new Date(timestamp.getTime() + i)),
     }));
 
   // persist donations

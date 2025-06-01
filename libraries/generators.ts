@@ -1,6 +1,6 @@
 'use server';
 import { open } from '@/services/acknowledgment';
-import { formatAmount, formatTimestamp, setReleasedBy } from './utilities';
+import { formatAmount, formatTimestamp, getReleasedBy } from './utilities';
 import { prisma } from './globals';
 
 const serviceTag = 'KUL';
@@ -52,7 +52,7 @@ export async function batchDonateMcGyver() {
         'V0',
       ].join('-'),
       acknowledgementTag: ack.tag,
-      dueRelease: setReleasedBy(timestamp),
+      dueRelease: getReleasedBy(timestamp),
     };
   });
   await prisma.donation.createMany({ data: donations });
@@ -114,7 +114,7 @@ export async function batchDonateHourly() {
           'V0',
         ].join('-'),
         acknowledgementTag: ack.tag,
-        dueRelease: setReleasedBy(timestamp),
+        dueRelease: getReleasedBy(timestamp),
       };
     });
     await prisma.donation.createMany({ data: donations });
@@ -177,7 +177,7 @@ export async function batchDonateHalfDaily() {
           'V0',
         ].join('-'),
         acknowledgementTag: ack.tag,
-        dueRelease: setReleasedBy(timestamp),
+        dueRelease: getReleasedBy(timestamp),
       };
     });
     await prisma.donation.createMany({ data: donations });

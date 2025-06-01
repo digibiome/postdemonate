@@ -827,7 +827,7 @@ async function late(tags: string[]) {
           getFutureDate(
             donation.partnership.service.trusteeships[0].bankAccount
               ?.remittanceReconciliationFrequency || '0 0,12 * * *',
-            donation.timestamp,
+            new Date(),
           ),
         )}`,
       });
