@@ -120,7 +120,7 @@ export default async function SettlementSchedule({
                   </time>
                 </td>
                 <td className="py-2 align-middle font-mono text-[0.625rem] leading-none text-stone-500">
-                  {donation.tag}
+                  <Link href={`/track/${donation.tag}`}>{donation.tag}</Link>
                 </td>
                 <td className="py-2 pe-4 align-middle sm:pe-9">{RM(donation.amount)}</td>
               </tr>
