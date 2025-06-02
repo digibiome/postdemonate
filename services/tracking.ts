@@ -5,7 +5,7 @@ import { DonationStatus } from '@prisma/client';
 
 // tracking report
 export async function getTrackerDonations(userId: string) {
-  return await prisma.tracking.findMany({
+return await prisma.tracking.findMany({
     where: {
       userId: userId,
     },
