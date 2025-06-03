@@ -25,7 +25,7 @@ export default function RootLayout({
       <body
         className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 grid-rows-[auto_1fr_auto] bg-stone-200 text-stone-800 antialiased`}
       >
-        <header className="flex px-5 py-1 text-stone-500 lg:px-14">
+        <header className="flex px-4 py-1 text-stone-500 lg:px-14">
           <p className="me-auto inline-flex lg:text-lg">
             <Link
               href={`${process.env.NEXT_PUBLIC_HOME_URL}`}

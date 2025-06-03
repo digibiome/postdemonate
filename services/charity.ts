@@ -1,6 +1,5 @@
 'use server';
 import { prisma } from '@/libraries/globals';
-import { getFutureMatches } from '@datasert/cronjs-matcher';
 import { FeaturedCharityStatus } from '@prisma/client';
 
 export async function getFeaturedOverview() {

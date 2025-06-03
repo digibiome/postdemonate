@@ -1,23 +1,25 @@
 'use client';
-import Cancel from '@/components/graphics/cancel';
 import { authClient } from '@/libraries/globals';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Squares from '../graphics/squares';
 import { useState } from 'react';
-import Forward from '../graphics/forward';
+import Cancel from '@/components/graphics/cancel';
+import Forward from '@/components/graphics/forward';
+import Squares from '@/components/graphics/squares';
+import Person from '../graphics/person';
 
 const Nav = () => {
+  if (!process.env.NEXT_PUBLIC_HOME_URL) {
+    return;
+  }
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: sessionData } = authClient.useSession();
   const navItems = [
-    { name: 'Home', url: '/' },
-    { name: 'Tracking', url: '/track' },
-    { name: 'Merchants', url: '/merchants' },
-    { name: 'Charities', url: '/charities' },
-    { name: 'Campaigns', url: '/campaigns' },
+    { name: 'Home', url: process.env.NEXT_PUBLIC_HOME_URL },
+    { name: 'Demo', url: '/' },
+    { name: 'Track', url: '/track' },
   ];
   const linkStyle = clsx(
     'sm:max-w-sm flex items-center col-start-2',
@@ -40,10 +42,11 @@ const Nav = () => {
   return (
     <>
       <button
-        className="rounded-xl border border-stone-300 p-2 lg:hidden"
+        className="inline-flex items-center gap-1 self-center rounded-xl border border-stone-300 py-0.5 ps-2.5 pe-2"
         onClick={() => setMenuOpen(true)}
       >
-        <Squares className="size-5 text-stone-500" />
+        Menu
+        <Squares className="size-4 text-stone-500" />
       </button>
       <div
         className={clsx(
@@ -61,7 +64,33 @@ const Nav = () => {
           <span className="[writing-mode:vertical-rl]">Close</span>
         </button>
         <nav className="flex flex-col bg-stone-200 lg:flex-row lg:gap-4">
-          <button
+          {sessionData ? (
+            <header
+              className={clsx(
+                linkStyle,
+                'mb-auto inline-flex items-center gap-1 border border-stone-300 lg:border-none lg:px-0',
+                pathname === '/account' && 'mt-auto font-semibold',
+              )}
+            >
+              <Person className="size-4" /> {sessionData.user.name}
+            </header>
+          ) : (
+            <button
+              className={`${linkStyle} mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border border-stone-300 text-start lg:mt-0 lg:gap-0.5 lg:self-center lg:rounded-xl lg:py-1.5`}
+              onClick={() => {
+                setMenuOpen(false);
+                const authDialog: HTMLDialogElement | null = document.querySelector('#auth-dialog');
+                if (authDialog) {
+                  authDialog.showModal();
+                }
+              }}
+            >
+              <Person className="size-4" />
+              Log in
+              <Forward className="size-4 lg:size-3" strokeWidth={1} />
+            </button>
+          )}
+          {/* <button
             className={clsx(
               'mb-auto inline-grid items-start justify-items-end bg-stone-200 px-8 py-6 transition-opacity lg:hidden',
               menuOpen ? 'opacity-100 delay-300 duration-500' : 'opacity-0',
@@ -69,7 +98,7 @@ const Nav = () => {
             onClick={() => setMenuOpen(false)}
           >
             <Cancel className="size-5" />
-          </button>
+          </button> */}
           {navItems.map(({ name, url }) => (
             <NavLink
               className={clsx('lg:px-0', pathname === url && 'font-semibold')}
@@ -80,17 +109,6 @@ const Nav = () => {
             </NavLink>
           ))}
           {sessionData ? (
-            <NavLink
-              className={clsx(
-                'mt-auto inline-flex items-center border border-stone-300 lg:border-none lg:px-0',
-                pathname === '/account' && 'mt-auto font-semibold',
-              )}
-              href="/account"
-            >
-              Account
-              <Forward className="ms-auto size-4 lg:hidden" strokeWidth={1} />
-            </NavLink>
-          ) : (
             <button
               className={`${linkStyle} mt-auto inline-flex items-center justify-between border border-stone-300 text-start lg:mt-0 lg:gap-0.5 lg:self-center lg:rounded-xl lg:py-1.5`}
               onClick={() => {
@@ -101,9 +119,11 @@ const Nav = () => {
                 }
               }}
             >
-              Login
+              Log out
               <Forward className="size-4 lg:size-3" strokeWidth={1} />
             </button>
+          ) : (
+            <span className="mt-auto"></span>
           )}
         </nav>
       </div>
