@@ -11,6 +11,11 @@ const options = {
   database: prismaAdapter(prisma, {
     provider: 'mysql',
   }),
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
   plugins: [
     phoneNumber({
       sendOTP: async ({ phoneNumber, code }, request) => {

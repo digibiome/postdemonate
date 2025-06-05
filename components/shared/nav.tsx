@@ -4,18 +4,17 @@ import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import Cancel from '@/components/graphics/cancel';
 import Forward from '@/components/graphics/forward';
 import Squares from '@/components/graphics/squares';
 import Person from '../graphics/person';
 
 const Nav = () => {
-  if (!process.env.NEXT_PUBLIC_HOME_URL) {
-    return;
-  }
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: sessionData } = authClient.useSession();
+  if (!process.env.NEXT_PUBLIC_HOME_URL) {
+    return;
+  }
   const navItems = [
     { name: 'Home', url: process.env.NEXT_PUBLIC_HOME_URL },
     { name: 'Demo', url: '/' },
@@ -50,33 +49,43 @@ const Nav = () => {
       </button>
       <div
         className={clsx(
-          'fixed inset-0 z-50 grid grid-cols-[1fr_minmax(0,22rem)] transition-transform lg:static lg:flex lg:translate-x-0 lg:gap-3',
+          'fixed inset-0 z-50 grid grid-cols-[1fr_minmax(0,22rem)] transition-transform',
           menuOpen ? 'translate-x-0' : 'translate-x-full',
         )}
       >
         <button
           className={clsx(
-            'row-[1/-1] inline-grid h-full justify-end bg-stone-700/75 px-2 py-4 text-stone-400 transition-[opacity,visibility] lg:hidden',
+            'row-[1/-1] inline-grid h-full justify-end bg-stone-700/75 px-2 py-4 text-stone-400 transition-[opacity,visibility]',
             menuOpen ? 'visible opacity-100 duration-500' : 'invisible opacity-0 duration-75',
           )}
           onClick={() => setMenuOpen(false)}
         >
           <span className="[writing-mode:vertical-rl]">Close</span>
         </button>
-        <nav className="flex flex-col bg-stone-200 lg:flex-row lg:gap-4">
+        <nav className="flex flex-col bg-stone-200">
           {sessionData ? (
             <header
               className={clsx(
                 linkStyle,
-                'mb-auto inline-flex items-center gap-1 border border-stone-300 lg:border-none lg:px-0',
+                'mb-auto grid gap-1 border border-stone-300',
                 pathname === '/account' && 'mt-auto font-semibold',
               )}
             >
-              <Person className="size-4" /> {sessionData.user.name}
+              <p className="flex gap-2">
+                <Person className="size-4" /> {sessionData.user.name}
+              </p>
+              <menu className="flex gap-2">
+                <li>
+                  <button onClick={() => authClient.deleteUser()}>Delete Account</button>
+                </li>
+                <li>
+                  <button onClick={() => authClient.signOut()}>Sign out</button>
+                </li>
+              </menu>
             </header>
           ) : (
             <button
-              className={`${linkStyle} mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border border-stone-300 text-start lg:mt-0 lg:gap-0.5 lg:self-center lg:rounded-xl lg:py-1.5`}
+              className={`${linkStyle} mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border border-stone-300 text-start`}
               onClick={() => {
                 setMenuOpen(false);
                 const authDialog: HTMLDialogElement | null = document.querySelector('#auth-dialog');
@@ -100,17 +109,13 @@ const Nav = () => {
             <Cancel className="size-5" />
           </button> */}
           {navItems.map(({ name, url }) => (
-            <NavLink
-              className={clsx('lg:px-0', pathname === url && 'font-semibold')}
-              href={url}
-              key={url}
-            >
+            <NavLink className={clsx(pathname === url && 'font-semibold')} href={url} key={url}>
               {name}
             </NavLink>
           ))}
           {sessionData ? (
             <button
-              className={`${linkStyle} mt-auto inline-flex items-center justify-between border border-stone-300 text-start lg:mt-0 lg:gap-0.5 lg:self-center lg:rounded-xl lg:py-1.5`}
+              className={`${linkStyle} mt-auto inline-flex items-center justify-between border border-stone-300 text-start`}
               onClick={() => {
                 setMenuOpen(false);
                 const authDialog: HTMLDialogElement | null = document.querySelector('#auth-dialog');
