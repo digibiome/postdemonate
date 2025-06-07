@@ -1,5 +1,5 @@
 import { register, tag } from './partnership.test';
-import { reconcile } from './acknowledgment';
+import { reconcile } from '../services/acknowledgment';
 
 async function main() {
   // pre acknowledgement

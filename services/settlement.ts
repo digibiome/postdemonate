@@ -671,6 +671,7 @@ async function delivery(tags: string[]) {
       },
       tracking: {
         select: {
+          timezone: true,
           user: {
             select: {
               phoneNumber: true,
@@ -694,7 +695,7 @@ async function delivery(tags: string[]) {
       }
       const text = message(tracking.user.phoneNumber, {
         amount: RM(donation.amount),
-        timestamp: getDateTimeLocale(donation.timestamp),
+        timestamp: getDateTimeLocale(donation.timestamp, tracking.timezone),
         merchant: donation.point.site.name ?? '',
         merchantSlug: donation.point.site.merchant.slug ?? '',
         campaign: donation.partnership.campaign.name ?? '',

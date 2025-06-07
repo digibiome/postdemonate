@@ -1,5 +1,5 @@
-import { register } from '@/services/partnership.test';
-import { simulate } from './remittance';
+import { register } from '@/tests/partnership.test';
+import { simulate } from '../services/remittance';
 
 async function main() {
   // pre remittance

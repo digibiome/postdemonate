@@ -1,4 +1,4 @@
-import { register, tag } from '@/services/partnership.test';
+import { register, tag } from '@/tests/partnership.test';
 import { advise } from '@/services/remittance';
 
 async function main() {

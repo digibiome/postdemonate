@@ -627,6 +627,7 @@ async function reception(tags: string[]) {
       },
       tracking: {
         select: {
+          timezone: true,
           user: {
             select: {
               phoneNumber: true,
@@ -644,7 +645,7 @@ async function reception(tags: string[]) {
       const text = message(tracking.user.phoneNumber, {
         tag: donation.tag,
         amount: RM(donation.amount),
-        timestamp: getDateTimeLocale(donation.timestamp),
+        timestamp: getDateTimeLocale(donation.timestamp, tracking.timezone),
         merchant: donation.point.site.name ?? '',
         campaign: donation.partnership.campaign.name ?? '',
         charity: donation.partnership.campaign.charity.name ?? '',
@@ -802,6 +803,7 @@ async function late(tags: string[]) {
       },
       tracking: {
         select: {
+          timezone: true,
           user: {
             select: {
               phoneNumber: true,
@@ -819,7 +821,7 @@ async function late(tags: string[]) {
       const text = alert(tracking.user.phoneNumber, {
         tag: donation.tag ?? '',
         amount: RM(donation.amount ?? 0),
-        timestamp: getDateTimeLocale(donation.timestamp),
+        timestamp: getDateTimeLocale(donation.timestamp, tracking.timezone),
         merchant: donation.point.site.name ?? '',
         campaign: donation.partnership.campaign.name ?? '',
         charity: donation.partnership.campaign.charity.name ?? '',

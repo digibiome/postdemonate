@@ -50,8 +50,8 @@ export function RM(number: number) {
 // locale datetime phrasing
 export function getDateTimeLocale(
   date = new Date(),
-  locale = 'en',
   timeZone = 'Asia/Kuala_Lumpur',
+  locale = 'en',
 ) {
   return new Intl.DateTimeFormat(locale, {
     timeZone: timeZone,
@@ -74,6 +74,14 @@ export function ID(id: number) {
   return `ID${id.toString().padStart(4, '0')}`;
 }
 
+// type WhatsAppMessage = {
+//   messaging_product: string;
+//   contacts: { input: String; wa_id: String }[];
+//   messages: {
+//     id: String;
+//     message_status: String;
+//   }[];
+// };
 // message tracker through whatsapp
 export async function whatsapp(
   text: string,
@@ -93,7 +101,14 @@ export async function whatsapp(
       headers,
       body: text,
     });
-    const result = await response.json();
+    const result: {
+      messaging_product: string;
+      contacts: { input: string; wa_id: string }[];
+      messages: {
+        id: string;
+        message_status: string;
+      }[];
+    } = await response.json();
     console.dir(result);
     return result;
   } catch (error) {

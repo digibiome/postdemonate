@@ -1,6 +1,6 @@
 import { prisma } from '@/libraries/globals';
 import { read, add } from './donation';
-import { register } from './partnership.test';
+import { register } from '../tests/partnership.test';
 
 async function main() {
   // view donation

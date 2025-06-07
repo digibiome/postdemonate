@@ -1,8 +1,8 @@
 import { prisma } from '@/libraries/globals';
 import { formatAmount, formatTimestamp, getFutureDate, getReleasedBy } from '@/libraries/utilities';
-import { register } from '@/services/partnership.test';
+import { register } from '@/tests/partnership.test';
 import { open } from '@/services/acknowledgment';
-import { tag, settlementReconciliationFrequency } from '@/services/partnership.test';
+import { tag, settlementReconciliationFrequency } from '@/tests/partnership.test';
 import { Currency } from '@prisma/client';
 import { DonationDTO } from './donation';
 

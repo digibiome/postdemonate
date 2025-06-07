@@ -1,4 +1,4 @@
-import { simulate } from './settlement';
+import { simulate } from '../services/settlement';
 
 simulate()
   .catch((error) => console.log('settlement test error:', error))

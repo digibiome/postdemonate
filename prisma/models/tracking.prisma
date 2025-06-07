@@ -6,5 +6,6 @@ model Tracking {
   donation Donation @relation(fields: [donationTag], references: [tag])
   createdAt DateTime @default(now())
   followingMessageId String?
+  timezone String @default("Asia/Kuala_Lumpur")
   @@unique(fields: [userId, donationTag], name: "tracker")
 }

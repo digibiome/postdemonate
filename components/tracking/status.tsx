@@ -19,6 +19,7 @@ export default function Follow({
     () => ({
       userId: sessionData?.user.id ?? '',
       donationTag: donationTag,
+      timezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
     [sessionData, donationTag],
   );

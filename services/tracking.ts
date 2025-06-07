@@ -5,7 +5,7 @@ import { DonationStatus } from '@prisma/client';
 
 // tracking report
 export async function getTrackerDonations(userId: string) {
-return await prisma.tracking.findMany({
+  return await prisma.tracking.findMany({
     where: {
       userId: userId,
     },
@@ -106,13 +106,24 @@ export async function isFollowing({
 }
 
 // follow actions
-export async function follow({ userId, donationTag }: { userId: string; donationTag: string }) {
+export async function follow({
+  userId,
+  donationTag,
+  timezone = 'Asia/Kuala_lumpur',
+}: {
+  userId: string;
+  donationTag: string;
+  timezone?: string;
+}) {
   const tracker = await prisma.tracking.create({
     data: {
-      userId: userId,
-      donationTag: donationTag,
+      userId,
+      donationTag,
+      timezone,
     },
     select: {
+      id: true,
+      timezone: true,
       user: {
         select: {
           phoneNumber: true,
@@ -167,13 +178,19 @@ export async function follow({ userId, donationTag }: { userId: string; donation
     const text = message(tracker.user.phoneNumber, {
       tag: tracker.donation.tag,
       amount: RM(tracker.donation.amount),
-      timestamp: getDateTimeLocale(tracker.donation.timestamp),
+      timestamp: getDateTimeLocale(tracker.donation.timestamp, timezone),
       merchant: tracker.donation.point.site.name ?? '',
       campaign: tracker.donation.partnership.campaign.name ?? '',
       charity: tracker.donation.partnership.campaign.charity.name ?? '',
       status,
     });
-    whatsapp(text);
+    const response = await whatsapp(text);
+    if (response?.messages[0].message_status === 'accepted') {
+      await prisma.tracking.update({
+        where: { id: tracker.id },
+        data: { followingMessageId: response.messages[0].id },
+      });
+    }
   }
   return tracker ? true : false;
 }

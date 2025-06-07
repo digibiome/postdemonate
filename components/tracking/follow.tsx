@@ -13,6 +13,7 @@ export default function Follow({ className, tag }: { className?: string; tag: st
     () => ({
       userId: sessionData?.user.id ?? '',
       donationTag: tag,
+      timezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
     [sessionData, tag],
   );
