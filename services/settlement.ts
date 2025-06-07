@@ -701,7 +701,7 @@ async function delivery(tags: string[]) {
         campaign: donation.partnership.campaign.name ?? '',
         charity: donation.partnership.campaign.charity.name ?? '',
         charitySlug: donation.partnership.campaign.charity.slug ?? '',
-        releasedAt: getDateTimeLocale(donation.settlementSchedule.releasedAt),
+        releasedAt: getDateTimeLocale(donation.settlementSchedule.releasedAt, tracking.timezone),
       });
       return whatsapp(text);
     });

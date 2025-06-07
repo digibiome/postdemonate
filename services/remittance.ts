@@ -651,6 +651,7 @@ async function reception(tags: string[]) {
         charity: donation.partnership.campaign.charity.name ?? '',
         status: `We will let you know once the donation has been released tentatively at ${getDateTimeLocale(
           donation.dueRelease,
+          tracking.timezone,
         )}`,
       });
       return whatsapp(text);
@@ -831,6 +832,7 @@ async function late(tags: string[]) {
               ?.remittanceReconciliationFrequency || '0 0,12 * * *',
             new Date(),
           ),
+          tracking.timezone,
         )}`,
       });
       return whatsapp(text);

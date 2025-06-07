@@ -174,6 +174,7 @@ export async function follow({
         ? 'This donation has been released'
         : `We will let you know once the donation has been released tentatively at ${getDateTimeLocale(
             tracker.donation.dueRelease,
+            timezone,
           )}`;
     const text = message(tracker.user.phoneNumber, {
       tag: tracker.donation.tag,
