@@ -13,7 +13,7 @@ export default function Melodies() {
       partnershipId: 4,
       pointId: 4,
       amount: Number(formData.get('amount')),
-      timezone: String(formData.get('timezone')),
+      // timezone: String(formData.get('timezone')),
       timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/melodies/thanks?tag=${tag}`);

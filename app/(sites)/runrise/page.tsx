@@ -13,7 +13,7 @@ export default function RunRise() {
       partnershipId: 2,
       pointId: 2,
       amount: Number(formData.get('amount')),
-      timezone: String(formData.get('timezone')),
+      // timezone: String(formData.get('timezone')),
       timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/runrise/thanks?tag=${tag}`);
@@ -22,7 +22,7 @@ export default function RunRise() {
     <main className="grid min-h-dvh max-w-screen-lg grid-rows-[auto_auto_1fr_auto] gap-5 p-6 lg:mx-auto">
       <header className="contents">
         <Image
-          className="h-56 lg:h-72 w-full rounded-lg object-cover"
+          className="h-56 w-full rounded-lg object-cover lg:h-72"
           src="/assets/sites/runrise/runrise-hero.png"
           width={1080}
           height={799}

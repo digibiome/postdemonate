@@ -8,7 +8,7 @@ import Forward from '@/components/graphics/forward';
 import Squares from '@/components/graphics/squares';
 import Person from '../graphics/person';
 
-const Nav = () => {
+export default function Nav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: sessionData } = authClient.useSession();
@@ -67,21 +67,14 @@ const Nav = () => {
             <header
               className={clsx(
                 linkStyle,
-                'mb-auto grid gap-1 border border-stone-300',
+                'mb-auto flex gap-1 items-center border border-stone-300',
                 pathname === '/account' && 'mt-auto font-semibold',
               )}
             >
-              <p className="flex gap-2">
-                <Person className="size-4" /> {sessionData.user.name}
-              </p>
-              <menu className="flex gap-2">
-                <li>
-                  <button onClick={() => authClient.deleteUser()}>Delete Account</button>
-                </li>
-                <li>
-                  <button onClick={() => authClient.signOut()}>Sign out</button>
-                </li>
-              </menu>
+              <Person className="size-4" /> {sessionData.user.name}
+              <button className="ms-auto text-sm leading-none px-2 py-1 border border-stone-300 rounded" onClick={() => authClient.signOut()}>
+                Sign out
+              </button>
             </header>
           ) : (
             <button
@@ -116,15 +109,9 @@ const Nav = () => {
           {sessionData ? (
             <button
               className={`${linkStyle} mt-auto inline-flex items-center justify-between border border-stone-300 text-start`}
-              onClick={() => {
-                setMenuOpen(false);
-                const authDialog: HTMLDialogElement | null = document.querySelector('#auth-dialog');
-                if (authDialog) {
-                  authDialog.showModal();
-                }
-              }}
+              onClick={() => authClient.deleteUser()}
             >
-              Log out
+              Delete account
               <Forward className="size-4 lg:size-3" strokeWidth={1} />
             </button>
           ) : (
@@ -135,5 +122,3 @@ const Nav = () => {
     </>
   );
 };
-
-export default Nav;

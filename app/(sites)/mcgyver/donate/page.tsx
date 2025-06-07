@@ -12,7 +12,7 @@ export default function Donate() {
       partnershipId: 1,
       pointId: 1,
       amount: Number(formData.get('amount')),
-      timezone: String(formData.get('timezone')),
+      // timezone: String(formData.get('timezone')),
       timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/mcgyver/thanks?tag=${tag}`);

@@ -12,7 +12,7 @@ export default function Besco() {
       partnershipId: 3,
       pointId: 3,
       amount: Number(formData.get('amount')),
-      timezone: String(formData.get('timezone')),
+      // timezone: String(formData.get('timezone')),
       timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/besco/thanks?tag=${tag}`);

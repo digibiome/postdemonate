@@ -13,7 +13,7 @@ export default function Moonbucks() {
       partnershipId: 5,
       pointId: 5,
       amount: Number(formData.get('amount')),
-      timezone: String(formData.get('timezone')),
+      // timezone: String(formData.get('timezone')),
       timestamp: new Date(String(formData.get('timestamp'))),
     });
     redirect(`/moonbucks/thanks?tag=${tag}`);
