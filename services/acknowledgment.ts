@@ -289,6 +289,9 @@ export async function report(tag: string) {
           tag: true,
           amount: true,
         },
+        orderBy: {
+          timestamp: 'desc',
+        },
       },
       remittanceTag: true,
     },

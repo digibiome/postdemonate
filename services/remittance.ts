@@ -389,6 +389,9 @@ export async function report(tag: string) {
         },
       },
       acknowledgements: {
+        orderBy: {
+          createdAt: 'desc',
+        },
         select: {
           tag: true,
           createdAt: true,
@@ -401,6 +404,7 @@ export async function report(tag: string) {
               timestamp: true,
             },
           },
+
           partnership: {
             select: {
               campaign: {
