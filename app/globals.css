@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@theme {
+  --breakpoint-xs: 28rem;
+}
 @layer base {
   :root {
     @apply [--header-height:66px] lg:[--header-height:72px];
@@ -6,6 +9,29 @@
     --drawer-border: 2px;
     --drawer-total: 5;
   }
+  @page {
+    size: A4;
+    margin-top: 2cm;
+    margin-bottom: 2cm;
+  }
+  @page :first {
+    margin: 0;
+  }
+  @media print {
+    table {
+      page-break-before: avoid;
+      page-break-after: auto;
+    }
+    tr {
+      page-break-inside: avoid;
+      page-break-after: auto;
+    }
+    td {
+      page-break-inside: avoid;
+      page-break-after: auto;
+    }
+  }
+
   button {
     @apply cursor-pointer;
   }

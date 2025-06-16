@@ -405,9 +405,10 @@ export async function report(tag: string) {
             select: {
               campaign: {
                 select: {
+                  name: true,
                   charity: {
                     select: {
-                      id: true,
+                      name: true,
                     },
                   },
                 },

@@ -290,6 +290,7 @@ export async function report(tag: string) {
           amount: true,
         },
       },
+      remittanceTag: true,
     },
   });
 }
