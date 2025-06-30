@@ -42,11 +42,11 @@ export default function Besco() {
             alt=""
           />
           <dl className="grid flex-grow content-center py-4">
-            <dd className="text-lg leading-tight font-extrabold">Breadwinner Loaf</dd>
-            <dt className="py-1">Regular · 500g</dt>
-            <dt className="pt-4 text-end font-extrabold">
+            <dt className="text-lg leading-tight font-extrabold">Breadwinner Loaf</dt>
+            <dd className="py-1">Regular · 500g</dd>
+            <dd className="pt-4 text-end font-extrabold">
               <sup>RM</sup> 4.50
-            </dt>
+            </dd>
           </dl>
         </li>
         <li className="flex border-t border-stone-200 px-4 text-stone-600">
@@ -58,26 +58,26 @@ export default function Besco() {
             alt=""
           />
           <dl className="grid flex-grow content-center py-4">
-            <dd className="text-lg leading-tight font-extrabold">Bigg’s Butter</dd>
-            <dt className="py-1">Salted · 250g</dt>
-            <dt className="pt-4 text-end font-extrabold">
+            <dt className="text-lg leading-tight font-extrabold">Bigg’s Butter</dt>
+            <dd className="py-1">Salted · 250g</dd>
+            <dd className="pt-4 text-end font-extrabold">
               <sup>RM</sup> 4.20
-            </dt>
+            </dd>
           </dl>
         </li>
         <li className="flex border-t border-stone-200 bg-blue-50 px-4 text-stone-600">
           <Image src="/assets/sites/besco/mineral.png" width={140} height={140} alt="" />
           <dl className="grid flex-grow content-center py-4">
-            <dd className="text-lg leading-tight font-extrabold">Verdant Drinking Water</dd>
-            <dt className="py-1">
+            <dt className="text-lg leading-tight font-extrabold">Verdant Drinking Water</dt>
+            <dd className="py-1">
               500 mL{' '}
               <span className="rounded bg-blue-500 box-decoration-clone px-1 py-0.5 text-xs font-extrabold text-blue-50">
                 Hopewell Campaign
               </span>
-            </dt>
-            <dt className="pt-4 text-end font-extrabold">
+            </dd>
+            <dd className="pt-4 text-end font-extrabold">
               <sup>RM</sup> 4.20
-            </dt>
+            </dd>
           </dl>
         </li>
       </ul>

@@ -4,7 +4,7 @@
 }
 @layer base {
   :root {
-    @apply [--header-height:66px] lg:[--header-height:72px];
+    @apply [--header-height:48px] lg:[--header-height:54px];
     --drawer-height: 2.5rem;
     --drawer-border: 2px;
     --drawer-total: 5;
