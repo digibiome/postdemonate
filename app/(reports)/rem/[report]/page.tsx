@@ -13,6 +13,15 @@ import Forward from '@/components/graphics/forward';
 import PrintButton from '@/components/reports/print-button';
 import ShareButton from '@/components/reports/share-button';
 import { RemittanceStatus } from '@prisma/client';
+import PopoverContextProvider from '@/components/reports/context';
+import Start from '@/components/reports/start';
+import {
+  PopoverRoot,
+  PopoverReference,
+  Popover,
+  PopoverMenu,
+  PopoverMenuList,
+} from '@/components/reports/popover';
 
 export default async function RemittanceReport({
   params,
@@ -33,7 +42,7 @@ export default async function RemittanceReport({
   // calculate report details
   const acknowledgementCount = rem.acknowledgements.length;
   return (
-    <>
+    <PopoverContextProvider>
       {/* above the fold */}
       <div className="grid h-lvh grid-rows-[auto_auto_minmax(0,1fr)]">
         {/* visual header */}
@@ -47,9 +56,27 @@ export default async function RemittanceReport({
                 </span>{' '}
                 Demo
               </Link>
-              <p className="xs:text-base ms-4 border-s border-s-stone-400 ps-4 text-sm leading-none">
-                Remittance Advice <span className="text-xs">v0</span>
-              </p>
+              <PopoverRoot step="report">
+                <PopoverReference
+                  tag="p"
+                  className="xs:text-base ms-4 border-s border-s-stone-400 ps-4 text-sm leading-none"
+                >
+                  Remittance Advice <span className="text-xs">v0</span>
+                </PopoverReference>
+                <Popover>
+                  <h2 className="font-semibold">Introduction</h2>
+                  <p>
+                    A remittance advice sums all donation acknowledgement reports for a charity
+                    campaign accepted by a fundraising partner within time period
+                  </p>
+                  <PopoverMenu>
+                    <PopoverMenuList step="start">Skip</PopoverMenuList>
+                    <PopoverMenuList step="period" primary>
+                      Start tour
+                    </PopoverMenuList>
+                  </PopoverMenu>
+                </Popover>
+              </PopoverRoot>
             </nav>
             <table>
               <tbody className="grid grid-cols-[auto_1fr] items-baseline gap-y-2 self-start pt-5 pb-2.5 font-mono text-xs leading-none">
@@ -61,10 +88,27 @@ export default async function RemittanceReport({
                   <td className="px-0 py-1 font-mono break-all text-stone-500">{rem.tag}</td>
                 </tr>
                 <tr className="contents">
-                  <th className="flex items-center gap-1 self-stretch border-y border-y-stone-300 py-1 ps-4 md:ps-9">
-                    <Clock className="box-content h-3 w-3 px-1.5 py-1" />
-                    <span className="hidden pe-6 sm:inline">Period</span>
-                  </th>
+                  <PopoverRoot step="period">
+                    <th className="flex items-center gap-1 self-stretch border-y border-y-stone-300 py-1 ps-4 md:ps-9">
+                      <PopoverReference tag="span">
+                        <Clock className="box-content h-3 w-3 px-1.5 py-1" />
+                      </PopoverReference>
+                      <span className="hidden pe-6 sm:inline">Period</span>
+                      <Popover>
+                        <h3 className="font-semibold">Time Period</h3>
+                        <p>
+                          The time period between the first recorded acknowledgement report opened
+                          and the last recorded acknowledgement report closed
+                        </p>
+                        <PopoverMenu>
+                          <PopoverMenuList step="start">Dismiss</PopoverMenuList>
+                          <PopoverMenuList step="status" primary>
+                            1/4 · Next
+                          </PopoverMenuList>
+                        </PopoverMenu>
+                      </Popover>
+                    </th>
+                  </PopoverRoot>
                   <td className="border-y border-y-stone-300 py-1 font-mono leading-tight text-stone-500">
                     <time>
                       <DateText
@@ -85,10 +129,54 @@ export default async function RemittanceReport({
                   </td>
                 </tr>
                 <tr className="contents">
-                  <th className="flex items-baseline gap-1 py-1 ps-4 md:ps-9">
-                    <News className="box-content h-3 w-3 self-center px-1.5" />
-                    <span className="hidden pe-6 sm:inline">Status</span>
-                  </th>
+                  <PopoverRoot step="status">
+                    <th className="flex items-baseline gap-1 py-1 ps-4 md:ps-9">
+                      <PopoverReference tag="span" className="self-center">
+                        <News className="box-content h-3 w-3 px-1.5" />
+                      </PopoverReference>
+                      <span className="hidden pe-6 sm:inline">Status</span>
+                      <Popover>
+                        <h3 className="font-semibold">Report Status</h3>
+                        <ul>
+                          <li>
+                            <h4 className="font-bold">Issued</h4>
+                            <p>
+                              All donations acknowledged within the specified period by the
+                              fundraising partner have been summed up and documented
+                            </p>
+                          </li>
+                          <li>
+                            <h4 className="font-bold">Notified</h4>
+                            <p>
+                              The fundraising partner has been informed about the expected
+                              remittance of total donation amount to the trustees
+                            </p>
+                          </li>
+                          <li>
+                            <h4 className="font-bold">Received</h4>
+                            <p>
+                              DonAid has verified the total donation amount received by the trustees
+                              from the fundraising partner. Refer the settlement advice linked next
+                              to the status for further audit trail
+                            </p>
+                          </li>
+                          <li>
+                            <h4 className="font-bold">Announced</h4>
+                            <p>
+                              All trackers following this donation have been informed about the
+                              remittance from the fundraising partner to the trustees
+                            </p>
+                          </li>
+                        </ul>
+                        <PopoverMenu>
+                          <PopoverMenuList step="start">Dismiss</PopoverMenuList>
+                          <PopoverMenuList step="partner" primary>
+                            2/4 · Next
+                          </PopoverMenuList>
+                        </PopoverMenu>
+                      </Popover>
+                    </th>
+                  </PopoverRoot>
                   <td className="flex min-w-0 items-baseline gap-1 px-0 py-1 font-mono text-stone-500">
                     <span className="rounded-full bg-stone-600 px-1.5 py-0.5 text-stone-300 uppercase">
                       {rem.status}
@@ -109,9 +197,24 @@ export default async function RemittanceReport({
               </picture>
               <span className="block text-xs leading-none text-stone-400">
                 Merchant {ID(rem.merchant.id)}
-                <span className="xs:text-2xl block text-xl leading-none text-balance text-stone-600">
-                  {rem.merchant.name}
-                </span>
+                <PopoverRoot step="partner">
+                  <PopoverReference
+                    tag="span"
+                    className="xs:text-2xl block text-xl leading-none text-balance text-stone-600"
+                  >
+                    {rem.merchant.name}
+                  </PopoverReference>
+                  <Popover>
+                    <h2 className="font-semibold">Partner</h2>
+                    <p>The fundraising partner collecting donations</p>
+                    <PopoverMenu>
+                      <PopoverMenuList step="start">Dismiss</PopoverMenuList>
+                      <PopoverMenuList step="total" primary>
+                        3/4 · Next
+                      </PopoverMenuList>
+                    </PopoverMenu>
+                  </Popover>
+                </PopoverRoot>
               </span>
             </h1>
           </header>
@@ -126,15 +229,30 @@ export default async function RemittanceReport({
               <span>{` RM 0.00`}</span>{' '}
               <span className="text-xs leading-none text-stone-500">Credit</span>
             </p>
-            <p className="self-end py-4 md:text-end">
-              <span className="block text-xs">Amount Payable</span>
-              <span className="block flex-row-reverse items-baseline gap-1 text-xl text-stone-700 md:flex">
-                {RM(rem.amount)}{' '}
-                <span className="text-xs leading-none text-stone-500">
-                  Due by <DateText date={rem.dueBy} />
-                </span>
-              </span>
-            </p>
+            <PopoverRoot step="total">
+              <p className="self-end py-4 md:text-end">
+                <span className="block text-xs">Amount Payable</span>
+                <PopoverReference
+                  tag="span"
+                  className="block flex-row-reverse items-baseline gap-1 text-xl text-stone-700 md:flex"
+                >
+                  {RM(rem.amount)}{' '}
+                  <span className="text-xs leading-none text-stone-500">
+                    Due by <DateText date={rem.dueBy} />
+                  </span>
+                </PopoverReference>
+              </p>
+              <Popover>
+                <h3 className="font-semibold">Total donations</h3>
+                <p>The total donation amount and count listed on this report</p>
+                <PopoverMenu>
+                  <PopoverMenuList step="report">Restart</PopoverMenuList>
+                  <PopoverMenuList step="start" primary>
+                    4/4 · Dismiss
+                  </PopoverMenuList>
+                </PopoverMenu>
+              </Popover>
+            </PopoverRoot>
           </aside>
         </div>
         {/* summary */}
@@ -252,6 +370,9 @@ export default async function RemittanceReport({
           Updated at <TimeText date={rem.updatedAt} /> <DateText date={rem.updatedAt} />
         </p>
       </footer>
-    </>
+      <aside className="sticky bottom-4 grid justify-end px-4 py-4 sm:px-9">
+        <Start />
+      </aside>
+    </PopoverContextProvider>
   );
 }

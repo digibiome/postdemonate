@@ -73,7 +73,7 @@ export default async function AcknowledgementReport({
                   <h2 className="font-semibold">Introduction</h2>
                   <p>
                     An acknowledgement report lists all donations for a charity campaign accepted by
-                    a fundraising partner within time period
+                    a fundraising partner within a time period
                   </p>
                   <PopoverMenu>
                     <PopoverMenuList step="start">Skip</PopoverMenuList>
@@ -103,8 +103,8 @@ export default async function AcknowledgementReport({
                       <Popover>
                         <h3 className="font-semibold">Time Period</h3>
                         <p>
-                          Time period between this report is opened to record donations until it is
-                          then closed
+                          The time period between this report is opened to record donations until it
+                          is then closed
                         </p>
                         <PopoverMenu>
                           <PopoverMenuList step="start">Dismiss</PopoverMenuList>
