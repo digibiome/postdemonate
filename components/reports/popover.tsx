@@ -109,7 +109,7 @@ export function Popover({
       {
         className: clsx(
           WorkSansType.className,
-          'rounded bg-stone-700 px-4 py-3 text-base text-stone-300 shadow-2xl z-50 text-start',
+          'rounded bg-stone-700 px-5 pt-4 pb-3 grid gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
           className,
         ),
         ref: refs?.setFloating,
@@ -146,11 +146,11 @@ export function PopoverMenuList({
 } & HTMLAttributes<HTMLLIElement>) {
   const [, setCurrent] = useContext(PopoverContext) || [];
   return (
-    <li className={clsx('flex flex-grow', className)} {...props}>
+    <li className={className} {...props}>
       <button
         className={clsx(
-          'flex-grow rounded-xl px-4 py-3 text-center',
-          primary && 'border border-current/75',
+          'rounded-xl px-3 py-1 text-center',
+          primary && 'border border-current/50',
           buttonStyle,
         )}
         type="button"
@@ -170,7 +170,13 @@ export function PopoverMenu({
   className?: string;
 } & HTMLAttributes<HTMLMenuElement>) {
   return (
-    <menu className={clsx('xs:flex-row mt-4 flex flex-col-reverse', className)} {...props}>
+    <menu
+      className={clsx(
+        '-mx-5 mt-3 flex flex-row justify-between border-t border-t-stone-500 px-2.25 pt-3 text-sm',
+        className,
+      )}
+      {...props}
+    >
       {children}
     </menu>
   );

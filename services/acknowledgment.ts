@@ -1,7 +1,7 @@
 'use server';
 import { prisma } from '@/libraries/globals';
 import { AcknowledgementStatus, DonationStatus } from '@prisma/client';
-import { formatTimestamp, getFutureDate } from '@/libraries/utilities';
+import { formatTimestamp, getDate, getFutureDate } from '@/libraries/utilities';
 
 type AckDTO = {
   partnershipId: number;
@@ -245,7 +245,7 @@ export async function issued(merchantId: number, remittanceTag: string) {
 
 // for reporting
 export async function report(tag: string) {
-  return await prisma.acknowledgement.findUnique({
+  const ack = await prisma.acknowledgement.findUnique({
     where: {
       tag,
     },
@@ -296,4 +296,25 @@ export async function report(tag: string) {
       remittanceTag: true,
     },
   });
+  if (!ack) {
+    throw new Error(`Acknowledgement with tag ${tag} not found`);
+  }
+  const donationsByDate = ack.donations.reduce(
+    (groups, donation) => {
+      const date = getDate(donation.timestamp);
+      !groups[date] && (groups[date] = []);
+      groups[date].push(donation);
+      return groups;
+    },
+    {} as { [date: string]: Array<(typeof ack.donations)[0]> },
+  );
+  return {
+    ...ack,
+    amount: ack.amount || ack.donations.reduce((sum, donation) => sum + donation.amount, 0),
+    count: ack.count || ack.donations.length,
+    donations: donationsByDate,
+    closedAt:
+      ack.closedAt ||
+      getFutureDate(ack.partnership.merchant.acknowledgementFrequency, ack.createdAt),
+  };
 }

@@ -9,10 +9,10 @@ import { report } from '@/services/remittance';
 import { ID, RM } from '@/libraries/utilities';
 import News from '@/components/graphics/news';
 import clsx from 'clsx';
-import Forward from '@/components/graphics/forward';
-import PrintButton from '@/components/reports/print-button';
-import ShareButton from '@/components/reports/share-button';
-import { RemittanceStatus } from '@prisma/client';
+// import Forward from '@/components/graphics/forward';
+// import PrintButton from '@/components/reports/print-button';
+// import ShareButton from '@/components/reports/share-button';
+// import { RemittanceStatus } from '@prisma/client';
 import PopoverContextProvider from '@/components/reports/context';
 import Start from '@/components/reports/start';
 import {
@@ -23,7 +23,7 @@ import {
   PopoverMenuList,
 } from '@/components/reports/popover';
 
-export default async function RemittanceReport({
+export default async function RemittanceAdvice({
   params,
   searchParams,
 }: {
@@ -256,7 +256,7 @@ export default async function RemittanceReport({
           </aside>
         </div>
         {/* summary */}
-        <details open className="group text-sm leading-normal text-stone-500">
+        {/* <details open className="group text-sm leading-normal text-stone-500">
           <summary className="flex items-center gap-0.5 border-y border-y-stone-300 bg-stone-100/50 px-4 py-1.5 text-xs md:px-9">
             <h2>Summary</h2>
             <Forward className="size-3.5 self-center rounded-full border border-stone-300 p-0.5 transition group-open:rotate-90" />
@@ -313,7 +313,7 @@ export default async function RemittanceReport({
               Net amount to be remitted {RM(rem.amount)}
             </p>
           </article>
-        </details>
+        </details> */}
         {/* report table */}
         <div className="grid max-h-full max-w-full grid-cols-1 grid-rows-1 overflow-auto">
           <table className="w-full">

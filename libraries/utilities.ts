@@ -60,6 +60,16 @@ export function getDateTimeLocale(
   }).format(date);
 }
 
+// timezone date
+export function getDate(date: Date, locale = 'en-MY', timezone = 'Asia/Kuala_Lumpur') {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: timezone,
+  }).format(date);
+}
+
 // for report dues
 export function getFutureDate(frequency: string, from = new Date()) {
   const next = getFutureMatches(frequency, {

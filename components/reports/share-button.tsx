@@ -1,7 +1,6 @@
 'use client';
-
-import clsx from 'clsx';
 import { useEffect, useState } from 'react';
+import Share from '../graphics/share';
 
 export default function ShareButton({
   className,
@@ -10,32 +9,35 @@ export default function ShareButton({
   className?: string;
   caption: string;
 }) {
-  const [shareable, setShareable] = useState(true);
-  const handleShare = () => {
-    navigator
-      .share({
-        title: 'DonAid Report',
-        text: caption,
-        url: window.location.href,
-      })
-      .catch((error) => {
-        console.error('Error sharing:', error);
-      });
-  };
+  const [shareable, setShareable] = useState(false);
   useEffect(() => {
     // Check if the Web Share API is supported
-    if (!navigator.canShare()) {
-      setShareable(false); // If the browser does not support the Web Share API, do not render the button
+    if ('share' in navigator) {
+      setShareable(true); // If the browser does not support the Web Share API, do not render the button
     }
   }, []);
 
   return (
-    <button
-      className={clsx(className, !shareable && 'hidden')}
-      onClick={handleShare}
-      title="Print Report"
-    >
-      Share
-    </button>
+    shareable && (
+      <button
+        type="button"
+        className={className}
+        onClick={() =>
+          navigator
+            .share({
+              title: 'DonAid Report',
+              text: caption,
+              url: window.location.href,
+            })
+            .catch((error) => {
+              console.error('Error sharing:', error);
+            })
+        }
+        title="Share Report"
+      >
+        <Share className="size-[1em]" />
+        <span className="sr-only">Share</span>
+      </button>
+    )
   );
 }
