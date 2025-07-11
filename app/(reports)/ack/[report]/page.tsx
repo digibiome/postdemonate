@@ -350,7 +350,7 @@ export default async function AcknowledgementReport({
               {date}
               <span className="flex-1 border-b border-b-stone-300"></span>
             </summary>
-            <div className="max-h-full max-w-full overflow-auto print:contents">
+            <div className="xs:overflow-visible max-h-full max-w-full overflow-auto print:contents">
               <table className="w-full">
                 <thead>
                   <tr className="border-y-[0.5px] border-y-stone-300 bg-stone-100/50">
