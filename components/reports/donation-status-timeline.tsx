@@ -88,11 +88,10 @@ function RemittanceReceiptTimeline({ donation }: { donation: Donation }) {
         return false;
     }
   }
-  if (donation.acknowledgement.remittance === null) return null;
-  return pending() ? (
+  return pending() || donation.acknowledgement.remittance === null ? (
     <StatusList>
       {donation.partnership.merchant.name} should remit the donation to the Trustees by{' '}
-      <StatusTime className="" date={donation.acknowledgement.remittance.dueBy} />
+      <StatusTime className="" date={donation.dueRemit} />
     </StatusList>
   ) : (
     <StatusList>
@@ -140,8 +139,7 @@ function SettlementReceiptTimeline({ donation }: { donation: Donation }) {
         return true;
     }
   }
-  if (donation.settlementSchedule === null) return null;
-  return pending() ? (
+  return pending() || donation.settlementSchedule === null ? (
     <StatusList>
       The donation will be released to {donation.partnership.campaign.charity.name} by{' '}
       <StatusTime className="" date={donation.dueRelease} />

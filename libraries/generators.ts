@@ -1,6 +1,6 @@
 'use server';
 import { open } from '@/services/acknowledgment';
-import { formatAmount, formatTimestamp, getReleasedBy } from './utilities';
+import { formatAmount, formatTimestamp, getReleasedBy, getRemitBy } from './utilities';
 import { prisma } from './globals';
 
 const serviceTag = 'KUL';
@@ -52,6 +52,7 @@ export async function batchDonateMcGyver() {
         'V0',
       ].join('-'),
       acknowledgementTag: ack.tag,
+      dueRemit: getRemitBy(timestamp),
       dueRelease: getReleasedBy(timestamp),
     };
   });
@@ -114,6 +115,7 @@ export async function batchDonateHourly() {
           'V0',
         ].join('-'),
         acknowledgementTag: ack.tag,
+        dueRemit: getRemitBy(timestamp),
         dueRelease: getReleasedBy(timestamp),
       };
     });
@@ -177,6 +179,7 @@ export async function batchDonateHalfDaily() {
           'V0',
         ].join('-'),
         acknowledgementTag: ack.tag,
+        dueRemit: getRemitBy(timestamp),
         dueRelease: getReleasedBy(timestamp),
       };
     });

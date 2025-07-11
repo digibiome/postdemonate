@@ -1,10 +1,10 @@
 import { prisma } from '@/libraries/globals';
-import { formatAmount, formatTimestamp, getFutureDate, getReleasedBy } from '@/libraries/utilities';
+import { formatAmount, formatTimestamp, getReleasedBy, getRemitBy } from '@/libraries/utilities';
 import { register } from '@/tests/partnership.test';
 import { open } from '@/services/acknowledgment';
-import { tag, settlementReconciliationFrequency } from '@/tests/partnership.test';
+import { tag } from '@/tests/partnership.test';
 import { Currency } from '@prisma/client';
-import { DonationDTO } from './donation';
+import { DonationDTO } from '@/services/donation';
 
 export async function donate({
   partnershipId,
@@ -47,6 +47,7 @@ export async function donate({
         `V${tag.version}`,
       ].join('-'),
       acknowledgementTag: ack.tag,
+      dueRemit: getRemitBy(new Date(timestamp.getTime() + i)),
       dueRelease: getReleasedBy(new Date(timestamp.getTime() + i)),
     }));
 

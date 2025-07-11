@@ -10,6 +10,7 @@
   acknowledgementTag String
   acknowledgement Acknowledgement @relation(fields: [acknowledgementTag], references: [tag])
   // reconciliation
+  dueRemit DateTime @default(now())
   dueRelease DateTime
   settlementScheduleTag String?
   settlementSchedule SettlementSchedule? @relation(fields: [settlementScheduleTag], references: [tag])

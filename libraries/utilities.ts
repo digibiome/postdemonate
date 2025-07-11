@@ -126,6 +126,10 @@ export async function whatsapp(
   }
 }
 
+export function getRemitBy(timestamp: Date, remittanceDue = '30 11 * * *') {
+  return getFutureDate(remittanceDue, timestamp);
+}
+
 export function getReleasedBy(
   timestamp: Date,
   remittanceDue = '30 11 * * *',
