@@ -2,6 +2,7 @@ import { prisma } from '@/libraries/globals';
 import {
   formatAmount,
   formatTimestamp,
+  getDate,
   getDateTimeLocale,
   getFutureDate,
   RM,
@@ -369,7 +370,7 @@ export async function receipt(tag: string) {
   });
 }
 export async function report(tag: string) {
-  return await prisma.remittance.findUnique({
+  const rem = await prisma.remittance.findUnique({
     where: {
       tag,
     },
@@ -397,22 +398,18 @@ export async function report(tag: string) {
           createdAt: true,
           closedAt: true,
           amount: true,
-          donations: {
-            select: {
-              tag: true,
-              amount: true,
-              timestamp: true,
-            },
-          },
-
           partnership: {
             select: {
               campaign: {
                 select: {
                   name: true,
+                  tag: true,
                   charity: {
                     select: {
+                      id: true,
+                      slug: true,
                       name: true,
+                      tag: true,
                     },
                   },
                 },
@@ -423,6 +420,61 @@ export async function report(tag: string) {
       },
     },
   });
+  if (!rem) {
+    throw new Error(`Remittance with tag ${tag} not found`);
+  }
+  const acksByDate = rem.acknowledgements.reduce(
+    (groups, ack) => {
+      const charityTag = String(ack.partnership.campaign.charity.tag);
+      const charityName = ack.partnership.campaign.charity.name || 'Charity';
+      const charitySlug = ack.partnership.campaign.charity.slug || 'charity';
+      const campaignTag = ack.partnership.campaign.tag || 'CAMPAIGN';
+      const campaignName = ack.partnership.campaign.name || 'Campaign';
+      const date = getDate(ack.createdAt);
+      if (!groups[charityTag]) {
+        groups[charityTag] = {
+          charityId: ack.partnership.campaign.charity.id,
+          charityName,
+          charitySlug,
+          campaigns: {},
+        };
+      }
+      if (!groups[charityTag].campaigns[campaignTag]) {
+        groups[charityTag].campaigns[campaignTag] = {
+          campaignName,
+          dates: {},
+        };
+      }
+      if (!groups[charityTag].campaigns[campaignTag].dates[date]) {
+        groups[charityTag].campaigns[campaignTag].dates[date] = [];
+      }
+      groups[charityTag].campaigns[campaignTag].dates[date].push(ack);
+      return groups;
+    },
+    {} as {
+      [charityTag: string]: {
+        charityId: number;
+        charityName: string;
+        charitySlug: string;
+        campaigns: {
+          [campaignTag: string]: {
+            campaignName: string;
+            dates: {
+              [date: string]: Array<(typeof rem.acknowledgements)[0]>;
+            };
+          };
+        };
+      };
+    },
+  );
+  return {
+    ...rem,
+    acknowledgementCount: rem.acknowledgements.length,
+    acknowledgementStart: rem.acknowledgements[0]?.createdAt || new Date(),
+    acknowledgementEnd:
+      rem.acknowledgements[rem.acknowledgements.length - 1]?.closedAt || new Date(),
+    acknowledgements: acksByDate,
+  };
 }
 export async function supplement(tag: string) {
   return await prisma.remittanceSupplementary.findUnique({

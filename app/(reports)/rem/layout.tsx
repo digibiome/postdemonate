@@ -19,7 +19,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
       <body
-        className={`${WorkSansType.className} mx-auto max-w-3xl bg-stone-200 leading-none text-stone-700 tabular-nums antialiased`}
+        className={`${WorkSansType.className} mx-auto flex max-w-3xl flex-col min-h-screen bg-stone-200 leading-none text-stone-700 tabular-nums antialiased`}
       >
         {children}
       </body>

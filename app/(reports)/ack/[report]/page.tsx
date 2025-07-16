@@ -194,7 +194,7 @@ export default async function AcknowledgementReport({
                   </span>{' '}
                   <Link
                     className="flex max-w-max flex-1 items-baseline overflow-hidden"
-                    href={`/rem/${ack.remittanceTag}?tag=${ack.tag}`}
+                    href={`/rem/${ack.remittanceTag}?tag=${ack.tag}${tag && `&donation=${tag}`}`}
                   >
                     <span className="min-w-0 flex-1 overflow-hidden overflow-ellipsis whitespace-nowrap">
                       {ack.remittanceTag}
@@ -232,7 +232,7 @@ export default async function AcknowledgementReport({
         </section>
         <section aria-label="Partnership details" className="contents">
           <dl className="s xs:grid-cols-[1fr_auto] grid justify-items-start ps-4 md:grid-cols-1 md:justify-items-end md:ps-0 md:pe-9">
-            <div className="xs:col-[1] xs:row-[1]" aria-labelledby="from">
+            <div aria-labelledby="from" className="xs:col-[1] xs:row-[1]">
               <dt id="from" className="sr-only">
                 From
               </dt>
@@ -298,7 +298,7 @@ export default async function AcknowledgementReport({
                 </PopoverRoot>
               </dd>
             </div>
-            <div className="xs:col-[1] xs:row-[2] md:col-auto md:row-auto" aria-labelledby="to">
+            <div aria-labelledby="to" className="xs:col-[1] xs:row-[2] md:col-auto md:row-auto">
               <dt id="to" className="sr-only">
                 To
               </dt>
@@ -342,7 +342,7 @@ export default async function AcknowledgementReport({
         </section>
       </header>
       <main className="grow">
-        {Object.keys(ack.donations).map((date) => (
+        {Object.keys(ack.donations).map((date, dateIndex) => (
           <details key={date} className="group grid grid-rows-[auto_1fr] print:contents" open>
             <summary className="flex items-center gap-0.5 py-1.5 text-xs">
               <span className="flex-1 border-b border-b-stone-300"></span>
@@ -360,14 +360,14 @@ export default async function AcknowledgementReport({
                   </tr>
                 </thead>
                 <tbody>
-                  {ack.donations[date]?.map((donation, index) => (
+                  {ack.donations[date]?.map((donation, donationIndex) => (
                     <HighlightableRow key={donation.tag} tag={donation.tag}>
                       <td className="py-2 ps-4 align-middle md:ps-9">
                         <time>
                           <TimeText date={donation.timestamp} />
                         </time>
                       </td>
-                      {index === 0 ? (
+                      {donationIndex === 0 && dateIndex === 0 ? (
                         <PopoverRoot step="donation">
                           <PopoverReference
                             tag="td"
