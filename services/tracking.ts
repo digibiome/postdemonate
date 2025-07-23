@@ -223,7 +223,7 @@ function message(to: string, following: FollowingDTO) {
     to,
     type: 'template',
     template: {
-      name: 'follow',
+      name: 'followed',
       language: {
         code: 'en',
       },
