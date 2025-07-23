@@ -1,5 +1,4 @@
 import { RM } from '@/libraries/utilities';
-import { read } from '@/services/donation';
 import { QRCodeSVG } from 'qrcode.react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -17,11 +16,13 @@ import SettlementTimeline from '@/components/tracking/timeline/settlement';
 import QRDialog from '@/components/tracking/qr-dialog';
 import QRButton from '@/components/tracking/qr-button';
 import RemittanceSupplementaryTimeline from '@/components/tracking/timeline/remittance-supplementary';
+import { track } from '@/services/tracking';
 
-export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
-  const tag = decodeURIComponent((await params).tag);
-  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/track/${tag}`;
-  const donation = await read(tag);
+export default async function Tag({ params }: { params: Promise<{ id: string }> }) {
+  const id = decodeURIComponent((await params).id);
+  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/donations/${id}`;
+  const donation = (await track(id)).donation;
+  const tag = donation.tag;
 
   return (
     <FollowProvider>

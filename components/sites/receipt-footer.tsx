@@ -8,7 +8,7 @@ import { Suspense } from 'react';
 
 function Footer() {
   const searchParams = useSearchParams();
-  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/track/${searchParams.get('tag')}`;
+  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/donations/${searchParams.get('tag')}`;
   const home = `${process.env.NEXT_PUBLIC_HOMEPAGE_URL}`;
   return (
     <footer className="grid gap-2 border-t border-dashed border-current py-4">

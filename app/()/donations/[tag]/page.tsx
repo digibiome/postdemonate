@@ -20,7 +20,7 @@ import RemittanceSupplementaryTimeline from '@/components/tracking/timeline/remi
 
 export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
-  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/track/${tag}`;
+  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/donations/${tag}`;
   const donation = await read(tag);
 
   return (

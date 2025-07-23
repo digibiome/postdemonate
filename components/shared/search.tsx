@@ -16,7 +16,7 @@ export default function SearchTag({
   const [loading, setLoading] = useState(false);
   async function handleSearch(formdata: FormData) {
     setLoading(true);
-    redirect(`/track/${formdata.get('tag')}`);
+    redirect(`/donations/${formdata.get('tag')}`);
   }
   return (
     <form

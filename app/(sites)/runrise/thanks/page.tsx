@@ -10,7 +10,7 @@ export default async function Thanks({
 }) {
   const tag = (await searchParams).tag || '';
   const receipt = `/runrise/receipt?tag=${tag}`;
-  const track = `/track/${tag}`;
+  const track = `/donations/${tag}`;
   const url = `${process.env.NEXT_PUBLIC_DEMO_URL}${track}`;
   const home = `${process.env.NEXT_PUBLIC_HOME_URL}`;
   return (
