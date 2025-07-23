@@ -6,13 +6,7 @@ import {
   SettlementScheduleStatus,
   SettlementStatus,
 } from '@prisma/client';
-import {
-  formatTimestamp,
-  getDateTimeLocale,
-  getFutureDate,
-  RM,
-  whatsapp,
-} from '@/libraries/utilities';
+import { formatTimestamp, getFutureDate, whatsapp } from '@/libraries/utilities';
 
 // for settlement advice
 export async function advise() {
@@ -547,73 +541,29 @@ async function pay() {
 
 // notification
 type DeliveryDTO = {
-  amount: string;
-  timestamp: string;
-  merchant: string;
-  merchantSlug: string;
-  campaign: string;
-  charity: string;
-  charitySlug: string;
-  releasedAt: string;
+  tag: string;
+  context: string;
 };
 function message(to: string, delivery: DeliveryDTO) {
   return JSON.stringify({
     messaging_product: 'whatsapp',
     recipient_type: 'individual',
     to,
+    context: {
+      message_id: delivery.context,
+    },
     type: 'template',
     template: {
-      name: 'released',
+      name: 'delivered',
       language: {
         code: 'en',
       },
       components: [
         {
-          type: 'body',
-          parameters: [
-            {
-              type: 'text',
-              parameter_name: 'amount',
-              text: `${delivery.amount}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'timestamp',
-              text: `${delivery.timestamp}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'merchant',
-              text: `${delivery.merchant}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'campaign',
-              text: `${delivery.campaign}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'charity',
-              text: `${delivery.charity}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'released_at',
-              text: `${delivery.releasedAt}`,
-            },
-          ],
-        },
-        {
           type: 'button',
           sub_type: 'URL',
           index: 0,
-          parameters: [{ type: 'text', text: `merchants/${delivery.merchantSlug}` }],
-        },
-        {
-          type: 'button',
-          sub_type: 'URL',
-          index: 1,
-          parameters: [{ type: 'text', text: `charities/${delivery.charitySlug}` }],
+          parameters: [{ type: 'text', text: delivery.tag }],
         },
       ],
     },
@@ -671,6 +621,8 @@ async function delivery(tags: string[]) {
       },
       tracking: {
         select: {
+          id: true,
+          followingMessageId: true,
           timezone: true,
           user: {
             select: {
@@ -694,14 +646,8 @@ async function delivery(tags: string[]) {
         return;
       }
       const text = message(tracking.user.phoneNumber, {
-        amount: RM(donation.amount),
-        timestamp: getDateTimeLocale(donation.timestamp, tracking.timezone),
-        merchant: donation.point.site.name ?? '',
-        merchantSlug: donation.point.site.merchant.slug ?? '',
-        campaign: donation.partnership.campaign.name ?? '',
-        charity: donation.partnership.campaign.charity.name ?? '',
-        charitySlug: donation.partnership.campaign.charity.slug ?? '',
-        releasedAt: getDateTimeLocale(donation.settlementSchedule.releasedAt, tracking.timezone),
+        tag: String(tracking.id),
+        context: tracking.followingMessageId ?? '',
       });
       return whatsapp(text);
     });

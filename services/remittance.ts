@@ -3,9 +3,7 @@ import {
   formatAmount,
   formatTimestamp,
   getDate,
-  getDateTimeLocale,
   getFutureDate,
-  RM,
   whatsapp,
 } from '@/libraries/utilities';
 import {
@@ -563,18 +561,17 @@ async function collect(merchantId: number) {
 // remittance notification
 type ReceptionDTO = {
   tag: string;
-  amount: string;
-  timestamp: string;
-  merchant: string;
-  campaign: string;
-  charity: string;
-  status: string;
+  partner: string;
+  context: string;
 };
 function message(to: string, reception: ReceptionDTO) {
   return JSON.stringify({
     messaging_product: 'whatsapp',
     recipient_type: 'individual',
     to,
+    context: {
+      message_id: reception.context,
+    },
     type: 'template',
     template: {
       name: 'remitted',
@@ -587,33 +584,8 @@ function message(to: string, reception: ReceptionDTO) {
           parameters: [
             {
               type: 'text',
-              parameter_name: 'amount',
-              text: `${reception.amount}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'timestamp',
-              text: `${reception.timestamp}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'merchant',
-              text: `${reception.merchant}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'campaign',
-              text: `${reception.campaign}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'charity',
-              text: `${reception.charity}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'status',
-              text: `${reception.status}`,
+              parameter_name: 'partner',
+              text: reception.partner,
             },
           ],
         },
@@ -621,7 +593,7 @@ function message(to: string, reception: ReceptionDTO) {
           type: 'button',
           sub_type: 'URL',
           index: 0,
-          parameters: [{ type: 'text', text: `${reception.tag}` }],
+          parameters: [{ type: 'text', text: reception.tag }],
         },
       ],
     },
@@ -656,6 +628,7 @@ async function reception(tags: string[]) {
               merchant: {
                 select: {
                   slug: true,
+                  name: true,
                 },
               },
             },
@@ -684,6 +657,8 @@ async function reception(tags: string[]) {
       },
       tracking: {
         select: {
+          id: true,
+          followingMessageId: true,
           timezone: true,
           user: {
             select: {
@@ -700,16 +675,9 @@ async function reception(tags: string[]) {
         return;
       }
       const text = message(tracking.user.phoneNumber, {
-        tag: donation.tag,
-        amount: RM(donation.amount),
-        timestamp: getDateTimeLocale(donation.timestamp, tracking.timezone),
-        merchant: donation.point.site.name ?? '',
-        campaign: donation.partnership.campaign.name ?? '',
-        charity: donation.partnership.campaign.charity.name ?? '',
-        status: `We will let you know once the donation has been released tentatively at ${getDateTimeLocale(
-          donation.dueRelease,
-          tracking.timezone,
-        )}`,
+        tag: String(tracking.id),
+        partner: donation.point.site.merchant.name ?? '',
+        context: tracking.followingMessageId ?? '',
       });
       return whatsapp(text);
     });
@@ -728,65 +696,28 @@ async function reception(tags: string[]) {
 // delayed notification
 type DelayDTO = {
   tag: string;
-  amount: string;
-  timestamp: string;
-  merchant: string;
-  campaign: string;
-  charity: string;
-  status: string;
+  context: string;
 };
 function alert(to: string, delay: DelayDTO) {
   return JSON.stringify({
     messaging_product: 'whatsapp',
     recipient_type: 'individual',
     to,
+    context: {
+      message_id: delay.context,
+    },
     type: 'template',
     template: {
-      name: 'delayed',
+      name: 'rem_delayed',
       language: {
         code: 'en',
       },
       components: [
         {
-          type: 'body',
-          parameters: [
-            {
-              type: 'text',
-              parameter_name: 'amount',
-              text: `${delay.amount}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'timestamp',
-              text: `${delay.timestamp}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'merchant',
-              text: `${delay.merchant}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'campaign',
-              text: `${delay.campaign}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'charity',
-              text: `${delay.charity}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'status',
-              text: `${delay.status}`,
-            },
-          ],
-        },
-        {
           type: 'button',
           sub_type: 'URL',
           index: 0,
-          parameters: [{ type: 'text', text: `${delay.tag}` }],
+          parameters: [{ type: 'text', text: delay.tag }],
         },
       ],
     },
@@ -861,6 +792,8 @@ async function late(tags: string[]) {
       },
       tracking: {
         select: {
+          id: true,
+          followingMessageId: true,
           timezone: true,
           user: {
             select: {
@@ -877,20 +810,8 @@ async function late(tags: string[]) {
         return;
       }
       const text = alert(tracking.user.phoneNumber, {
-        tag: donation.tag ?? '',
-        amount: RM(donation.amount ?? 0),
-        timestamp: getDateTimeLocale(donation.timestamp, tracking.timezone),
-        merchant: donation.point.site.name ?? '',
-        campaign: donation.partnership.campaign.name ?? '',
-        charity: donation.partnership.campaign.charity.name ?? '',
-        status: `We will let you know once the donation remittance has been confirmed tentatively at ${getDateTimeLocale(
-          getFutureDate(
-            donation.partnership.service.trusteeships[0].bankAccount
-              ?.remittanceReconciliationFrequency || '0 0,12 * * *',
-            new Date(),
-          ),
-          tracking.timezone,
-        )}`,
+        tag: String(tracking.id),
+        context: tracking.followingMessageId ?? '',
       });
       return whatsapp(text);
     });
