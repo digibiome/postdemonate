@@ -1,3 +1,4 @@
+import { AuthDialogTrigger } from '@/components/auth/dialog';
 import Forward from '@/components/graphics/forward';
 import QRCode from '@/components/graphics/qrCode';
 import Stack from '@/components/graphics/stack';
@@ -17,12 +18,12 @@ export default async function Track() {
   });
   if (session === null) {
     return (
-      <main className="flex justify-between px-5 py-3 lg:justify-start lg:px-14">
+      <main className="flex items-start justify-between px-5 py-3 lg:px-14">
         <p>Log in to view the donations you're following</p>
-        <Link className="inline-block text-end font-medium lg:hidden" href="/account">
+        <AuthDialogTrigger className="inline-block text-end font-medium">
           Login
           <Forward className="inline-block size-3 align-middle" />
-        </Link>
+        </AuthDialogTrigger>
       </main>
     );
   }
@@ -43,13 +44,10 @@ export default async function Track() {
                 {tracking.length} donation{tracking.length > 1 && 's'}
               </p>
             </hgroup>
-            <Link
-              className="col-[2] border-y-[0.5px] border-y-stone-300 py-1 pe-5 text-end lg:hidden"
-              href="/account"
-            >
-              {session ? session.user.name : `Login`}
+            <AuthDialogTrigger className="col-[2] border-y-[0.5px] border-y-stone-300 py-1 pe-5 text-end lg:hidden">
+              {session.user.name}
               <Forward className="inline-block size-3 align-middle" />
-            </Link>
+            </AuthDialogTrigger>
             <SearchTag
               className="col-[1/3] row-[2] mx-5 my-2 lg:col-[2] lg:row-[1]"
               placeholder="Got a tracking reference?"

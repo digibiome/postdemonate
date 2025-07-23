@@ -180,10 +180,8 @@ export async function follow({
       tag: tracker.donation.tag,
       amount: RM(tracker.donation.amount),
       timestamp: getDateTimeLocale(tracker.donation.timestamp, timezone),
-      merchant: tracker.donation.point.site.name ?? '',
-      campaign: tracker.donation.partnership.campaign.name ?? '',
+      site: tracker.donation.point.site.name ?? '',
       charity: tracker.donation.partnership.campaign.charity.name ?? '',
-      status,
     });
     const response = await whatsapp(text);
     if (response?.messages[0].message_status === 'accepted') {
@@ -215,10 +213,8 @@ type FollowingDTO = {
   tag: string;
   amount: string;
   timestamp: string;
-  merchant: string;
-  campaign: string;
+  site: string;
   charity: string;
-  status: string;
 };
 function message(to: string, following: FollowingDTO) {
   return JSON.stringify({
@@ -242,28 +238,18 @@ function message(to: string, following: FollowingDTO) {
             },
             {
               type: 'text',
-              parameter_name: 'timestamp',
-              text: `${following.timestamp}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'merchant',
-              text: `${following.merchant}`,
-            },
-            {
-              type: 'text',
-              parameter_name: 'campaign',
-              text: `${following.campaign}`,
-            },
-            {
-              type: 'text',
               parameter_name: 'charity',
               text: `${following.charity}`,
             },
             {
               type: 'text',
-              parameter_name: 'status',
-              text: `${following.status}`,
+              parameter_name: 'timestamp',
+              text: `${following.timestamp}`,
+            },
+            {
+              type: 'text',
+              parameter_name: 'site',
+              text: `${following.site}`,
             },
           ],
         },

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import Forward from '@/components/graphics/forward';
 import Squares from '@/components/graphics/squares';
 import Person from '../graphics/person';
+import { AuthDialogTrigger } from '../auth/dialog';
 
 export default function Nav() {
   const pathname = usePathname();
@@ -67,30 +68,28 @@ export default function Nav() {
             <header
               className={clsx(
                 linkStyle,
-                'mb-auto flex gap-1 items-center border border-stone-300',
+                'mb-auto flex items-center gap-1 border border-stone-300',
                 pathname === '/account' && 'mt-auto font-semibold',
               )}
             >
               <Person className="size-4" /> {sessionData.user.name}
-              <button className="ms-auto text-sm leading-none px-2 py-1 border border-stone-300 rounded" onClick={() => authClient.signOut()}>
+              <button
+                className="ms-auto rounded border border-stone-300 px-2 py-1 text-sm leading-none"
+                onClick={() => authClient.signOut()}
+              >
                 Sign out
               </button>
             </header>
           ) : (
-            <button
+            <AuthDialogTrigger
               className={`${linkStyle} mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border border-stone-300 text-start`}
-              onClick={() => {
-                setMenuOpen(false);
-                const authDialog: HTMLDialogElement | null = document.querySelector('#auth-dialog');
-                if (authDialog) {
-                  authDialog.showModal();
-                }
-              }}
+              setState={setMenuOpen}
+              state={false}
             >
               <Person className="size-4" />
               Log in
               <Forward className="size-4 lg:size-3" strokeWidth={1} />
-            </button>
+            </AuthDialogTrigger>
           )}
           {/* <button
             className={clsx(
@@ -121,4 +120,4 @@ export default function Nav() {
       </div>
     </>
   );
-};
+}

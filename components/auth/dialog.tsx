@@ -1,7 +1,8 @@
 'use client';
-import { ChangeEvent, useRef, useState } from 'react';
+import { ChangeEvent, Dispatch, useContext, useState } from 'react';
 import { authClient } from '@/libraries/globals';
 import clsx from 'clsx';
+import { AuthContext } from '../shared/context';
 
 export default function AuthDialog() {
   // values
@@ -15,7 +16,7 @@ export default function AuthDialog() {
 
   // states
   const [step, setStep] = useState('phone');
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useContext(AuthContext);
 
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +49,7 @@ export default function AuthDialog() {
         console.log(error);
       } finally {
         setLoading(false);
-        dialogRef.current?.close();
+        dialogRef?.current?.close();
       }
     }
   }
@@ -56,7 +57,7 @@ export default function AuthDialog() {
   return (
     <dialog ref={dialogRef} className="group" id="auth-dialog">
       <section className="dialog__bg">
-        <button className="dialog__bgclose" onClick={() => dialogRef.current?.close()}>
+        <button className="dialog__bgclose" onClick={() => dialogRef?.current?.close()}>
           Close
         </button>
         {step === 'phone' && (
@@ -123,5 +124,30 @@ export default function AuthDialog() {
         )}
       </section>
     </dialog>
+  );
+}
+export function AuthDialogTrigger({
+  state = true,
+  setState,
+  className,
+  children,
+}: {
+  state?: boolean;
+  setState?: Dispatch<React.SetStateAction<boolean>>;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const dialogRef = useContext(AuthContext);
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => {
+        setState?.(state);
+        dialogRef?.current?.showModal();
+      }}
+    >
+      {children}
+    </button>
   );
 }
