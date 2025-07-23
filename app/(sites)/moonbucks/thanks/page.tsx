@@ -44,10 +44,7 @@ export default async function Thanks({
         <nav
           className={`${LalezarType.className} sticky bottom-0 grid gap-4 bg-stone-100 px-4 py-6 text-center text-xl leading-none tracking-wide uppercase [box-shadow:0px_-4px_10px_theme(colors.stone.100)]`}
         >
-          <Link
-            className="rounded-2xl bg-[#026939] px-4 pt-5 pb-4 text-green-50"
-            href={`/track/${(await searchParams).tag}`}
-          >
+          <Link className="rounded-2xl bg-[#026939] px-4 pt-5 pb-4 text-green-50" href={track}>
             Track donation
           </Link>
           <Link
