@@ -304,7 +304,7 @@ export async function follow({
             timezone,
           )}`;
     const text = message(tracker.user.phoneNumber, {
-      tag: tracker.donation.tag,
+      tag: tracker.id,
       amount: RM(tracker.donation.amount),
       timestamp: getDateTimeLocale(tracker.donation.timestamp, timezone),
       site: tracker.donation.point.site.name ?? '',
@@ -337,7 +337,7 @@ export async function unfollow({ userId, donationTag }: { userId: string; donati
 
 // following notification
 type FollowingDTO = {
-  tag: string;
+  tag: number;
   amount: string;
   timestamp: string;
   site: string;
