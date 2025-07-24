@@ -572,30 +572,17 @@ function message(to: string, reception: ReceptionDTO) {
     context: {
       message_id: reception.context,
     },
-    type: 'template',
-    template: {
-      name: 'remitted',
-      language: {
-        code: 'en',
+    type: 'interactive',
+    interactive: {
+      type: 'cta_url',
+      body: `${reception.partner} has now sent this donation to the Trustee`,
+      action: {
+        name: 'cta_url',
+        parameters: {
+          display_text: 'Check status',
+          url: `https://demo.donaid.com/track/${reception.tag}`,
+        },
       },
-      components: [
-        {
-          type: 'body',
-          parameters: [
-            {
-              type: 'text',
-              parameter_name: 'partner',
-              text: reception.partner,
-            },
-          ],
-        },
-        {
-          type: 'button',
-          sub_type: 'URL',
-          index: 0,
-          parameters: [{ type: 'text', text: reception.tag }],
-        },
-      ],
     },
   });
 }
@@ -706,20 +693,17 @@ function alert(to: string, delay: DelayDTO) {
     context: {
       message_id: delay.context,
     },
-    type: 'template',
-    template: {
-      name: 'rem_delayed',
-      language: {
-        code: 'en',
-      },
-      components: [
-        {
-          type: 'button',
-          sub_type: 'URL',
-          index: 0,
-          parameters: [{ type: 'text', text: delay.tag }],
+    type: 'interactive',
+    interactive: {
+      type: 'cta_url',
+      body: `There's been a slight delay in this donation reaching the Trustee`,
+      action: {
+        name: 'cta_url',
+        parameters: {
+          display_text: 'Check status',
+          url: `https://demo.donaid.com/track/${delay.tag}`,
         },
-      ],
+      },
     },
   });
 }

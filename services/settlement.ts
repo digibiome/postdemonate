@@ -7,6 +7,7 @@ import {
   SettlementStatus,
 } from '@prisma/client';
 import { formatTimestamp, getFutureDate, whatsapp } from '@/libraries/utilities';
+import { act } from 'react';
 
 // for settlement advice
 export async function advise() {
@@ -552,20 +553,17 @@ function message(to: string, delivery: DeliveryDTO) {
     context: {
       message_id: delivery.context,
     },
-    type: 'template',
-    template: {
-      name: 'delivered',
-      language: {
-        code: 'en',
-      },
-      components: [
-        {
-          type: 'button',
-          sub_type: 'URL',
-          index: 0,
-          parameters: [{ type: 'text', text: delivery.tag }],
+    type: 'interactive',
+    interactive: {
+      type: 'cta_url',
+      body: 'This donation has now been delivered.',
+      action: {
+        name: 'cta_url',
+        parameters: {
+          display_text: 'Review timeline',
+          url: `https://demo.donaid.com/track/${delivery.tag}`,
         },
-      ],
+      },
     },
   });
 }
