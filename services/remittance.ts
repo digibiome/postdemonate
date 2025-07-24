@@ -575,7 +575,9 @@ function message(to: string, reception: ReceptionDTO) {
     type: 'interactive',
     interactive: {
       type: 'cta_url',
-      body: `${reception.partner} has now sent this donation to the Trustee`,
+      body: {
+        text: `${reception.partner} has now sent this donation to the Trustee`,
+      },
       action: {
         name: 'cta_url',
         parameters: {
@@ -696,7 +698,9 @@ function alert(to: string, delay: DelayDTO) {
     type: 'interactive',
     interactive: {
       type: 'cta_url',
-      body: `There's been a slight delay in this donation reaching the Trustee`,
+      body: {
+        text: `There's been a slight delay in this donation reaching the Trustee`,
+      },
       action: {
         name: 'cta_url',
         parameters: {

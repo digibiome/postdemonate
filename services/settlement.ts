@@ -556,7 +556,9 @@ function message(to: string, delivery: DeliveryDTO) {
     type: 'interactive',
     interactive: {
       type: 'cta_url',
-      body: 'This donation has now been delivered.',
+      body: {
+        text: 'This donation has now been delivered.',
+      },
       action: {
         name: 'cta_url',
         parameters: {
