@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import Forward from '@/components/graphics/forward';
-import Squares from '@/components/graphics/squares';
 import Person from '../graphics/person';
 import { AuthDialogTrigger } from '../auth/dialog';
+import RightSidebar from '../graphics/right-sidebar';
 
 export default function Nav() {
   const pathname = usePathname();
@@ -42,11 +42,11 @@ export default function Nav() {
   return (
     <>
       <button
-        className="inline-flex items-center gap-1 self-center rounded-xl border border-stone-300 py-0.5 ps-2.5 pe-2"
+        className="inline-flex items-center gap-1 self-center rounded-xl border border-stone-300 px-2 py-1.25 text-xs"
         onClick={() => setMenuOpen(true)}
       >
         Menu
-        <Squares className="size-4 text-stone-500" />
+        <RightSidebar className="size-3.5 text-stone-500" />
       </button>
       <div
         className={clsx(

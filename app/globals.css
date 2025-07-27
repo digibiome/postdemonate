@@ -198,3 +198,17 @@
     @apply h-auto w-full max-w-96 rounded-xl;
   }
 }
+@layer utilities {
+  .border-shine {
+    background-image:
+      linear-gradient(
+        to bottom right,
+        var(--color-stone-100),
+        var(--color-stone-200),
+        var(--color-stone-100)
+      ),
+      linear-gradient(175deg, transparent 10%, #0000ff, white 75%);
+    background-clip: padding-box, border-box;
+    background-origin: padding-box, border-box;
+  }
+}

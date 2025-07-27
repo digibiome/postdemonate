@@ -1,167 +1,158 @@
-import { RM } from '@/libraries/utilities';
+import { RM, sentenceCase } from '@/libraries/utilities';
 import { read } from '@/services/donation';
-import { QRCodeSVG } from 'qrcode.react';
-import Image from 'next/image';
 import Link from 'next/link';
-import Timid from '@/components/tracking/timid';
 import Follow from '@/components/tracking/follow';
-import Account from '@/components/tracking/account';
 import Forward from '@/components/graphics/forward';
 import FollowProvider from '@/components/tracking/provider';
-import Status from '@/components/tracking/status';
-import AcknowledgementTimeline from '@/components/tracking/timeline/acknowledgement';
-import RemittanceAdviceTimeline from '@/components/tracking/timeline/remittance-advice';
-import RemittanceTimeline from '@/components/tracking/timeline/remittance';
-import SettlementScheduleTimeline from '@/components/tracking/timeline/settlement-schedule';
-import SettlementTimeline from '@/components/tracking/timeline/settlement';
-import QRDialog from '@/components/tracking/qr-dialog';
-import QRButton from '@/components/tracking/qr-button';
-import RemittanceSupplementaryTimeline from '@/components/tracking/timeline/remittance-supplementary';
+import Shake from '@/components/graphics/shake';
+import Shield from '@/components/graphics/shield';
+import Heart from '@/components/graphics/heart';
+import { DonationStatus } from '@prisma/client';
+import clsx from 'clsx';
+import DonationStatusPara from '@/components/donations/status';
+import DonationList from '@/components/donations/donation';
+import RemittanceList from '@/components/donations/remittance';
+import DeliveryList from '@/components/donations/delivery';
 
 export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
-  const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/donations/${tag}`;
+  // const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/donations/${tag}`;
   const donation = await read(tag);
+  function progress() {
+    switch (donation.status) {
+      case DonationStatus.REMITTED:
+        return 2;
+      case DonationStatus.SCHEDULED:
+      case DonationStatus.RELEASED:
+        return 3;
+      default:
+        return 1;
+    }
+  }
 
   return (
     <FollowProvider>
-      <main className="grid sm:grid-cols-2 lg:px-10">
-        <div
-          className="grid h-[calc(100lvh-var(--header-height))] grid-rows-[auto_1fr] sm:col-[1/3]"
-          id="tracking-hero"
-        >
-          <header className="grid grid-cols-2 px-5">
-            <hgroup className="contents lg:flex lg:items-baseline lg:gap-x-2">
-              <h1>Tracking</h1>
-              <p className="col-span-2 min-w-0 overflow-hidden font-mono text-xs text-ellipsis whitespace-nowrap text-stone-500">
-                {tag}
-              </p>
-            </hgroup>
-            <Account className="col-[2] row-[1] justify-self-end" />
-          </header>
-          <picture className="col-[1] row-[2] mx-5 my-4 overflow-hidden rounded-xl bg-stone-900/90">
-            <Image
-              className="h-full w-full rounded-xl [mask-image:linear-gradient(white_50%,transparent)] object-cover"
-              src={`/assets/campaigns/${donation.partnership.campaign.slug}/hero.png`}
-              width={720}
-              height={240}
-              alt=""
-            />
-          </picture>
-          <article className="relative isolate col-[1] row-[2] flex flex-col px-7 py-6 sm:grid sm:grid-cols-2 sm:grid-rows-[auto_1fr_auto]">
-            <h2 className="sm: order-3 mt-auto px-1.5 py-4 text-2xl leading-[1.1] text-white sm:col-[1/3] sm:row-[2]">
-              {donation.partnership.campaign.name}
-              <Link href={`/campaigns/${donation.partnership.campaign.slug}`}>
-                {/* <span className="absolute inset-x-5 inset-y-4 z-0 rounded-xl"></span> */}
-                <span className="sr-only">Visit Campaign</span>
-                <Forward className="hidden size-3" />
-              </Link>
-            </h2>
-            <dl className="contents">
-              <div className="order-2 flex items-stretch sm:col-[2] sm:row-[1] sm:justify-self-end">
-                <dd>
-                  <QRButton className="rounded-xl bg-stone-200 p-2.5" />
-                  <span className="sr-only">Donation</span>
-                </dd>
-                <dt className="flex grow justify-between sm:grow-0 sm:justify-normal">
-                  <p className="grid items-center rounded-xl bg-stone-200 px-3 py-1 text-lg leading-none font-medium">
-                    {RM(donation.amount)}
-                  </p>
-                  <Status donationTag={donation.tag} donationStatus={donation.status} />
-                </dt>
-              </div>
-              <div className="relative order-1 flex items-stretch sm:col-[1/2] sm:row-[1]">
-                <dd>
-                  <Image
-                    className="aspect-square h-full w-auto rounded-xl border-[0.5px] border-stone-300 bg-stone-200 object-contain p-2"
-                    src={`/assets/merchants/${donation.partnership.merchant.slug}/logo.png`}
-                    alt=""
-                    width={24}
-                    height={24}
-                  />
-                  <span className="sr-only">From</span>
-                </dd>
-                <dt className="grid grow content-center rounded-xl bg-stone-200 px-3 py-1 sm:grow-0">
-                  <p className="text-sm leading-none font-medium">{` ${donation.partnership.merchant.name}`}</p>
-                  <p className="text-xs leading-none text-stone-500 first-letter:uppercase">
-                    <Timid date={donation.timestamp} />
-                  </p>
-                  <Link className="" href={`/merchants/${donation.partnership.merchant.slug}`}>
-                    <span className="sr-only">{`Visit ${donation.partnership.merchant.name}`}</span>
-                  </Link>
-                </dt>
-              </div>
-              <div className="relative order-4 flex items-stretch sm:col-[1/3] sm:row-[3]">
-                <dd>
-                  <Image
-                    className="h-full w-auto rounded-xl border-[0.5px] border-stone-300 bg-stone-200 p-2"
-                    src={`/assets/charities/${donation.partnership.campaign.charity.slug}/logo.png`}
-                    alt=""
-                    width={24}
-                    height={24}
-                  />
-                  <span className="sr-only">To</span>
-                </dd>
-                <dt className="relative grow rounded-xl bg-stone-200 px-3 py-1 sm:grow-0">
-                  {` ${donation.partnership.campaign.charity.name}`}
-                  <Link
-                    className="before:absolute before:inset-0"
-                    href={`/charities/${donation.partnership.campaign.charity.slug}`}
-                  >
-                    <span className="sr-only">{`Visit ${donation.partnership.campaign.charity.name}`}</span>
-                    <Forward className="hidden size-3" />
-                  </Link>
-                </dt>
-              </div>
-            </dl>
-            <QRDialog tag={tag}>
-              <QRCodeSVG
-                className="h-auto w-full max-w-56"
-                value={url}
-                size={128}
-                level={'H'}
-                bgColor="transparent"
-                imageSettings={{
-                  src: '/assets/donaid/donaid-qr-logo.svg',
-                  width: 32,
-                  height: 32,
-                  excavate: true,
-                }}
-              />
-            </QRDialog>
-          </article>
-        </div>
-        <aside
-          className="isolate grid grid-cols-1 grid-rows-2 px-5 py-5 text-white sm:sticky sm:top-0 sm:self-start"
-          id="follow-whatsapp"
-        >
-          <picture className="-z-10 col-[1] row-[1/3] rounded-xl bg-stone-900/90">
-            <Image
-              className="h-[20vh] w-full rounded-xl [mask-image:linear-gradient(white_50%,transparent)] object-cover"
-              width={1080}
-              height={846}
-              src="/assets/donaid/tracking-whatsapp.png"
-              alt=""
-            />
-          </picture>
-          <h2 className="carouseling__list col-[1] row-[1] self-end overflow-hidden [mask-image:linear-gradient(to_right,transparent,white,transparent)] text-3xl leading-none font-medium whitespace-nowrap uppercase">
-            <span className="carouseling__item">Get notified to see the money arrive</span>
-            <span aria-hidden="true" className="carouseling__item">
-              Get notified to see the money arrive
-            </span>
-          </h2>
-          <Follow className="col-[1] row-[2]" tag={donation.tag} />
-        </aside>
-        <aside className="text-stone-600" id="timeline">
-          <ol>
-            <AcknowledgementTimeline donation={donation} />
-            <RemittanceAdviceTimeline donation={donation} />
-            <RemittanceSupplementaryTimeline donation={donation} />
-            <RemittanceTimeline donation={donation} />
-            <SettlementScheduleTimeline donation={donation} />
-            <SettlementTimeline donation={donation} />
+      <main className="grid grid-rows-[auto_1fr] text-sm sm:grid-cols-2 lg:px-10">
+        <header className="grid gap-y-2 px-5 py-2">
+          <hgroup className="overflow-hidden text-ellipsis whitespace-nowrap">
+            <h1 className="inline ps-2.5 font-semibold">Tracking</h1>{' '}
+            <p className="inline font-medium text-stone-500">
+              {RM(donation.amount)} <span className="font-mono">→</span>{' '}
+              {donation.partnership.campaign.charity.name}
+            </p>
+          </hgroup>
+          <ol
+            aria-label="Progress"
+            className="border-shine flex items-center gap-1.5 rounded border-[0.5px] border-transparent px-3 py-2 font-medium text-stone-500 opacity-90"
+          >
+            <li className={clsx(progress() === 1 ? 'text-[#3222ED]' : 'text-stone-700')}>
+              <Shake className="inline-block size-4.5 align-middle" /> Partner
+            </li>
+            <li
+              className={clsx(
+                'flex-1 border-b border-dashed border-current',
+                progress() > 1 && 'text-stone-700',
+              )}
+              aria-hidden="true"
+            ></li>
+            <li
+              className={clsx(
+                progress() === 2 && 'text-[#3222ED]',
+                progress() === 3 && 'text-stone-700',
+              )}
+            >
+              <Shield className="inline-block size-4.5 align-middle" /> Trustee
+            </li>
+            <li
+              className={clsx(
+                'flex-1 border-b border-dashed border-current',
+                progress() > 2 && 'text-stone-700',
+              )}
+              aria-hidden="true"
+            ></li>
+            <li className={clsx(progress() === 3 && 'text-[#3222ED]')}>
+              <Heart className="inline-block size-4.5 align-middle" /> Charity
+            </li>
           </ol>
-        </aside>
+          <p className="grid grid-cols-[1fr_auto] gap-1 rounded-sm bg-stone-800 px-3 py-2.5 leading-[1.15] text-stone-200">
+            Get notified on the progress of this donation
+            <Follow
+              className="self-center rounded-lg border border-stone-600 bg-stone-900/50 px-3 py-1.5 text-sm leading-none font-medium"
+              tag={donation.tag}
+            />
+          </p>
+        </header>
+        <div className="flex flex-col">
+          <details className="group grid border-t border-t-stone-300 px-5 py-2" id="details">
+            <summary className="block">
+              <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
+              Details
+            </summary>
+            <div className="mb-3 flex items-stretch gap-2.75">
+              <span className="mx-3 w-px bg-gradient-to-b from-stone-500 via-stone-500 to-transparent"></span>
+              <div className="pt-1">
+                <p className="text-xs leading-[1.15] text-stone-600">{`${RM(donation.amount)} is donated to ${donation.partnership.campaign.charity.name} for ${donation.partnership.campaign.name}`}</p>
+                <p className="mt-0.75 text-[0.5rem] leading-[1.15] text-stone-500">
+                  {donation.tag}
+                </p>
+              </div>
+            </div>
+          </details>
+          <details className="group grid border-t border-t-stone-300 px-5 py-2" id="status">
+            <summary className="block">
+              <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
+              {'Status '}
+              <span className="rounded-sm bg-blue-900 px-1.25 py-0.75 text-[0.62rem] text-blue-200">
+                {sentenceCase(donation.status)}
+              </span>
+            </summary>
+            <div className="mb-3 flex items-stretch gap-2.75">
+              <span className="mx-3 w-px bg-gradient-to-b from-stone-500 via-stone-500 to-transparent"></span>
+              <DonationStatusPara
+                donation={donation}
+                className="pt-1 text-xs leading-[1.25] text-stone-600"
+              />
+            </div>
+          </details>
+          <details className="group grid border-t border-t-stone-300 px-5 py-2" id="timeline" open>
+            <summary className="block">
+              <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
+              {'Timeline '}
+              <span className="text-stone-500">{progress()}/3</span>
+            </summary>
+            <ol>
+              <DonationList donation={donation} current={progress()} />
+              <RemittanceList donation={donation} current={progress()} />
+              <DeliveryList donation={donation} current={progress()} />
+            </ol>
+          </details>
+          <aside className="mt-auto grid grid-cols-2 gap-2 px-5 py-2">
+            <article className="grid aspect-[4/3] content-between rounded-sm border border-stone-300 px-2 py-2 text-xs leading-[1.15]">
+              <p>
+                Promotion panel for
+                <br /> the fundraising partner
+              </p>
+              <Link
+                className="justify-self-start rounded-lg border border-stone-300 px-2 py-1 text-[0.5rem]"
+                href={`/merchants/${donation.partnership.merchant.slug}`}
+              >
+                Learn more
+              </Link>
+            </article>
+            <article className="grid aspect-[4/3] content-between rounded-sm border border-stone-300 px-2 py-2 text-xs leading-[1.15]">
+              <p>
+                Promotion panel for
+                <br /> the charity organisation
+              </p>
+              <Link
+                className="justify-self-start rounded-lg border border-stone-300 px-2 py-1 text-[0.5rem]"
+                href={`/charities/${donation.partnership.campaign.charity.slug}`}
+              >
+                Learn more
+              </Link>
+            </article>
+          </aside>
+        </div>
       </main>
     </FollowProvider>
   );

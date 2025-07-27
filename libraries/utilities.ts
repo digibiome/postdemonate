@@ -138,3 +138,6 @@ export function getReleasedBy(
   const rem = getFutureDate(remittanceDue, timestamp);
   return getFutureDate(settlementReconciliationFrequency, rem);
 }
+export function sentenceCase(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
