@@ -18,7 +18,7 @@ export default function DonationStatusPara({
           This donation has been acknowledged by{' '}
           <Link
             className="underline"
-            href={`/ack/${donation.acknowledgement.tag}&don=${donation.tag}`}
+            href={`/ack/${donation.acknowledgement.tag}?don=${donation.tag}`}
           >
             acknowledged
           </Link>
