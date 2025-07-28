@@ -1,7 +1,6 @@
 import { RM, sentenceCase } from '@/libraries/utilities';
 import { read } from '@/services/donation';
 import Link from 'next/link';
-import Follow from '@/components/tracking/follow';
 import Forward from '@/components/graphics/forward';
 import FollowProvider from '@/components/tracking/provider';
 import Shake from '@/components/graphics/shake';
@@ -13,6 +12,7 @@ import DonationStatusPara from '@/components/donations/status';
 import DonationList from '@/components/donations/donation';
 import RemittanceList from '@/components/donations/remittance';
 import DeliveryList from '@/components/donations/delivery';
+import CTA from '@/components/donations/cta';
 
 export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
@@ -33,17 +33,19 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
   return (
     <FollowProvider>
       <main className="grid grid-rows-[auto_1fr] text-sm sm:grid-cols-2 lg:px-10">
-        <header className="grid gap-y-2 px-5 py-2">
-          <hgroup className="overflow-hidden text-ellipsis whitespace-nowrap">
-            <h1 className="inline ps-2.5 font-semibold">Tracking</h1>{' '}
+        <header className="grid gap-y-2 px-5 py-2 sm:row-span-2 sm:grid-rows-[auto_auto_1fr]">
+          <hgroup className="overflow-hidden ps-2.5 text-ellipsis whitespace-nowrap sm:overflow-visible sm:whitespace-normal">
+            <h1 className="inline font-semibold">Tracking </h1>
+            <br className="hidden sm:block" />
             <p className="inline font-medium text-stone-500">
-              {RM(donation.amount)} <span className="font-mono">→</span>{' '}
+              {RM(donation.amount)}
+              <span className="font-mono"> → </span>
               {donation.partnership.campaign.charity.name}
             </p>
           </hgroup>
           <ol
             aria-label="Progress"
-            className="border-shine flex items-center gap-1.5 rounded border-[0.5px] border-transparent px-3 py-2 font-medium text-stone-500 opacity-90"
+            className="border-shine flex items-center gap-1.5 rounded border-[0.5px] border-transparent px-3 py-2 font-medium text-stone-500 opacity-90 sm:order-last sm:mt-auto"
           >
             <li className={clsx(progress() === 1 ? 'text-[#3222ED]' : 'text-stone-700')}>
               <Shake className="inline-block size-4.5 align-middle" /> Partner
@@ -74,15 +76,9 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
               <Heart className="inline-block size-4.5 align-middle" /> Charity
             </li>
           </ol>
-          <p className="grid grid-cols-[1fr_auto] gap-1 rounded-sm bg-stone-800 px-3 py-2.5 leading-[1.15] text-stone-200">
-            Get notified on the progress of this donation
-            <Follow
-              className="self-center rounded-lg border border-stone-600 bg-stone-900/50 px-3 py-1.5 text-sm leading-none font-medium"
-              tag={donation.tag}
-            />
-          </p>
+          <CTA tag={donation.tag} />
         </header>
-        <div className="flex flex-col">
+        <div className="flex flex-col sm:row-span-2">
           <details className="group grid border-t border-t-stone-300 px-5 py-2" id="details">
             <summary className="block">
               <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
