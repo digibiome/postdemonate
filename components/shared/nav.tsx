@@ -19,7 +19,7 @@ export default function Nav() {
   const navItems = [
     { name: 'Home', url: process.env.NEXT_PUBLIC_HOME_URL },
     { name: 'Demo', url: '/' },
-    { name: 'Track', url: '/track' },
+    { name: 'Track', url: '/donations' },
   ];
   const linkStyle = clsx(
     'sm:max-w-sm flex items-center col-start-2',
