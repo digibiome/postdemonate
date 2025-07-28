@@ -4,6 +4,20 @@ import { getDateTimeLocale, RM, whatsapp } from '@/libraries/utilities';
 import { DonationStatus } from '@prisma/client';
 
 // tracking report
+export async function tag(id: string) {
+  return await prisma.tracking.findUniqueOrThrow({
+    where: {
+      id: Number(id),
+    },
+    select: {
+      donation: {
+        select: {
+          tag: true,
+        },
+      },
+    },
+  });
+}
 export async function track(id: string) {
   return await prisma.tracking.findUniqueOrThrow({
     where: {
