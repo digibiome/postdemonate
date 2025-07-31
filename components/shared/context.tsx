@@ -1,10 +1,16 @@
 'use client';
-import { createContext, RefObject, useRef } from 'react';
+import { useRef, useState } from 'react';
+import MenuSidebarContext from '@/components/header/context';
+import AuthContext from '@/components/auth/context';
 
-export const AuthContext = createContext(
-  undefined as RefObject<HTMLDialogElement | null> | undefined,
-);
 export default function Context({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement | null>(null);
-  return <AuthContext.Provider value={dialog}>{children}</AuthContext.Provider>;
+  const [menuSidebar, setMenuSidebar] = useState(false);
+  return (
+    <AuthContext.Provider value={dialog}>
+      <MenuSidebarContext.Provider value={[menuSidebar, setMenuSidebar]}>
+        {children}
+      </MenuSidebarContext.Provider>
+    </AuthContext.Provider>
+  );
 }

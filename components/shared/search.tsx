@@ -22,7 +22,7 @@ export default function SearchTag({
     <form
       className={clsx(
         className,
-        'group inline-flex items-center gap-2 rounded-md border border-stone-300 bg-stone-200/75 py-2 ps-3 pe-4 text-stone-700 outline-stone-50 focus-within:outline',
+        'group flex items-center gap-2 rounded-md border border-stone-300 bg-stone-200/75 py-2 ps-3 pe-4 text-stone-700 outline-stone-50 focus-within:outline',
       )}
       action={handleSearch}
     >

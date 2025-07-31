@@ -3,6 +3,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { customSession, phoneNumber } from 'better-auth/plugins';
 import { prisma } from '@/libraries/globals';
+import { getTrackerDonations } from '@/services/tracking';
 
 const options = {
   emailAndPassword: {
@@ -97,17 +98,13 @@ export const auth = betterAuth({
   ...options,
   plugins: [
     ...(options.plugins ?? []),
-    //   customSession(async (data) => {
-    //     // now both user and session will infer the fields added by plugins and your custom fields
-    //     const phone = await getSessionPhone(data.session.id);
-    //     // if (!phone) {
-    //     //   return data;
-    //     // }
-    //     return {
-    //       ...phone,
-    //       ...data,
-    //     };
-    //   }, options), // pass options here
+    customSession(async (data) => {
+      const tracking = await getTrackerDonations(data.user.id);
+      return {
+        tracking,
+        ...data,
+      };
+    }, options),
     nextCookies(),
   ],
 });

@@ -2,6 +2,7 @@
 import { prisma } from '@/libraries/globals';
 import { getDateTimeLocale, RM, whatsapp } from '@/libraries/utilities';
 import { DonationStatus } from '@prisma/client';
+import { revalidatePath } from 'next/cache';
 
 // tracking report
 export async function tag(id: string) {
@@ -145,8 +146,9 @@ export async function track(id: string) {
     },
   });
 }
+export type TrackerDonation = Awaited<ReturnType<typeof getTrackerDonations>>;
 export async function getTrackerDonations(userId: string) {
-  return await prisma.tracking.findMany({
+  const trackerDonation = await prisma.tracking.findMany({
     where: {
       userId: userId,
     },
@@ -160,12 +162,56 @@ export async function getTrackerDonations(userId: string) {
       donation: {
         select: {
           tag: true,
+          currency: true,
           amount: true,
-          status: true,
           timestamp: true,
+          dueRemit: true,
           dueRelease: true,
+          status: true,
+          point: {
+            select: {
+              site: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           partnership: {
             select: {
+              message: true,
+              url: true,
+              cta: true,
+              merchant: {
+                select: {
+                  name: true,
+                  slug: true,
+                  summary: true,
+                  about: true,
+                  url: true,
+                  remittanceAdviceFrequency: true,
+                },
+              },
+              campaign: {
+                select: {
+                  name: true,
+                  summary: true,
+                  about: true,
+                  message: true,
+                  url: true,
+                  cta: true,
+                  slug: true,
+                  charity: {
+                    select: {
+                      name: true,
+                      summary: true,
+                      about: true,
+                      url: true,
+                      slug: true,
+                    },
+                  },
+                },
+              },
               service: {
                 select: {
                   trusteeships: {
@@ -179,35 +225,37 @@ export async function getTrackerDonations(userId: string) {
                   },
                 },
               },
-              merchant: {
-                select: {
-                  name: true,
-                  slug: true,
-                  remittanceAdviceFrequency: true,
-                },
-              },
-              campaign: {
-                select: {
-                  name: true,
-                  slug: true,
-                  charity: {
-                    select: {
-                      name: true,
-                      slug: true,
-                    },
-                  },
-                },
-              },
             },
           },
           acknowledgement: {
             select: {
+              tag: true,
+              status: true,
+              dueClose: true,
+              createdAt: true,
+              updatedAt: true,
+              closedAt: true,
               remittance: {
                 select: {
                   tag: true,
                   status: true,
+                  dueBy: true,
                   createdAt: true,
+                  updatedAt: true,
                   receivedAt: true,
+                  remittanceRecords: {
+                    select: {
+                      tag: true,
+                      timestamp: true,
+                    },
+                  },
+                  remittanceSupplementaries: {
+                    select: {
+                      tag: true,
+                      createdAt: true,
+                      balance: true,
+                    },
+                  },
                 },
               },
             },
@@ -217,13 +265,22 @@ export async function getTrackerDonations(userId: string) {
               tag: true,
               status: true,
               createdAt: true,
+              updatedAt: true,
               releasedAt: true,
+              settlementRecords: {
+                select: {
+                  tag: true,
+                  timestamp: true,
+                },
+              },
             },
           },
         },
       },
     },
   });
+  revalidatePath('/donations');
+  return trackerDonation;
 }
 export async function isFollowing({
   userId,
@@ -346,6 +403,7 @@ export async function unfollow({ userId, donationTag }: { userId: string; donati
       id: true,
     },
   });
+  revalidatePath('/donations');
   return tracker ? false : true;
 }
 

@@ -61,10 +61,13 @@
     @apply fixed inset-0 isolate grid grid-rows-1 bg-stone-700/75;
   }
   .dialog__bgclose {
-    @apply col-[1] row-[1] grid items-end px-4 py-2 text-end text-sm text-stone-50;
+    @apply col-[1] row-[1] grid px-4 py-2 text-end text-sm text-stone-50;
+  }
+  .dialog__btnclose {
+    @apply grid items-end;
   }
   .dialog__fg {
-    @apply grid gap-2 rounded-t-2xl bg-stone-200 leading-none sm:col-[1] sm:row-[1] sm:[place-self:safe_center] sm:rounded-3xl;
+    @apply grid gap-3 rounded-t-2xl bg-stone-200 leading-none sm:col-[1] sm:row-[1] sm:[place-self:safe_center] sm:rounded-3xl;
   }
   .dialog__title {
     @apply mb-1 border-b border-stone-300 px-3 py-1.5 text-center text-xs tracking-widest text-stone-500 uppercase;

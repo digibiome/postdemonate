@@ -1,4 +1,4 @@
-import { AuthDialogTrigger } from '@/components/auth/dialog';
+import AuthDialogTrigger from '@/components/auth/dialog-trigger';
 import Forward from '@/components/graphics/forward';
 import QRCode from '@/components/graphics/qrCode';
 import Stack from '@/components/graphics/stack';
