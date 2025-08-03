@@ -279,7 +279,7 @@ export async function getTrackerDonations(userId: string) {
       },
     },
   });
-  revalidatePath('/donations');
+//  revalidatePath('/donations');
   return trackerDonation;
 }
 export async function isFollowing({

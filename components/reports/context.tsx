@@ -1,6 +1,6 @@
 'use client';
 import { Donation } from '@/services/donation';
-import { createContext, Dispatch, RefObject, useRef, useState } from 'react';
+import { createContext, useRef, useState, type Dispatch, type RefObject } from 'react';
 export const PopoverContext = createContext(
   null as [string, Dispatch<React.SetStateAction<string>>] | null,
 );

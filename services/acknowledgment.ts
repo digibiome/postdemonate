@@ -244,6 +244,7 @@ export async function issued(merchantId: number, remittanceTag: string) {
 }
 
 // for reporting
+export type AckReport = Awaited<ReturnType<typeof report>>;
 export async function report(tag: string) {
   const ack = await prisma.acknowledgement.findUnique({
     where: {

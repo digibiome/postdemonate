@@ -95,6 +95,24 @@
     min-height: calc(100lvh - (var(--drawer-height)+var(--drawer-border)) * var(--drawer-total));
     margin-bottom: calc((var(--drawer-height)+var(--drawer-border)) * var(--drawer-number) * -1);
   }
+  .headerdetails__table {
+    @apply my-5 font-mono text-xs leading-none;
+  }
+  .headerdetails__row {
+    @apply border-b border-b-stone-300 last:border-b-0;
+  }
+  .headerdetails__th {
+    @apply space-x-1 py-2 ps-4 pe-0 align-top leading-[inherit] md:px-9;
+  }
+  .headerdetails__thicon {
+    @apply box-content inline-block size-3 align-top;
+  }
+  .headerdetails__thtext {
+    @apply hidden pe-6 sm:inline;
+  }
+  .headerdetails__td {
+    @apply py-2 ps-1 pe-4 align-top leading-[inherit] break-words text-stone-500;
+  }
   .overview__featured {
     @apply grid h-[calc(100lvh-var(--header-height)-25lvh)] grid-rows-[auto_1fr] lg:px-10;
   }

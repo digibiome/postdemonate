@@ -1,21 +1,23 @@
 'use client';
-import { Session } from '@/libraries/globals';
+import { Donation } from '@/services/donation';
 import clsx from 'clsx';
 import DonationRow from './row';
 export default function DonationTable({
   className,
-  session,
+  donations,
 }: {
   className?: string;
-  session: Session;
+  donations: Donation[];
 }) {
   return (
-    <table className={clsx(className, 'grid grid-cols-1')}>
-      <tbody className="grid gap-2 px-4">
-        {session.tracking.map(({ donation }) => (
-          <DonationRow key={donation.tag} donation={donation} />
-        ))}
-      </tbody>
-    </table>
+    <div className="grid grid-cols-1">
+      <table className={clsx(className, 'grid grid-cols-1 md:table')}>
+        <tbody className="grid px-4 md:table-row-group">
+          {donations.map((donation) => (
+            <DonationRow key={donation.tag} donation={donation} />
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

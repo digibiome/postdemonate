@@ -22,7 +22,7 @@ export default function DonationList({
           description: `Donation made at ${donation.point.site.name}`,
         }}
         primaryLink={{
-          href: `/ack/${donation.acknowledgement.tag}?don=${donation.tag}`,
+          href: `/ack/${donation.acknowledgement.tag}?tag=${donation.tag}`,
           text: 'Acknowledgement Report',
         }}
       />

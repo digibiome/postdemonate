@@ -12,6 +12,7 @@ import DeliveryList from './delivery';
 import DonationList from './donation';
 import FollowButton from './follow-button';
 import RemittanceList from './remittance';
+import QRCode from '../graphics/qrCode';
 export default function DonationRow({
   className,
   donation,
@@ -34,67 +35,104 @@ export default function DonationRow({
   return (
     <tr
       className={clsx(
-        'grid grid-cols-1 rounded-[1.125rem] border border-stone-300 bg-stone-100',
+        'relative grid grid-cols-1 border-x-[0.5px] border-t-[0.5px] border-b-0 border-stone-300 first:rounded-t last:rounded-b last:border-b-[0.5px] lg:table-row',
+        collapsed && 'bg-stone-100',
+        !collapsed && 'border-b-[0.5px] border-stone-400 bg-stone-200 lg:bg-stone-100',
         className,
       )}
     >
       <td
         onClick={() => setCollapsed(!collapsed)}
-        className="grid grid-cols-[auto_1fr] gap-x-2 border-b-[0.5px] border-b-stone-300 p-1.5"
+        className={clsx(
+          'border-b-[0.5px] border-b-stone-300 px-2.5 py-1.75 lg:min-w-[24ch] lg:whitespace-nowrap',
+          !collapsed && 'bg-stone-100 first:rounded-t',
+        )}
       >
-        <button className="self-start rounded-full border border-stone-200 p-1.5" type="button">
-          <Forward
-            className={clsx('size-3 transform transition-transform', { 'rotate-90': !collapsed })}
-          />
-          <span className="sr-only">{collapsed ? 'Show' : 'Hide'} details</span>
-        </button>
-        <div className="overflow-hidden text-sm leading-none">
-          <p className="overflow-hidden text-ellipsis whitespace-nowrap">
-            <span className="font-semibold">{RM(donation.amount)}</span>
-            <span className="font-mono"> → </span>
-            <span>{donation.partnership.campaign.name}</span>
-          </p>
-          <p className="text-[0.625rem] leading-[1.25] text-stone-500">
-            {getDateTimeLocale(donation.timestamp)}
-          </p>
-        </div>
-      </td>
-      {!collapsed && (
-        <>
-          <td className="bg-stone-200 p-1.5">
-            <Shake className="me-2 box-content inline-block size-5 rounded-full bg-stone-100 p-0.75 text-stone-500" />
-            <span className="text-sm leading-none">{donation.partnership.merchant.name} </span>
-            <span className="rounded border border-current/50 px-1 py-0.5 text-xs leading-none text-stone-600">
-              Partner
-            </span>
-          </td>
-          <td className="bg-stone-200 px-1.75">
-            <ol>
-              <DonationList donation={donation} current={progress()} />
-              <RemittanceList donation={donation} current={progress()} />
-              <DeliveryList donation={donation} current={progress()} />
-            </ol>
-          </td>
-          <td className="bg-stone-200 p-1.5">
-            <Heart className="me-2 box-content inline-block size-5 rounded-full bg-stone-100 p-0.75 text-stone-500" />
-            <span className="text-sm leading-none">
-              {donation.partnership.campaign.charity.name}{' '}
-            </span>
-            <span className="rounded border border-current/50 px-1 py-0.5 text-xs leading-none text-stone-600">
-              Charity
-            </span>
-          </td>
-          <td className="grid grid-cols-2 border-t-[0.5px] border-t-stone-300 p-0 text-sm text-stone-600">
+        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2.5">
+          <button className="rounded-full p-1.5" type="button">
+            <Forward
+              className={clsx('inline-block size-3 transform transition-transform', {
+                'rotate-90': !collapsed,
+              })}
+            />
+            <span className="sr-only">{collapsed ? 'Show' : 'Hide'} details</span>
+          </button>
+          <div className="grid grid-cols-1 pt-1.25 pb-1 align-middle text-[0.8125rem] leading-none">
+            <time className="mb-0.25 text-[0.625rem] leading-[1.25] text-stone-500">
+              {getDateTimeLocale(donation.timestamp)}
+            </time>
+            <p className="overflow-x-clip text-ellipsis whitespace-nowrap">
+              <span className="font-semibold">{RM(donation.amount)}</span>
+              <span className="mx-[0.2em] font-mono">→</span>
+              <span>{donation.partnership.campaign.name}</span>
+            </p>
+          </div>
+          {!collapsed && (
             <FollowButton
-              className="border-e border-e-stone-300 px-4 py-3 font-light"
+              className="inline-block rounded-md border-[0.5px] border-stone-300 px-2.5 py-1.25 align-middle text-xs font-light lg:hidden"
               tag={donation.tag}
             ></FollowButton>
-            <Link className="px-4 py-3 text-center" href={`/donations/${donation.tag}`}>
-              View donation
-            </Link>
-          </td>
-        </>
-      )}
+          )}
+        </div>
+      </td>
+      <td
+        className={clsx(
+          'px-2.5 pt-1.5 pb-0 whitespace-nowrap text-stone-600 lg:table-cell',
+          collapsed ? 'hidden' : 'table-cell',
+        )}
+      >
+        <Link href={`/merchants/${donation.partnership.merchant.slug}`}>
+          <Shake className="me-2 box-content inline-block size-3.5 rounded-full bg-stone-100 p-1.5 text-stone-500 lg:hidden" />
+          <span className="text-sm leading-none">{donation.partnership.merchant.name} </span>
+          <span className="rounded border border-current/50 px-1 py-0.5 text-[0.625rem] leading-none lg:hidden">
+            Partner
+          </span>
+        </Link>
+      </td>
+      <td>
+        <ol
+          className={clsx(
+            'px-2.75 lg:absolute lg:start-0 lg:top-[calc(100%)] lg:z-10 lg:bg-stone-50',
+            collapsed ? 'hidden' : 'lg:border-[0.5px] lg:border-stone-400',
+          )}
+        >
+          <DonationList donation={donation} current={progress()} />
+          <RemittanceList donation={donation} current={progress()} />
+          <DeliveryList donation={donation} current={progress()} />
+        </ol>
+      </td>
+
+      <td
+        className={clsx(
+          'p-2.5 whitespace-nowrap text-stone-600',
+          collapsed ? 'hidden lg:table-cell' : 'table-cell',
+        )}
+      >
+        <Link href={`/charities/${donation.partnership.campaign.charity.slug}`}>
+          <Heart className="me-2 box-content inline-block size-3.5 rounded-full bg-stone-100 p-1.5 text-stone-500 lg:hidden" />
+          <span className="text-sm leading-none">
+            {donation.partnership.campaign.charity.name}{' '}
+          </span>
+          <span className="rounded border border-current/50 px-1 py-0.5 text-xs text-[0.625rem] leading-none lg:hidden">
+            Charity
+          </span>
+        </Link>
+      </td>
+      <td
+        className={clsx(
+          'px-3 pt-0 pb-2 text-sm last:rounded-b lg:whitespace-nowrap',
+          collapsed && 'hidden lg:table-cell',
+        )}
+      >
+        <Link
+          className="rounded-md py-2.25 ps-0.75 pe-4 text-xs leading-none text-blue-800"
+          href={`/donations/${donation.tag}`}
+        >
+          <QRCode className="me-3.5 box-content inline-block size-4 align-middle" />
+          <span>View donation</span>
+          <Forward className="inline-block size-2 align-middle" />
+        </Link>
+      </td>
     </tr>
   );
 }

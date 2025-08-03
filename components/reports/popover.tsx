@@ -91,14 +91,16 @@ export function PopoverReference({
 export function Popover({
   tag: TagName = 'div',
   className,
-  children,
-  ...props
+  currentStep,
+  steps,
+  totalSteps,
 }: {
   tag?: keyof JSX.IntrinsicElements;
   className?: string;
-  children: ReactNode;
-} & HTMLAttributes<HTMLElement> &
-  SVGAttributes<SVGElement>) {
+  currentStep: string;
+  steps: { key: string; desc: JSX.Element }[];
+  totalSteps: number;
+}) {
   const refs = useContext(RefContext);
   const context = useContext(PopoverContext);
   return (
@@ -109,12 +111,11 @@ export function Popover({
       {
         className: clsx(
           WorkSansType.className,
-          'rounded bg-stone-700 px-5 pt-4 pb-3 grid gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
+          'rounded bg-stone-700 px-5 pt-4 pb-3 grid grid-cols-1 gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
           className,
         ),
         ref: refs?.setFloating,
         style: refs?.floatingStyles,
-        ...props,
       },
       <>
         <FloatingArrow
@@ -125,12 +126,48 @@ export function Popover({
           height={8}
           className="fill-stone-700"
         />
-        {children}
+        {steps.find((step) => step.key === currentStep)?.desc}
+        <PopoverMenu currentStep={currentStep} steps={steps} totalSteps={totalSteps} />
       </>,
     )
   );
 }
-export function PopoverMenuList({
+function PopoverMenu({
+  currentStep,
+  steps,
+  totalSteps,
+  className,
+}: {
+  currentStep: string;
+  steps: { key: string; desc: JSX.Element }[];
+  totalSteps: number;
+  className?: string;
+} & HTMLAttributes<HTMLMenuElement>) {
+  function nextStep() {
+    if (currentStep === 'report') return { key: steps[0].key, label: 'Start tour' };
+    if (currentStep === steps[totalSteps - 1]?.key) return { key: 'start', label: 'Complete' };
+    return {
+      key: steps[steps.findIndex((step) => step.key === currentStep) + 1].key,
+      label: `${steps.findIndex((step) => step.key === currentStep) + 1}/${totalSteps} · Next`,
+    };
+  }
+  return (
+    <menu
+      className={clsx(
+        '-mx-5 mt-3 flex flex-row justify-between border-t border-t-stone-500 px-2.25 pt-3 text-sm',
+        className,
+      )}
+    >
+      <PopoverMenuList step="start">
+        {currentStep === 'report' ? 'Skip' : 'Dismiss'}
+      </PopoverMenuList>
+      <PopoverMenuList step={nextStep().key} primary>
+        {nextStep().label}
+      </PopoverMenuList>
+    </menu>
+  );
+}
+function PopoverMenuList({
   step,
   children,
   className,
@@ -159,25 +196,5 @@ export function PopoverMenuList({
         {children}
       </button>
     </li>
-  );
-}
-export function PopoverMenu({
-  children,
-  className,
-  ...props
-}: {
-  children: ReactNode;
-  className?: string;
-} & HTMLAttributes<HTMLMenuElement>) {
-  return (
-    <menu
-      className={clsx(
-        '-mx-5 mt-3 flex flex-row justify-between border-t border-t-stone-500 px-2.25 pt-3 text-sm',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </menu>
   );
 }

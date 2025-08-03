@@ -1,20 +1,37 @@
-'use client';
+import Header from '@/components/donations/header';
 import DonationTable from '@/components/donations/table';
 import SearchTag from '@/components/shared/search';
-import Header from '@/components/donations/header';
-import { authClient } from '@/libraries/globals';
+import { auth } from '@/libraries/auth';
+import { Donation } from '@/services/donation';
+import { DonationStatus } from '@prisma/client';
+import { headers } from 'next/headers';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default function Track() {
-  const { data: session } = authClient.useSession();
+export default async function Track() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const { delivered, ongoing } = session?.tracking.reduce(
+    (acc, { donation }) => {
+      if (donation.status === DonationStatus.RELEASED) {
+        acc.delivered.push(donation);
+      } else {
+        acc.ongoing.push(donation);
+      }
+      return acc;
+    },
+    { delivered: [], ongoing: [] } as {
+      delivered: Donation[];
+      ongoing: Donation[];
+    },
+  ) || { delivered: null, ongoing: null };
   return (
     <main className="grid grid-rows-[auto_auto_1fr] lg:px-10">
-      <Header tracking={session?.tracking} />
+      <Header session={session} />
       {session ? (
         <section>
           <SearchTag className="m-4" placeholder="Got a tracking reference?" />
-          <DonationTable session={session} />
+          {ongoing && <DonationTable donations={ongoing} />}
+          {delivered && <DonationTable donations={delivered} />}
         </section>
       ) : (
         <section className="grid grid-cols-1 px-4">

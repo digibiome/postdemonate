@@ -1,8 +1,28 @@
 'use client';
-import clsx from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import Down from '@/components/graphics/down';
+import { clsx } from 'clsx';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { HighlightContext } from '@/components/reports/context';
 
-export default function ScrollTopSection({
+export default function ScrollToSection({
+  text = 'Scroll to donation',
+  className,
+}: {
+  text?: string;
+  className?: string;
+}) {
+  return (
+    <ScrollTopSection
+      className={clsx('grid justify-center px-2.75 py-2 text-xs sm:px-7.75', className)}
+    >
+      <ScrollToButton className="inline-flex items-center gap-x-0.5 rounded-xl border border-stone-300 px-2 py-1 hover:bg-stone-300/50">
+        {text}
+        <Down className="inline-block size-[1em] align-middle" />
+      </ScrollToButton>
+    </ScrollTopSection>
+  );
+}
+function ScrollTopSection({
   className,
   children,
 }: {
@@ -47,5 +67,25 @@ export default function ScrollTopSection({
         </button>
       </div>
     </aside>
+  );
+}
+function ScrollToButton({
+  className,
+  children,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const highlight = useContext(HighlightContext);
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        highlight && highlight.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+      className={className}
+    >
+      {children}
+    </button>
   );
 }

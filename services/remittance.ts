@@ -367,6 +367,7 @@ export async function receipt(tag: string) {
     },
   });
 }
+export type RemReport = Awaited<ReturnType<typeof report>>;
 export async function report(tag: string) {
   const rem = await prisma.remittance.findUnique({
     where: {

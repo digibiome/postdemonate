@@ -19,7 +19,7 @@ export default function DonationStatusDialog() {
           className="inline-flex items-end justify-center px-3 py-1 text-sm text-stone-50 [writing-mode:vertical-lr]"
           onClick={() => {
             donationStatus?.current?.close();
-            if (setDonation) setDonation(null);
+            if (donation) setDonation?.(null);
           }}
         >
           Close
