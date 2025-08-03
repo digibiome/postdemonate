@@ -33,7 +33,6 @@ export default async function AcknowledgementReport({
   if (!ack) notFound();
   // check for highlighted donation
   const don = decodeURIComponent((await searchParams).tag);
-  console.log('don', don);
   // for guides
   const title = 'Acknowledgement Report';
   const steps = [

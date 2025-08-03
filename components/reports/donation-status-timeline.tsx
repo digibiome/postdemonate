@@ -57,7 +57,7 @@ function RemittanceAdviceTimeline({ donation }: { donation: Donation }) {
   );
 }
 function RemittanceSupplementaryTimeline({ donation }: { donation: Donation }) {
-  if (donation.acknowledgement.remittance?.remittanceSupplementaries[0] === null) return null;
+  if (!donation.acknowledgement.remittance?.remittanceSupplementaries[0]?.tag) return null;
   return (
     donation.acknowledgement.remittance && (
       <StatusList>

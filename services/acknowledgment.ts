@@ -297,9 +297,7 @@ export async function report(tag: string) {
       remittanceTag: true,
     },
   });
-  if (!ack) {
-    throw new Error(`Acknowledgement with tag ${tag} not found`);
-  }
+  if (!ack) throw new Error(`Acknowledgement with tag ${tag} not found`);
   const donationsByDate = ack.donations.reduce(
     (groups, donation) => {
       const date = getDate(donation.timestamp);

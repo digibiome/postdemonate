@@ -6,7 +6,7 @@ import {
   SettlementScheduleStatus,
   SettlementStatus,
 } from '@prisma/client';
-import { formatTimestamp, getFutureDate, whatsapp } from '@/libraries/utilities';
+import { formatTimestamp, getDate, getFutureDate, whatsapp } from '@/libraries/utilities';
 import { act } from 'react';
 
 // for settlement advice
@@ -448,8 +448,9 @@ export async function receipt(tag: string) {
     },
   });
 }
+export type PayReport = Awaited<ReturnType<typeof report>>;
 export async function report(tag: string) {
-  return await prisma.settlementSchedule.findUnique({
+  const pay = await prisma.settlementSchedule.findUnique({
     where: {
       tag: tag,
     },
@@ -473,10 +474,65 @@ export async function report(tag: string) {
           tag: true,
           timestamp: true,
           amount: true,
+          point: {
+            select: {
+              site: {
+                select: {
+                  merchant: {
+                    select: {
+                      id: true,
+                      name: true,
+                      slug: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        orderBy: {
+          timestamp: 'desc',
         },
       },
     },
   });
+  if (!pay) throw new Error(`Payment advice with tag ${tag} not found`);
+  const donationsByDate = pay.donations.reduce(
+    (groups, donation) => {
+      const partnerTag = String(donation.point.site.merchant.slug);
+      const partnerName = String(donation.point.site.merchant.name);
+      const partnerSlug = String(donation.point.site.merchant.slug);
+      const date = getDate(donation.timestamp);
+      if (!groups[partnerTag]) {
+        groups[partnerTag] = {
+          partnerId: donation.point.site.merchant.id,
+          partnerName,
+          partnerSlug,
+          dates: {},
+        };
+      }
+      if (!groups[partnerTag].dates[date]) {
+        groups[partnerTag].dates[date] = [];
+      }
+      groups[partnerTag].dates[date].push(donation);
+      return groups;
+    },
+    {} as {
+      [partnerTag: string]: {
+        partnerId: number;
+        partnerName: string;
+        partnerSlug: string;
+        dates: { [date: string]: Array<(typeof pay.donations)[0]> };
+      };
+    },
+  );
+  return {
+    ...pay,
+    donationCount: pay.donations.length,
+    donationFirst: pay.donations[0]?.timestamp || new Date(),
+    donationLast: pay.donations[pay.donations.length - 1]?.timestamp || new Date(),
+    donations: donationsByDate,
+  };
 }
 export async function payment(tag: string) {
   return await prisma.settlement.findUnique({

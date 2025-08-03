@@ -419,9 +419,7 @@ export async function report(tag: string) {
       },
     },
   });
-  if (!rem) {
-    throw new Error(`Remittance with tag ${tag} not found`);
-  }
+  if (!rem) throw new Error(`Remittance with tag ${tag} not found`);
   const acksByDate = rem.acknowledgements.reduce(
     (groups, ack) => {
       const charityTag = String(ack.partnership.campaign.charity.tag);
