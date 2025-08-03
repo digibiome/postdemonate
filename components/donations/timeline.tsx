@@ -2,7 +2,7 @@
 import clsx from 'clsx';
 import Link from 'next/link';
 
-export default function DonationTimeline({
+export default function Timeline({
   stage,
   current,
   primaryLink,
@@ -73,26 +73,45 @@ export default function DonationTimeline({
           })}
         ></span>
         <div className="grid pb-2 text-current/80">
-          <p>{details.description}</p>
-          <p className="leading-[1.5]">
-            {primaryLink && (
-              <Link className="text-blue-800" href={primaryLink.href}>
-                {primaryLink.text}
-              </Link>
-            )}
-            {secondaryLink && <span> · </span>}
-            {secondaryLink && (
-              <Link className="text-blue-800" href={secondaryLink.href}>
-                {secondaryLink.text}
-              </Link>
-            )}
-            {tertiaryLink && <span> · </span>}
-            {tertiaryLink && (
-              <Link className="text-blue-800" href={tertiaryLink.href}>
-                {tertiaryLink.text}
-              </Link>
-            )}
-          </p>
+          {tertiaryLink ? (
+            <>
+              <p>Remittance was delayed</p>
+              <p className="leading-[1.5]">
+                {primaryLink && (
+                  <Link className="text-blue-800" href={primaryLink.href}>
+                    {primaryLink.text}
+                  </Link>
+                )}
+                <span> · </span>
+                <Link className="text-blue-800" href={tertiaryLink.href}>
+                  {tertiaryLink.text}
+                </Link>
+              </p>
+              <p>{details.description}</p>
+              {secondaryLink && (
+                <Link className="text-blue-800" href={secondaryLink.href}>
+                  {secondaryLink.text}
+                </Link>
+              )}
+            </>
+          ) : (
+            <>
+              <p>{details.description}</p>
+              <p className="leading-[1.5]">
+                {primaryLink && (
+                  <Link className="text-blue-800" href={primaryLink.href}>
+                    {primaryLink.text}
+                  </Link>
+                )}
+                {secondaryLink && <span> · </span>}
+                {secondaryLink && (
+                  <Link className="text-blue-800" href={secondaryLink.href}>
+                    {secondaryLink.text}
+                  </Link>
+                )}
+              </p>
+            </>
+          )}
         </div>
       </div>
     </details>

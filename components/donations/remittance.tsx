@@ -1,5 +1,5 @@
 import { Donation } from '@/services/donation';
-import DonationTimeline from './timeline';
+import Timeline from './timeline';
 import { getDate } from '@/libraries/utilities';
 import { DonationStatus } from '@prisma/client';
 
@@ -17,7 +17,7 @@ export default function RemittanceList({
     case DonationStatus.ISSUED:
       return (
         <li className={className}>
-          <DonationTimeline
+          <Timeline
             stage={2}
             current={current}
             details={{
@@ -28,7 +28,7 @@ export default function RemittanceList({
             primaryLink={
               donation.acknowledgement.remittance
                 ? {
-                    href: `/rem/${donation.acknowledgement.remittance.tag}`,
+                    href: `/rem/${donation.acknowledgement.remittance.tag}?tag=${donation.acknowledgement.tag}`,
                     text: 'Remittance Advice',
                   }
                 : undefined
@@ -39,7 +39,7 @@ export default function RemittanceList({
     case DonationStatus.DELAYED:
       return (
         <li className={className}>
-          <DonationTimeline
+          <Timeline
             stage={2}
             current={current}
             details={{
@@ -48,11 +48,11 @@ export default function RemittanceList({
               description: `Expected remittance to the Trustees`,
             }}
             primaryLink={{
-              href: `/rem/${donation.acknowledgement.remittance?.tag}`,
+              href: `/rem/${donation.acknowledgement.remittance?.tag}?tag=${donation.acknowledgement.tag}`,
               text: 'Remittance Advice',
             }}
             secondaryLink={{
-              href: `/supp/${donation.acknowledgement.remittance?.remittanceSupplementaries?.[0]?.tag}`,
+              href: `/rmd/${donation.acknowledgement.remittance?.remittanceSupplementaries?.[0]?.tag}?tag=${donation.acknowledgement.tag}`,
               text: 'Remittance Reminder',
             }}
           />
@@ -61,7 +61,7 @@ export default function RemittanceList({
     default:
       return (
         <li className={className}>
-          <DonationTimeline
+          <Timeline
             stage={2}
             current={current}
             details={{
@@ -70,17 +70,17 @@ export default function RemittanceList({
               description: `Received into the Trustee account`,
             }}
             primaryLink={{
-              href: `/rem/${donation.acknowledgement.remittance?.tag}`,
+              href: `/rem/${donation.acknowledgement.remittance?.tag}?tag=${donation.acknowledgement.tag}`,
               text: 'Remittance Advice',
             }}
             secondaryLink={{
-              href: `/rec/${donation.acknowledgement.remittance?.remittanceRecords?.[0]?.tag}`,
+              href: `/rrc/${donation.acknowledgement.remittance?.remittanceRecords?.[0]?.tag}`,
               text: 'Remittance Record',
             }}
             tertiaryLink={
-              donation.acknowledgement.remittance?.remittanceSupplementaries
+              donation.acknowledgement.remittance?.remittanceSupplementaries[0]?.tag
                 ? {
-                    href: `/supp/${donation.acknowledgement.remittance.remittanceSupplementaries[0]?.tag}`,
+                    href: `/rmd/${donation.acknowledgement.remittance.remittanceSupplementaries[0].tag}?tag=${donation.acknowledgement.tag}`,
                     text: 'Remittance Reminder',
                   }
                 : undefined
