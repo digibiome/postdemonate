@@ -28,11 +28,11 @@ export default function DeliveryList({
               description: `Delivery to ${donation.partnership.campaign.charity.name} confirmed`,
             }}
             primaryLink={{
-              href: `/sch/${donation.settlementSchedule?.tag}`,
+              href: `/pay/${donation.settlementSchedule?.tag}?tag=${donation.tag}`,
               text: 'Payment Advice',
             }}
             secondaryLink={{
-              href: `/stl/${donation.settlementSchedule?.settlementRecords?.[0]?.tag}`,
+              href: `/prc/${donation.settlementSchedule?.settlementRecords?.[0]?.tag}`,
               text: 'Reconciliation Report',
             }}
           />
@@ -52,7 +52,7 @@ export default function DeliveryList({
             primaryLink={
               donation.settlementSchedule
                 ? {
-                    href: `/sch/${donation.settlementSchedule.tag}`,
+                    href: `/pay/${donation.settlementSchedule.tag}?tag=${donation.tag}`,
                     text: 'Payment Advice',
                   }
                 : undefined
