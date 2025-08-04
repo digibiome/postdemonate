@@ -91,7 +91,7 @@ export default function RemHeader({
           </tbody>
         </table>
         <h1 className="xs:mb-6 mb-4 max-w-max space-y-2 px-4 sm:mb-10.25 md:ps-9 md:pe-0">
-          <span className="block text-xs leading-none text-stone-400">Remittance receipt</span>
+          <span className="block text-xs leading-none text-stone-400">{title}</span>
           <span className="xs:text-2xl block text-xl leading-none text-balance">
             Bank transactions
           </span>

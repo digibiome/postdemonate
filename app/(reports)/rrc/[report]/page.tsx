@@ -23,7 +23,7 @@ export default async function RemittanceReceipt({
   const rem = await receipt(decodeURIComponent((await params).report));
   if (!rem) notFound();
   // for guides
-  const title = 'Acknowledgement Report';
+  const title = 'Remittance Receipt';
   const steps = [
     { key: 'partner', desc: <PartnerGuide /> },
     { key: 'remittance', desc: <RemittanceGuide /> },

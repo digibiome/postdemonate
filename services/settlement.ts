@@ -414,8 +414,9 @@ async function received(tags: string[]) {
 }
 
 // for reports
+export type PayReceipt = Awaited<ReturnType<typeof receipt>>;
 export async function receipt(tag: string) {
-  return await prisma.settlementSchedule.findUnique({
+  const pay = await prisma.settlementSchedule.findUnique({
     where: {
       tag: tag,
     },
@@ -447,6 +448,19 @@ export async function receipt(tag: string) {
       },
     },
   });
+  if (!pay) throw new Error(`Payment advice with tag ${tag} not found`);
+  const amountReceived = pay.settlementRecords.reduce(
+    (acc, record) => acc + record.bankRecord.amount,
+    0,
+  );
+  const reconciliationTimestamp = getFutureDate('0 3 * * *', pay.createdAt);
+  const previousReconciliationTimestamp = new Date(reconciliationTimestamp.getDate() - 1);
+  return {
+    ...pay,
+    reconciliationTimestamp,
+    previousReconciliationTimestamp,
+    amountReceived,
+  };
 }
 export type PayReport = Awaited<ReturnType<typeof report>>;
 export async function report(tag: string) {
