@@ -51,7 +51,7 @@ export default async function AcknowledgementReport({
       <ContextProvider>
         {don.length > 0 && don !== 'undefined' && <ScrollToSection />}
         <AckHeader ack={ack} title={title} steps={steps} totalSteps={totalSteps} />
-        <main className="grow">
+        <main className="mb-auto grow">
           {Object.keys(ack.donations).map((date, dateIndex) => (
             <details key={date} className="group grid grid-rows-[auto_1fr] print:contents" open>
               <summary className="flex items-center gap-0.5 py-1.5 text-xs">

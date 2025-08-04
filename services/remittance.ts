@@ -333,8 +333,9 @@ async function delayed() {
 }
 
 // for reports
+export type RemReceipt = Awaited<ReturnType<typeof receipt>>;
 export async function receipt(tag: string) {
-  return await prisma.remittance.findUnique({
+  const rem = await prisma.remittance.findUnique({
     where: {
       tag,
     },
@@ -366,6 +367,20 @@ export async function receipt(tag: string) {
       },
     },
   });
+  if (!rem) throw new Error(`Remittance reconciliation with rem tag ${tag} not found`);
+  // reconciliation period
+  const reconciliationTimestamp = getFutureDate('0 0,12 * * *', rem.createdAt);
+  const previousReconciliationTimestamp = new Date(reconciliationTimestamp.getDate() - 1);
+  //get total amount from the bank records
+  const amountReceived = rem.remittanceRecords.reduce((total, record) => {
+    return total + (record.bankRecord.amount || 0);
+  }, 0);
+  return {
+    ...rem,
+    reconciliationTimestamp,
+    previousReconciliationTimestamp,
+    amountReceived,
+  };
 }
 export type RemReport = Awaited<ReturnType<typeof report>>;
 export async function report(tag: string) {

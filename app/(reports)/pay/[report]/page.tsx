@@ -52,7 +52,7 @@ export default async function PaymentAdvice({
       <ContextProvider>
         {don.length > 0 && don !== 'undefined' && <ScrollToSection />}
         <PayHeader pay={pay} title={title} steps={steps} totalSteps={totalSteps} />
-        <main className="grow">
+        <main className="mb-auto grow">
           {Object.keys(pay.donations).map((partner, partnerIndex) => (
             <section key={partner}>
               <header className="flex justify-between">

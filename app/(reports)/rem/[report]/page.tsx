@@ -49,9 +49,11 @@ export default async function RemittanceAdvice({
   return (
     <Suspense>
       <ContextProvider>
-        {ack.length > 0 && ack !== 'undefined' && <ScrollToSection />}
+        {ack.length > 0 && ack !== 'undefined' && (
+          <ScrollToSection text="Scroll to acknowledgement" />
+        )}
         <RemHeader title={title} steps={steps} totalSteps={totalSteps} rem={rem} />
-        <main className="grow">
+        <main className="mb-auto grow">
           {Object.keys(rem.acknowledgements).map((ack, ackIndex) => (
             <section key={ack}>
               {Object.keys(rem.acknowledgements[ack].campaigns).map((campaign, campaignIndex) => (
