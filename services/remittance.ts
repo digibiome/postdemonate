@@ -4,6 +4,7 @@ import {
   formatTimestamp,
   getDate,
   getFutureDate,
+  RM,
   whatsapp,
 } from '@/libraries/utilities';
 import {
@@ -579,7 +580,9 @@ async function collect(merchantId: number) {
 
 // remittance notification
 type ReceptionDTO = {
+  amount: number;
   tag: string;
+  charity: string;
   partner: string;
   context: string;
 };
@@ -591,19 +594,45 @@ function message(to: string, reception: ReceptionDTO) {
     context: {
       message_id: reception.context,
     },
-    type: 'interactive',
-    interactive: {
-      type: 'cta_url',
-      body: {
-        text: `${reception.partner} has now sent this donation to the Trustee`,
+    type: 'template',
+    template: {
+      name: 'remitted',
+      language: {
+        code: 'en',
       },
-      action: {
-        name: 'cta_url',
-        parameters: {
-          display_text: 'Check status',
-          url: `https://demo.donaid.com/track/${reception.tag}`,
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            {
+              type: 'text',
+              parameter_name: 'partner',
+              text: String(reception.partner),
+            },
+            {
+              type: 'text',
+              parameter_name: 'amount',
+              text: RM(reception.amount),
+            },
+            {
+              type: 'text',
+              parameter_name: 'charity',
+              text: String(reception.charity),
+            },
+          ],
         },
-      },
+        {
+          type: 'button',
+          sub_type: 'URL',
+          index: 0,
+          parameters: [
+            {
+              type: 'text',
+              text: reception.tag,
+            },
+          ],
+        },
+      ],
     },
   });
 }
@@ -684,6 +713,8 @@ async function reception(tags: string[]) {
       }
       const text = message(tracking.user.phoneNumber, {
         tag: String(tracking.id),
+        amount: donation.amount,
+        charity: donation.partnership.campaign.charity.name ?? '',
         partner: donation.point.site.merchant.name ?? '',
         context: tracking.followingMessageId ?? '',
       });
@@ -703,6 +734,8 @@ async function reception(tags: string[]) {
 
 // delayed notification
 type DelayDTO = {
+  amount: number;
+  charity: string;
   tag: string;
   context: string;
 };
@@ -714,19 +747,40 @@ function alert(to: string, delay: DelayDTO) {
     context: {
       message_id: delay.context,
     },
-    type: 'interactive',
-    interactive: {
-      type: 'cta_url',
-      body: {
-        text: `There's been a slight delay in this donation reaching the Trustee`,
+    type: 'template',
+    template: {
+      name: 'rem_delayed',
+      language: {
+        code: 'en',
       },
-      action: {
-        name: 'cta_url',
-        parameters: {
-          display_text: 'Check status',
-          url: `https://demo.donaid.com/track/${delay.tag}`,
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            {
+              type: 'text',
+              parameter_name: 'amount',
+              text: RM(delay.amount),
+            },
+            {
+              type: 'text',
+              parameter_name: 'charity',
+              text: String(delay.charity),
+            },
+          ],
         },
-      },
+        {
+          type: 'button',
+          sub_type: 'URL',
+          index: 0,
+          parameters: [
+            {
+              type: 'text',
+              text: delay.tag,
+            },
+          ],
+        },
+      ],
     },
   });
 }
@@ -817,6 +871,8 @@ async function late(tags: string[]) {
         return;
       }
       const text = alert(tracking.user.phoneNumber, {
+        amount: donation.amount,
+        charity: donation.partnership.campaign.charity.name ?? '',
         tag: String(tracking.id),
         context: tracking.followingMessageId ?? '',
       });

@@ -6,7 +6,7 @@ import {
   SettlementScheduleStatus,
   SettlementStatus,
 } from '@prisma/client';
-import { formatTimestamp, getDate, getFutureDate, whatsapp } from '@/libraries/utilities';
+import { formatTimestamp, getDate, getFutureDate, RM, whatsapp } from '@/libraries/utilities';
 import { act } from 'react';
 
 // for settlement advice
@@ -612,6 +612,8 @@ async function pay() {
 
 // notification
 type DeliveryDTO = {
+  amount: number;
+  charity: string;
   tag: string;
   context: string;
 };
@@ -623,19 +625,40 @@ function message(to: string, delivery: DeliveryDTO) {
     context: {
       message_id: delivery.context,
     },
-    type: 'interactive',
-    interactive: {
-      type: 'cta_url',
-      body: {
-        text: 'This donation has now been delivered.',
+    type: 'template',
+    template: {
+      name: 'delivered',
+      language: {
+        code: 'en',
       },
-      action: {
-        name: 'cta_url',
-        parameters: {
-          display_text: 'Review timeline',
-          url: `https://demo.donaid.com/track/${delivery.tag}`,
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            {
+              type: 'text',
+              parameter_name: 'amount',
+              text: RM(delivery.amount),
+            },
+            {
+              type: 'text',
+              parameter_name: 'charity',
+              text: String(delivery.charity),
+            },
+          ],
         },
-      },
+        {
+          type: 'button',
+          sub_type: 'URL',
+          index: 0,
+          parameters: [
+            {
+              type: 'text',
+              text: delivery.tag,
+            },
+          ],
+        },
+      ],
     },
   });
 }
@@ -716,6 +739,8 @@ async function delivery(tags: string[]) {
         return;
       }
       const text = message(tracking.user.phoneNumber, {
+        amount: donation.amount,
+        charity: donation.partnership.campaign.charity.name ?? '',
         tag: String(tracking.id),
         context: tracking.followingMessageId ?? '',
       });
