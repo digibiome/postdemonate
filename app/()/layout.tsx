@@ -39,7 +39,7 @@ export default function RootLayout({
               </Link>
             </p>
             <p className="flex justify-between pb-2 text-xs">
-              © Interum Ltd{' '}
+              © Interum (M) Sdn Bhd{' '}
               <a href={`${process.env.NEXT_PUBLIC_HOME_URL}/terms`}>Terms & conditions</a>
             </p>
           </footer>
