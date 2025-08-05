@@ -488,8 +488,9 @@ export async function report(tag: string) {
     acknowledgements: acksByDate,
   };
 }
-export async function supplement(tag: string) {
-  return await prisma.remittanceSupplementary.findUnique({
+export type RemReminder = Awaited<ReturnType<typeof reminder>>;
+export async function reminder(tag: string) {
+  const rmd = await prisma.remittanceSupplementary.findUnique({
     where: {
       tag,
     },
@@ -533,6 +534,10 @@ export async function supplement(tag: string) {
       },
     },
   });
+  if (!rmd) throw `The remittance reminder with ref ${tag} doesn't exist`;
+  return {
+    ...rmd,
+  };
 }
 
 // for remittance simulation

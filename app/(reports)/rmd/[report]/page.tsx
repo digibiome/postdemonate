@@ -1,165 +1,78 @@
-import DonaidSmall from '@/components/graphics/donaidSmall';
-import Link from 'next/link';
-import Image from 'next/image';
-import QRCode from '@/components/graphics/qrCode';
-import Clock from '@/components/graphics/clock';
-// import Money from '@/components/graphics/money';
-import TimeText from '@/components/reports/time-text';
+import ContextProvider from '@/components/reports/context';
 import DateText from '@/components/reports/date-text';
-import { supplement } from '@/services/remittance';
-import { ID, RM } from '@/libraries/utilities';
+import RMDFooter from '@/components/reports/rmd/footer';
+import PartnerGuide from '@/components/reports/rmd/guides/partner';
+import ReminderGuide from '@/components/reports/rmd/guides/reminder';
+import ReportGuide from '@/components/reports/rmd/guides/report';
+import TimestampGuide from '@/components/reports/rmd/guides/timestamp';
+import TotalGuide from '@/components/reports/rmd/guides/total';
+import RMDHeader from '@/components/reports/rmd/header';
+import TimeText from '@/components/reports/time-text';
+import { RM } from '@/libraries/utilities';
+import { reminder } from '@/services/remittance';
+import Link from 'next/dist/client/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
-export default async function RemittanceSuppelementaryReport({
+export default async function RemittanceReceipt({
   params,
 }: {
   params: Promise<{ report: string }>;
 }) {
-  const supp = await supplement(decodeURIComponent((await params).report));
-  if (!supp) {
-    return;
-  }
-  // const acknowledgementCount = supp.remittance.acknowledgements.length;
-  // const firstDonation = supp.remittance.acknowledgements[0].donations[0];
-  // const lastDonation =
-  //   supp.remittance.acknowledgements[acknowledgementCount - 1].donations[
-  //     supp.remittance.acknowledgements[acknowledgementCount - 1].donations.length - 1
-  //   ];
+  // get remittance receipt details
+  const rmd = await reminder(decodeURIComponent((await params).report));
+  if (!rmd) notFound();
+  // for guides
+  const title = 'Remittance Reminder';
+  const steps = [
+    { key: 'partner', desc: <PartnerGuide /> },
+    { key: 'reminder', desc: <ReminderGuide /> },
+    { key: 'timestamp', desc: <TimestampGuide /> },
+    { key: 'total', desc: <TotalGuide /> },
+    { key: 'report', desc: <ReportGuide /> },
+  ];
+  const totalSteps = 4;
   return (
-    <>
-      <header className="grid gap-4 px-4 pt-6 sm:px-9">
-        <header className="flex flex-wrap justify-between gap-y-2">
-          <h1 className="space-x-1">
-            <Link className="ms-0.5 space-x-2 sm:ms-0 sm:space-x-1" href="/">
-              <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
-              <span className="font-bold tracking-[-0.5] text-blue-700">DonAid</span>
-            </Link>
-            <span>Remittance Report</span>
-            <span className="rounded-xl border-[0.5px] border-stone-300 px-0.5 text-xs leading-none">
-              Supplementary
-            </span>
-            <span className="text-xs">v0</span>
-          </h1>
-          <p className="inline-flex flex-row-reverse items-center gap-x-1 sm:flex-row">
-            <span className="inline-flex flex-row-reverse items-baseline gap-x-1 sm:flex-row">
-              <span className="text-xs text-stone-400">{ID(supp.remittance.merchant.id)}</span>
-              <span>{supp.remittance.merchant.name}</span>
-            </span>
-            <Image
-              className="rounded-xl border border-stone-300 bg-white p-1"
-              src={`/assets/merchants/${supp.remittance.merchant.slug}/logo.png`}
-              alt="Merchant"
-              width={24}
-              height={24}
-            />
-          </p>
-        </header>
-        <section className="flex flex-wrap items-end justify-between gap-y-6 text-stone-500">
-          <ul className="text-sm">
-            <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
-              <QRCode className="inline-block h-3 w-3 align-middle" />
-              <span className="font-mono text-[0.625rem] text-stone-500">{supp.tag}</span>
-              <span className="rounded-xl border-[0.5px] border-stone-300 px-0.5 text-xs leading-none">
-                {supp.remittance.status}
-              </span>
-            </li>
-            <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
-              <Clock className="inline-block h-3 w-3 align-middle" />
-              <time>
-                <DateText
-                  className="text-stone-400"
-                  date={supp.remittance.acknowledgements[0].createdAt}
-                />{' '}
-                <TimeText date={supp.remittance.acknowledgements[0].createdAt} />
-                {` - `}
-                <DateText className="text-stone-400" date={supp.remittance.createdAt} />{' '}
-                <TimeText date={supp.remittance.createdAt} />
-              </time>
-            </li>
-            {/* <li className="ms-1.5 space-x-[0.688rem] sm:ms-0 sm:space-x-1">
-              <Money className="inline-block h-3 w-3 align-middle" />
-              <time>
-                <DateText className="text-stone-400" date={firstDonation.timestamp} />{' '}
-                <TimeText date={firstDonation.timestamp} />
-                {` - `}
-                <DateText className="text-stone-400" date={lastDonation.timestamp} />{' '}
-                <TimeText date={lastDonation.timestamp} />
-              </time>
-            </li> */}
-          </ul>
-          <div className="grow text-end">
-            <p>
-              <span className="text-xs leading-none">{supp.remittance.count} donations</span>
-              <span>{` ${RM(supp.remittance.amount)}`}</span>
-            </p>
-            <p>
-              <span className="text-xs leading-none">Credit</span>
-              <span>{` RM 0.00`}</span>
-            </p>
-            <p>
-              <span className="block text-xs">Amount Payable</span>
-              <span className="block text-xl text-stone-700">
-                <span className="text-xs leading-none text-stone-500">
-                  Due by <DateText date={supp.remittance.dueBy} />
-                </span>{' '}
-                {RM(supp.remittance.balance)}
-              </span>
-            </p>
-          </div>
-        </section>
-      </header>
-      <section>
-        <table className="w-full">
-          <thead>
-            <tr className="border-b-[0.5px] border-b-stone-300">
-              <th className="ps-4 sm:ps-9">Time</th>
-              <th>Acknowledgement Report</th>
-              <th className="pe-4 sm:pe-9">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {supp.remittance.acknowledgements.map((acknowledgement) => (
-              <tr
-                key={acknowledgement.tag}
-                className="border-b-[0.5px] border-b-stone-300 bg-stone-100"
-              >
-                <td className="py-2 ps-4 align-middle sm:ps-9">
+    <Suspense>
+      <ContextProvider>
+        <RMDHeader rmd={rmd} title={title} steps={steps} totalSteps={totalSteps} />
+        <main className="mb-auto grow">
+          <table className="w-full">
+            <thead>
+              <tr className="border-y-[0.5px] border-y-stone-300 bg-stone-100/50">
+                <th className="py-2 ps-4 md:ps-9">Time</th>
+                <th className="py-2">Remittance advice</th>
+                <th className="py-2 text-end">Amount</th>
+                <th className="py-2 pe-4 text-end md:pe-9">Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="relative [&_td]:bg-stone-100 [&:hover_td]:bg-stone-200">
+                <td className="py-2 ps-4 align-middle md:ps-9">
                   <time className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                    <TimeText date={acknowledgement.createdAt} />
+                    <TimeText date={rmd.remittance.createdAt} />
                     <DateText
                       className="text-xs leading-none text-stone-400"
-                      date={acknowledgement.createdAt}
+                      date={rmd.remittance.createdAt}
                     />
                   </time>
                 </td>
-                <td className="py-2 align-middle font-mono text-[0.625rem] leading-none text-stone-500">
-                  <Link href={`/ack/${acknowledgement.tag}`}>{acknowledgement.tag}</Link>
+                <td className="py-2 align-middle leading-none text-stone-500">
+                  <Link href={`/rem/${rmd.remittance.tag}`}>
+                    <span className="absolute inset-0 z-10"></span>
+                    {rmd.remittance.tag}
+                  </Link>
                 </td>
-                <td className="py-2 pe-4 align-middle sm:pe-9">
-                  {RM(acknowledgement.amount || 0)}
+                <td className="py-2 text-end align-middle leading-none text-stone-500">
+                  {RM(rmd.remittance.amount)}
                 </td>
+                <td className="py-2 pe-4 text-end align-middle md:pe-9">Delayed</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      <footer className="flex flex-wrap items-baseline gap-y-2 px-4 py-6 sm:justify-between sm:px-9">
-        <h1 className="space-x-1">
-          <Link href="/">
-            <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
-            <span className="hidden font-bold tracking-[-0.5] text-blue-700 sm:inline">DonAid</span>
-          </Link>
-          <span className="hidden sm:inline">Remittance Report</span>
-          <span className="hidden rounded-xl border-[0.5px] border-stone-300 px-0.5 text-xs leading-none sm:inline">
-            Supplementary
-          </span>
-          <span className="hidden text-xs sm:inline">v0</span>
-        </h1>
-        <p className="space-x-1 text-sm text-stone-500">
-          <TimeText date={supp.createdAt} />
-          <span>{` · `}</span>
-          <DateText date={supp.createdAt} />
-        </p>
-      </footer>
-    </>
+            </tbody>
+          </table>
+        </main>
+        <RMDFooter rmd={rmd} />
+      </ContextProvider>
+    </Suspense>
   );
 }

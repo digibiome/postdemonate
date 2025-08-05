@@ -23,17 +23,7 @@ export default function Drawer() {
       text: "A straightforward fundraising partnership, where things go nicely as planned. Scan the QR code. Check the progress of your individual donation. And - get a narrative on the tracking page about the charity you're supporting, as well as a link to the McGyvers CSR page—engage with their supporters in a way that's never been possible before.",
       cta: 'Buy McBurgher',
     },
-    {
-      hash: 'runrise',
-      partnershipId: 2,
-      pointId: 2,
-      amount: 10000,
-      name: 'Run & Rise',
-      icon: <RunRise />,
-      type: 'Casual Fundraising',
-      text: 'Chris at the College.  We deliberately ensure that the event organiser, Chris is slow in forwarding donations.  So try this demo site to see how DonAid identifies any anomalies: late remittances & underpayments. And how they are rectified. And how that allowed charities to partner with new and smaller fundraising partners, with total confidence and brand protection.',
-      cta: 'Join the Marathon',
-    },
+
     {
       hash: 'besco',
       partnershipId: 3,
@@ -67,6 +57,17 @@ export default function Drawer() {
       text: 'Their POS terminals are operated by staff: either hand held, or counter-based tills.   So this simulation suggests how DonAid operates when charities work with F&B outlets, supermarkets, and other larger fundraising partners.',
       cta: 'Order a latte',
     },
+    {
+      hash: 'runrise',
+      partnershipId: 2,
+      pointId: 2,
+      amount: 10000,
+      name: 'Run & Rise',
+      icon: <RunRise />,
+      type: 'Casual Fundraising',
+      text: 'Chris at the College.  We deliberately ensure that the event organiser, Chris is slow in forwarding donations.  So try this demo site to see how DonAid identifies any anomalies: late remittances & underpayments. And how they are rectified. And how that allowed charities to partner with new and smaller fundraising partners, with total confidence and brand protection.',
+      cta: 'Join the Marathon',
+    },
   ];
   return (
     <ul className="drawer grid">
@@ -78,7 +79,7 @@ export default function Drawer() {
           style={{ '--drawer-number': index + 1 } as React.CSSProperties}
         >
           <header
-            className="drawer-header sticky flex justify-between border-t border-t-stone-300 border-b border-b-transparent bg-stone-200 px-4 py-2 lg:px-14"
+            className="drawer-header sticky flex justify-between border-t border-b border-t-stone-300 border-b-transparent bg-stone-200 px-4 py-2 lg:px-14"
             onClick={(event) => {
               const element = event.currentTarget as HTMLElement;
               const nextElement = element.nextElementSibling as HTMLElement;
