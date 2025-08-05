@@ -113,7 +113,7 @@ export default function RMDHeader({
             <dd className="xs:justify-items-end grid gap-0.5">
               <PopoverRoot step="total">
                 <PopoverReference tag="p" className="block text-xl leading-none text-stone-700">
-                  {RM(rmd.remittance.balance)}
+                  {RM(rmd.remittance.amount)}
                 </PopoverReference>
                 <Popover currentStep="total" steps={steps} totalSteps={totalSteps} />
               </PopoverRoot>
