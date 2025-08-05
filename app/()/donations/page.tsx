@@ -30,8 +30,26 @@ export default async function Track() {
       {session ? (
         <section>
           <SearchTag className="m-4" placeholder="Got a tracking reference?" />
-          {ongoing && <DonationTable donations={ongoing} />}
-          {delivered && <DonationTable donations={delivered} />}
+          {ongoing && (
+            <>
+              <h2 className="px-4 py-3 text-2xl leading-[1.15]">Ongoing donations</h2>
+              {ongoing[0]?.tag ? (
+                <DonationTable donations={ongoing} />
+              ) : (
+                <p className="px-4 md:px-9">No ongoing donations</p>
+              )}
+            </>
+          )}
+          {delivered && (
+            <>
+              <h2 className="px-4 py-3 text-2xl leading-[1.15]">Delivered donations</h2>
+              {delivered[0]?.tag ? (
+                <DonationTable donations={delivered} />
+              ) : (
+                <p className="px-4 md:px-9">No delivered donations</p>
+              )}
+            </>
+          )}
         </section>
       ) : (
         <section className="grid grid-cols-1 px-4">

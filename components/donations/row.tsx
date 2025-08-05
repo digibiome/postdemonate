@@ -1,5 +1,5 @@
 'use client';
-import { getDateTimeLocale, RM } from '@/libraries/utilities';
+import { getDateTimeLocale, RM, sentenceCase } from '@/libraries/utilities';
 import { TrackerDonation } from '@/services/tracking';
 import { DonationStatus } from '@prisma/client';
 import clsx from 'clsx';
@@ -10,7 +10,7 @@ import Heart from '../graphics/heart';
 import Shake from '../graphics/shake';
 import DeliveryList from './delivery';
 import DonationList from './donation';
-import FollowButton from './follow-button';
+// import FollowButton from './follow-button';
 import RemittanceList from './remittance';
 import QRCode from '../graphics/qrCode';
 export default function DonationRow({
@@ -67,12 +67,15 @@ export default function DonationRow({
               <span>{donation.partnership.campaign.name}</span>
             </p>
           </div>
-          {!collapsed && (
+          <p className="rounded-full border border-current/50 px-1.5 py-0.75 text-xs leading-none text-stone-500">
+            {sentenceCase(donation.status)}
+          </p>
+          {/* {!collapsed && (
             <FollowButton
               className="inline-block rounded-md border-[0.5px] border-stone-300 px-2.5 py-1.25 align-middle text-xs font-light lg:hidden"
               tag={donation.tag}
             ></FollowButton>
-          )}
+          )} */}
         </div>
       </td>
       <td
