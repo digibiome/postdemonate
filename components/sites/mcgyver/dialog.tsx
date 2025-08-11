@@ -1,6 +1,5 @@
 'use client';
 import DonaidSmall from '@/components/graphics/donaidSmall';
-import DemoLink from '@/components/header/demo-link';
 import { WorkSansType } from '@/libraries/fonts';
 import clsx from 'clsx';
 import Image from 'next/image';

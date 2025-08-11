@@ -1,6 +1,4 @@
-import Hero from '@/components/home/hero';
 import HeroSection from '@/components/home/heroSection';
-import Sites from '@/components/home/sites';
 
 export default function Home() {
   return (
