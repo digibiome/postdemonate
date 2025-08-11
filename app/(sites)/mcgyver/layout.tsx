@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Nunito } from 'next/font/google';
 import '@/app/globals.css';
 import Head from 'next/head';
+import McGyverDialog from '@/components/sites/mcgyver/dialog';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -26,6 +27,7 @@ export default function RootLayout({
         className={`${nunito.className} bg-stone-200 text-stone-800 antialiased print:bg-transparent print:text-current`}
       >
         {children}
+        <McGyverDialog />
       </body>
     </html>
   );

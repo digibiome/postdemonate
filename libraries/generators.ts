@@ -132,7 +132,7 @@ export async function batchDonateHalfDaily() {
       campaignTag: 'RUNRISE',
       charityTag: 'BRIGHT',
       donationValue: 10000,
-      donationCount: getRandomInt(0, 10),
+      donationCount: getRandomInt(3, 10),
     },
     {
       merchantTag: 'M4M',
@@ -142,7 +142,7 @@ export async function batchDonateHalfDaily() {
       campaignTag: 'MELODIES',
       charityTag: 'NEIGH',
       donationValue: 7500,
-      donationCount: getRandomInt(0, 10),
+      donationCount: getRandomInt(3, 10),
     },
   ].map(async (merchant) => {
     const donationTimes = Array.from(
