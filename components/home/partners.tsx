@@ -3,8 +3,19 @@ import McGyver from '@/components/graphics/mcgyver';
 import Melodies from '@/components/graphics/melodies';
 import Moonbucks from '@/components/graphics/moonbucks';
 import RunRise from '@/components/graphics/runrise';
-
-export const partners = [
+import { JSX } from 'react';
+export type Partner = {
+  hash: string;
+  name: string;
+  type: string;
+  text: string;
+  partnershipId: number;
+  pointId: number;
+  amount: number;
+  icon: JSX.Element;
+  cta: string;
+};
+export const partners: Partner[] = [
   {
     hash: 'moonbucks',
     partnershipId: 5,
@@ -47,7 +58,7 @@ export const partners = [
     icon: <Besco />,
     type: 'Cause Marketing',
     text: 'An example of Cause Related Marketing. Keeping track of every unit of the CRM product sold, and confirming when the product manufacturer delivers on its promise of donating to the chosen charity',
-    cta: 'Buy Verdant Springwater',
+    cta: 'Buy a bottle',
   },
   {
     hash: 'melodies',
@@ -58,6 +69,6 @@ export const partners = [
     icon: <Melodies />,
     type: 'Fundraising Concert',
     text: 'The DonAid system tracks and confirms that the donation element for every ticket is accurately accounted and forwarded.',
-    cta: 'Book a gala seat',
+    cta: 'Book a seat',
   },
 ];

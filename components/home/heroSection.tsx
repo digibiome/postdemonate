@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Drawer from '@/components/home/drawer';
+import Image from 'next/image';
 import SearchTag from '../shared/search';
 
 export default function HeroSection() {

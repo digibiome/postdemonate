@@ -1,9 +1,10 @@
+import McGyverDialog from '@/components/sites/mcgyver/dialog';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default async function McGyver() {
   return (
-    <main className="grid min-h-svh grid-rows-[auto_1fr_auto] lg:text-lg 2xl:max-w-screen-xl 2xl:mx-auto">
+    <main className="grid min-h-svh grid-rows-[auto_1fr_auto] lg:text-lg 2xl:mx-auto 2xl:max-w-screen-xl">
       <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center border-b border-stone-300 p-4 text-xl lg:px-14">
         <Image src="/assets/sites/mcgyver/mcgyver-logo.png" width={48} height={48} alt="" />
         <h1 className="w-full">Order list</h1>
@@ -81,6 +82,7 @@ export default async function McGyver() {
           </li>
         </ul>
       </footer>
+      <McGyverDialog />
     </main>
   );
 }
