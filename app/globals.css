@@ -4,9 +4,8 @@
 }
 @layer base {
   :root {
-    @apply [--header-height:48px] lg:[--header-height:54px];
-    --drawer-height: 2.5rem;
-    --drawer-border: 2px;
+    @apply [--drawer-height:3rem];
+    --drawer-border: 0px;
     --drawer-total: 5;
   }
   @page {
@@ -72,15 +71,10 @@
   .dialog__title {
     @apply mb-1 border-b border-stone-300 px-3 py-1.5 text-center text-xs tracking-widest text-stone-500 uppercase;
   }
-  .drawer-sandwich {
-    @apply min-h-[calc(100lvh-(var(--drawer-height)+var(--drawer-border))*var(--drawer-total)-var(--header-height))] sm:min-h-[calc(100lvh-var(--header-height))];
-    /* min-height: calc(100lvh - var(--drawer-height) * var(--drawer-total) - 40.5px); */
-    /* min-height: 100lvh; */
-  }
-  .drawer {
-    margin-top: calc((var(--drawer-height)+var(--drawer-border)) * -1);
-    margin-bottom: calc((var(--drawer-height)+var(--drawer-border)) * var(--drawer-total));
-  }
+  /* .drawer {
+    margin-top: calc((var(--drawer-height) + var(--drawer-border)) * -1);
+    margin-bottom: calc((var(--drawer-height) + var(--drawer-border)) * var(--drawer-total));
+  } */
   .drawer-header {
     @apply cursor-pointer;
     z-index: calc(var(--drawer-total) - var(--drawer-number) + 1);
@@ -89,11 +83,12 @@
     bottom: calc(
       (var(--drawer-height)+var(--drawer-border)) * (var(--drawer-total) - var(--drawer-number))
     );
-    margin-top: calc((var(--drawer-height)+var(--drawer-border)) * var(--drawer-number));
+    /* margin-top: calc((var(--drawer-height)+var(--drawer-border)) * var(--drawer-number)); */
   }
   .drawer-body {
-    min-height: calc(100lvh - (var(--drawer-height)+var(--drawer-border)) * var(--drawer-total));
-    margin-bottom: calc((var(--drawer-height)+var(--drawer-border)) * var(--drawer-number) * -1);
+    height: calc(100svh - (var(--drawer-height) + var(--drawer-border)) * var(--drawer-total));
+    /* margin-bottom: calc((var(--drawer-height) + var(--drawer-border)) * var(--drawer-number) * -1); */
+    overflow-y: auto;
   }
   .headerdetails__table {
     @apply my-5 font-mono text-xs leading-none;

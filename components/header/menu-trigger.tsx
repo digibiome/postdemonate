@@ -1,5 +1,5 @@
 'use client';
-import MenuSidebarContext from '@/components/header/context';
+import { MenuDialogStateContext } from '@/components/header/context';
 import { useContext } from 'react';
 
 export default function MenuTrigger({
@@ -9,7 +9,7 @@ export default function MenuTrigger({
   children: React.ReactNode;
   className?: string;
 }) {
-  const [menuOpen, setMenuOpen] = useContext(MenuSidebarContext) || [false, () => {}];
+  const [menuOpen, setMenuOpen] = useContext(MenuDialogStateContext) || [false, () => {}];
   return (
     <button type="button" className={className} onClick={() => setMenuOpen(!menuOpen)}>
       {children}

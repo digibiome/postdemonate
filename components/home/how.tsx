@@ -1,4 +1,3 @@
-import Image from 'next/image';
 export default function How() {
   const lists = [
     {
@@ -40,13 +39,13 @@ export default function How() {
         {lists.map(({ hash, name, desc, selectedClass }) => (
           <li key={hash} className={`invisible grid grid-rows-[auto_1fr] gap-2 ${selectedClass}`}>
             <h3 className="sr-only">{name}</h3>
-            <img
+            {/* <img
               className="h-auto w-full"
               src="https://placehold.co/360x240"
               alt=""
               width={360}
               height={240}
-            />
+            /> */}
             <p className="max-w-[42ch]">{desc}</p>
           </li>
         ))}

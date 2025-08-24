@@ -2,7 +2,7 @@
 import AuthDialogTrigger from '@/components/auth/dialog-trigger';
 import Forward from '@/components/graphics/forward';
 import Person from '@/components/graphics/person';
-import MenuSidebarContext from '@/components/header/context';
+import { MenuDialogStateContext } from '@/components/header/context';
 import { authClient } from '@/libraries/globals';
 import clsx from 'clsx';
 import Link from 'next/link';
@@ -11,8 +11,8 @@ import { Suspense, useContext } from 'react';
 
 export default function Nav() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useContext(MenuSidebarContext) || [false, () => {}];
-  const { data: sessionData } = authClient.useSession();
+  const [menuOpen, setMenuOpen] = useContext(MenuDialogStateContext) || [false, () => {}];
+  const { data: session } = authClient.useSession();
   const navItems = [
     { name: 'Home', url: process.env.NEXT_PUBLIC_HOME_URL || '/' },
     { name: 'Demo', url: '/' },
@@ -42,11 +42,11 @@ export default function Nav() {
       </button>
       <nav className="flex flex-col bg-stone-200">
         <Suspense fallback={<p>Checking...</p>}>
-          {sessionData ? (
+          {session ? (
             <header
               className={clsx(linkStyle, 'mb-auto flex items-center gap-1 border border-stone-300')}
             >
-              <Person className="size-4" /> {sessionData.user.name}
+              <Person className="size-4" /> {session.user.name}
               <button
                 type="button"
                 className="ms-auto rounded border border-stone-300 px-2 py-1 text-sm leading-none"
@@ -75,7 +75,7 @@ export default function Nav() {
             {name}
           </NavLink>
         ))}
-        {sessionData ? (
+        {session ? (
           <button
             type="button"
             className={`${linkStyle} mt-auto inline-flex items-center justify-between border border-stone-300 text-start`}
@@ -100,7 +100,7 @@ function NavLink({
   className: string;
   href: string;
 }) {
-  const [menuOpen, setMenuOpen] = useContext(MenuSidebarContext) || [true, () => {}];
+  const [menuOpen, setMenuOpen] = useContext(MenuDialogStateContext) || [true, () => {}];
   return (
     <Link className={className} href={href} onClick={() => setMenuOpen(!menuOpen)}>
       {children}

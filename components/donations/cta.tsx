@@ -2,7 +2,7 @@
 import { GochiHandType } from '@/libraries/fonts';
 import { authClient } from '@/libraries/globals';
 import clsx from 'clsx';
-import FollowButton from './follow-button';
+import FollowButton from './follow-trigger';
 export default function CTA({ className, tag }: { className?: string; tag: string }) {
   const { data: session } = authClient.useSession();
   const isFollowing = session?.tracking?.some(({ donation }) => donation.tag === tag) || false;

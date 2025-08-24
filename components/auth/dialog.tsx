@@ -1,158 +1,218 @@
 'use client';
-import AuthContext from '@/components/auth/context';
-import { AuthFormDetails, setStep, Step } from '@/components/auth/form-processing';
-import CTA from '@/components/donations/cta';
-import FollowProvider from '@/components/tracking/provider';
+import { AuthDialogStateContext, AuthFormContext, type AuthForm } from '@/components/auth/context';
+import FollowTrigger from '@/components/donations/follow-trigger';
+import { authClient } from '@/libraries/globals';
+import { cn } from '@sglara/cn';
 import { useParams } from 'next/navigation';
-import { useActionState, useContext, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, useTransition } from 'react';
 
 export default function AuthDialog() {
-  const [details, handleForm, isPending] = useActionState(setStep, { step: Step.Phone });
-  const dialogRef = useContext(AuthContext);
-  return (
-    <dialog ref={dialogRef} className="group" id="auth-dialog">
-      <section className="dialog__bg">
-        <form action={handleForm} className="dialog__bgclose">
-          <input type="hidden" name="cancel" value="true" />
-          <button
-            className="dialog__btnclose"
-            type="submit"
-            onClick={() => dialogRef?.current?.close()}
-          >
-            {details.step === Step.Success ? 'Close' : 'Cancel'}
-          </button>
-        </form>
-        {details.step === Step.Phone && (
-          <PhoneForm isPending={isPending} details={details} action={handleForm} />
-        )}
-        {details.step === Step.Otp && (
-          <OtpForm isPending={isPending} details={details} action={handleForm} />
-        )}
-        {details.step === Step.Success && <SuccessForm isPending={isPending} action={handleForm} />}
-      </section>
-    </dialog>
-  );
-}
-
-// internal components
-function PhoneForm({
-  isPending,
-  details,
-  action,
-}: {
-  isPending: boolean;
-  details: AuthFormDetails;
-  action: (formData: FormData) => void;
-}) {
-  return (
-    <form className="dialog__fg" action={action}>
-      <h3 className="dialog__title">Account</h3>
-      <label className="mx-4" htmlFor="phone-input">
-        WhatsApp Number
-      </label>
-      <input
-        className="mx-4 rounded border border-stone-500 px-4 py-3.5 leading-none"
-        type="tel"
-        name="phone"
-        id="phone-input"
-        defaultValue={details.phone || ''}
-      />
-      <button
-        type="submit"
-        name="otp-request"
-        className={`'rounded-xl mx-4 mt-1 mb-8 rounded bg-blue-600 p-4 text-blue-100 sm:mb-3`}
-      >
-        {isPending ? 'Loading' : 'Request OTP'}
-      </button>
-    </form>
-  );
-}
-function OtpForm({
-  details,
-  isPending,
-  action,
-}: {
-  details: AuthFormDetails;
-  isPending: boolean;
-  action: (formData: FormData) => void;
-}) {
+  const [dialogState, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
+  const [step, setStep] = useState(0);
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const authDialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const [change, setChange] = useState('false');
+  useEffect(() => {
+    if (dialogState) {
+      authDialogRef.current?.showModal();
+      formRef.current?.animate(
+        [
+          { transform: 'translateY(100%)', opacity: 0 },
+          { transform: 'translateY(0)', opacity: 1 },
+        ],
+        {
+          duration: 300,
+          easing: 'ease-in-out',
+        },
+      );
+    } else {
+      const animation = formRef.current?.animate(
+        [
+          { transform: 'translateY(0)', opacity: 1 },
+          { transform: 'translateY(100%)', opacity: 0 },
+        ],
+        {
+          duration: 500,
+          easing: 'ease-in-out',
+        },
+      );
+      animation?.addEventListener('finish', () => {
+        authDialogRef.current?.close();
+        setPhoneNumber('');
+        setStep(0);
+      });
+    }
+  }, [dialogState]);
   return (
-    <form ref={formRef} className="dialog__fg" action={action}>
-      <h3 className="dialog__title">Enter one-time pin</h3>
-      <fieldset className="mx-3 flex gap-2">
-        <label htmlFor="phone-mirror" className="sr-only">
-          WhatsApp Number
-        </label>
-        <input
-          readOnly
-          className="grow rounded border border-stone-300 px-4 py-3 text-stone-500"
-          type="tel"
-          name="phone"
-          id="phone-mirror"
-          value={details.phone || ''}
-        />
-        <input type="hidden" name="change" value={change} />
-        <button
-          className="rounded border border-stone-400 px-4 py-3 text-stone-600"
-          type="button"
-          onClick={() => {
-            setChange('true');
-            return formRef.current?.requestSubmit();
-          }}
-        >
-          Change
-        </button>
-      </fieldset>
-      <label className="mx-3" htmlFor="otp-input">
-        6-digit pin
-      </label>
-      <input
-        className="mx-3 rounded border border-stone-500 px-4 py-3"
-        type="number"
-        pattern="[0-9]*"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        name="otp"
-        id="otp-input"
-      />
-      <button
-        type="submit"
-        name="otp-validate"
-        className={`'rounded-xl mx-3 mt-1 mb-5 rounded bg-blue-600 p-4 text-blue-100 sm:mb-3`}
+    <AuthFormContext.Provider
+      value={{ step: [step, setStep], phoneNumber: [phoneNumber, setPhoneNumber] }}
+    >
+      <dialog
+        ref={authDialogRef}
+        className={cn(
+          'group fixed inset-0 isolate h-full max-h-full w-full max-w-full grid-cols-1 grid-rows-1 transition backdrop:bg-transparent open:grid',
+          dialogState ? 'bg-stone-700/50' : 'bg-transparent',
+        )}
+        onCancel={(event) => {
+          event.preventDefault();
+          setDialogState(false);
+        }}
+        id="auth-dialog"
       >
-        {isPending ? 'Loading' : 'Create account'}
-      </button>
-    </form>
+        <button
+          className={cn(
+            'grid items-end px-4 py-3 text-white transition-all transition-discrete focus:outline-none starting:opacity-0',
+            dialogState
+              ? 'opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current focus-visible:outline-solid'
+              : 'opacity-0',
+          )}
+          type="button"
+          onClick={() => setDialogState(false)}
+        >
+          Close
+        </button>
+        <AuthForm ref={formRef} />
+      </dialog>
+    </AuthFormContext.Provider>
   );
 }
-function SuccessForm({
-  isPending,
-  action,
-}: {
-  isPending: boolean;
-  action: (formData: FormData) => void;
-}) {
+function AuthForm({ ref }: { ref?: React.Ref<HTMLFormElement> }) {
   const { tag } = useParams();
-  const dialogRef = useContext(AuthContext);
+  const [, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
+  const {
+    step: [step, setStep],
+    phoneNumber: [phoneNumber, setPhoneNumber],
+  } = useContext(AuthFormContext) || ({} as AuthForm);
+  const [isPending, startTransition] = useTransition();
+  const copies = [
+    { title: 'Activate account' },
+    { title: 'Enter one-time pin' },
+    { title: 'Account activated' },
+  ];
+  function handleForm(formData: FormData) {
+    // sanitise phoneNumber
+    const rawPhoneNumber = formData.get('phone');
+    if (typeof rawPhoneNumber !== 'string' || rawPhoneNumber === '') {
+      setPhoneNumber('');
+      setStep(0);
+      return;
+    }
+    const phoneNumber = '+' + rawPhoneNumber.replace(/[^0-9]/g, '');
+    switch (step) {
+      case 0:
+        startTransition(async () => {
+          try {
+            await authClient.phoneNumber.sendOtp({ phoneNumber });
+          } catch (error) {
+            console.error('Failed to send OTP:', error);
+          } finally {
+            setPhoneNumber(phoneNumber);
+            setStep(1);
+          }
+        });
+        break;
+      case 1:
+        // sanitise OTP code
+        const code = formData.get('otp');
+        if (typeof code !== 'string' || code.length !== 6) {
+          setStep(0);
+          break;
+        }
+        startTransition(async () => {
+          try {
+            await authClient.phoneNumber.verify({ phoneNumber, code });
+          } catch (error) {
+            console.error('Failed to verify OTP:', error);
+          } finally {
+            setStep(2);
+          }
+        });
+      default:
+        break;
+    }
+  }
   return (
-    <form className="dialog__fg" action={action}>
-      <h3 className="dialog__title">Account created</h3>
-      <input type="hidden" name="success" value="true" />
-      {typeof tag === 'string' && tag.length > 0 && (
-        <FollowProvider>
-          <CTA tag={decodeURIComponent(tag)} className="mx-4" />
-        </FollowProvider>
+    <form action={handleForm} className="grid gap-y-2 bg-stone-200 px-4" ref={ref}>
+      <h3 className="-mx-4 border-b border-b-stone-300 px-4 py-3 text-xl font-medium">
+        {copies[step].title}
+      </h3>
+      {step === 2 ? (
+        // success
+        <>
+          {typeof tag === 'string' && tag.length > 0 && (
+            <FollowTrigger
+              onSuccess={() => setDialogState(false)}
+              className="rounded border border-stone-300 p-4"
+              tag={decodeURIComponent(tag)}
+            />
+          )}
+          <button
+            type="button"
+            className={`mb-6 rounded bg-stone-500 p-4 text-stone-100`}
+            onClick={() => setDialogState(false)}
+            autoFocus
+          >
+            Dismiss
+          </button>
+        </>
+      ) : (
+        // request
+        <>
+          <label htmlFor="phone">WhatsApp Number</label>
+          <div className="grid grid-flow-col grid-cols-1 gap-x-2">
+            <input
+              readOnly={step > 0}
+              className="rounded border border-stone-300 px-4 py-3 text-stone-500"
+              type="tel"
+              name="phone"
+              id="phone"
+              defaultValue={phoneNumber}
+            />
+            {step === 1 && (
+              <button
+                className="rounded border border-stone-400 px-4 py-3 text-stone-600"
+                type="button"
+                onClick={() => setStep(step - 1)}
+              >
+                Change
+              </button>
+            )}
+          </div>
+          {step === 0 && (
+            // validate phoneNumber
+            <button
+              type="submit"
+              name="otp-request"
+              className={`'rounded mt-2 mb-6 rounded bg-blue-600 p-4 text-blue-100`}
+            >
+              {isPending ? '...' : 'Request OTP'}
+            </button>
+          )}
+          {step === 1 && (
+            // validate OTP code
+            <>
+              <label htmlFor="otp-input">6-digit pin</label>
+              <input
+                className="rounded border border-stone-500 px-4 py-3"
+                type="number"
+                pattern="[0-9]*"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                name="otp"
+                id="otp-input"
+                autoFocus
+              />
+              <button
+                type="submit"
+                name="otp-validate"
+                className={`mt-2 mb-6 rounded bg-blue-600 p-4 text-blue-100`}
+              >
+                {isPending ? '...' : 'Create account'}
+              </button>
+            </>
+          )}
+        </>
       )}
-      <button
-        type="submit"
-        name="success"
-        className={`'rounded-xl mx-4 mb-5 rounded-sm border border-stone-300 p-4 sm:mb-3`}
-        onClick={() => dialogRef?.current?.close()}
-      >
-        {isPending ? 'Loading' : 'Dismiss'}
-      </button>
     </form>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
-import { createContext, Dispatch } from 'react';
+import { createContext, type Dispatch } from 'react';
 
-const MenuSidebarContext = createContext(
-  undefined as [boolean, Dispatch<React.SetStateAction<boolean>>] | undefined,
+export const MenuDialogStateContext = createContext(
+  undefined as [boolean, Dispatch<boolean>] | undefined,
 );
-export default MenuSidebarContext;

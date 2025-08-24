@@ -1,6 +1,6 @@
 'use client';
 import { useContext } from 'react';
-import AuthContext from '@/components/auth/context';
+import { AuthDialogStateContext } from '@/components/auth/context';
 
 export default function AuthDialogTrigger({
   callback,
@@ -11,14 +11,14 @@ export default function AuthDialogTrigger({
   className?: string;
   children: React.ReactNode;
 }) {
-  const dialogRef = useContext(AuthContext);
+  const [, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
   return (
     <button
       type="button"
       className={className}
       onClick={() => {
         callback?.();
-        dialogRef?.current?.showModal();
+        setDialogState(true);
       }}
     >
       {children}
