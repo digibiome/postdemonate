@@ -23,7 +23,7 @@ export default function PrintIframe({
       src={`/receipt/${partners[site].hash}?tag=${tag}&number=${number}&amount=${amount}`}
       className={className}
       width="100%"
-      height="500"
+      height="100%"
     />
   );
 }
