@@ -8,12 +8,15 @@
     --drawer-border: 0px;
     --drawer-total: 5;
   }
-  @page {
+  /* @page {
     size: A4;
     margin-top: 2cm;
     margin-bottom: 2cm;
   }
   @page :first {
+    margin: 0;
+  } */
+  @page {
     margin: 0;
   }
   @media print {

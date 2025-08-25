@@ -47,8 +47,15 @@ export default function Step({
       );
     case 1:
       return (
-        <figure className="grid grid-rows-1 px-4">
-          <PrintIframe ref={printRef} site={site} tag={tag} number={number} amount={amount} />
+        <figure className="grid grid-rows-1 overflow-y-hidden px-4">
+          <PrintIframe
+            className="grid grid-cols-1 grid-rows-1 overflow-y-auto rounded"
+            ref={printRef}
+            site={site}
+            tag={tag}
+            number={number}
+            amount={amount}
+          />
           <aside className="grid">
             <menu className="grid grid-flow-col grid-cols-1 gap-x-2 py-2">
               <li className="grid">

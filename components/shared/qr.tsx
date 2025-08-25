@@ -4,9 +4,9 @@ import { Suspense } from 'react';
 
 export default function QR({ className, url }: { className?: string; url: string }) {
   return (
-    <Suspense fallback={<p className="grid aspect-square place-items-center">...</p>}>
+    <Suspense fallback={<p className="grid aspect-square grid-cols-1 place-items-center">...</p>}>
       <QRCodeSVG
-        className={className}
+        className={`${className} print:grayscale-100`}
         value={url}
         size={128}
         level={'H'}

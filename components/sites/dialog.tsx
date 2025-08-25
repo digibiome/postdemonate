@@ -97,7 +97,10 @@ export default function SiteDialog() {
       }}
       id="site-dialog"
     >
-      <div ref={backgroundRef} className="relative z-0 col-[1/2] row-[1/2] grid origin-top-left">
+      <div
+        ref={backgroundRef}
+        className="relative z-0 col-[1/2] row-[1/2] grid origin-top-left transition-all [will-change:transform,_opacity,_width,_height] sm:origin-top-right"
+      >
         {partners.map((partner, index) => (
           <picture
             key={partner.hash}

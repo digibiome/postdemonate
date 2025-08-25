@@ -12,7 +12,11 @@ import {
   simulate as stlSimulate,
   reconcile as stlReconcile,
 } from '@/services/settlement';
-import { batchDonateHourly, batchDonateMcGyver } from '@/libraries/generators';
+import {
+  batchDonateHourly,
+  batchDonateMcGyver,
+  batchDonateHalfDaily,
+} from '@/libraries/generators';
 
 const scheduler = new CronJobManager();
 
@@ -77,7 +81,7 @@ export async function startScheduling() {
   );
   scheduler.add(`batch-donate-mcgyver`, '42 * * * *', async () => await batchDonateMcGyver());
   scheduler.add(`batch-donate-hourly`, '33 0-14 * * *', async () => await batchDonateHourly());
-  scheduler.add(`batch-donate-bidaily`, '12 3,7 * * *', async () => await batchDonateHourly());
+  scheduler.add(`batch-donate-bidaily`, '12 3,7 * * *', async () => await batchDonateHalfDaily());
   scheduler.startAll();
 }
 async function getAllPartnershipsToSchedule() {

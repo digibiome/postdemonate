@@ -18,7 +18,7 @@ export default function RootLayout({
       <Head>
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
-      <body className="antialiased">
+      <body className="grid grid-cols-1 antialiased print:m-0">
         <Suspense>{children}</Suspense>
       </body>
     </html>

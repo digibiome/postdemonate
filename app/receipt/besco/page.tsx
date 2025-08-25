@@ -63,8 +63,8 @@ export default function Receipt() {
           <span className="font-bold">13.90</span>
         </p>
       </footer>
-      <aside className="grid gap-y-2 border-t border-dashed border-t-current py-4 text-center">
-        <h5>
+      <aside className="space-y-2 border-t border-dashed border-t-current py-4 text-center">
+        <h5 className="inline-flex gap-1">
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
         <QR className="h-auto w-full" url={url} />

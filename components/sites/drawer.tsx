@@ -1,5 +1,6 @@
 'use client';
 import QRCode from '@/components/graphics/qrCode';
+import ShortForm from '@/components/shared/short-form';
 import {
   CurrentSiteContext,
   SiteDialogStateContext,
@@ -10,7 +11,6 @@ import { partners } from '@/components/sites/partners';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
 import { useContext } from 'react';
-import ShortForm from '../shared/short-form';
 
 export default function Drawer() {
   const [, setSiteDialogState] = useContext(SiteDialogStateContext) || [false, () => {}];
@@ -29,7 +29,7 @@ export default function Drawer() {
         >
           <header
             ref={headerRefs[index]}
-            className="drawer-header sticky flex justify-between overflow-hidden border-t border-b border-t-stone-300 border-b-transparent bg-stone-200 px-4 py-2 lg:px-14"
+            className="drawer-header sticky flex justify-between overflow-hidden border-t border-b border-t-stone-300 border-b-transparent bg-stone-200 px-4 py-2"
             onClick={(event) => {
               const element = event.currentTarget as HTMLElement;
               const nextElement = element.nextElementSibling as HTMLElement;
@@ -49,14 +49,15 @@ export default function Drawer() {
               {icon}
             </p>
           </header>
-          <article className="drawer-body isolate grid grid-rows-1 gap-y-3 px-4 pb-6 sm:grid-cols-[auto_auto] sm:items-center sm:justify-center sm:gap-12 lg:px-14">
+          <article className="drawer-body isolate grid grid-rows-1 gap-y-3 px-4 pb-6">
             <picture
               id={`${hash}-start`}
               ref={cardRefs[index]}
               className={cn(
                 'relative isolate z-0 col-[1/2] row-[1/4] h-full w-full overflow-hidden rounded',
                 'before:absolute before:inset-0 before:z-0 before:h-full before:w-full before:bg-gradient-to-b before:from-transparent before:to-black/60',
-                'after:absolute after:inset-0 after:z-10 after:h-full after:w-full after:bg-white/5 after:mask-t-from-25% after:mask-t-to-65% after:backdrop-blur-[128px]',              )}
+                'after:absolute after:inset-0 after:z-10 after:h-full after:w-full after:bg-white/5 after:mask-t-from-25% after:mask-t-to-65% after:backdrop-blur-[128px]',
+              )}
             >
               <Image
                 className="absolute inset-0 -z-10 h-full w-full object-cover"

@@ -12,7 +12,7 @@ export default function Receipt() {
   }
   const url = process.env.NEXT_PUBLIC_DEMO_URL + '/donations/' + tag;
   return (
-    <article className="grid gap-y-2 overflow-y-auto rounded bg-stone-200 py-3 font-mono text-stone-700 *:px-4 print:bg-none">
+    <article className="grid grid-cols-1 gap-y-2 overflow-y-auto rounded bg-stone-200 py-3 font-mono text-stone-700 *:px-4 print:bg-none">
       <hgroup className="text-center">
         <h4 className="inline font-bold">Moonbucks</h4>
         <p className="inline"> Bukit Bintang</p>
@@ -58,8 +58,8 @@ export default function Receipt() {
           <span className="font-bold">23.11</span>
         </p>
       </footer>
-      <aside className="grid gap-y-2 border-t border-dashed border-t-current py-4 text-center">
-        <h5>
+      <aside className="space-y-2 border-t border-dashed border-t-current py-4 text-center">
+        <h5 className="inline-flex gap-1">
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
         <QR className="h-auto w-full max-w-full" url={url} />
