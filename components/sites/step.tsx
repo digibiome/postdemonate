@@ -40,8 +40,7 @@ export default function Step({
         <figure className="relative isolate grid grid-rows-1 px-4">
           <Demo site={site} formAction={handleDonate} />
           <figcaption className="pt-6 pb-10 text-center text-lg leading-[1.35]">
-            At the checkout stage, they’re invited to donate. Try it now. Choose the amount you want
-            to donate
+            {partners[site].checkout}
           </figcaption>
         </figure>
       );
@@ -82,8 +81,7 @@ export default function Step({
             </menu>
           </aside>
           <figcaption className="pt-6 pb-10 text-center text-lg leading-[1.35]">
-            At the checkout stage, they’re invited to donate. Try it now. Choose the amount you want
-            to donate
+            {partners[site].receipt}
           </figcaption>
         </figure>
       );
@@ -110,8 +108,7 @@ export default function Step({
             </menu>
           </aside>
           <figcaption className="pt-6 pb-10 text-center text-lg leading-[1.35]">
-            At the checkout stage, they’re invited to donate. Try it now. Choose the amount you want
-            to donate
+            {partners[site].tracking}
           </figcaption>
         </figure>
       );

@@ -1,5 +1,6 @@
 'use client';
 import QR from '@/components/shared/qr';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 export default function Receipt() {
@@ -65,7 +66,10 @@ export default function Receipt() {
           <span className="font-bold">DonAid</span>Donation Tracker
         </h5>
         <QR className="h-auto w-full" url={url} />
-        <p>Scan me</p>
+        <Link className="text-xs break-all text-amber-700" href={url}>
+          {tag}
+        </Link>
+        <p>C’mon. To follow your kind donation, just scan me. And see the money arrive.</p>
       </aside>
     </article>
   );

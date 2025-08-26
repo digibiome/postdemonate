@@ -13,7 +13,7 @@ export default function RunRise({ formAction }: { formAction: (payload: FormData
           alt=""
         />
         <div className="rounded-lg border-t-4 border-orange-400 bg-stone-100 p-4">
-          <h1 className={`${LalezarType.className} text-xl leading-none uppercase`}>Run & Rise</h1>
+          <h1 className={`${LalezarType.className} text-xl leading-none uppercase`}>Fun Run</h1>
           <p>11 Sep 2025 · MAEPS Serdang</p>
         </div>
       </header>
@@ -22,7 +22,7 @@ export default function RunRise({ formAction }: { formAction: (payload: FormData
           Ticket booking
         </header>
         <p className="py-2 text-sm text-stone-500">
-          For every ticket, RM25 goes to Brightside Education supporting free tuition and libraries
+          For every ticket, RM25 goes to Education Outreach supporting volunteers tutoring for free
           in rural areas.
         </p>
         <ul className="grid gap-2 pt-2">

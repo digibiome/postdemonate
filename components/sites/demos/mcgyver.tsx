@@ -93,7 +93,7 @@ export default function McGyver({ formAction }: { formAction: (payload: FormData
             <button
               type="submit"
               name="amount"
-              className="rounded bg-red-600 p-4 text-center text-red-100"
+              className="rounded bg-red-500 p-4 text-center text-red-100"
               value={8}
             >
               Round up RM 0.08
@@ -102,7 +102,7 @@ export default function McGyver({ formAction }: { formAction: (payload: FormData
               <button
                 type="submit"
                 name="amount"
-                className="rounded border border-stone-300 p-4 text-center"
+                className="rounded bg-red-500 p-4 text-center text-red-100"
                 value={100}
               >
                 RM 1
@@ -110,7 +110,7 @@ export default function McGyver({ formAction }: { formAction: (payload: FormData
               <button
                 type="submit"
                 name="amount"
-                className="rounded border border-stone-300 p-4 text-center"
+                className="rounded bg-red-500 p-4 text-center text-red-100"
                 value={500}
               >
                 RM 5

@@ -100,14 +100,14 @@ async function main() {
   // MERCHANT 1
   const PAED = await prisma.charity.create({
     data: {
-      name: 'Pulse Paediatric Foundation',
-      slug: 'pulse',
+      name: 'The Learning Foundation',
+      slug: 'learning',
       summary:
-        'Dedicated to raising funds that directly support children in need, whether through youth programs or vital medical care',
+        'The Learning Foundation provides essential educational materials to children in need, ensuring equal access to learning resources.',
       about:
-        "We at Pulse paediatric are driven by a deep commitment to children. Whether it's through supporting youth programs or providing life-saving medical care, we work tirelessly to raise funds and make a real difference. We believe every child deserves the chance to thrive, and we're dedicated to easing the financial strain that often accompanies their challenges. We see the impact of our work every day, and that's what keeps us going.",
-      url: 'pulsepaediatric.org',
-      tag: 'PAED',
+        "We at Learning Foundation are driven by a deep commitment to children. Whether it's through supporting youth programs or providing life-saving medical care, we work tirelessly to raise funds and make a real difference. We believe every child deserves the chance to thrive, and we're dedicated to easing the financial strain that often accompanies their challenges. We see the impact of our work every day, and that's what keeps us going.",
+      url: 'tlf.org',
+      tag: 'TLF',
       featured: {
         create: {
           serviceId: KUL.id,
@@ -128,17 +128,17 @@ async function main() {
   });
   const MIRACLES = await prisma.campaign.create({
     data: {
-      name: 'Miracles in Emergency',
-      slug: 'miracles',
+      name: 'School Books Project',
+      slug: 'books',
       summary:
-        'Miracles in Emergency provides critical support for NICU newborns and their families, funding equipment, research, and essential programs',
+        'The School Books Project provides essential educational materials to children in need, ensuring equal access to learning resources and supporting their academic growth.',
       about:
-        'Miracles in Emergency is a campaign dedicated to providing critical support for newborns facing life-threatening challenges in the Neonatal Intensive Care Unit (NICU). We strive to fund essential medical equipment, innovative research, and vital family support programs, ensuring that every tiny patient receives the best possible chance at a healthy future. By uniting community efforts, Miracles in Emergency aims to create a lifeline for these vulnerable infants and their families, transforming moments of crisis into stories of hope and resilience.',
+        'The School Books Project is dedicated to bridging the educational gap by supplying school books and learning materials to underprivileged children. By partnering with local communities and organizations, the campaign ensures that every child has the resources they need to succeed in school. Through donations and fundraising, the project supports academic achievement, fosters a love of learning, and empowers children to build brighter futures.',
       message:
-        'Thank you for your generous donation to Miracles in Emergency. Your support brings hope and vital resources to newborns in the NICU and their families.',
-      url: 'pulsepaediatric.org/miracles',
+        'Thank you for your generous donation to the School Books Project. Your support helps provide vital educational resources to children in need, giving them the tools to succeed.',
+      url: 'tlf.org/books',
       cta: 'Learn more',
-      tag: 'MIRACLES',
+      tag: 'BOOKS',
       featured: {
         create: {
           serviceId: KUL.id,
@@ -203,8 +203,8 @@ async function main() {
   await prisma.partnership.create({
     data: {
       message:
-        "Thank you for your incredible support of McGyver's Miracles in Emergency campaign! Your generosity is directly helping provide critical care and support for newborns and their families in the NICU. Every contribution makes a true miracle happen",
-      url: 'mcgyver.com/esg/miracles',
+        "Thank you for your incredible support of McGyver's School Books Project! Your generosity is directly helping provide essential educational materials to children in need, ensuring equal access to learning resources and supporting their academic growth.",
+      url: 'mcgyver.com/esg/books',
       cta: 'Learn more',
       serviceId: KUL.id,
       campaignId: MIRACLES.id,
@@ -215,16 +215,16 @@ async function main() {
   // MERCHANT 2
   const BRIGHT = await prisma.charity.create({
     data: {
-      name: 'Brightside Foundation',
-      slug: 'brightside',
+      name: 'Education Outreach',
+      slug: 'outreach',
       summary:
-        'The Brightside Foundation provides free after-school tuition in rural areas, empowering children with educational opportunities',
-      about: `The Brightside Foundation, a beacon of educational hope, dedicates itself to illuminating the minds of children in underserved rural communities. Recognizing that access to quality education shouldn't be determined by geographical location, Brightside provides free, comprehensive after-school tuition.
-Their mission is simple: to level the playing field. In areas where resources are scarce and educational opportunities limited, Brightside steps in. They establish vibrant learning hubs, transforming community centers and empty classrooms into spaces buzzing with intellectual curiosity.
-Brightside's volunteer tutors, a mix of passionate educators, university students, and skilled professionals, bring a wealth of knowledge and enthusiasm. They offer tailored lessons in core subjects like mathematics, science, and language arts, as well as enriching extracurricular activities that foster creativity and critical thinking. Beyond academics, they act as mentors, inspiring confidence and nurturing a lifelong love of learning.
-The foundation's impact extends beyond test scores. They believe in fostering holistic development, empowering children to become active, engaged members of their communities. Through Brightside's unwavering commitment, these rural children are given the tools and support they need to build brighter futures, breaking the cycle of educational disparity, one lesson at a time.`,
-      url: 'brightside.org',
-      tag: 'BRIGHT',
+        'Education Outreach provides free after-school tuition in rural areas, empowering children with educational opportunities',
+      about: `Education Outreach, a beacon of educational hope, dedicates itself to illuminating the minds of children in underserved rural communities. Recognizing that access to quality education shouldn't be determined by geographical location, Education Outreach provides free, comprehensive after-school tuition.
+Their mission is simple: to level the playing field. In areas where resources are scarce and educational opportunities limited, Education Outreach steps in. They establish vibrant learning hubs, transforming community centers and empty classrooms into spaces buzzing with intellectual curiosity.
+Education Outreach's volunteer tutors, a mix of passionate educators, university students, and skilled professionals, bring a wealth of knowledge and enthusiasm. They offer tailored lessons in core subjects like mathematics, science, and language arts, as well as enriching extracurricular activities that foster creativity and critical thinking. Beyond academics, they act as mentors, inspiring confidence and nurturing a lifelong love of learning.
+The organization's impact extends beyond test scores. They believe in fostering holistic development, empowering children to become active, engaged members of their communities. Through Education Outreach's unwavering commitment, these rural children are given the tools and support they need to build brighter futures, breaking the cycle of educational disparity, one lesson at a time.`,
+      url: 'outreach.edu',
+      tag: 'OUTREACH',
       distributor: {
         connect: {
           id: MY.id,
@@ -239,17 +239,17 @@ The foundation's impact extends beyond test scores. They believe in fostering ho
   });
   const RUNRISE = await prisma.campaign.create({
     data: {
-      name: 'Run & Rise',
-      slug: 'runrise',
+      name: 'Fun Run',
+      slug: 'funrun',
       summary:
-        'Run & Rise organizes charity runs to fund free afterschool tuition in rural areas, empowering children through education',
-      about: `Run & Rise is a vibrant, community-driven charity campaign dedicated to bridging the educational gap in rural areas. We believe that every child deserves the opportunity to thrive, regardless of their geographical location or socioeconomic background. Our mission is to raise vital funds for free, high-quality afterschool tuition programs, empowering these young minds to reach their full potential.
-We achieve this through exhilarating charity runs, bringing together individuals of all fitness levels and backgrounds to run for a cause. From scenic trails to bustling city streets, each Run & Rise event is a celebration of community, health, and the transformative power of education.`,
+        'Fun Run organizes charity runs to fund free afterschool tuition in rural areas, empowering children through education',
+      about: `Fun Run is a vibrant, community-driven charity campaign dedicated to bridging the educational gap in rural areas. We believe that every child deserves the opportunity to thrive, regardless of their geographical location or socioeconomic background. Our mission is to raise vital funds for free, high-quality afterschool tuition programs, empowering these young minds to reach their full potential.
+We achieve this through exhilarating charity runs, bringing together individuals of all fitness levels and backgrounds to run for a cause. From scenic trails to bustling city streets, each Fun Run event is a celebration of community, health, and the transformative power of education.`,
       message:
-        'Thank you for your generous donation to Run & Rise! Your support directly empowers children in rural communities through free afterschool tuition, helping them rise to their full potential',
-      url: 'facebook.com/runrise',
+        'Thank you for your generous donation to Fun Run! Your support directly empowers children in rural communities through free afterschool tuition, helping them rise to their full potential',
+      url: 'facebook.com/funrun',
       cta: 'Learn more',
-      tag: 'RUNRISE',
+      tag: 'FUNRUN',
       target: 1000000,
       endedAt: threeMonth,
       charityId: BRIGHT.id,
@@ -346,7 +346,7 @@ The campaign operates through fundraising efforts, including online donations, c
         'Thank you for choosing Verdant Spring bottled water! Your purchase directly supports the Hopewell Campaign and our mission to provide clean water to rural communities. Every bottle you buy helps us build and maintain wells, transforming lives and providing essential access to safe drinking water. Your generosity makes a real difference, and we are incredibly grateful for your support',
       url: 'besco.com/hopewell',
       cta: 'Learn more',
-      tag: 'WELL',
+      tag: 'HOPE',
       endedAt: threeMonth,
       target: 25000000,
       charityId: WGATE.id,
@@ -354,13 +354,13 @@ The campaign operates through fundraising efforts, including online donations, c
   });
   const BESCO = await prisma.merchant.create({
     data: {
-      name: 'Besco',
-      slug: 'besco',
-      summary: 'Merchant summary ipsum dolor sit amet',
-      about: `Besco Supermarket is committed to being a responsible and supportive member of the communities it serves. Recognizing that access to clean water is a fundamental human right, Besco actively participates in initiatives that address water scarcity and promote safe water practices. They partner with local organizations to fund and implement projects that improve water infrastructure and provide access to clean drinking water in underserved areas.
-Beyond water access, Besco invests in programs that foster community resilience and well-being. This includes supporting local food banks and organizing food drives to combat food insecurity. They also work with schools and community centers to provide educational resources on nutrition and healthy living. Besco understands that a thriving community is built on the foundation of basic needs being met, and they strive to contribute to a healthier, more equitable environment for all.`,
-      url: 'besco.com/csr',
-      tag: 'BESCO',
+      name: 'Verdant Water',
+      slug: 'verdant',
+      summary:
+        'Verdant Water is a leading manufacturer dedicated to producing high-quality bottled water sourced from natural springs, ensuring purity and sustainability.',
+      about: `Verdant Water is committed to delivering clean, refreshing water to consumers while prioritizing environmental stewardship and responsible manufacturing practices. As a trusted manufacturer, Verdant Water utilizes advanced filtration and bottling technologies to maintain the highest standards of quality and safety. The company actively invests in sustainable sourcing, eco-friendly packaging, and community initiatives that promote access to safe drinking water. Verdant Water partners with local organizations to support water conservation efforts and educate the public on the importance of hydration and environmental responsibility. Through innovation and integrity, Verdant Water strives to make a positive impact on both people and the planet.`,
+      url: 'verdant.com/csr',
+      tag: 'VERDANT',
       acknowledgementFrequency: '24 * * * *',
       remittanceAdviceFrequency: '0 11 * * *',
       remittanceDue: '30 11 * * *',
@@ -384,7 +384,7 @@ Beyond water access, Besco invests in programs that foster community resilience 
   const ALAMBESCO = await prisma.site.create({
     data: {
       name: 'Besco Sri Alam',
-      tag: 'ALAM',
+      tag: 'BESCOALAM',
       merchantId: BESCO.id,
     },
   });
@@ -410,15 +410,13 @@ Beyond water access, Besco invests in programs that foster community resilience 
   // MERCHANT 4
   const NEIGH = await prisma.charity.create({
     data: {
-      name: 'Neighbourly Network',
-      slug: 'neighbourly',
+      name: 'KL Orchestra',
+      slug: 'orchestra',
       summary:
-        'Neighbourly Network provides warm meals and support to urban communities through a network of welcoming soup kitchens.',
-      about: `Neighbourly Network is a grassroots charity dedicated to combating hunger and fostering community in urban areas. They operate a network of soup kitchens, providing warm meals and a sense of belonging to those in need. Neighbourly Network's mission is to create a space where everyone feels welcome and supported, regardless of their circumstances.
-The charity's soup kitchens are more than just places to eat; they are hubs of community where individuals can connect with others, access essential resources, and receive support. Neighbourly Network's volunteers, who are often residents of the neighbourhoods they serve, play a vital role in creating a welcoming and inclusive atmosphere.
-Beyond providing meals, Neighbourly Network offers a range of additional services to support those in need. They connect individuals with essential resources, such as housing assistance, job training programs, and mental health support. Their goal is to empower individuals to overcome challenges and build a better future for themselves and their families.`,
-      url: 'neighbourlynetwork.net',
-      tag: 'NEIGH',
+        'KL Orchestra is a leading symphony orchestra in Kuala Lumpur, dedicated to enriching the community through world-class musical performances and educational outreach.',
+      about: `KL Orchestra brings together talented musicians from across Malaysia to perform classical and contemporary works, fostering a love for music in the heart of the city. The orchestra is committed to artistic excellence, cultural enrichment, and community engagement, offering regular concerts, workshops, and educational programs for audiences of all ages. Through collaborations with local artists and international guests, KL Orchestra aims to inspire, educate, and unite the community, making music accessible to everyone.`,
+      url: 'klorchestra.net',
+      tag: 'ORCHESTRA',
       distributor: {
         connect: {
           id: MY.id,
@@ -433,7 +431,7 @@ Beyond providing meals, Neighbourly Network offers a range of additional service
   });
   const MELODIES = await prisma.campaign.create({
     data: {
-      name: 'Melodies for Meals: Charity Gala',
+      name: 'Charity Gala',
       slug: 'melodies',
       summary:
         'Melodies for Meals orchestrates elegant charity galas, blending music and philanthropy, to fund vital soup kitchen services',
@@ -454,10 +452,11 @@ Melodies for Meals believes in the transformative power of both music and compas
     data: {
       name: 'Melodies for Meals',
       slug: 'm4m',
-      summary: 'Elegant charity galas featuring dining and entertainment fund urban soup kitchens',
-      about: `Melodies for Meals committees orchestrate elegant charity galas, transforming evenings into powerful fundraising events for urban soup kitchens. These events typically feature a blend of fine dining, live musical performances, and both silent and live auctions, all designed to engage attendees and encourage generous contributions. The atmosphere is carefully crafted to be both sophisticated and compassionate, fostering a sense of community and shared purpose among the guests.
-These galas serve as vital lifelines for soup kitchens, providing essential financial support to sustain their operations. Funds raised directly contribute to the purchase of food, supplies, and the maintenance of facilities, ensuring that vulnerable individuals have access to warm, nutritious meals. Beyond the financial aspect, these events raise awareness about food insecurity in urban areas, highlighting the ongoing need for community support and fostering a culture of giving. The events often highlight stories of those who have been helped by the soup kitchens, creating a strong emotional connection with the attendees.
-In essence, Melodies for Meals galas are more than just social gatherings; they are carefully planned initiatives that combine entertainment with philanthropy. By creating memorable experiences, these committees effectively mobilize resources and cultivate a spirit of generosity, making a tangible difference in the lives of those facing hunger in urban communities.`,
+      summary:
+        'Elegant charity galas featuring dining and entertainment fund KL Orchestra and music outreach',
+      about: `Melodies for Meals committees orchestrate elegant charity galas, transforming evenings into powerful fundraising events for the KL Orchestra and its educational outreach programs. These events typically feature a blend of fine dining, live musical performances by orchestra members and guest artists, and both silent and live auctions, all designed to engage attendees and encourage generous contributions. The atmosphere is carefully crafted to be both sophisticated and inspiring, fostering a sense of community and shared appreciation for the arts.
+Funds raised directly support the KL Orchestra’s mission to enrich the community through world-class musical performances and educational initiatives. Contributions help sustain concerts, workshops, and outreach activities, making music accessible to diverse audiences and nurturing the next generation of musicians. Beyond financial support, these events raise awareness about the importance of music education and cultural enrichment in Kuala Lumpur, highlighting the ongoing need for community involvement and fostering a culture of giving.
+In essence, Melodies for Meals galas are more than just social gatherings; they are carefully planned initiatives that combine entertainment with philanthropy. By creating memorable experiences, these committees effectively mobilize resources and cultivate a spirit of generosity, making a tangible difference in the lives of those touched by the KL Orchestra’s music and outreach.`,
       url: 'melodiesformeals.com/about',
       tag: 'M4M',
       acknowledgementFrequency: '36 * * * *',
@@ -497,7 +496,7 @@ In essence, Melodies for Meals galas are more than just social gatherings; they 
   await prisma.partnership.create({
     data: {
       message:
-        'Your generosity is the heart of our mission. Thank you for supporting our cause and helping us provide vital meals to those in need. Every contribution makes a real difference',
+        'Thank you for supporting KL Orchestra! Your contribution helps fund world-class musical performances and educational outreach, enriching our community through the power of music.',
       url: 'melodiesformeals.com/updates',
       cta: 'Learn more',
       serviceId: KUL.id,
@@ -509,15 +508,15 @@ In essence, Melodies for Meals galas are more than just social gatherings; they 
   // MERCHANT 5
   const USAGI = await prisma.charity.create({
     data: {
-      name: 'Usagi Shelter',
-      slug: 'usagi',
+      name: 'Penang Orphanage',
+      slug: 'orphanage',
       summary:
-        'Usage Shelter provides rescue, rehabilitation, and rehoming services for abandoned cats, ensuring their well-being and finding them loving homes',
-      about: `Usage Shelter, a beacon of hope for abandoned felines, dedicates itself to providing a safe haven for cats awaiting their forever homes. The organization's core mission revolves around rescuing, rehabilitating, and rehoming cats in need. Their facilities are designed to prioritize the well-being of their furry residents, offering clean, comfortable environments where cats can recover from past traumas and socialize with both humans and other felines.
-Beyond basic care, Usage Shelter emphasizes the importance of comprehensive veterinary attention. Each cat receives thorough health checks, vaccinations, and any necessary medical treatments. The shelter also works diligently to ensure that each cat is spayed or neutered, contributing to the reduction of feline overpopulation. Furthermore, the shelter promotes responsible pet ownership by educating potential adopters on the long-term commitments involved in caring for a cat.
-The heart of Usage Shelter lies in its dedicated team of volunteers and staff, who provide unwavering love and support to the cats in their care. These individuals work tirelessly to create a nurturing atmosphere, fostering trust and companionship. Through their efforts, Usage Shelter not only provides temporary refuge but also strives to create lasting connections between cats and their future families.`,
-      url: 'usagishelter.org',
-      tag: 'USAGI',
+        'Penang Orphanage provides shelter, education, and support for abandoned children, ensuring their well-being and future success',
+      about: `Penang Orphanage, a beacon of hope for abandoned children, dedicates itself to providing a safe haven for kids awaiting their forever families. The organization's core mission revolves around rescuing, rehabilitating, and rehoming children in need. Their facilities are designed to prioritize the well-being of their young residents, offering clean, comfortable environments where children can recover from past traumas and socialize with both humans and other children.
+Beyond basic care, Penang Orphanage emphasizes the importance of comprehensive educational attention. Each child receives thorough educational support, life skills training, and any necessary medical treatments. The orphanage also works diligently to ensure that each child is prepared for adoption, contributing to the reduction of child abandonment. Furthermore, the orphanage promotes responsible parenting by educating potential adopters on the long-term commitments involved in caring for a child.
+The heart of Penang Orphanage lies in its dedicated team of volunteers and staff, who provide unwavering love and support to the children in their care. These individuals work tirelessly to create a nurturing atmosphere, fostering trust and companionship. Through their efforts, Penang Orphanage not only provides temporary refuge but also strives to create lasting connections between children and their future families.`,
+      url: 'penangorphanage.org',
+      tag: 'ORPHANAGE',
       distributor: {
         connect: {
           id: MY.id,
@@ -532,17 +531,17 @@ The heart of Usage Shelter lies in its dedicated team of volunteers and staff, w
   });
   const LUNA = await prisma.campaign.create({
     data: {
-      name: 'Finding Luna',
-      slug: 'luna',
+      name: 'Breakfast School Program',
+      slug: 'breakfast',
       summary:
-        'Finding Luna raises funds for cat shelters by promoting adoption and providing essential resources',
-      about: `The Finding Luna campaign, are a heartwarming initiative designed to provide much-needed support to cat shelters across the nation. Our name, Finding Luna, evokes the image of a lost or abandoned cat, symbolizing the plight of countless felines awaiting loving homes. We aim to raise funds for essential resources, including food, medical care, and shelter improvements, enabling these organizations to better care for their furry residents.
-We employ a multi-faceted approach to fundraising, incorporating online donations, local community events, and partnerships with pet-related businesses. Social media plays a crucial role, showcasing heartwarming stories and images of cats benefiting from the shelters' care. We emphasize the importance of adoption, encouraging potential pet owners to find their Luna and provide a forever home to a deserving feline. By fostering a sense of community and compassion, we strive to make a significant impact on the lives of vulnerable cat.`,
+        'The Breakfast School Program provides nutritious morning meals to orphans and children in need, supporting their health and academic success.',
+      about: `The Breakfast School Program is a compassionate initiative dedicated to ensuring that orphans and underprivileged children start their day with a healthy, nourishing breakfast. Recognizing that hunger can be a significant barrier to learning and well-being, the program partners with local schools and shelters to deliver daily morning meals. These breakfasts are designed to meet essential nutritional requirements, helping children focus, learn, and thrive in the classroom.
+The program relies on community donations, volunteer support, and partnerships with food suppliers to sustain its efforts. By addressing food insecurity, the Breakfast School Program not only improves physical health but also fosters a sense of belonging and hope among vulnerable children. Through ongoing outreach and advocacy, the initiative aims to expand its reach, ensuring that no child begins their school day hungry.`,
       message:
-        "From the bottom of our hearts (and the purrs of our feline friends!), thank you for your incredible support of Usage Shelter. Your generosity helps us provide vital care, comfort, and loving homes for abandoned cats. We couldn't do it without you!",
-      url: 'usagishelter.org/finding-luna',
+        'Thank you for supporting the Breakfast School Program! Your generosity helps provide nutritious meals to orphans and children in need, giving them the energy and opportunity to succeed in school.',
+      url: 'penangorphanage.org/breakfast-school',
       cta: 'Learn more',
-      tag: 'LUNA',
+      tag: 'BREAKFAST',
       endedAt: threeMonth,
       target: 60000000,
       charityId: USAGI.id,
@@ -550,15 +549,15 @@ We employ a multi-faceted approach to fundraising, incorporating online donation
   });
   const MOONBUCKS = await prisma.merchant.create({
     data: {
-      name: 'Moonbucks',
-      slug: 'moonbucks',
+      name: 'AirMalaysia',
+      slug: 'airmalaysia',
       summary:
-        'Moonbucks is a socially responsible company committed to ethical sourcing, environmental sustainability, and community impact through charitable giving and employee volunteerism',
-      about: `Moonbucks is deeply committed to fostering positive change within the communities it serves. Through strategic partnerships and innovative programs, the company prioritizes ethical sourcing of its coffee beans, ensuring fair wages and sustainable farming practices for growers around the globe. Moonbucks actively invests in environmental conservation, implementing eco-friendly initiatives across its operations, from reducing waste in its cafes to supporting reforestation projects. Furthermore, they provide extensive employee training and development, promoting a diverse and inclusive workplace that empowers individuals to thrive.
-Beyond its core business, Moonbucks is dedicated to social impact. The company regularly donates a portion of its profits to local charities and non-profit organizations, supporting initiatives that address critical needs such as food security, education, and access to clean water. Moonbucks also encourages its employees to volunteer their time, organizing community service projects that make a tangible difference in the lives of those less fortunate. By integrating social responsibility into its business model, Moonbucks aims to create a lasting positive impact on both people and the planet.
-Moonbucks believes in building strong, lasting relationships with its customers and communities. The company actively listens to feedback and engages in open dialogue to understand the needs and priorities of its stakeholders. This commitment to transparency and accountability ensures that Moonbucks remains a trusted and valued member of the communities it serves. By consistently striving to exceed expectations and uphold its ethical principles, Moonbucks demonstrates its unwavering dedication to making a difference.`,
-      url: 'moonbucks.com/about/social-responsibility',
-      tag: 'MOONBUCKS',
+        'AirMalaysia is a socially responsible airline committed to ethical operations, environmental sustainability, and community impact through charitable giving and employee volunteerism',
+      about: `AirMalaysia is deeply committed to fostering positive change within the communities it serves. Through strategic partnerships and innovative programs, the airline prioritizes ethical operations, ensuring fair treatment and sustainable practices for all stakeholders. AirMalaysia actively invests in environmental conservation, implementing eco-friendly initiatives across its operations, from reducing carbon emissions to supporting reforestation projects. Furthermore, they provide extensive employee training and development, promoting a diverse and inclusive workplace that empowers individuals to thrive.
+Beyond its core business, AirMalaysia is dedicated to social impact. The airline regularly donates a portion of its profits to local charities and non-profit organizations, supporting initiatives that address critical needs such as food security, education, and access to clean water. AirMalaysia also encourages its employees to volunteer their time, organizing community service projects that make a tangible difference in the lives of those less fortunate. By integrating social responsibility into its business model, AirMalaysia aims to create a lasting positive impact on both people and the planet.
+AirMalaysia believes in building strong, lasting relationships with its customers and communities. The airline actively listens to feedback and engages in open dialogue to understand the needs and priorities of its stakeholders. This commitment to transparency and accountability ensures that AirMalaysia remains a trusted and valued member of the communities it serves. By consistently striving to exceed expectations and uphold its ethical principles, AirMalaysia demonstrates its unwavering dedication to making a difference.`,
+      url: 'airmalaysia.com/about/social-responsibility',
+      tag: 'AIRMY',
       acknowledgementFrequency: '48 * * * *',
       remittanceAdviceFrequency: '0 11 * * *',
       remittanceDue: '30 11 * * *',
@@ -581,8 +580,8 @@ Moonbucks believes in building strong, lasting relationships with its customers 
   });
   const BBMOONBUCKS = await prisma.site.create({
     data: {
-      name: 'Moonbucks Bukit Bintang',
-      tag: 'BB',
+      name: 'AirMalaysia App',
+      tag: 'APP',
       merchantId: MOONBUCKS.id,
     },
   });
@@ -596,7 +595,7 @@ Moonbucks believes in building strong, lasting relationships with its customers 
   await prisma.partnership.create({
     data: {
       message:
-        'From the bottom of our hearts (and the purrs of countless grateful kitties!), thank you for using your Moonbucks rewards to support local cat shelters. Your generous point donations are making a real difference in providing food, shelter, and care to cats in need. We appreciate your compassion and commitment to our furry friends!',
+        'Thank you for supporting the Breakfast School Program! Your Moonbucks rewards help provide nutritious morning meals to orphans and children in need, giving them the energy and opportunity to succeed in school. We appreciate your generosity and commitment to making a difference in their lives.',
       url: 'moonbucks.com/news/usagi-shelter-campaign-launch',
       cta: 'Learn more',
       serviceId: KUL.id,

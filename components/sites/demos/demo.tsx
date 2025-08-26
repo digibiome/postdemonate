@@ -1,9 +1,9 @@
 'use client';
-import Besco from '@/components/sites/demos/besco';
+import Verdant from '@/components/sites/demos/verdant';
 import McGyver from '@/components/sites/demos/mcgyver';
 import Melodies from '@/components/sites/demos/melodies';
-import Moonbucks from '@/components/sites/demos/moonbucks';
-import RunRise from '@/components/sites/demos/runrise';
+import AirMalaysia from '@/components/sites/demos/airmalaysia';
+import FunRun from '@/components/sites/demos/funrun';
 
 export default function Demo({
   site,
@@ -16,13 +16,13 @@ export default function Demo({
     case 0:
       return <McGyver formAction={formAction} />;
     case 1:
-      return <Besco formAction={formAction} />;
+      return <Verdant formAction={formAction} />;
     case 2:
       return <Melodies formAction={formAction} />;
     case 3:
-      return <Moonbucks formAction={formAction} />;
+      return <AirMalaysia formAction={formAction} />;
     case 4:
-      return <RunRise formAction={formAction} />;
+      return <FunRun formAction={formAction} />;
     default:
       return <>Site not found</>;
   }

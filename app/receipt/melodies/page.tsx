@@ -1,6 +1,7 @@
 'use client';
 import QR from '@/components/shared/qr';
 import { WorkSansType } from '@/libraries/fonts';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 export default function Receipt() {
@@ -33,6 +34,13 @@ export default function Receipt() {
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
         <QR className="h-auto w-full" url={url} />
+        <Link className="text-xs break-all text-amber-700" href={url}>
+          {tag}
+        </Link>
+        <p>
+          This QR code is your table ticket for the event. You can also scan it for more about the
+          appeal. And to track your donation’s delivery
+        </p>
       </aside>
     </article>
   );

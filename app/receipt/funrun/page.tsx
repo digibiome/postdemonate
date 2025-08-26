@@ -1,6 +1,7 @@
 'use client';
 import QR from '@/components/shared/qr';
 import { WorkSansType } from '@/libraries/fonts';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 export default function Receipt() {
@@ -24,7 +25,7 @@ export default function Receipt() {
         <p className="float-right inline">Runner {number}</p>
       </hgroup>
       <div className="border-y border-dashed border-y-current py-2">
-        <h5 className="mb-1 block text-3xl font-bold">Run & Rise</h5>
+        <h5 className="mb-1 block text-3xl font-bold">Fun Run</h5>
         <p>11 Sep 2025 · Saturday</p>
         <p>MAEPS Serdang</p>
       </div>
@@ -33,6 +34,13 @@ export default function Receipt() {
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
         <QR className="h-auto w-full" url={url} />
+        <Link className="text-xs break-all text-amber-700" href={url}>
+          {tag}
+        </Link>
+        <p>
+          You can also scan it to follow your donation, and see how it can help Education Outreach
+          volunteers tutoring school children for free.
+        </p>
       </aside>
     </article>
   );

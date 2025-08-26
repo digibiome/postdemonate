@@ -15,31 +15,48 @@ export const partners = [
     type: 'OTC Donation',
     text: (
       <>
-        This is an example of a regular OTC or round-up campaign, partnering with a major F&B
-        corporate. In the background, this demo is generating several thousand McGuyver donations
-        each day. Use the demo, track your donation. And then see - when the donation has been
-        delivered in a day or two - your ability to find your individual donation, its complete
-        audit trail, and proof of delivery
+        An straightforward OTC donation demo, where everything runs smoothly, as seen from the
+        donor’s perspective
       </>
     ),
+    checkout: (
+      <>
+        At the checkout stage, they’re invited to donate. Try it now. Choose the amount you want to
+        donate
+      </>
+    ),
+    receipt: (
+      <>
+        The till roll confirms the donation. But it also provides a link to donation tracking, and
+        information about the Charity / CSR partnership.
+      </>
+    ),
+    tracking: <>Tracking</>,
     cta: 'Buy McBurgher',
   },
 
   {
-    hash: 'besco',
+    hash: 'verdant',
     partnershipId: 3,
     pointId: 3,
     amount: 100,
-    name: 'Besco',
+    name: 'Verdant Water',
     icon: <Besco />,
     type: 'Cause Marketing',
-    text: (
+    text: <>This is an example of a possible CRM campaign donation.</>,
+    checkout: (
       <>
-        An example of Cause Related Marketing. Keeping track of every unit of the CRM product sold,
-        and confirming when the product manufacturer delivers on its promise of donating to the
-        chosen charity
+        The customer has chosen Verdant Water, on the promise that Verdant will support the charity.
       </>
     ),
+    receipt: (
+      <>
+        Now, as part of their receipt, the shopper has a unique donation receipt code. Which will be
+        proof of Verdant’s CRM fulfilment Scan the code (or click the text string beneath it) to see
+        the tracking page.
+      </>
+    ),
+    tracking: <>Tracking</>,
     cta: 'Buy a bottle',
   },
   {
@@ -52,46 +69,80 @@ export const partners = [
     type: 'Fundraising Concert',
     text: (
       <>
-        The DonAid system tracks and confirms that the donation element for every ticket is
-        accurately accounted and forwarded.
+        This is a simple example of how any online campaign can work with Verify In this case, it’s
+        a gala dinner with part of the table price going to support the KL Orchestra.
       </>
     ),
+    checkout: (
+      <>The organisers are committing to send RM 75 to the orchestra fund, for every table sold.</>
+    ),
+    receipt: (
+      <>
+        The supporter buys the table, and the donation receipt and tracking code are part of the
+        ticket.
+      </>
+    ),
+    tracking: <>Tracking</>,
     cta: 'Book a seat',
   },
   {
-    hash: 'moonbucks',
+    hash: 'airmalaysia',
     partnershipId: 5,
     pointId: 5,
     amount: 20,
-    name: 'Moonbucks',
+    name: 'AirMalaysia',
     icon: <Moonbucks />,
     type: 'Membership Points',
     text: (
       <>
-        Their POS terminals are operated by staff: either hand held, or counter-based tills. So this
-        simulation suggests how DonAid operates when charities work with F&B outlets, supermarkets,
-        and other larger fundraising partners.
+        Your supporters can donate more than just money. They can donate store card points, in-game
+        currencies, and other things of value. Here we show how airmiles can be donated.
       </>
     ),
+    checkout: (
+      <>
+        The airline is supporting its partner charity, and gives the passenger the option to donate
+        airmiles. On the airline app, or its website, the passenger confirms the donation.
+      </>
+    ),
+    receipt: (
+      <>
+        The airmiles donation is converted to a cash equivalent by the airline, with a commitment to
+        forward that amount to the charity. The QR code is the start of the proof of fulfillment
+      </>
+    ),
+    tracking: <>Tracking</>,
     cta: 'Order a latte',
   },
   {
-    hash: 'runrise',
+    hash: 'funrun',
     partnershipId: 2,
     pointId: 2,
     amount: 10000,
-    name: 'Run & Rise',
+    name: 'Fun Run',
     icon: <RunRise />,
     type: 'Casual Fundraising',
     text: (
       <>
-        Chris at the College. We deliberately ensure that the event organiser, Chris is slow in
-        forwarding donations. So try this demo site to see how DonAid identifies any anomalies: late
-        remittances & underpayments. And how they are rectified. And how that allowed charities to
-        partner with new and smaller fundraising partners, with total confidence and brand
-        protection.
+        DonAid Verify allows you to partner with community and amateur fundraisers, without risking
+        your brand reputation. Here, well-meaning Chris is organising a fun run for charity. He
+        accepts donations, but is slow to forward them. No problem. DonAid Verify can recognise and
+        deal with that, or any other anomaly.
       </>
     ),
+    checkout: (
+      <>
+        In structure, this is a standard on-line fundraiser. Pay the participation fee, and you’ll
+        receive your receipt and tracking QR code
+      </>
+    ),
+    receipt: (
+      <>
+        Now scan the QR, and register to “Follow” this donation, to see a simple example of the
+        Verify audit trail in action
+      </>
+    ),
+    tracking: <>Tracking</>,
     cta: 'Join the Marathon',
   },
 ];
