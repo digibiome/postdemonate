@@ -24,7 +24,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
       <body
-        className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 grid-rows-[auto_1fr_auto] items-start overflow-x-hidden bg-stone-200 text-[0.9375rem] leading-[1.25] tracking-[-0.04em] text-stone-700 antialiased`}
+        className={`${WorkSansType.className} flex min-h-lvh grid-cols-1 flex-col overflow-x-hidden bg-stone-200 text-[0.9375rem] leading-[1.25] tracking-[-0.04em] text-stone-700 antialiased`}
       >
         <ContextProvider>
           <BaseHeader />

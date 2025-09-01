@@ -28,7 +28,7 @@ export default async function Merchants() {
           <picture className="overview__featuredbg">
             <Image
               className="overview__featuredimg"
-              src={`/assets/merchants/${featured.slug}/hero.png`}
+              src={`/assets/merchants/${featured.slug}/hero.jpg`}
               width={720}
               height={240}
               alt=""
@@ -47,11 +47,11 @@ export default async function Merchants() {
               <p className="overview__featuredpara">{featured.summary}</p>
             </hgroup>
             <dl className="overview__featuredlist">
-              <dd className="overview__featuredlisticon">
+              <dt className="overview__featuredlisticon">
                 <Money className="size-6" />
                 <span className="sr-only">Donation collected</span>
-              </dd>
-              <dt className="overview__featuredlistitem">{RM(progressAmount)} collected</dt>
+              </dt>
+              <dd className="overview__featuredlistitem">{RM(progressAmount)} collected</dd>
             </dl>
           </article>
         </div>
@@ -68,7 +68,7 @@ export default async function Merchants() {
               <picture className="col-[1] row-[1] overflow-hidden rounded-xl bg-stone-900/90">
                 <Image
                   className="h-full w-full rounded-xl [mask-image:linear-gradient(white_50%,transparent)] object-cover"
-                  src={`/assets/merchants/${merchant.slug}/hero.png`}
+                  src={`/assets/merchants/${merchant.slug}/hero.jpg`}
                   width={720}
                   height={240}
                   alt=""

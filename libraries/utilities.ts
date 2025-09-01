@@ -51,7 +51,7 @@ export function RM(number: number) {
 export function getDateTimeLocale(
   date = new Date(),
   timeZone = 'Asia/Kuala_Lumpur',
-  locale = 'en',
+  locale = 'en-MY',
 ) {
   return new Intl.DateTimeFormat(locale, {
     timeZone: timeZone,

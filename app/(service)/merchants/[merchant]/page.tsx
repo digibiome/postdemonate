@@ -66,7 +66,7 @@ export default async function Merchant({ params }: { params: Promise<{ merchant:
         <picture className="partner__bg">
           <Image
             className="partner__img"
-            src={`/assets/charities/${merchant.slug}/hero.png`}
+            src={`/assets/merchants/${merchant.slug}/hero.jpg`}
             alt=""
             width={720}
             height={240}

@@ -142,6 +142,7 @@ export async function read(tagQuery: string) {
                 select: {
                   bankAccount: {
                     select: {
+                      remittanceReconciliationFrequency: true,
                       settlementScheduleFrequency: true,
                     },
                   },

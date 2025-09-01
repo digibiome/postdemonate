@@ -1,17 +1,19 @@
 'use client';
+import AdviceList from '@/components/donations/lists/advice';
+import DelayedList from '@/components/donations/lists/delayed';
+import DeliveryList from '@/components/donations/lists/delivery';
+import DonationList from '@/components/donations/lists/donation';
+import ReminderList from '@/components/donations/lists/reminder';
+import RemittanceList from '@/components/donations/lists/remittance';
+import Forward from '@/components/graphics/forward';
+import Heart from '@/components/graphics/heart';
+import Shake from '@/components/graphics/shake';
 import { getDateTimeLocale, RM, sentenceCase } from '@/libraries/utilities';
 import { TrackerDonation } from '@/services/tracking';
 import { DonationStatus } from '@prisma/client';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { useState } from 'react';
-import Forward from '../graphics/forward';
-import Heart from '../graphics/heart';
-import Shake from '../graphics/shake';
-import DeliveryList from './delivery';
-import DonationList from './donation';
-// import FollowButton from './follow-button';
-import RemittanceList from './remittance';
 import QRCode from '../graphics/qrCode';
 export default function DonationRow({
   className,
@@ -23,13 +25,17 @@ export default function DonationRow({
   const [collapsed, setCollapsed] = useState(true);
   function progress() {
     switch (donation.status) {
-      case DonationStatus.REMITTED:
+      case DonationStatus.ACKNOWLEDGED:
+        return 1;
+      case DonationStatus.ISSUED:
         return 2;
+      case DonationStatus.REMITTED:
+        return 4;
       case DonationStatus.SCHEDULED:
       case DonationStatus.RELEASED:
-        return 3;
+        return 5;
       default:
-        return 1;
+        return 3;
     }
   }
   return (
@@ -70,12 +76,6 @@ export default function DonationRow({
           <p className="rounded-full border border-current/50 px-1.5 py-0.75 text-xs leading-none text-stone-500">
             {sentenceCase(donation.status)}
           </p>
-          {/* {!collapsed && (
-            <FollowButton
-              className="inline-block rounded-md border-[0.5px] border-stone-300 px-2.5 py-1.25 align-middle text-xs font-light lg:hidden"
-              tag={donation.tag}
-            ></FollowButton>
-          )} */}
         </div>
       </td>
       <td
@@ -100,6 +100,9 @@ export default function DonationRow({
           )}
         >
           <DonationList donation={donation} current={progress()} />
+          <AdviceList donation={donation} current={progress()} />
+          <DelayedList donation={donation} current={progress()} />
+          <ReminderList donation={donation} current={progress()} />
           <RemittanceList donation={donation} current={progress()} />
           <DeliveryList donation={donation} current={progress()} />
         </ol>

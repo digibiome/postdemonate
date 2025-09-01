@@ -1,17 +1,15 @@
-import { RM, sentenceCase } from '@/libraries/utilities';
-import { read } from '@/services/donation';
-import Link from 'next/link';
+import CTA from '@/components/donations/cta';
+import DonationDialog from '@/components/donations/dialog';
 import Forward from '@/components/graphics/forward';
+import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
-import Heart from '@/components/graphics/heart';
+import { RM } from '@/libraries/utilities';
+import { read } from '@/services/donation';
 import { DonationStatus } from '@prisma/client';
 import clsx from 'clsx';
-import DonationStatusPara from '@/components/donations/status';
-import DonationList from '@/components/donations/donation';
-import RemittanceList from '@/components/donations/remittance';
-import DeliveryList from '@/components/donations/delivery';
-import CTA from '@/components/donations/cta';
+import Image from 'next/image';
+import Link from 'next/link';
 
 export default async function Tag({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
@@ -19,19 +17,23 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
   const donation = await read(tag);
   function progress() {
     switch (donation.status) {
-      case DonationStatus.REMITTED:
+      case DonationStatus.ACKNOWLEDGED:
+        return 1;
+      case DonationStatus.ISSUED:
         return 2;
+      case DonationStatus.REMITTED:
+        return 4;
       case DonationStatus.SCHEDULED:
       case DonationStatus.RELEASED:
-        return 3;
+        return 5;
       default:
-        return 1;
+        return 3;
     }
   }
 
   return (
-    <main className="grid grid-rows-[auto_1fr] text-sm sm:grid-cols-2 lg:px-10">
-      <header className="grid gap-y-2 px-5 py-2 sm:row-span-2 sm:grid-rows-[auto_auto_1fr]">
+    <main className="grid flex-1 grid-rows-[auto_1fr] text-sm lg:px-10">
+      <header className="grid gap-y-2 px-5 py-2 sm:grid-rows-[auto_auto_1fr]">
         <hgroup className="overflow-hidden ps-2.5 text-ellipsis whitespace-nowrap sm:overflow-visible sm:whitespace-normal">
           <h1 className="inline font-semibold">Tracking </h1>
           <br className="hidden sm:block" />
@@ -76,75 +78,81 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
         </ol>
         <CTA tag={donation.tag} />
       </header>
-      <div className="flex flex-col sm:row-span-2">
-        <details className="group grid border-t border-t-stone-300 px-5 py-2" id="details">
-          <summary className="block">
-            <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
-            Details
-          </summary>
-          <div className="mb-3 flex items-stretch gap-2.75">
-            <span className="mx-3 w-px bg-gradient-to-b from-stone-500 via-stone-500 to-transparent"></span>
-            <div className="pt-1">
-              <p className="text-xs leading-[1.15] text-stone-600">{`${RM(donation.amount)} is donated to ${donation.partnership.campaign.charity.name} for ${donation.partnership.campaign.name}`}</p>
-              <p className="mt-0.75 text-[0.5rem] leading-[1.15] text-stone-500">{donation.tag}</p>
-            </div>
-          </div>
-        </details>
-        <details className="group grid border-t border-t-stone-300 px-5 py-2" id="status">
-          <summary className="block">
-            <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
-            {'Status '}
-            <span className="rounded-sm bg-blue-900 px-1.25 py-0.75 text-[0.62rem] text-blue-200">
-              {sentenceCase(donation.status)}
+      <aside className="grid gap-2 px-5 py-2 text-[0.75rem] leading-[1.35] tracking-[0.35] text-stone-100">
+        <article className="relative isolate flex flex-col rounded border border-stone-300">
+          <Image
+            className="absolute inset-0 -z-10 h-full w-full rounded object-cover brightness-75"
+            src={`/assets/merchants/${donation.partnership.merchant.slug}/hero.jpg`}
+            alt=""
+            width={1080}
+            height={720}
+          />
+          <div className="absolute inset-0 -z-10 h-full w-full rounded bg-black/5 mask-t-from-25% mask-t-to-50% backdrop-blur-2xl"></div>
+          <Link
+            className="flex justify-between p-2 text-base font-semibold"
+            href={`/merchants/${donation.partnership.merchant.slug}`}
+          >
+            <span className="inline-flex items-center rounded bg-black/25 px-2 backdrop-blur">
+              {donation.partnership.merchant.name}
             </span>
-          </summary>
-          <div className="mb-3 flex items-stretch gap-2.75">
-            <span className="mx-3 w-px bg-gradient-to-b from-stone-500 via-stone-500 to-transparent"></span>
-            <DonationStatusPara
-              donation={donation}
-              className="pt-1 text-xs leading-[1.25] text-stone-600"
+            <Image
+              className="size-8 rounded"
+              src={`/assets/merchants/${donation.partnership.merchant.slug}/logo.png`}
+              alt=""
+              width={48}
+              height={48}
             />
-          </div>
-        </details>
-        <details className="group grid border-t border-t-stone-300 px-5 py-2" id="timeline" open>
-          <summary className="block">
-            <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
-            {'Timeline '}
-            <span className="text-stone-500">{progress()}/3</span>
-          </summary>
-          <ol>
-            <DonationList donation={donation} current={progress()} />
-            <RemittanceList donation={donation} current={progress()} />
-            <DeliveryList donation={donation} current={progress()} />
-          </ol>
-        </details>
-        <aside className="mt-auto grid grid-cols-2 gap-2 px-5 py-2">
-          <article className="grid aspect-[4/3] content-between rounded-sm border border-stone-300 px-2 py-2 text-xs leading-[1.15]">
-            <p>
-              Promotion panel for
-              <br /> the fundraising partner
-            </p>
+          </Link>
+          <p className="mt-auto p-4">
+            {donation.partnership.merchant.summary}
+            <br />
             <Link
-              className="justify-self-start rounded-lg border border-stone-300 px-2 py-1 text-[0.5rem]"
+              className="font-semibold"
               href={`/merchants/${donation.partnership.merchant.slug}`}
             >
-              Learn more
+              <span className="absolute inset-0 h-full w-full rounded"></span>
+              Learn more <Forward className="inline-block size-[0.5em] align-middle" />
             </Link>
-          </article>
-          <article className="grid aspect-[4/3] content-between rounded-sm border border-stone-300 px-2 py-2 text-xs leading-[1.15]">
-            <p>
-              Promotion panel for
-              <br /> the charity organisation
-            </p>
+          </p>
+        </article>
+        <article className="relative isolate flex flex-col overflow-hidden rounded border border-stone-300">
+          <Image
+            className="absolute inset-0 -z-10 h-full w-full object-cover brightness-75"
+            src={`/assets/charities/${donation.partnership.campaign.charity.slug}/hero.jpg`}
+            alt=""
+            width={1080}
+            height={720}
+          />
+          <div className="absolute inset-0 -z-10 h-full w-full bg-black/5 mask-t-from-25% mask-t-to-50% backdrop-blur-2xl"></div>
+          <Link
+            className="flex justify-between p-2 text-base font-semibold"
+            href={`/charities/${donation.partnership.campaign.charity.slug}`}
+          >
+            <span className="inline-flex items-center rounded bg-black/25 px-2 backdrop-blur">
+              {donation.partnership.campaign.charity.name}
+            </span>
+            <Image
+              className="size-8 rounded"
+              src={`/assets/charities/${donation.partnership.campaign.charity.slug}/logo.png`}
+              alt=""
+              width={48}
+              height={48}
+            />
+          </Link>
+          <p className="mt-auto p-4">
+            {donation.partnership.campaign.charity.summary}
+            <br />
             <Link
-              className="justify-self-start rounded-lg border border-stone-300 px-2 py-1 text-[0.5rem]"
+              className="font-semibold"
               href={`/charities/${donation.partnership.campaign.charity.slug}`}
             >
-              Learn more
+              <span className="absolute inset-0 h-full w-full"></span>
+              Learn more <Forward className="inline-block size-[0.5em] align-middle" />
             </Link>
-          </article>
-        </aside>
-      </div>
+          </p>
+        </article>
+      </aside>
+      <DonationDialog donation={donation} progress={progress()} />
     </main>
   );
 }

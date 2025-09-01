@@ -15,22 +15,15 @@ export default function DonationStatusPara({
     case DonationStatus.ACKNOWLEDGED:
       return (
         <p className={className}>
-          This donation has been acknowledged by{' '}
+          This donation has been logged on DonAid Verify and {donation.partnership.merchant.name}{' '}
+          has{' '}
           <Link
             className="underline"
             href={`/ack/${donation.acknowledgement.tag}?don=${donation.tag}`}
           >
             acknowledged
-          </Link>
-          {' by '}
-          {donation.partnership.merchant.name}. A remittance advice will be issued by{' '}
-          {getDate(
-            getFutureDate(
-              donation.partnership.merchant.remittanceAdviceFrequency,
-              donation.timestamp,
-            ),
-          )}{' '}
-          for remittance to the Trustees
+          </Link>{' '}
+          the donation transaction. {donation.partnership.merchant.name} is still holding the donation money.
         </p>
       );
     case DonationStatus.ISSUED:

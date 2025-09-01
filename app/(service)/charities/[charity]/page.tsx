@@ -68,7 +68,7 @@ export default async function Charity({ params }: { params: Promise<{ charity: s
         <picture className="partner__bg">
           <Image
             className="partner__img"
-            src={`/assets/charities/${charity.slug}/hero.png`}
+            src={`/assets/charities/${charity.slug}/hero.jpg`}
             alt=""
             width={720}
             height={240}

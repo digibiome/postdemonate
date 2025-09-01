@@ -16,7 +16,9 @@ export default function CTA({ className, tag }: { className?: string; tag: strin
       {session && isFollowing ? (
         <span>
           {"You're "}
-          <span className={`${GochiHandType.className} text-[1.225em] leading-0`}>following</span>
+          <span className={`${GochiHandType.className} text-[1.225em] leading-0`}>
+            already following
+          </span>
           {' the progress of this donation'}
         </span>
       ) : (

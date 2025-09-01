@@ -1,9 +1,7 @@
 'use client';
-import Forward from '@/components/graphics/forward';
 import QR from '@/components/shared/qr';
-import { useSearchParams } from 'next/navigation';
-import Total from '../../../components/reports/ack/guides/total';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 export default function Receipt() {
   const searchParams = useSearchParams();

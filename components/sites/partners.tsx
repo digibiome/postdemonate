@@ -12,7 +12,7 @@ export const partners = [
     amount: 8,
     name: 'McGyver',
     icon: <McGyver />,
-    type: 'OTC Donation',
+    type: 'Over the counter',
     text: (
       <>
         An straightforward OTC donation demo, where everything runs smoothly, as seen from the
@@ -31,7 +31,12 @@ export const partners = [
         information about the Charity / CSR partnership.
       </>
     ),
-    tracking: <>Tracking</>,
+    tracking: (
+      <>
+        The transaction is already recorded on the Verify servers. Use Visit Tracking for a full
+        guide to the tracking page.
+      </>
+    ),
     cta: 'Buy McBurgher',
   },
 
@@ -56,7 +61,12 @@ export const partners = [
         the tracking page.
       </>
     ),
-    tracking: <>Tracking</>,
+    tracking: (
+      <>
+        The transaction is already recorded on the Verify servers. Use Visit Tracking for a full
+        guide to the tracking page.
+      </>
+    ),
     cta: 'Buy a bottle',
   },
   {
@@ -66,7 +76,7 @@ export const partners = [
     amount: 7500,
     name: 'Melodies for Meals',
     icon: <Melodies />,
-    type: 'Fundraising Concert',
+    type: 'Online',
     text: (
       <>
         This is a simple example of how any online campaign can work with Verify In this case, it’s
@@ -82,7 +92,12 @@ export const partners = [
         ticket.
       </>
     ),
-    tracking: <>Tracking</>,
+    tracking: (
+      <>
+        The transaction is already recorded on the Verify servers. Use Visit Tracking for a full
+        guide to the tracking page.
+      </>
+    ),
     cta: 'Book a seat',
   },
   {
@@ -92,7 +107,7 @@ export const partners = [
     amount: 20,
     name: 'AirMalaysia',
     icon: <Moonbucks />,
-    type: 'Membership Points',
+    type: 'Points and more',
     text: (
       <>
         Your supporters can donate more than just money. They can donate store card points, in-game
@@ -111,7 +126,12 @@ export const partners = [
         forward that amount to the charity. The QR code is the start of the proof of fulfillment
       </>
     ),
-    tracking: <>Tracking</>,
+    tracking: (
+      <>
+        The transaction is already recorded on the Verify servers. Use Visit Tracking for a full
+        guide to the tracking page.
+      </>
+    ),
     cta: 'Order a latte',
   },
   {
@@ -142,7 +162,12 @@ export const partners = [
         Verify audit trail in action
       </>
     ),
-    tracking: <>Tracking</>,
+    tracking: (
+      <>
+        The transaction is already recorded on the Verify servers. Use Visit Tracking for a full
+        guide to the tracking page.
+      </>
+    ),
     cta: 'Join the Marathon',
   },
 ];
