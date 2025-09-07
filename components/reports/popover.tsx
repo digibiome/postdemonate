@@ -111,7 +111,7 @@ export function Popover({
       {
         className: clsx(
           WorkSansType.className,
-          'rounded bg-stone-700 px-5 pt-4 pb-3 grid grid-cols-1 gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
+          'bg-stone-700 px-5 pt-4 pb-3 grid grid-cols-1 gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
           className,
         ),
         ref: refs?.setFloating,
@@ -121,7 +121,7 @@ export function Popover({
         <FloatingArrow
           ref={refs?.arrowRef}
           context={refs?.floatingContext}
-          tipRadius={4}
+          tipRadius={2}
           width={12}
           height={8}
           className="fill-stone-700"

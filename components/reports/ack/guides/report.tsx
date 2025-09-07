@@ -3,8 +3,8 @@ export default function Report() {
     <>
       <h2 className="font-semibold">Introduction</h2>
       <p>
-        An acknowledgement report lists all donations for a charity campaign accepted by a
-        fundraising partner within a time period
+        An ACK Report lists all the transactions that have been notified or acknowledged by the
+        fundraising partner, within a specific time period
       </p>
     </>
   );

@@ -1,14 +1,15 @@
 import Forward from '@/components/graphics/forward';
-import AckFooter from '@/components/reports/ack/footer';
+import Footer from '@/components/reports/ack/footer';
 import CampaignGuide from '@/components/reports/ack/guides/campaign';
 import CharityGuide from '@/components/reports/ack/guides/charity';
 import DonationGuide from '@/components/reports/ack/guides/donation';
+import IDGuide from '@/components/reports/ack/guides/id';
 import PartnerGuide from '@/components/reports/ack/guides/partner';
 import PeriodGuide from '@/components/reports/ack/guides/period';
 import ReportGuide from '@/components/reports/ack/guides/report';
 import StatusGuide from '@/components/reports/ack/guides/status';
 import TotalGuide from '@/components/reports/ack/guides/total';
-import AckHeader from '@/components/reports/ack/header';
+import Header from '@/components/reports/ack/header';
 import ContextProvider from '@/components/reports/context';
 import ProgressStatusButton from '@/components/reports/donation-status-button';
 import ProgressStatusDialog from '@/components/reports/donation-status-dialog';
@@ -36,21 +37,22 @@ export default async function AcknowledgementReport({
   // for guides
   const title = 'Acknowledgement Report';
   const steps = [
-    { key: 'period', desc: <PeriodGuide /> },
-    { key: 'status', desc: <StatusGuide /> },
-    { key: 'campaign', desc: <CampaignGuide /> },
     { key: 'partner', desc: <PartnerGuide /> },
     { key: 'total', desc: <TotalGuide /> },
+    { key: 'campaign', desc: <CampaignGuide /> },
     { key: 'charity', desc: <CharityGuide /> },
+    { key: 'id', desc: <IDGuide /> },
+    { key: 'period', desc: <PeriodGuide /> },
+    { key: 'status', desc: <StatusGuide /> },
     { key: 'donation', desc: <DonationGuide /> },
     { key: 'report', desc: <ReportGuide /> },
   ];
-  const totalSteps = 7;
+  const totalSteps = 8;
   return (
     <Suspense>
       <ContextProvider>
         {don.length > 0 && don !== 'undefined' && <ScrollToSection />}
-        <AckHeader ack={ack} title={title} steps={steps} totalSteps={totalSteps} />
+        <Header ack={ack} title={title} steps={steps} totalSteps={totalSteps} />
         <main className="mb-auto grow">
           {Object.keys(ack.donations).map((date, dateIndex) => (
             <details key={date} className="group grid grid-rows-[auto_1fr] print:contents" open>
@@ -81,7 +83,7 @@ export default async function AcknowledgementReport({
                           <PopoverRoot step="donation">
                             <PopoverReference
                               tag="td"
-                              className="w-full py-2 align-middle leading-none text-stone-500"
+                              className="relative w-full py-2 align-middle leading-none text-stone-500"
                             >
                               <ProgressStatusButton
                                 className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
@@ -130,7 +132,7 @@ export default async function AcknowledgementReport({
           ))}
           <ProgressStatusDialog />
         </main>
-        <AckFooter ack={ack} />
+        <Footer ack={ack} />
       </ContextProvider>
     </Suspense>
   );

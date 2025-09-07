@@ -12,7 +12,7 @@ export default function ReportNav({
   totalSteps: number;
 }) {
   return (
-    <nav className="xs:items-baseline flex items-center px-4 md:px-9">
+    <nav className="xs:items-baseline flex items-center px-4">
       <DemoLink className="shrink-0" />
       <PopoverRoot step="report">
         <PopoverReference

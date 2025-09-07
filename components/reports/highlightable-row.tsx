@@ -24,7 +24,7 @@ export default function HighlightableRow({
       className={clsx(
         className,
         donationTag === tag && donation === null
-          ? '[&_td]:bg-stone-700 [&_td]:text-stone-200 [&:hover_td]:bg-stone-800'
+          ? '[&_td]:bg-blue-300/50 [&_td]:text-blue-950 [&:hover_td]:bg-blue-400 [&:hover_td]:text-blue-50'
           : donation?.tag === tag
             ? '[&_td]:bg-stone-300'
             : '[&_td]:bg-stone-100 [&:hover_td]:bg-stone-200',

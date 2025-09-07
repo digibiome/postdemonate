@@ -141,3 +141,11 @@ export function getReleasedBy(
 export function sentenceCase(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
+// function to split one string to two depending on the first '-' before '-'
+export function splitStringStem(str: string) {
+  const index = str.indexOf('-');
+  if (index === -1) {
+    return [str, ''];
+  }
+  return [str.slice(0, index), str.slice(index)];
+}

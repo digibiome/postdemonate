@@ -1,8 +1,8 @@
 'use client';
 import Down from '@/components/graphics/down';
+import { HighlightContext } from '@/components/reports/context';
 import { clsx } from 'clsx';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { HighlightContext } from '@/components/reports/context';
 
 export default function ScrollToSection({
   text = 'Scroll to donation',
@@ -11,13 +11,34 @@ export default function ScrollToSection({
   text?: string;
   className?: string;
 }) {
+  const highlight = useContext(HighlightContext);
+  const [visible, setVisible] = useState(true);
+  function handleHighlightIntersection(entries: IntersectionObserverEntry[]) {
+    const [entry] = entries;
+    setVisible(!entry.isIntersecting);
+  }
+  const intersectionObserverOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.1,
+  };
+  useEffect(() => {
+    const asideObserver = new IntersectionObserver(
+      handleHighlightIntersection,
+      intersectionObserverOptions,
+    );
+    if (highlight?.current) {
+      asideObserver.observe(highlight.current);
+    }
+    return () => {
+      asideObserver.disconnect();
+    };
+  }, [highlight]);
   return (
-    <ScrollTopSection
-      className={clsx('grid justify-center px-2.75 py-2 text-xs sm:px-7.75', className)}
-    >
-      <ScrollToButton className="inline-flex items-center gap-x-0.5 rounded-xl border border-stone-300 px-2 py-1 hover:bg-stone-300/50">
+    <ScrollTopSection className={clsx('text-xs', visible ? 'grid' : 'hidden', className)}>
+      <ScrollToButton className="inline-flex items-center justify-center gap-x-1.5 bg-blue-600 py-2.25 ps-3 pe-2.5 text-sm leading-[1] font-medium text-blue-100 hover:opacity-90 md:mask-r-from-75% md:mask-l-from-75%">
         {text}
-        <Down className="inline-block size-[1em] align-middle" />
+        <Down strokeWidth={2} className="inline-block size-[1em] align-middle" />
       </ScrollToButton>
     </ScrollTopSection>
   );
@@ -30,22 +51,26 @@ function ScrollTopSection({
   children: React.ReactNode;
 }) {
   const aside = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(true);
   function handleAsideIntersection(entries: IntersectionObserverEntry[]) {
     const [entry] = entries;
     setVisible(entry.isIntersecting);
   }
-  const [visible, setVisible] = useState(true);
+  const intersectionObserverOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.1,
+  };
   useEffect(() => {
-    const observer = new IntersectionObserver(handleAsideIntersection, {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.1,
-    });
+    const asideObserver = new IntersectionObserver(
+      handleAsideIntersection,
+      intersectionObserverOptions,
+    );
     if (aside.current) {
-      observer.observe(aside.current);
+      asideObserver.observe(aside.current);
     }
     return () => {
-      observer.disconnect();
+      asideObserver.disconnect();
     };
   }, [aside]);
 

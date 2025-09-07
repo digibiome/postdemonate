@@ -1,6 +1,4 @@
 'use client';
-import QRCode from '@/components/graphics/qrCode';
-import ShortForm from '@/components/shared/short-form';
 import {
   CurrentSiteContext,
   SiteDialogStateContext,
@@ -49,14 +47,14 @@ export default function Drawer() {
               {icon}
             </p>
           </header>
-          <article className="drawer-body isolate grid grid-rows-1 gap-y-3 px-4 pb-6">
+          <article className="drawer-body relative isolate grid grid-rows-1 gap-y-3">
             <picture
               id={`${hash}-start`}
               ref={cardRefs[index]}
               className={cn(
-                'relative isolate z-0 col-[1/2] row-[1/4] h-full w-full overflow-hidden rounded',
-                'before:absolute before:inset-0 before:z-0 before:h-full before:w-full before:bg-gradient-to-b before:from-transparent before:to-black/60',
-                'after:absolute after:inset-0 after:z-10 after:h-full after:w-full after:bg-white/5 after:mask-t-from-25% after:mask-t-to-65% after:backdrop-blur-[128px]',
+                'absolute inset-0 isolate z-0 h-full w-full overflow-hidden',
+                'before:absolute before:inset-0 before:z-0 before:h-full before:w-full before:bg-gradient-to-t before:from-transparent before:to-black/60',
+                'after:absolute after:inset-0 after:z-10 after:h-full after:w-full after:bg-white/5 after:mask-b-from-25% after:mask-b-to-65% after:backdrop-blur-[128px]',
               )}
             >
               <Image
@@ -68,35 +66,33 @@ export default function Drawer() {
                 height={240}
               />
             </picture>
-            <div className="z-10 col-[1/2] row-[2/3]">
-              <h4 className="sr-only text-3xl text-stone-200 sm:not-sr-only">{type}</h4>
-              <p className="px-4 pt-4 text-sm leading-[1.25] text-stone-300 sm:max-w-sm">{text}</p>
-            </div>
-            <div className="sticky bottom-0 col-[1/2] row-[3/4] flex gap-2 self-start px-4 pb-4">
+            <div className="z-10 grid grid-rows-[auto_auto_1fr] gap-4 px-4 py-6 sm:my-auto">
+              <h4 className="carouseling__list order-last items-end overflow-x-hidden mask-r-from-0 mask-l-from-0 text-7xl text-stone-200 uppercase [--gap:1rem]">
+                <span className="carouseling__item whitespace-nowrap">{type}</span>
+                <span aria-hidden className="carouseling__item whitespace-nowrap">
+                  {type}
+                </span>
+                <span aria-hidden className="carouseling__item whitespace-nowrap">
+                  {type}
+                </span>
+                <span aria-hidden className="carouseling__item whitespace-nowrap">
+                  {type}
+                </span>
+                <span aria-hidden className="carouseling__item whitespace-nowrap">
+                  {type}
+                </span>
+              </h4>
+              <p className="text-xl leading-[1.35] text-stone-300 sm:max-w-sm">{text}</p>
               <button
                 type="button"
                 onClick={() => {
                   setCurrentSite(index);
                   setSiteDialogState(true);
                 }}
-                className="inline-flex items-center rounded bg-blue-600 px-3 py-1 text-blue-100"
+                className="inline-flex items-center justify-self-start rounded bg-blue-600 px-3 py-2.5 text-lg leading-[1] text-blue-100"
               >
                 Try demo
               </button>
-              <ShortForm
-                merchantSlug={hash}
-                partnershipId={partnershipId}
-                pointId={pointId}
-                amount={amount}
-              >
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1 rounded border border-stone-400 py-1 ps-3 pe-2 text-stone-600"
-                >
-                  <span className="sr-only">Skip to QR Code</span>
-                  <QRCode className="text-stone-200" />
-                </button>
-              </ShortForm>
             </div>
           </article>
         </li>

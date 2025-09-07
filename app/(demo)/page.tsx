@@ -3,7 +3,7 @@ import { GochiHandType } from '@/libraries/fonts';
 
 export default function Home() {
   return (
-    <main className="grid grid-cols-1 grid-rows-[auto_1fr] items-start gap-y-3 sm:grid-cols-2 sm:grid-rows-[unset]">
+    <main className="grid grid-cols-1 grid-rows-[auto_1fr] items-start gap-y-3 lg:px-14">
       <div>
         <h1 className="px-4 pt-2 text-[1.5rem] leading-[1.1] font-medium tracking-[-0.04em]">
           Get{' '}

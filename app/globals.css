@@ -63,13 +63,13 @@
     @apply fixed inset-0 isolate grid grid-rows-1 bg-stone-700/75;
   }
   .dialog__bgclose {
-    @apply col-[1] row-[1] grid px-4 py-2 text-end text-sm text-stone-50;
+    @apply col-[1] row-[1] grid items-end px-4 py-2 text-center text-sm text-stone-50;
   }
   .dialog__btnclose {
     @apply grid items-end;
   }
   .dialog__fg {
-    @apply grid gap-3 rounded-t-2xl bg-stone-200 leading-none sm:col-[1] sm:row-[1] sm:[place-self:safe_center] sm:rounded-3xl;
+    @apply grid gap-3 bg-stone-200 leading-none sm:col-[1] sm:row-[1] sm:[place-self:safe_center] sm:rounded-3xl;
   }
   .dialog__title {
     @apply mb-1 border-b border-stone-300 px-3 py-1.5 text-center text-xs tracking-widest text-stone-500 uppercase;
@@ -82,14 +82,14 @@
     @apply cursor-pointer;
     z-index: calc(var(--drawer-total) - var(--drawer-number) + 1);
     min-height: (var(--drawer-height) + var(--drawer-border));
-    top: calc((var(--drawer-height)+var(--drawer-border)) * (var(--drawer-number) - 1));
+    top: calc((var(--drawer-height) + var(--drawer-border)) * (var(--drawer-number) - 1));
     bottom: calc(
       (var(--drawer-height)+var(--drawer-border)) * (var(--drawer-total) - var(--drawer-number))
     );
     /* margin-top: calc((var(--drawer-height)+var(--drawer-border)) * var(--drawer-number)); */
   }
   .drawer-body {
-    height: calc(100svh - (var(--drawer-height) + var(--drawer-border)) * var(--drawer-total));
+    height: calc(100dvh - (var(--drawer-height) + var(--drawer-border)) * var(--drawer-total));
     /* margin-bottom: calc((var(--drawer-height) + var(--drawer-border)) * var(--drawer-number) * -1); */
     overflow-y: auto;
   }
@@ -100,7 +100,7 @@
     @apply border-b border-b-stone-300 last:border-b-0;
   }
   .headerdetails__th {
-    @apply space-x-1 py-2 ps-4 pe-0 align-top leading-[inherit] md:px-9;
+    @apply space-x-1 py-2 ps-4 pe-0 align-top leading-[inherit] whitespace-nowrap md:ps-9;
   }
   .headerdetails__thicon {
     @apply box-content inline-block size-3 align-top;

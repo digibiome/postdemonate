@@ -1,8 +1,8 @@
 'use client';
-import { useContext } from 'react';
-import { PopoverContext } from '@/components/reports/context';
 import Map from '@/components/graphics/map';
+import { PopoverContext } from '@/components/reports/context';
 import clsx from 'clsx';
+import { useContext } from 'react';
 
 export default function Start({ className }: { className?: string }) {
   const context = useContext(PopoverContext);
@@ -19,7 +19,7 @@ export default function Start({ className }: { className?: string }) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }}
     >
-      <Map className="size-[1em] shrink-0" />
+      <Map className="size-[1.25em] shrink-0" />
       <span className="xs:not-sr-only sr-only">Start Guide</span>
     </button>
   ) : (
