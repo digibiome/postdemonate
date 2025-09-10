@@ -18,7 +18,7 @@ export default function Drawer() {
 
   return (
     <ul className="drawer grid">
-      {partners.map(({ hash, partnershipId, pointId, amount, name, icon, type, text }, index) => (
+      {partners.map(({ hash, name, icon, type, text }, index) => (
         <li
           key={hash}
           id={hash}

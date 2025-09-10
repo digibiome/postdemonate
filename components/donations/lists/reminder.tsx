@@ -11,26 +11,24 @@ export default function ReminderList({
   donation: Donation;
   current: number;
 }) {
-  switch (new Date() > donation.dueRemit) {
-    case true:
-      return (
-        <li className={className}>
-          <List
-            stage={3}
-            current={current}
-            details={{
-              datestamp: getDateTimeLocale(donation.dueRemit),
-              title: 'Remittance reminder issued',
-              description: `${donation.partnership.merchant.name} has been reminded to remit donations`,
-            }}
-            primaryLink={{
-              href: `/rmd/${donation.acknowledgement.remittance?.remittanceSupplementaries?.[0]?.tag}?tag=${donation.acknowledgement.tag}`,
-              text: 'Remittance Reminder',
-            }}
-          />
-        </li>
-      );
-    default:
-      return;
+  if (donation.acknowledgement.remittance?.remittanceSupplementaries?.length === 0) {
+    return;
   }
+  return (
+    <li className={className}>
+      <List
+        stage={3}
+        current={current}
+        details={{
+          datestamp: getDateTimeLocale(donation.dueRemit),
+          title: 'Remittance reminder issued',
+          description: `${donation.partnership.merchant.name} has been reminded to remit donations`,
+        }}
+        primaryLink={{
+          href: `/rmd/${donation.acknowledgement.remittance?.remittanceSupplementaries?.[0]?.tag}?tag=${donation.acknowledgement.tag}`,
+          text: 'Remittance Reminder',
+        }}
+      />
+    </li>
+  );
 }

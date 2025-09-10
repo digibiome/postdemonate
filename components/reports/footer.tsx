@@ -86,7 +86,7 @@ function ShareButton({ caption }: { caption: string }) {
     )
   );
 }
-function SummaryDialog({ children, className }: { children: React.ReactNode; className?: string }) {
+function SummaryDialog({ children }: { children: React.ReactNode }) {
   const summary = useContext(SummaryContext);
   return (
     <dialog ref={summary} className="group">

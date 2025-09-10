@@ -15,7 +15,8 @@ export default function RemittanceSupplementaryTimeline({
 }) {
   return (
     <>
-      {donation.acknowledgement.remittance?.remittanceSupplementaries[0] &&
+      {donation.acknowledgement.remittance?.remittanceSupplementaries &&
+        donation.acknowledgement.remittance.remittanceSupplementaries.length > 0 &&
         donation.acknowledgement.remittance.remittanceSupplementaries.map((supp) => (
           <li
             key={supp.tag}

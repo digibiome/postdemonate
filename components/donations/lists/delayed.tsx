@@ -11,22 +11,20 @@ export default function DelayedList({
   donation: Donation;
   current: number;
 }) {
-  switch (new Date() > donation.dueRemit) {
-    case true:
-      return (
-        <li className={className}>
-          <List
-            stage={3}
-            current={current}
-            details={{
-              datestamp: getDateTimeLocale(donation.dueRemit),
-              title: 'Remittance delayed',
-              description: `Expected remittance to the Trustees was absent by the due date`,
-            }}
-          />
-        </li>
-      );
-    default:
-      return;
+  if (donation.acknowledgement.remittance?.remittanceSupplementaries?.length === 0) {
+    return;
   }
+  return (
+    <li className={className}>
+      <List
+        stage={3}
+        current={current}
+        details={{
+          datestamp: getDateTimeLocale(donation.dueRemit),
+          title: 'Remittance delayed',
+          description: `Expected remittance to the Trustees was absent by the due date`,
+        }}
+      />
+    </li>
+  );
 }
