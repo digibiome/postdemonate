@@ -17,13 +17,14 @@ export default function PrintIframe({
   ref: RefObject<HTMLIFrameElement | null>;
 }) {
   return (
-    <iframe
-      ref={ref}
-      title="Print page"
-      src={`/receipt/${partners[site].hash}?tag=${tag}&number=${number}&amount=${amount}`}
-      className={className}
-      width="100%"
-      height="100%"
-    />
+    <div className={className}>
+      <iframe
+        ref={ref}
+        title="Print page"
+        src={`/receipt/${partners[site].hash}?tag=${tag}&number=${number}&amount=${amount}`}
+        width="100%"
+        height="100%"
+      />
+    </div>
   );
 }

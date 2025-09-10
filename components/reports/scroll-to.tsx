@@ -17,23 +17,19 @@ export default function ScrollToSection({
     const [entry] = entries;
     setVisible(!entry.isIntersecting);
   }
-  const intersectionObserverOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1,
-  };
   useEffect(() => {
-    const asideObserver = new IntersectionObserver(
-      handleHighlightIntersection,
-      intersectionObserverOptions,
-    );
+    const asideObserver = new IntersectionObserver(handleHighlightIntersection, {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1,
+    });
     if (highlight?.current) {
       asideObserver.observe(highlight.current);
     }
     return () => {
       asideObserver.disconnect();
     };
-  }, [highlight, intersectionObserverOptions]);
+  }, [highlight]);
   return (
     <ScrollTopSection className={clsx('text-xs', visible ? 'grid' : 'hidden', className)}>
       <ScrollToButton className="inline-flex items-center justify-center gap-x-1.5 bg-blue-600 py-2.25 ps-3 pe-2.5 text-sm leading-[1] font-medium text-blue-100 hover:opacity-90 md:mask-r-from-75% md:mask-l-from-75%">
@@ -56,23 +52,19 @@ function ScrollTopSection({
     const [entry] = entries;
     setVisible(entry.isIntersecting);
   }
-  const intersectionObserverOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1,
-  };
   useEffect(() => {
-    const asideObserver = new IntersectionObserver(
-      handleAsideIntersection,
-      intersectionObserverOptions,
-    );
+    const asideObserver = new IntersectionObserver(handleAsideIntersection, {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1,
+    });
     if (aside.current) {
       asideObserver.observe(aside.current);
     }
     return () => {
       asideObserver.disconnect();
     };
-  }, [aside, intersectionObserverOptions]);
+  }, [aside]);
 
   return (
     <aside ref={aside} className={className}>
