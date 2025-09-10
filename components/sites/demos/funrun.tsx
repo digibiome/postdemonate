@@ -1,7 +1,13 @@
 'use client';
 import { LalezarType } from '@/libraries/fonts';
 import Image from 'next/image';
-export default function RunRise({ formAction }: { formAction: (payload: FormData) => void }) {
+export default function FunRun({
+  formAction,
+  isPending,
+}: {
+  formAction: (payload: FormData) => void;
+  isPending: boolean;
+}) {
   return (
     <article className="relative grid grid-rows-[auto_auto_1fr_auto] gap-2 overflow-y-auto rounded-md bg-stone-200 p-4 text-stone-700">
       <header className="contents">
@@ -40,12 +46,13 @@ export default function RunRise({ formAction }: { formAction: (payload: FormData
       <footer>
         <form className="grid" action={formAction}>
           <button
+            disabled={isPending}
             type="submit"
             name="amount"
             value={10000}
-            className={`${LalezarType.className} rounded-lg bg-orange-400 p-4 text-lg leading-none text-white uppercase`}
+            className={`${LalezarType.className} rounded-lg bg-orange-400 p-4 text-lg leading-none text-white uppercase disabled:bg-transparent disabled:text-inherit`}
           >
-            Pay
+            {isPending ? 'Processing...' : 'Pay'}
           </button>
         </form>
       </footer>

@@ -1,6 +1,12 @@
 'use client';
 import Image from 'next/image';
-export default function Melodies({ formAction }: { formAction: (payload: FormData) => void }) {
+export default function Melodies({
+  formAction,
+  isPending,
+}: {
+  formAction: (payload: FormData) => void;
+  isPending: boolean;
+}) {
   return (
     <article className="relative grid grid-rows-[1fr_auto_auto] overflow-y-auto rounded-md bg-stone-200 text-stone-700">
       <header className="grid grid-cols-1 grid-rows-[auto_auto_1fr] text-center">
@@ -47,12 +53,13 @@ export default function Melodies({ formAction }: { formAction: (payload: FormDat
       <footer>
         <form className="grid p-4" action={formAction}>
           <button
+            disabled={isPending}
             name="amount"
             type="submit"
             value={7500}
-            className="bg-blue-400 p-4 text-center font-semibold text-blue-50"
+            className="bg-blue-400 p-4 text-center font-semibold text-blue-50 disabled:bg-transparent disabled:text-inherit"
           >
-            Make payment
+            {isPending ? 'Processing...' : 'Make payment'}
           </button>
         </form>
       </footer>

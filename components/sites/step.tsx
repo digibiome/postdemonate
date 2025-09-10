@@ -20,25 +20,28 @@ export default function Step({
   const [timestamp, setTimestamp] = useState(new Date());
   const [number, setNumber] = useState(RandomNumber());
   const printRef = useRef<HTMLIFrameElement>(null);
-  const [tag, handleDonate] = useActionState(async (previousState: string, formData: FormData) => {
-    const amount = Number(formData.get('amount'));
-    setAmount(amount);
-    setNumber(RandomNumber());
-    setTimestamp(new Date());
-    const tag = await add({
-      partnershipId: partners[site].partnershipId,
-      pointId: partners[site].pointId,
-      amount,
-      timestamp,
-    });
-    setStep(1);
-    return tag;
-  }, '');
+  const [tag, handleDonate, isPending] = useActionState(
+    async (previousState: string, formData: FormData) => {
+      const amount = Number(formData.get('amount'));
+      setAmount(amount);
+      setNumber(RandomNumber());
+      setTimestamp(new Date());
+      const tag = await add({
+        partnershipId: partners[site].partnershipId,
+        pointId: partners[site].pointId,
+        amount,
+        timestamp,
+      });
+      setStep(1);
+      return tag;
+    },
+    '',
+  );
   switch (step) {
     case 0:
       return (
         <figure className="relative isolate grid grid-rows-1 px-4">
-          <Demo site={site} formAction={handleDonate} />
+          <Demo site={site} formAction={handleDonate} isPending={isPending} />
           <figcaption className="pt-6 pb-10 text-center text-lg leading-[1.35]">
             {partners[site].checkout}
           </figcaption>

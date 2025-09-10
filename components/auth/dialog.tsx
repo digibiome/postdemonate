@@ -7,7 +7,6 @@ import { useParams } from 'next/navigation';
 import { useContext, useEffect, useRef, useState, useTransition } from 'react';
 
 export default function AuthDialog() {
-  const [isPending, startTransition] = useTransition();
   const [dialogState, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState<string>('');

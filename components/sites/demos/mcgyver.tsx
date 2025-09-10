@@ -1,9 +1,17 @@
 'use client';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
-import { useState } from 'react';
-export default function McGyver({ formAction }: { formAction: (payload: FormData) => void }) {
+import { useState, type MouseEvent } from 'react';
+export default function McGyver({
+  formAction,
+  isPending,
+}: {
+  formAction: (payload: FormData) => void;
+  isPending: boolean;
+}) {
   const [dialogOpen, setDialogOpen] = useState(true);
+  const handleClick = (event: MouseEvent) =>
+    ((event.target as HTMLButtonElement).textContent = '...');
   return (
     <article className="relative flex flex-col overflow-y-auto rounded-md bg-stone-200 text-stone-700">
       <header className="grid grid-cols-[1fr_5fr_1fr] items-center border-b border-b-stone-300 px-4 py-3">
@@ -91,27 +99,33 @@ export default function McGyver({ formAction }: { formAction: (payload: FormData
               We're raising RM2.5 million to fund life support devices for the tiniest heroes
             </p>
             <button
+              disabled={isPending}
               type="submit"
               name="amount"
-              className="rounded bg-red-500 p-4 text-center text-red-100"
+              className="rounded bg-red-500 p-4 text-center text-red-100 disabled:bg-transparent disabled:text-inherit"
               value={8}
+              onClick={handleClick}
             >
               Round up RM 0.08
             </button>
             <div className="grid grid-flow-col gap-x-2">
               <button
+                disabled={isPending}
                 type="submit"
                 name="amount"
-                className="rounded bg-red-500 p-4 text-center text-red-100"
+                className="rounded bg-red-500 p-4 text-center text-red-100 disabled:bg-transparent disabled:text-inherit"
                 value={100}
+                onClick={handleClick}
               >
                 RM 1
               </button>
               <button
+                disabled={isPending}
                 type="submit"
                 name="amount"
-                className="rounded bg-red-500 p-4 text-center text-red-100"
+                className="rounded bg-red-500 p-4 text-center text-red-100 disabled:bg-transparent disabled:text-inherit"
                 value={500}
+                onClick={handleClick}
               >
                 RM 5
               </button>

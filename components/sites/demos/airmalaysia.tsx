@@ -2,7 +2,13 @@
 import Forward from '@/components/graphics/forward';
 import { cn } from '@sglara/cn';
 import { useState } from 'react';
-export default function Moonbucks({ formAction }: { formAction: (payload: FormData) => void }) {
+export default function AirMalaysia({
+  formAction,
+  isPending,
+}: {
+  formAction: (payload: FormData) => void;
+  isPending: boolean;
+}) {
   const [dialogOpen, setDialogOpen] = useState(true);
   return (
     <article className="relative grid max-h-full grid-rows-[auto_1fr_auto] overflow-y-auto rounded-md bg-stone-200 text-stone-700">
@@ -93,12 +99,13 @@ export default function Moonbucks({ formAction }: { formAction: (payload: FormDa
               Programme by Penang Orphanage?
             </p>
             <button
+              disabled={isPending}
               type="submit"
               name="amount"
-              className="rounded bg-red-600 p-4 text-center text-red-100"
+              className="rounded bg-red-600 p-4 text-center text-red-100 disabled:bg-transparent disabled:text-inherit"
               value={771}
             >
-              Donate
+              {isPending ? 'Processing...' : 'Donate'}
             </button>
           </form>
         </dialog>
