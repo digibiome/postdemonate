@@ -15,7 +15,7 @@ export const partners = [
     type: 'Over the counter',
     text: (
       <>
-        An straightforward OTC donation demo, where everything runs smoothly, as seen from the
+        A straightforward OTC donation demo, where everything runs smoothly, as seen from the
         donor’s perspective
       </>
     ),

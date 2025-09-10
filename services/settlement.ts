@@ -1,4 +1,5 @@
 import { prisma } from '@/libraries/globals';
+import { formatTimestamp, getDate, getFutureDate, RM, whatsapp } from '@/libraries/utilities';
 import {
   BankRecordStatus,
   DonationStatus,
@@ -6,8 +7,6 @@ import {
   SettlementScheduleStatus,
   SettlementStatus,
 } from '@prisma/client';
-import { formatTimestamp, getDate, getFutureDate, RM, whatsapp } from '@/libraries/utilities';
-import { act } from 'react';
 
 // for settlement advice
 export async function advise() {
@@ -543,8 +542,6 @@ export async function report(tag: string) {
   return {
     ...pay,
     donationCount: pay.donations.length,
-    donationFirst: pay.donations[0]?.timestamp || new Date(),
-    donationLast: pay.donations[pay.donations.length - 1]?.timestamp || new Date(),
     donations: donationsByDate,
   };
 }

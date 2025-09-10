@@ -5,7 +5,7 @@ import DateText from '@/components/reports/date-text';
 import ReportNav from '@/components/reports/nav';
 import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover';
 import TimeText from '@/components/reports/time-text';
-import { ID, RM } from '@/libraries/utilities';
+import { addDays, ID, RM } from '@/libraries/utilities';
 import { PayReport } from '@/services/settlement';
 import Image from 'next/image';
 import { JSX } from 'react/jsx-runtime';
@@ -21,6 +21,8 @@ export default function PayHeader({
   steps: { key: string; desc: JSX.Element }[];
   totalSteps: number;
 }) {
+  // minus one day from createdAt
+  const starting = addDays(pay.createdAt, -1);
   return (
     <header className="flex flex-col pt-6 md:flex-row">
       <section aria-label="Report details" className="grid grow grid-rows-[auto_1fr_auto]">
@@ -48,11 +50,11 @@ export default function PayHeader({
               </th>
               <td className="headerdetails__td">
                 <time>
-                  <DateText className="text-stone-400" date={pay.donationFirst} />{' '}
-                  <TimeText date={pay.donationFirst} />
+                  <DateText className="text-stone-400" date={starting} />{' '}
+                  <TimeText date={starting} />
                   {' - '}
-                  <DateText className="text-stone-400" date={pay.donationLast} />{' '}
-                  <TimeText date={pay.donationLast} />
+                  <DateText className="text-stone-400" date={pay.createdAt} />{' '}
+                  <TimeText date={pay.createdAt} />
                 </time>
               </td>
             </tr>

@@ -33,7 +33,7 @@ export default function ScrollToSection({
     return () => {
       asideObserver.disconnect();
     };
-  }, [highlight, visible]);
+  }, [highlight, intersectionObserverOptions]);
   return (
     <ScrollTopSection className={clsx('text-xs', visible ? 'grid' : 'hidden', className)}>
       <ScrollToButton className="inline-flex items-center justify-center gap-x-1.5 bg-blue-600 py-2.25 ps-3 pe-2.5 text-sm leading-[1] font-medium text-blue-100 hover:opacity-90 md:mask-r-from-75% md:mask-l-from-75%">
@@ -72,7 +72,7 @@ function ScrollTopSection({
     return () => {
       asideObserver.disconnect();
     };
-  }, [aside, visible]);
+  }, [aside, intersectionObserverOptions]);
 
   return (
     <aside ref={aside} className={className}>

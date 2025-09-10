@@ -39,7 +39,17 @@ export function getMonthYear(date = new Date(), locale = 'en') {
     year: 'numeric',
   }).format(date);
 }
-
+export function addDays(date: Date, days: number) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + days,
+    date.getHours(),
+    date.getMinutes(),
+    date.getSeconds(),
+    date.getMilliseconds(),
+  );
+}
 // get money in RM from cent
 export function RM(number: number) {
   return new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(
