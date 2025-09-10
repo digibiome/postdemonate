@@ -31,7 +31,10 @@ export default function Header({
 }) {
   return (
     <header className="flex flex-col pt-6 md:flex-row">
-      <section aria-label="Report details" className="grid grow grid-rows-[auto_1fr_auto]">
+      <section
+        aria-label="Report details"
+        className="grid grow grid-cols-1 grid-rows-[auto_1fr_auto] overflow-x-hidden"
+      >
         <ReportNav title={title} steps={steps} totalSteps={totalSteps} />
         <ReportTable>
           <ReportRow>
@@ -90,7 +93,7 @@ export default function Header({
         <PopoverRoot step="campaign">
           <PopoverReference
             tag="h1"
-            className="xs:mb-6 mb-4 max-w-max space-y-2 px-4 sm:mb-10.25 md:ps-9 md:pe-0"
+            className="xs:mb-6 mb-4 max-w-max space-y-2 px-4 md:mb-10.25 md:ps-9 md:pe-0"
           >
             <span className="block text-xs leading-none text-stone-400">Campaign</span>
             <span className="xs:text-2xl block text-xl leading-none text-balance">
@@ -141,8 +144,8 @@ export default function Header({
               Report total
             </dt>
             <dd className="xs:justify-items-end grid gap-0.5">
-              <p className="block text-xl leading-none text-stone-700">{RM(ack.amount)}</p>
               <PopoverRoot step="total">
+                <p className="block text-xl leading-none text-stone-700">{RM(ack.amount)}</p>
                 <PopoverReference tag="p" className="block text-xs leading-none">
                   {ack.count} donations
                 </PopoverReference>

@@ -62,50 +62,28 @@ export default async function AcknowledgementReport({
                 {date}
                 <span className="flex-1 border-b border-b-stone-300"></span>
               </summary>
-              <div className="xs:overflow-visible max-h-full max-w-full overflow-auto print:contents">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-y-[0.5px] border-y-stone-300 bg-stone-100/50">
-                      <th className="py-2 ps-4 md:ps-9">Time</th>
-                      <th className="py-2">Donation</th>
-                      <th className="py-2 pe-4 text-end md:pe-9">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ack.donations[date].map((donation, donationIndex) => (
-                      <HighlightableRow key={donation.tag} tag={donation.tag}>
-                        <td className="py-2 ps-4 align-middle md:ps-9">
-                          <time>
-                            <TimeText date={donation.timestamp} />
-                          </time>
-                        </td>
-                        {donationIndex === 0 && dateIndex === 0 ? (
-                          <PopoverRoot step="donation">
-                            <PopoverReference
-                              tag="td"
-                              className="relative w-full py-2 align-middle leading-none text-stone-500"
-                            >
-                              <ProgressStatusButton
-                                className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
-                                tag={donation.tag}
-                              >
-                                <span className="absolute inset-0"></span>
-                                <span className="overflow-x-hidden font-mono text-[0.75rem] overflow-ellipsis whitespace-nowrap">
-                                  {donation.tag}
-                                </span>
-                                <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
-                                  View status
-                                </span>
-                              </ProgressStatusButton>
-                              <Popover
-                                currentStep="donation"
-                                steps={steps}
-                                totalSteps={totalSteps}
-                              />
-                            </PopoverReference>
-                          </PopoverRoot>
-                        ) : (
-                          <td className="w-full py-2 align-middle leading-none text-stone-500">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-y-[0.5px] border-y-stone-300 bg-stone-100/50">
+                    <th className="py-2 ps-4 md:ps-9">Time</th>
+                    <th className="py-2">Donation</th>
+                    <th className="py-2 pe-4 text-end md:pe-9">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ack.donations[date].map((donation, donationIndex) => (
+                    <HighlightableRow key={donation.tag} tag={donation.tag}>
+                      <td className="py-2 ps-4 align-middle md:ps-9">
+                        <time>
+                          <TimeText date={donation.timestamp} />
+                        </time>
+                      </td>
+                      {donationIndex === 0 && dateIndex === 0 ? (
+                        <PopoverRoot step="donation">
+                          <PopoverReference
+                            tag="td"
+                            className="relative w-full py-2 align-middle leading-none text-stone-500"
+                          >
                             <ProgressStatusButton
                               className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
                               tag={donation.tag}
@@ -118,16 +96,32 @@ export default async function AcknowledgementReport({
                                 View status
                               </span>
                             </ProgressStatusButton>
-                          </td>
-                        )}
-                        <td className="py-2 pe-4 text-end align-middle md:pe-9">
-                          {RM(donation.amount)}
+                            <Popover currentStep="donation" steps={steps} totalSteps={totalSteps} />
+                          </PopoverReference>
+                        </PopoverRoot>
+                      ) : (
+                        <td className="w-full py-2 align-middle leading-none text-stone-500">
+                          <ProgressStatusButton
+                            className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
+                            tag={donation.tag}
+                          >
+                            <span className="absolute inset-0"></span>
+                            <span className="overflow-x-hidden font-mono text-[0.75rem] overflow-ellipsis whitespace-nowrap">
+                              {donation.tag}
+                            </span>
+                            <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
+                              View status
+                            </span>
+                          </ProgressStatusButton>
                         </td>
-                      </HighlightableRow>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                      )}
+                      <td className="py-2 pe-4 text-end align-middle md:pe-9">
+                        {RM(donation.amount)}
+                      </td>
+                    </HighlightableRow>
+                  ))}
+                </tbody>
+              </table>
             </details>
           ))}
           <ProgressStatusDialog />

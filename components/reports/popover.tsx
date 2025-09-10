@@ -1,14 +1,18 @@
 'use client';
+import { WorkSansType } from '@/libraries/fonts';
 import {
   arrow,
   autoPlacement,
   FloatingArrow,
   FloatingContext,
+  limitShift,
   offset,
   ReferenceType,
+  shift,
   size,
   useFloating,
 } from '@floating-ui/react';
+import clsx from 'clsx';
 import {
   createContext,
   createElement,
@@ -22,8 +26,6 @@ import {
   useRef,
 } from 'react';
 import { PopoverContext } from './context';
-import clsx from 'clsx';
-import { WorkSansType } from '@/libraries/fonts';
 
 const RefContext = createContext(
   null as {
@@ -45,10 +47,16 @@ export function PopoverRoot({ children, step }: { children: React.ReactNode; ste
   } = useFloating({
     placement: 'bottom-start',
     open: current === step,
-    strategy: 'absolute',
+    // whileElementsMounted: autoUpdate,
+    // strategy: 'fixed',
     middleware: [
+      shift({
+        crossAxis: true,
+        limiter: limitShift(),
+      }),
       autoPlacement({
-        alignment: 'start',
+        // elementContext: 'reference',
+        // altBoundary: true,
       }),
       arrow({
         element: arrowRef,
@@ -56,7 +64,7 @@ export function PopoverRoot({ children, step }: { children: React.ReactNode; ste
       offset({ mainAxis: 7 }),
       size({
         apply({ availableWidth, elements }) {
-          elements.floating.style.maxWidth = `${Math.min(Math.max(0, availableWidth), 300)}px`;
+          //   elements.floating.style.maxWidth = `${Math.min(Math.max(0, availableWidth), 300)}px`;
         },
       }),
     ],
@@ -111,7 +119,7 @@ export function Popover({
       {
         className: clsx(
           WorkSansType.className,
-          'bg-stone-700 px-5 pt-4 pb-3 grid grid-cols-1 gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
+          'bg-stone-700 px-5 pt-4 pb-3 whitespace-normal max-w-[min(100%,60ch)] grid grid-cols-1 gap-y-1.5 text-sm leading-[1.3] text-stone-300 shadow-2xl z-50 text-start',
           className,
         ),
         ref: refs?.setFloating,
