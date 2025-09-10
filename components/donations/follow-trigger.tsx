@@ -3,13 +3,15 @@ import { AuthDialogStateContext } from '@/components/auth/context';
 import { DonationDialogStateContext } from '@/components/donations/context';
 import { authClient } from '@/libraries/globals';
 import { follow } from '@/services/tracking';
-import { useContext, useTransition } from 'react';
+import { type TransitionStartFunction, useContext } from 'react';
 
 export default function FollowTrigger({
+  transition: [isPending, startTransition],
   className,
   tag,
   onSuccess,
 }: {
+  transition: [isPending: boolean, startTransition: TransitionStartFunction];
   className?: string;
   tag: string;
   onSuccess?: () => void;
@@ -18,7 +20,6 @@ export default function FollowTrigger({
   const [, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
   const [, setDonationDialogState] = useContext(DonationDialogStateContext) || [false, () => {}];
   const following = session?.tracking?.some(({ donation }) => donation.tag === tag) || false;
-  const [isPending, startTransition] = useTransition();
   function handleFollow() {
     if (!session) {
       setDialogState(true);

@@ -279,7 +279,7 @@ export async function getTrackerDonations(userId: string) {
       },
     },
   });
-//  revalidatePath('/donations');
+  //  revalidatePath('/donations');
   return trackerDonation;
 }
 export async function isFollowing({
@@ -313,8 +313,15 @@ export async function follow({
   donationTag: string;
   timezone?: string;
 }) {
-  const tracker = await prisma.tracking.create({
-    data: {
+  const tracker = await prisma.tracking.upsert({
+    where: {
+      tracker: {
+        userId,
+        donationTag,
+      },
+    },
+    update: {},
+    create: {
       userId,
       donationTag,
       timezone,
