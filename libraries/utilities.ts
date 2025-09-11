@@ -1,4 +1,6 @@
+import { type Donation } from '@/services/donation';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
+import { DonationStatus } from '@prisma/client';
 
 // tag numeric timestamp with date and time
 export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpur'): string {
@@ -20,6 +22,23 @@ export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpu
     }, {});
 
   return `${p.year}${p.month}${p.day}-${p.hour}:${p.minute}:${p.second}.${p.fractionalSecond}`;
+}
+
+// current donation progress
+export function progress(donation: Donation) {
+  switch (donation.status) {
+    case DonationStatus.ACKNOWLEDGED:
+      return 1;
+    case DonationStatus.ISSUED:
+      return 2;
+    case DonationStatus.REMITTED:
+      return 4;
+    case DonationStatus.SCHEDULED:
+    case DonationStatus.RELEASED:
+      return 5;
+    default:
+      return 3;
+  }
 }
 
 // format cent to base currency without currency symbol
@@ -94,14 +113,6 @@ export function ID(id: number) {
   return `ID${id.toString().padStart(4, '0')}`;
 }
 
-// type WhatsAppMessage = {
-//   messaging_product: string;
-//   contacts: { input: String; wa_id: String }[];
-//   messages: {
-//     id: String;
-//     message_status: String;
-//   }[];
-// };
 // message tracker through whatsapp
 export async function whatsapp(
   text: string,

@@ -16,8 +16,7 @@ export default function HighlightableRow({
   const searchParams = useSearchParams();
   const donationTag = searchParams.get('tag');
   const highlight = useContext(HighlightContext);
-  const [donation] = useContext(DonationContext);
-
+  const [donation] = useContext(DonationContext) || [null];
   return (
     <tr
       ref={donationTag === tag ? highlight : null}
@@ -29,6 +28,7 @@ export default function HighlightableRow({
             ? '[&_td]:bg-stone-300'
             : '[&_td]:bg-stone-100 [&:hover_td]:bg-stone-200',
       )}
+      onClick={(event) => event.currentTarget.querySelector('button')?.click()}
     >
       {children}
     </tr>

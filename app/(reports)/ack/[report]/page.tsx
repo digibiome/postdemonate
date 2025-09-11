@@ -10,9 +10,9 @@ import ReportGuide from '@/components/reports/ack/guides/report';
 import StatusGuide from '@/components/reports/ack/guides/status';
 import TotalGuide from '@/components/reports/ack/guides/total';
 import Header from '@/components/reports/ack/header';
-import ContextProvider from '@/components/reports/context';
-import ProgressStatusButton from '@/components/reports/donation-status-button';
-import ProgressStatusDialog from '@/components/reports/donation-status-dialog';
+import Provider from '@/components/reports/ack/provider';
+import CurrentDonation from '@/components/reports/current-donation';
+import DonationDialogTrigger from '@/components/reports/donation-dialog-trigger';
 import HighlightableRow from '@/components/reports/highlightable-row';
 import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover';
 import ScrollToSection from '@/components/reports/scroll-to';
@@ -50,7 +50,7 @@ export default async function AcknowledgementReport({
   const totalSteps = 8;
   return (
     <Suspense>
-      <ContextProvider>
+      <Provider>
         {don.length > 0 && don !== 'undefined' && <ScrollToSection />}
         <Header ack={ack} title={title} steps={steps} totalSteps={totalSteps} />
         <main className="mb-auto grow">
@@ -82,37 +82,35 @@ export default async function AcknowledgementReport({
                         <PopoverRoot step="donation">
                           <PopoverReference
                             tag="td"
-                            className="relative w-full py-2 align-middle leading-none text-stone-500"
+                            className="relative w-full leading-none text-stone-500"
                           >
-                            <ProgressStatusButton
-                              className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
-                              tag={donation.tag}
-                            >
-                              <span className="absolute inset-0"></span>
-                              <span className="overflow-x-hidden font-mono text-[0.75rem] overflow-ellipsis whitespace-nowrap">
+                            <div className="absolute inset-0 inline-flex items-center px-1 py-2 text-[0.75rem] whitespace-nowrap">
+                              <span className="w-0 grow [flex-basis:0] overflow-x-clip overflow-ellipsis">
                                 {donation.tag}
                               </span>
-                              <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
+                              <DonationDialogTrigger
+                                className="sr-only inline shrink-0 italic print:hidden [tr:hover_&]:not-sr-only"
+                                tag={donation.tag}
+                              >
                                 View status
-                              </span>
-                            </ProgressStatusButton>
+                              </DonationDialogTrigger>
+                            </div>
                             <Popover currentStep="donation" steps={steps} totalSteps={totalSteps} />
                           </PopoverReference>
                         </PopoverRoot>
                       ) : (
-                        <td className="w-full py-2 align-middle leading-none text-stone-500">
-                          <ProgressStatusButton
-                            className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
-                            tag={donation.tag}
-                          >
-                            <span className="absolute inset-0"></span>
-                            <span className="overflow-x-hidden font-mono text-[0.75rem] overflow-ellipsis whitespace-nowrap">
+                        <td className="relative w-full leading-none text-stone-500">
+                          <div className="absolute inset-0 inline-flex items-center px-1 py-2 text-[0.75rem] whitespace-nowrap">
+                            <span className="w-0 grow [flex-basis:0] overflow-x-clip overflow-ellipsis">
                               {donation.tag}
                             </span>
-                            <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
+                            <DonationDialogTrigger
+                              className="sr-only inline shrink-0 italic print:hidden [tr:hover_&]:not-sr-only"
+                              tag={donation.tag}
+                            >
                               View status
-                            </span>
-                          </ProgressStatusButton>
+                            </DonationDialogTrigger>
+                          </div>
                         </td>
                       )}
                       <td className="py-2 pe-4 text-end align-middle md:pe-9">
@@ -124,10 +122,10 @@ export default async function AcknowledgementReport({
               </table>
             </details>
           ))}
-          <ProgressStatusDialog />
+          <CurrentDonation />
         </main>
         <Footer ack={ack} />
-      </ContextProvider>
+      </Provider>
     </Suspense>
   );
 }

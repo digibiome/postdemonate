@@ -1,9 +1,7 @@
 import Forward from '@/components/graphics/forward';
-import ContextProvider from '@/components/reports/context';
-import ProgressStatusButton from '@/components/reports/donation-status-button';
-import ProgressStatusDialog from '@/components/reports/donation-status-dialog';
+import DonationDialogTrigger from '@/components/reports/donation-dialog-trigger';
 import HighlightableRow from '@/components/reports/highlightable-row';
-import PayFooter from '@/components/reports/pay/footer';
+import Footer from '@/components/reports/pay/footer';
 import ListGuide from '@/components/reports/pay/guides/list';
 import CharityGuide from '@/components/reports/pay/guides/charity';
 import DonationGuide from '@/components/reports/pay/guides/donation';
@@ -12,7 +10,7 @@ import PeriodGuide from '@/components/reports/pay/guides/period';
 import ReportGuide from '@/components/reports/pay/guides/report';
 import StatusGuide from '@/components/reports/pay/guides/status';
 import TotalGuide from '@/components/reports/pay/guides/total';
-import PayHeader from '@/components/reports/pay/header';
+import Header from '@/components/reports/pay/header';
 import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover';
 import ScrollToSection from '@/components/reports/scroll-to';
 import TimeText from '@/components/reports/time-text';
@@ -21,6 +19,8 @@ import { report } from '@/services/settlement';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import Provider from '@/components/reports/pay/provider';
+import CurrentDonation from '@/components/reports/current-donation';
 
 export default async function PaymentAdvice({
   params,
@@ -49,9 +49,9 @@ export default async function PaymentAdvice({
   const totalSteps = 7;
   return (
     <Suspense>
-      <ContextProvider>
+      <Provider>
         {don.length > 0 && don !== 'undefined' && <ScrollToSection />}
-        <PayHeader pay={pay} title={title} steps={steps} totalSteps={totalSteps} />
+        <Header pay={pay} title={title} steps={steps} totalSteps={totalSteps} />
         <main className="mb-auto grow">
           {Object.keys(pay.donations).map((partner, partnerIndex) => (
             <section key={partner}>
@@ -130,7 +130,7 @@ export default async function PaymentAdvice({
                                   tag="td"
                                   className="w-full py-2 align-middle leading-none text-stone-500"
                                 >
-                                  <ProgressStatusButton
+                                  <DonationDialogTrigger
                                     className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
                                     tag={donation.tag}
                                   >
@@ -141,7 +141,7 @@ export default async function PaymentAdvice({
                                     <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
                                       View status
                                     </span>
-                                  </ProgressStatusButton>
+                                  </DonationDialogTrigger>
                                   <Popover
                                     currentStep="donation"
                                     steps={steps}
@@ -151,7 +151,7 @@ export default async function PaymentAdvice({
                               </PopoverRoot>
                             ) : (
                               <td className="w-full py-2 align-middle leading-none text-stone-500">
-                                <ProgressStatusButton
+                                <DonationDialogTrigger
                                   className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
                                   tag={donation.tag}
                                 >
@@ -162,7 +162,7 @@ export default async function PaymentAdvice({
                                   <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
                                     View status
                                   </span>
-                                </ProgressStatusButton>
+                                </DonationDialogTrigger>
                               </td>
                             )}
                             <td className="py-2 pe-4 text-end align-middle md:pe-9">
@@ -177,10 +177,10 @@ export default async function PaymentAdvice({
               ))}
             </section>
           ))}
-          <ProgressStatusDialog />
         </main>
-        <PayFooter pay={pay} />
-      </ContextProvider>
+        <Footer pay={pay} />
+        <CurrentDonation />
+      </Provider>
     </Suspense>
   );
 }

@@ -9,7 +9,6 @@ import {
   offset,
   ReferenceType,
   shift,
-  size,
   useFloating,
 } from '@floating-ui/react';
 import clsx from 'clsx';
@@ -62,11 +61,6 @@ export function PopoverRoot({ children, step }: { children: React.ReactNode; ste
         element: arrowRef,
       }),
       offset({ mainAxis: 7 }),
-      size({
-        apply({ availableWidth, elements }) {
-          //   elements.floating.style.maxWidth = `${Math.min(Math.max(0, availableWidth), 300)}px`;
-        },
-      }),
     ],
   });
   return (

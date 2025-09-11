@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
-import { WorkSansType } from '@/libraries/fonts';
 import '@/app/globals.css';
+import Provider from '@/components/reports/provider';
+import { WorkSansType } from '@/libraries/fonts';
+import type { Metadata } from 'next';
 import Head from 'next/head';
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default function RootLayout({
       <body
         className={`${WorkSansType.className} mx-auto flex min-h-lvh w-full max-w-3xl flex-col bg-stone-200 leading-none text-stone-700 tabular-nums antialiased`}
       >
-        {children}
+        <Provider>{children}</Provider>
       </body>
     </html>
   );

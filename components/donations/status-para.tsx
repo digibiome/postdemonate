@@ -1,7 +1,7 @@
 'use client';
+import DateText from '@/components/reports/date-text';
 import { getFutureDate } from '@/libraries/utilities';
 import { Donation } from '@/services/donation';
-import DateText from './date-text';
 import { DonationStatus } from '@prisma/client';
 
 export default function DonationStatusPara({
