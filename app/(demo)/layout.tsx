@@ -3,7 +3,6 @@ import AuthDialog from '@/components/auth/dialog';
 import DonaidSmall from '@/components/graphics/donaidSmall';
 import BaseHeader from '@/components/header/base';
 import SharedContextProvider from '@/components/shared/context';
-import SiteDialog from '@/components/sites/dialog';
 import { WorkSansType } from '@/libraries/fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
@@ -31,7 +30,6 @@ export default function RootLayout({
           <BaseHeader />
           {children}
           <AuthDialog />
-          <SiteDialog />
           <footer className="border-t border-t-stone-300 px-4 lg:px-14">
             <p className="inline-flex">
               <Link href={`${process.env.NEXT_PUBLIC_HOME_URL}`} className="py-2">

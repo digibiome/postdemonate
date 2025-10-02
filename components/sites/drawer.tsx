@@ -10,14 +10,14 @@ import { cn } from '@sglara/cn';
 import Image from 'next/image';
 import { useContext } from 'react';
 
-export default function Drawer() {
+export default function Drawer({ className }: { className?: string }) {
   const [, setSiteDialogState] = useContext(SiteDialogStateContext) || [false, () => {}];
   const [, setCurrentSite] = useContext(CurrentSiteContext) || [0, () => {}];
   const cardRefs = useContext(SiteImagesContext);
   const headerRefs = useContext(SiteDrawersContext);
 
   return (
-    <ul className="drawer grid">
+    <ul className={`drawer grid ${className}`}>
       {partners.map(({ hash, name, icon, type, text }, index) => (
         <li
           key={hash}

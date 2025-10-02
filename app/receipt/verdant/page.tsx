@@ -65,10 +65,10 @@ export default function Receipt() {
         </p>
       </footer>
       <aside className="space-y-2 border-t border-dashed border-t-current py-4 text-center">
-        <h5 className="inline-flex gap-1">
+        <h5 className="text-center">
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
-        <QR className="h-auto w-full" url={url} />
+        <QR className="h-auto max-h-[calc(100vh-2rem)] w-full max-w-full" url={url} />
         <Link className="text-xs break-all text-amber-700" href={url}>
           {tag}
         </Link>

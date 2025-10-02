@@ -24,23 +24,6 @@ export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpu
   return `${p.year}${p.month}${p.day}-${p.hour}:${p.minute}:${p.second}.${p.fractionalSecond}`;
 }
 
-// current donation progress
-export function progress(donation: Donation) {
-  switch (donation.status) {
-    case DonationStatus.ACKNOWLEDGED:
-      return 1;
-    case DonationStatus.ISSUED:
-      return 2;
-    case DonationStatus.REMITTED:
-      return 4;
-    case DonationStatus.SCHEDULED:
-    case DonationStatus.RELEASED:
-      return 5;
-    default:
-      return 3;
-  }
-}
-
 // format cent to base currency without currency symbol
 export function formatAmount(cent: number): number {
   return cent / 100;

@@ -1,7 +1,7 @@
 export default function McGyver({ className }: { className?: string | undefined }) {
   return (
     <svg
-      className={className}
+      className={className || 'size-[1em]'}
       width="16"
       height="16"
       viewBox="0 0 16 16"

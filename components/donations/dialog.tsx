@@ -6,8 +6,8 @@ import DeliveryList from '@/components/donations/lists/delivery';
 import DonationList from '@/components/donations/lists/donation';
 import ReminderList from '@/components/donations/lists/reminder';
 import RemittanceList from '@/components/donations/lists/remittance';
-import Forward from '@/components/graphics/forward';
 import DonationStatusPara from '@/components/donations/status-para';
+import Forward from '@/components/graphics/forward';
 import { RM, sentenceCase } from '@/libraries/utilities';
 import { type Donation } from '@/services/donation';
 import { cn } from '@sglara/cn';
@@ -27,12 +27,13 @@ export default function DonationDialog({
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (isPending) dialogRef.current?.showModal();
+    const axis = window.matchMedia('(width >= 40rem)').matches ? 'X' : 'Y';
     if (dialogOpen && isPending === false) {
       dialogRef.current?.showModal();
       containerRef.current?.animate(
         [
-          { transform: 'translateY(100%)', opacity: 0 },
-          { transform: 'translateY(0)', opacity: 1 },
+          { transform: `translate${axis}(100%)`, opacity: 0 },
+          { transform: `translate${axis}(0)`, opacity: 1 },
         ],
         {
           duration: 300,
@@ -42,8 +43,8 @@ export default function DonationDialog({
     } else {
       const animation = containerRef.current?.animate(
         [
-          { transform: 'translateY(0)', opacity: 1 },
-          { transform: 'translateY(100%)', opacity: 0 },
+          { transform: `translate${axis}(0)`, opacity: 1 },
+          { transform: `translate${axis}(100%)`, opacity: 0 },
         ],
         {
           duration: 500,
@@ -63,13 +64,13 @@ export default function DonationDialog({
         setDialogOpen(false);
       }}
       className={cn(
-        'group fixed inset-0 isolate h-full max-h-full w-full max-w-full flex-col overflow-y-auto transition backdrop:bg-transparent open:flex',
+        'group fixed inset-0 isolate h-full max-h-full w-full max-w-full flex-col overflow-y-auto transition backdrop:bg-transparent open:flex sm:open:grid sm:open:grid-cols-[1fr_auto] sm:open:grid-rows-1 sm:open:*:row-[1/-1]',
         dialogOpen ? 'bg-stone-700/50' : 'bg-transparent',
       )}
     >
       <button
         className={cn(
-          'flex grow flex-col px-4 py-3 text-white transition-all transition-discrete focus:outline-none starting:opacity-0',
+          'flex grow flex-col px-4 py-3 text-white transition-all transition-discrete focus:outline-none sm:flex-row sm:justify-end starting:opacity-0',
           dialogOpen
             ? 'opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-current focus-visible:outline-solid'
             : 'opacity-0',
@@ -80,13 +81,20 @@ export default function DonationDialog({
         <span
           className={cn('transition-all duration-150 ease-in-out', isPending ? 'flex-1' : 'grow-0')}
         ></span>
-        <span className="mt-auto">{isPending ? 'Loading...' : 'Close'}</span>
+        <span
+          className={cn(
+            'mt-auto transition sm:m-0',
+            isPending ? 'opacity-50 sm:m-auto' : 'opacity-100 sm:[writing-mode:sideways-lr]',
+          )}
+        >
+          {isPending ? 'Loading...' : 'Close'}
+        </span>
         <span
           className={cn('transition-all duration-150 ease-in-out', isPending ? 'flex-1' : 'grow-0')}
         ></span>
       </button>
       {isPending === false && (
-        <div className="bg-stone-200" ref={containerRef}>
+        <div className="bg-stone-200 sm:w-[40ch] sm:justify-self-end" ref={containerRef}>
           <details className="group grid border-t border-t-stone-300 px-5 py-2" id="details">
             <summary className="block">
               <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
@@ -122,7 +130,7 @@ export default function DonationDialog({
             <summary className="block">
               <Forward className="me-3 inline-block size-6 rounded-full border border-stone-300 p-1.5 align-middle transition group-open:rotate-90 group-open:border-stone-500" />
               {'Timeline '}
-              <span className="text-stone-500">{progress}/3</span>
+              <span className="text-stone-500">{progress}/5</span>
             </summary>
             <ol>
               <DonationList donation={donation} current={progress} />

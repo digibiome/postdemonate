@@ -1,3 +1,4 @@
+import { progress } from '@/components/donations/progress';
 import CTA from '@/components/donations/cta';
 import DonationDialog from '@/components/donations/dialog';
 import Forward from '@/components/graphics/forward';
@@ -6,7 +7,6 @@ import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
 import { RM } from '@/libraries/utilities';
 import { read } from '@/services/donation';
-import { DonationStatus } from '@prisma/client';
 import clsx from 'clsx';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,21 +15,6 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
   const tag = decodeURIComponent((await params).tag);
   // const url = `${process.env.NEXT_PUBLIC_DEMO_URL}/donations/${tag}`;
   const donation = await read(tag);
-  function progress() {
-    switch (donation.status) {
-      case DonationStatus.ACKNOWLEDGED:
-        return 1;
-      case DonationStatus.ISSUED:
-        return 2;
-      case DonationStatus.REMITTED:
-        return 4;
-      case DonationStatus.SCHEDULED:
-      case DonationStatus.RELEASED:
-        return 5;
-      default:
-        return 3;
-    }
-  }
 
   return (
     <main className="grid flex-1 grid-rows-[auto_1fr] text-sm lg:px-10">
@@ -47,20 +32,20 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           aria-label="Progress"
           className="border-shine flex items-center gap-1.5 rounded border-[0.5px] border-transparent px-3 py-2 font-medium text-stone-500 opacity-90 sm:order-last sm:mt-auto"
         >
-          <li className={clsx(progress() === 1 ? 'text-[#3222ED]' : 'text-stone-700')}>
+          <li className={clsx(progress(donation) === 1 ? 'text-[#3222ED]' : 'text-stone-700')}>
             <Shake className="inline-block size-4.5 align-middle" /> Partner
           </li>
           <li
             className={clsx(
               'flex-1 border-b border-dashed border-current',
-              progress() > 1 && 'text-stone-700',
+              progress(donation) > 1 && 'text-stone-700',
             )}
             aria-hidden="true"
           ></li>
           <li
             className={clsx(
-              progress() === 2 && 'text-[#3222ED]',
-              progress() === 3 && 'text-stone-700',
+              progress(donation) === 2 && 'text-[#3222ED]',
+              progress(donation) === 3 && 'text-stone-700',
             )}
           >
             <Shield className="inline-block size-4.5 align-middle" /> Trustee
@@ -68,11 +53,11 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           <li
             className={clsx(
               'flex-1 border-b border-dashed border-current',
-              progress() > 2 && 'text-stone-700',
+              progress(donation) > 2 && 'text-stone-700',
             )}
             aria-hidden="true"
           ></li>
-          <li className={clsx(progress() === 3 && 'text-[#3222ED]')}>
+          <li className={clsx(progress(donation) === 3 && 'text-[#3222ED]')}>
             <Heart className="inline-block size-4.5 align-middle" /> Charity
           </li>
         </ol>
@@ -152,7 +137,7 @@ export default async function Tag({ params }: { params: Promise<{ tag: string }>
           </p>
         </article>
       </aside>
-      <DonationDialog donation={donation} progress={progress()} />
+      <DonationDialog donation={donation} progress={progress(donation)} />
     </main>
   );
 }

@@ -8,7 +8,7 @@ export default function Besco({
   isPending: boolean;
 }) {
   return (
-    <article className="relative grid grid-rows-[auto_minmax(0,1fr)_auto] overflow-y-auto rounded-md bg-stone-200 text-stone-700">
+    <article className="relative grid grid-rows-[auto_1fr_auto] overflow-y-auto rounded-md bg-stone-200 text-stone-700">
       <header className="flex items-center justify-between bg-stone-100 px-4 py-3">
         <Image
           className="h-4 w-auto"
@@ -77,7 +77,7 @@ export default function Besco({
           </dl>
         </li>
       </ul>
-      <footer className="p-4">
+      <footer className="sticky bottom-0 bg-gradient-to-b from-transparent via-stone-200/75 via-15% to-stone-200 px-4 pt-8 pb-4">
         <p className="py-2 text-center text-sm text-stone-500">GST (8%) RM 1.03</p>
         <form className="grid" action={formAction}>
           <button
@@ -85,7 +85,7 @@ export default function Besco({
             type="submit"
             name="amount"
             value={100}
-            className="flex justify-center gap-2 rounded bg-[#000AFF] p-4 text-lg font-semibold text-blue-50 disabled:bg-transparent disabled:text-inherit"
+            className="sticky bottom-0 flex justify-center gap-2 rounded bg-[#000AFF] p-4 text-lg font-semibold text-blue-50 disabled:bg-transparent disabled:text-inherit"
           >
             {isPending ? 'Processing...' : 'Pay RM 13.90'}
           </button>

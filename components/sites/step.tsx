@@ -40,7 +40,7 @@ export default function Step({
   switch (step) {
     case 0:
       return (
-        <figure className="relative isolate grid grid-rows-1 px-4">
+        <figure className="relative isolate grid max-w-sm grid-rows-1 px-4">
           <Demo site={site} formAction={handleDonate} isPending={isPending} />
           <figcaption className="pt-6 pb-10 text-center text-lg leading-[1.35]">
             {partners[site].checkout}
@@ -49,7 +49,7 @@ export default function Step({
       );
     case 1:
       return (
-        <figure className="grid grid-rows-1 overflow-y-hidden px-4">
+        <figure className="grid max-w-sm grid-rows-1 overflow-y-hidden px-4">
           <PrintIframe
             className="grid grid-cols-1 grid-rows-1 overflow-y-auto rounded"
             ref={printRef}
@@ -90,7 +90,7 @@ export default function Step({
       );
     case 2:
       return (
-        <figure className="grid grid-rows-1 px-4">
+        <figure className="grid max-w-sm grid-rows-1 px-4">
           <TrackingIframe className="grid h-full rounded" tag={tag} />
           <aside>
             <menu className="grid grid-flow-col grid-cols-1 gap-x-2 py-2">

@@ -30,10 +30,10 @@ export default function Receipt() {
         <p>StarHill Banquet, KL</p>
       </div>
       <aside className="grid gap-y-2">
-        <h5>
+        <h5 className="text-center">
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
-        <QR className="h-auto w-full" url={url} />
+        <QR className="h-auto max-h-[calc(100vh-2rem)] w-full max-w-full" url={url} />
         <Link className="text-xs break-all text-amber-700" href={url}>
           {tag}
         </Link>

@@ -29,11 +29,11 @@ export default function Receipt() {
           <dd className="text-sm italic">771 pts @ RM 0.01 / pts</dd>
         </div>
       </dl>
-      <aside className="space-y-2 border-t border-dashed border-t-current px-4 py-4 text-center print:px-0">
-        <h5 className="inline-flex gap-1">
+      <aside className="grid space-y-2 border-t border-dashed border-t-current px-4 py-4 text-center print:px-0">
+        <h5 className="text-center">
           <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
-        <QR className="h-auto w-full max-w-full" url={url} />
+        <QR className="h-auto max-h-[calc(100vh-2rem)] w-full max-w-full" url={url} />
         <Link className="text-xs break-all text-amber-700" href={url}>
           {tag}
         </Link>

@@ -19,7 +19,7 @@ import { report } from '@/services/settlement';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import Provider from '@/components/reports/pay/provider';
+import Provider from '@/components/donations/provider';
 import CurrentDonation from '@/components/reports/current-donation';
 
 export default async function PaymentAdvice({

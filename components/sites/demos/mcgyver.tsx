@@ -13,8 +13,8 @@ export default function McGyver({
   const handleClick = (event: MouseEvent) =>
     ((event.target as HTMLButtonElement).textContent = '...');
   return (
-    <article className="relative flex flex-col overflow-y-auto rounded-md bg-stone-200 text-stone-700">
-      <header className="grid grid-cols-[1fr_5fr_1fr] items-center border-b border-b-stone-300 px-4 py-3">
+    <article className="relative grid grid-rows-[auto_1fr_auto] overflow-auto rounded-md bg-stone-200 text-stone-700">
+      <header className="col-[1] row-[1] grid grid-cols-[1fr_5fr_1fr] items-center border-b border-b-stone-300 px-4 py-3">
         <Image
           className="size-7"
           src="/assets/sites/mcgyver/mcgyver-logo.png"
@@ -27,7 +27,7 @@ export default function McGyver({
           <span className="sr-only">Price in </span>RM
         </p>
       </header>
-      <ul className="grow">
+      <ul className="col-[1] row-[2]">
         <li className="flex gap-4 border-b border-b-stone-300 px-4 py-3">
           <Image
             className="size-20"
@@ -63,7 +63,7 @@ export default function McGyver({
           </dl>
         </li>
       </ul>
-      <footer className="mt-auto grid items-end gap-y-1.5 px-4 pt-2 pb-4 text-end">
+      <footer className="col-[1] row-[3] mt-auto grid items-end gap-y-1.5 px-4 pt-2 pb-4 text-end">
         <p>
           <span>SST (8%) </span>1.72
         </p>
@@ -78,18 +78,18 @@ export default function McGyver({
           Checkout
         </button>
       </footer>
-      <aside>
+      <aside className="pointer-events-none relative col-[1] row-[1/-1]">
         <dialog
           onClick={(event) => event.target instanceof HTMLDialogElement && setDialogOpen(false)}
           className={cn(
-            'absolute inset-0 h-full max-h-full w-full max-w-full grid-rows-1 items-end bg-stone-700/50 transition transition-discrete backdrop:bg-transparent open:grid starting:opacity-0',
+            'pointer-events-auto absolute inset-0 h-full max-h-full w-full max-w-full grid-rows-1 items-end bg-stone-700/50 transition transition-discrete backdrop:bg-transparent open:grid starting:opacity-0',
             dialogOpen ? 'opacity-100' : 'opacity-0',
           )}
           open={dialogOpen}
         >
           <form
             className={cn(
-              'grid gap-y-2 bg-stone-200 p-4 transition transition-discrete starting:translate-y-full',
+              'sticky bottom-0 grid gap-y-2 bg-stone-200 p-4 transition transition-discrete starting:translate-y-full',
               dialogOpen ? 'translate-y-0' : 'translate-y-full',
             )}
             action={formAction}

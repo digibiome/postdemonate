@@ -18,35 +18,20 @@ export default function Receipt() {
         <h4 className="inline font-bold">McGyver</h4>
         <p className="inline"> Mutiara Damansara</p>
       </hgroup>
-      <p className="border-t border-dashed border-t-current px-4 pt-4 text-center">
-        Your order number: <br />
-        <span className="text-4xl leading-[1.5]">{number}</span>
-      </p>
-      <h5 className="border-y border-dashed border-y-current px-4 py-2 text-center text-xs leading-none">
-        Order list
-      </h5>
-      <ul className="px-4 py-2">
-        <li>
-          <dl>
-            <dt className="font-bold">
-              <span>McBurgher Set</span>
-              <span className="float-right">16.90</span>
-            </dt>
-            <dd>McBurgher Deluxe</dd>
-            <dd>McGee Fries</dd>
-            <dd>Cola Xero</dd>
-          </dl>
-        </li>
-        <li>
-          <dl>
-            <dt className="font-bold">
-              <span>McWhurries</span>
-              <span className="float-right">4.60</span>
-            </dt>
-            <dd>Mint · Medium</dd>
-          </dl>
-        </li>
-      </ul>
+      <div className="flex items-baseline justify-between border-y border-dashed border-y-current px-4 py-2">
+        <h5 className="text-xs leading-none">Order list</h5>
+        <p>Order No:{number}</p>
+      </div>
+      <dl className="px-4 py-2">
+        <div className="flex">
+          <dt className="grow font-bold">McBurgher Set</dt>
+          <dd className="float-right">16.90</dd>
+        </div>
+        <div className="flex">
+          <dt className="grow font-bold">McWhurries</dt>
+          <dd className="float-right">4.60</dd>
+        </div>
+      </dl>
       <footer className="px-4 text-end">
         <p>
           <span className="text-xs leading-none">SST (8%) </span>
@@ -62,10 +47,10 @@ export default function Receipt() {
         </p>
       </footer>
       <aside className="space-y-2 border-t border-dashed border-t-current px-4 py-4 text-center print:px-0">
-        <h5 className="inline-flex gap-1">
-          <span className="font-bold">DonAid</span>Donation Tracker
+        <h5 className="text-center">
+          <span className="font-bold">DonAid</span> Donation Tracker
         </h5>
-        <QR className="h-auto w-full" url={url} />
+        <QR className="h-auto max-h-[calc(100vh-2rem)] w-full max-w-full" url={url} />
         <Link className="text-xs break-all text-amber-700" href={url}>
           {tag}
         </Link>

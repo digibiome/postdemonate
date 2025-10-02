@@ -1,7 +1,7 @@
 'use client';
+import { progress } from '@/components/donations/progress';
 import DonationDialog from '@/components/donations/dialog';
 import { DonationContext } from '@/components/reports/context';
-import { progress } from '@/libraries/utilities';
 import { useContext } from 'react';
 
 export default function CurrentDonation() {

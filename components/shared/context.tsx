@@ -5,6 +5,7 @@ import { MenuDialogStateContext } from '@/components/header/context';
 import {
   CurrentSiteContext,
   SiteDialogStateContext,
+  SitePanelActiveStateContext,
   SiteDrawersContext,
   SiteImagesContext,
 } from '@/components/sites/context';
@@ -13,6 +14,7 @@ import { useRef, useState, type RefObject } from 'react';
 export default function Context({ children }: { children: React.ReactNode }) {
   const menuState = useState(false);
   const siteDialogState = useState(false);
+  const sitePanelActiveState = useState(false);
   const authDialogState = useState(false);
   const donationDialogState = useState(false);
   const currentSiteState = useState(0);
@@ -33,17 +35,19 @@ export default function Context({ children }: { children: React.ReactNode }) {
   return (
     <MenuDialogStateContext.Provider value={menuState}>
       <SiteDialogStateContext.Provider value={siteDialogState}>
-        <AuthDialogStateContext.Provider value={authDialogState}>
-          <DonationDialogStateContext.Provider value={donationDialogState}>
-            <CurrentSiteContext.Provider value={currentSiteState}>
-              <SiteDrawersContext.Provider value={SiteDrawers}>
-                <SiteImagesContext.Provider value={SiteImages}>
-                  {children}
-                </SiteImagesContext.Provider>
-              </SiteDrawersContext.Provider>
-            </CurrentSiteContext.Provider>
-          </DonationDialogStateContext.Provider>
-        </AuthDialogStateContext.Provider>
+        <SitePanelActiveStateContext.Provider value={sitePanelActiveState}>
+          <AuthDialogStateContext.Provider value={authDialogState}>
+            <DonationDialogStateContext.Provider value={donationDialogState}>
+              <CurrentSiteContext.Provider value={currentSiteState}>
+                <SiteDrawersContext.Provider value={SiteDrawers}>
+                  <SiteImagesContext.Provider value={SiteImages}>
+                    {children}
+                  </SiteImagesContext.Provider>
+                </SiteDrawersContext.Provider>
+              </CurrentSiteContext.Provider>
+            </DonationDialogStateContext.Provider>
+          </AuthDialogStateContext.Provider>
+        </SitePanelActiveStateContext.Provider>
       </SiteDialogStateContext.Provider>
     </MenuDialogStateContext.Provider>
   );

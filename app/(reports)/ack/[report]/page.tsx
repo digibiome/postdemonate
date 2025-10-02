@@ -1,3 +1,4 @@
+import Provider from '@/components/donations/provider';
 import Forward from '@/components/graphics/forward';
 import Footer from '@/components/reports/ack/footer';
 import CampaignGuide from '@/components/reports/ack/guides/campaign';
@@ -10,7 +11,6 @@ import ReportGuide from '@/components/reports/ack/guides/report';
 import StatusGuide from '@/components/reports/ack/guides/status';
 import TotalGuide from '@/components/reports/ack/guides/total';
 import Header from '@/components/reports/ack/header';
-import Provider from '@/components/reports/ack/provider';
 import CurrentDonation from '@/components/reports/current-donation';
 import DonationDialogTrigger from '@/components/reports/donation-dialog-trigger';
 import HighlightableRow from '@/components/reports/highlightable-row';
