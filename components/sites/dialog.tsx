@@ -35,14 +35,14 @@ export default function SiteDialog() {
       backgroundRef.current.animate(
         [
           {
-            transform: `translate(${cardRect.left - backgroundRect.left}px, ${cardRect.top - backgroundRect.top}px)`,
-            width: `${cardRect.width}px`,
-            height: `${cardRect.height}px`,
+            transform:
+              `translate(${cardRect.left - backgroundRect.left}px, ${cardRect.top - backgroundRect.top}px)` +
+              `scale(${cardRect.width / backgroundRect.width}, ${cardRect.height / backgroundRect.height})`,
+            opacity: 0,
           },
           {
-            transform: 'translate(0)',
-            width: '100%',
-            height: '100%',
+            transform: 'translate(0) scale(1)',
+            opacity: 1,
           },
         ],
         {
@@ -57,15 +57,13 @@ export default function SiteDialog() {
         .animate(
           [
             {
-              transform: 'translate(0)',
-              width: '100%',
-              height: '100%',
+              transform: 'translate(0) scale(1)',
               opacity: 1,
             },
             {
-              transform: `translate(${cardRect.left - backgroundRect.left}px, ${cardRect.top - backgroundRect.top}px)`,
-              width: `${cardRect.width}px`,
-              height: `${cardRect.height}px`,
+              transform:
+                `translate(${cardRect.left - backgroundRect.left}px, ${cardRect.top - backgroundRect.top}px)` +
+                `scale(${cardRect.width / backgroundRect.width}, ${cardRect.height / backgroundRect.height})`,
               opacity: 0,
             },
           ],
@@ -124,7 +122,7 @@ export default function SiteDialog() {
       </div>
       <article
         className={cn(
-          'z-10 col-[1/2] row-[1/2] grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] text-white transition-all transition-discrete starting:opacity-0',
+          'z-10 col-[1/2] row-[1/2] mx-auto grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] text-white transition-all transition-discrete starting:opacity-0',
           dialogOpen ? 'opacity-100 delay-1000 duration-300' : 'opacity-0 duration-150',
         )}
       >

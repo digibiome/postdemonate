@@ -15,7 +15,7 @@ export default function PreviewList({ className }: { className?: string }) {
       {partners.map((partner, index) => (
         <li
           className={clsx(
-            'group mx-4 flex items-center gap-x-2 border-b border-b-gray-300 px-4 py-3 hover:bg-stone-100 hover:text-current',
+            'group flex items-center gap-x-2 border-b border-b-gray-300 px-4 py-3 hover:bg-stone-100 hover:text-current',
             currentSite === index && sitePanelActive && 'bg-blue-500 text-blue-100',
           )}
           key={partner.hash}
@@ -33,10 +33,15 @@ export default function PreviewList({ className }: { className?: string }) {
             {partner.type}
           </span>
           <button
-            className="invisible ms-auto rounded bg-blue-600 px-3 py-1.25 text-blue-100 group-hover:visible hover:bg-blue-500"
+            className={clsx(
+              'invisible ms-auto rounded border px-3 py-1.25 group-hover:visible',
+              sitePanelActive
+                ? 'border-current/50'
+                : 'botder-transparent bg-blue-600 text-blue-100 hover:bg-blue-500',
+            )}
             type="button"
           >
-            {sitePanelActive ? (currentSite === index ? 'Reset' : 'Change demo') : 'Try demo'}
+            {sitePanelActive ? (currentSite === index ? 'Reset' : 'Switch') : 'Try demo'}
           </button>
         </li>
       ))}

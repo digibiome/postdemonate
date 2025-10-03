@@ -19,21 +19,21 @@ import Image from 'next/image';
 import { JSX } from 'react/jsx-runtime';
 
 export default function Header({
-  ack,
   title,
   steps,
   totalSteps,
+  ack,
 }: {
-  ack: AckReport;
   title: string;
   steps: { key: string; desc: JSX.Element }[];
   totalSteps: number;
+  ack: AckReport;
 }) {
   return (
     <header className="flex flex-col pt-6 md:flex-row">
       <section
         aria-label="Report details"
-        className="grid grow grid-cols-1 grid-rows-[auto_1fr_auto] overflow-x-hidden"
+        className="grid grow grid-cols-1 grid-rows-[auto_1fr_auto]"
       >
         <ReportNav title={title} steps={steps} totalSteps={totalSteps} />
         <ReportTable>
@@ -70,15 +70,15 @@ export default function Header({
             </ReportCell>
           </ReportRow>
           <ReportRow>
-            <PopoverRoot step="status">
-              <ReportHeading>
-                <PopoverReference tag="span" className="self-center">
+            <ReportHeading>
+              <PopoverRoot step="status">
+                <PopoverReference tag="span" className="inline-grid self-center">
                   <ReportHeadingIcon Icon={News} />
                 </PopoverReference>
                 <ReportTitle>Status</ReportTitle>
                 <Popover currentStep="status" steps={steps} totalSteps={totalSteps} />
-              </ReportHeading>
-            </PopoverRoot>
+              </PopoverRoot>
+            </ReportHeading>
             <ReportCell>
               <StatusLink
                 status={ack.status}

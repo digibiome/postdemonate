@@ -11,7 +11,8 @@ export default function DelayedList({
   donation: Donation;
   current: number;
 }) {
-  if (donation.acknowledgement.remittance?.remittanceSupplementaries?.length === 0) {
+  const supp = donation.acknowledgement.remittance?.remittanceSupplementaries;
+  if (supp === undefined || supp.length === 0) {
     return;
   }
   return (
