@@ -152,7 +152,7 @@ export async function getTrackerDonations(userId: string) {
     where: {
       userId: userId,
     },
-    take: 10,
+    // take: 10,
     orderBy: {
       donation: {
         timestamp: 'desc',
