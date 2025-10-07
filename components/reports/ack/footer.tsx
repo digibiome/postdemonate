@@ -33,7 +33,7 @@ export default function Footer({ ack }: { ack: AckReport }) {
         <p className="-mx-4 grid gap-y-2 border-t border-t-stone-300 px-4 pt-4">
           Follow the further trail of this report:
           <SummaryLink href={`/rem/${ack.remittanceTag}?tag=${ack.tag}`}>
-            Remittance Advice
+            Remittance Request
           </SummaryLink>
         </p>
       )}

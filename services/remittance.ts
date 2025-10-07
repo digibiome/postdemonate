@@ -483,9 +483,9 @@ export async function report(tag: string) {
   return {
     ...rem,
     acknowledgementCount: rem.acknowledgements.length,
-    acknowledgementStart: rem.acknowledgements[0]?.createdAt || new Date(),
-    acknowledgementEnd:
-      rem.acknowledgements[rem.acknowledgements.length - 1]?.closedAt || new Date(),
+    acknowledgementStart:
+      rem.acknowledgements[rem.acknowledgements.length - 1]?.createdAt || new Date(),
+    acknowledgementEnd: rem.acknowledgements[0]?.closedAt || new Date(),
     acknowledgements: acksByDate,
   };
 }

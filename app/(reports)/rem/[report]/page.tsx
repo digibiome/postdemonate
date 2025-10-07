@@ -33,7 +33,7 @@ export default async function RemittanceAdvice({
   // check for highlighted ack
   const ack = decodeURIComponent((await searchParams).tag);
   // for guides
-  const title = 'Remittance Advice';
+  const title = 'Remittance Request';
   const steps = [
     { key: 'period', desc: <PeriodGuide /> },
     { key: 'status', desc: <StatusGuide /> },

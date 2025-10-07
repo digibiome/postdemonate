@@ -1,52 +1,32 @@
 import DateText from '@/components/reports/date-text';
 import SummaryFooter from '@/components/reports/footer';
+import ReportTag from '@/components/reports/tag';
 import { RM } from '@/libraries/utilities';
 import { RemReport } from '@/services/remittance';
-import { RemittanceStatus } from '@prisma/client';
 
-export default function RemFooter({ rem }: { rem: RemReport }) {
+export default function Footer({ rem }: { rem: RemReport }) {
+  console.log(rem.acknowledgements);
   return (
-    <SummaryFooter caption="Remittance Report">
-      <h2 className="font-semibold">Remittance Advice Summary</h2>
-      <p>Report reference: {rem.tag}</p>
-      <p>
-        {rem.merchant.name} has {RM(rem.amount)} of donations to be remitted to the Trustees for
-        auditing. All the acknowledgement reports between{' '}
-        <DateText date={rem.acknowledgementStart} /> and <DateText date={rem.acknowledgementEnd} />{' '}
-        are listed
+    <SummaryFooter caption="Remittance Request Summary">
+      <h2 className="font-semibold">Remittance Request Summary</h2>
+      <p className="-mx-4 border-b border-b-stone-300 px-4 pb-4">
+        <span className="text-xs text-stone-500 uppercase">Report ID:</span>
+        <br />
+        <ReportTag tag={rem.tag} />
       </p>
-      <h3 className="font-semibold">Status</h3>
-      {rem.status === RemittanceStatus.ISSUED && (
-        <p>
-          All donations acknowledged between{' '}
-          <DateText date={rem.acknowledgements[0].campaigns[0].dates[0][0].createdAt} /> and{' '}
-          <DateText date={rem.createdAt} /> by {rem.merchant.name} have been summed up and
-          documented
-        </p>
-      )}
-      {rem.status === RemittanceStatus.NOTIFIED && (
-        <p>
-          {rem.merchant.name} has been informed about the expected remittance of total donation
-          amount to the trustees
-        </p>
-      )}
-      {rem.status === RemittanceStatus.DELAYED && (
-        <p>
-          {rem.merchant.name} is delayed from remitting the total donation amount to the Trustees
-        </p>
-      )}
-      {rem.status === RemittanceStatus.RECEIVED && (
-        <p>
-          DonAid has verified the total donation amount received by the trustees from{' '}
-          {rem.merchant.name}
-        </p>
-      )}
-      {rem.status === RemittanceStatus.ANNOUNCED && (
-        <p>
-          All trackers following this donation have been informed about the remittance from{' '}
-          {rem.merchant.name} to the trustees
-        </p>
-      )}
+      <p>
+        In the period from <DateText date={rem.acknowledgementStart} /> to{' '}
+        <DateText date={rem.createdAt} /> {rem.merchant.name} has acknowledged a total of{' '}
+        {rem.count} donations, in the {rem.acknowledgementCount} ACK Reports.
+      </p>
+      <p>
+        This Request is for the donation total of {RM(rem.amount)} to be remitted to the Trustees,
+        quoting bank transfer reference {rem.tag} on or before <DateText date={rem.dueBy} />
+      </p>
+      <p>
+        All stakeholders, including trackers and{' '}
+        {Object.values(rem.acknowledgements)[0].charityName} may access this report
+      </p>
     </SummaryFooter>
   );
 }
