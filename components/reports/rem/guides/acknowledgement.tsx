@@ -1,12 +1,8 @@
-export default function Donation() {
+export default function Acknowledgement() {
   return (
     <>
-      <h3 className="font-semibold">Acknowledgement Report</h3>
-      <p>
-        Tap to get to the acknowledgement
-        <br />
-        report
-      </p>
+      <h3 className="font-semibold">Acknowledgement Report List</h3>
+      <p>Go to the acknowledgement report</p>
     </>
   );
 }

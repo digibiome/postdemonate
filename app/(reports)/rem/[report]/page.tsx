@@ -8,6 +8,7 @@ import CharityGuide from '@/components/reports/rem/guides/charity';
 import PartnerGuide from '@/components/reports/rem/guides/partner';
 import PeriodGuide from '@/components/reports/rem/guides/period';
 import ReportGuide from '@/components/reports/rem/guides/report';
+import IDGuide from '@/components/reports/rem/guides/id';
 import StatusGuide from '@/components/reports/rem/guides/status';
 import TotalGuide from '@/components/reports/rem/guides/total';
 import Header from '@/components/reports/rem/header';
@@ -35,20 +36,21 @@ export default async function RemittanceAdvice({
   // for guides
   const title = 'Remittance Request';
   const steps = [
-    { key: 'period', desc: <PeriodGuide /> },
-    { key: 'status', desc: <StatusGuide /> },
-    { key: 'campaign', desc: <CampaignGuide /> },
     { key: 'partner', desc: <PartnerGuide /> },
     { key: 'total', desc: <TotalGuide /> },
+    { key: 'campaign', desc: <CampaignGuide /> },
     { key: 'charity', desc: <CharityGuide /> },
+    { key: 'id', desc: <IDGuide /> },
+    { key: 'period', desc: <PeriodGuide /> },
+    { key: 'status', desc: <StatusGuide /> },
     { key: 'acknowledgement', desc: <AcknowledgementGuide /> },
     { key: 'report', desc: <ReportGuide /> },
   ];
-  const totalSteps = 7;
+  const totalSteps = 8;
   return (
     <Suspense>
       {ack.length > 0 && ack !== 'undefined' && (
-        <ScrollToSection text="Scroll to acknowledgement" />
+        <ScrollToSection text="Scroll to the acknowledgement report" />
       )}
       <Header title={title} steps={steps} totalSteps={totalSteps} rem={rem} />
       <main className="mb-auto grow">

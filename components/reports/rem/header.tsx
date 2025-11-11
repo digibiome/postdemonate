@@ -39,8 +39,13 @@ export default function Header({
         <ReportTable>
           <ReportRow>
             <ReportHeading>
-              <ReportHeadingIcon Icon={QRCode} />
-              <ReportTitle>Report ID</ReportTitle>
+              <PopoverRoot step="id">
+                <PopoverReference tag="span" className="inline-grid self-center">
+                  <ReportHeadingIcon Icon={QRCode} />
+                </PopoverReference>
+                <ReportTitle>Report ID</ReportTitle>
+                <Popover currentStep="id" steps={steps} totalSteps={totalSteps} />
+              </PopoverRoot>
             </ReportHeading>
             <ReportCell>
               <ReportTag tag={rem.tag} />
@@ -78,15 +83,12 @@ export default function Header({
             </ReportHeading>
             <ReportCell>
               <StatusLink status={rem.status} />
-              <span className="rounded-full bg-stone-600 px-1.5 py-0.5 text-stone-300 uppercase">
-                {rem.status}
-              </span>
             </ReportCell>
           </ReportRow>
         </ReportTable>
       </section>
       <section aria-label="Partnership details" className="contents">
-        <dl className="xs:grid-cols-[1fr_auto] grid justify-items-start gap-y-2 ps-4 md:grid-cols-1 md:justify-items-end md:pr-4">
+        <dl className="xs:grid-cols-[1fr_auto] grid justify-items-start ps-4 md:grid-cols-1 md:justify-items-end md:ps-0 md:pe-9">
           <div aria-labelledby="from" className="xs:col-[1] xs:row-[1]">
             <dt id="from" className="sr-only">
               From
@@ -94,7 +96,7 @@ export default function Header({
             <dd className="flex flex-row-reverse gap-x-1.5 md:flex-row">
               <div className="xs:text-end grid justify-items-start gap-y-1 pt-1.5 md:justify-items-end">
                 {rem.merchant.name}
-                <div className="flex items-baseline gap-1 text-xs leading-none text-stone-400">
+                <div className="flex flex-row-reverse items-baseline gap-1 text-xs leading-none text-stone-400 md:flex-row">
                   {ID(rem.merchant.id)}
                   <PopoverRoot step="partner">
                     <PopoverReference

@@ -3,13 +3,20 @@ import QRCode from '@/components/graphics/qrCode';
 import DateText from '@/components/reports/date-text';
 import ReportNav from '@/components/reports/nav';
 import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover';
+import ReportTable from '@/components/reports/table-header/base';
+import ReportHeadingIcon from '@/components/reports/table-header/icon';
+import ReportRow from '@/components/reports/table-header/row';
+import ReportCell from '@/components/reports/table-header/td';
+import ReportHeading from '@/components/reports/table-header/th';
+import ReportTitle from '@/components/reports/table-header/title';
+import ReportTag from '@/components/reports/tag';
 import TimeText from '@/components/reports/time-text';
 import { ID, RM } from '@/libraries/utilities';
 import { RemReminder } from '@/services/remittance';
 import Image from 'next/image';
 import { JSX } from 'react/jsx-runtime';
 
-export default function RMDHeader({
+export default function Header({
   rmd,
   title,
   steps,
@@ -22,49 +29,43 @@ export default function RMDHeader({
 }) {
   return (
     <header className="flex flex-col pt-6 md:flex-row">
-      <section aria-label="Report details" className="grid grow grid-rows-[auto_1fr_auto]">
+      <section
+        aria-label="Report details"
+        className="grid grow grid-cols-1 grid-rows-[auto_1fr_auto]"
+      >
         <ReportNav title={title} steps={steps} totalSteps={totalSteps} />
-        <table className="headerdetails__table">
-          <tbody>
-            <tr className="headerdetails__row">
-              <th className="headerdetails__th">
-                <PopoverRoot step="reminder">
-                  <PopoverReference tag="span">
-                    <QRCode className="headerdetails__thicon" />
-                  </PopoverReference>
-                  <span className="headerdetails__thtext">ID</span>
-                  <Popover currentStep="reminder" steps={steps} totalSteps={totalSteps} />
-                </PopoverRoot>
-              </th>
-              <td className="headerdetails__td">
-                <div className="grid grid-cols-1 items-baseline">
-                  <span className="max-w-max min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap">
-                    {rmd.tag}
-                  </span>
-                </div>
-              </td>
-            </tr>
-            <tr className="headerdetails__row">
-              <th className="headerdetails__th">
-                <PopoverRoot step="timestamp">
-                  <p className="flex items-center gap-1">
-                    <PopoverReference tag="span">
-                      <Clock className="headerdetails__thicon" />
-                    </PopoverReference>
-                    <span className="headerdetails__thtext">Time</span>
-                  </p>
-                  <Popover currentStep="timestamp" steps={steps} totalSteps={totalSteps} />
-                </PopoverRoot>
-              </th>
-              <td className="headerdetails__td">
-                <time>
-                  <DateText className="text-stone-400" date={rmd.createdAt} />{' '}
-                  <TimeText date={rmd.createdAt} />
-                </time>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <ReportTable>
+          <ReportRow>
+            <ReportHeading>
+              <PopoverRoot step="id">
+                <PopoverReference tag="span" className="inline-grid self-center">
+                  <ReportHeadingIcon Icon={QRCode} />
+                </PopoverReference>
+                <ReportTitle>Report ID</ReportTitle>
+                <Popover currentStep="id" steps={steps} totalSteps={totalSteps} />
+              </PopoverRoot>
+            </ReportHeading>
+            <ReportCell>
+              <ReportTag tag={rmd.tag} />
+            </ReportCell>
+          </ReportRow>
+          <ReportRow>
+            <ReportHeading>
+              <PopoverRoot step="timestamp">
+                <PopoverReference tag="span" className="inline-grid self-center">
+                  <ReportHeadingIcon Icon={Clock} />
+                </PopoverReference>
+                <ReportTitle>Period</ReportTitle>
+                <Popover currentStep="timestamp" steps={steps} totalSteps={totalSteps} />
+              </PopoverRoot>
+            </ReportHeading>
+            <ReportCell>
+              <time className="text-stone-400">
+                <DateText date={rmd.createdAt} /> <TimeText date={rmd.createdAt} />
+              </time>
+            </ReportCell>
+          </ReportRow>
+        </ReportTable>
         <h1 className="xs:mb-6 mb-4 max-w-max space-y-2 px-4 sm:mb-10.25 md:ps-9 md:pe-0">
           <span className="block text-xs leading-none text-stone-400">{title}</span>
           <span className="xs:text-2xl block text-xl leading-none text-balance">Remittance</span>

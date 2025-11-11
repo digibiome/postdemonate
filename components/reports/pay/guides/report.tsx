@@ -3,8 +3,8 @@ export default function Report() {
     <>
       <h2 className="font-semibold">Introduction</h2>
       <p>
-        An acknowledgement report lists all donations for a charity campaign accepted by a
-        fundraising partner within a time period
+        The Payment Advice (OR Donation Delivery List) itemises every individual donation that is
+        part of the aggregated periodic payment from the Trustees to a specific charity
       </p>
     </>
   );

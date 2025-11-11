@@ -2,14 +2,17 @@ import Forward from '@/components/graphics/forward';
 import DonationDialogTrigger from '@/components/reports/donation-dialog-trigger';
 import HighlightableRow from '@/components/reports/highlightable-row';
 import Footer from '@/components/reports/pay/footer';
-import ListGuide from '@/components/reports/pay/guides/list';
 import CharityGuide from '@/components/reports/pay/guides/charity';
+import CampaignGuide from '@/components/reports/pay/guides/campaign';
 import DonationGuide from '@/components/reports/pay/guides/donation';
 import PartnerGuide from '@/components/reports/pay/guides/partner';
-import PeriodGuide from '@/components/reports/pay/guides/period';
+import IssueGuide from '@/components/reports/pay/guides/issue';
+import ScheduleGuide from '@/components/reports/pay/guides/schedule';
 import ReportGuide from '@/components/reports/pay/guides/report';
 import StatusGuide from '@/components/reports/pay/guides/status';
+import NumberGuide from '@/components/reports/pay/guides/number';
 import TotalGuide from '@/components/reports/pay/guides/total';
+import IDGuide from '@/components/reports/pay/guides/id';
 import Header from '@/components/reports/pay/header';
 import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover';
 import ScrollToSection from '@/components/reports/scroll-to';
@@ -35,18 +38,21 @@ export default async function PaymentAdvice({
   // check for highlighted donation
   const don = decodeURIComponent((await searchParams).tag);
   // for guides
-  const title = 'Payment Advice';
+  const title = 'Donation Delivery List';
   const steps = [
-    { key: 'period', desc: <PeriodGuide /> },
-    { key: 'status', desc: <StatusGuide /> },
-    { key: 'list', desc: <ListGuide /> },
     { key: 'charity', desc: <CharityGuide /> },
-    { key: 'total', desc: <TotalGuide /> },
+    { key: 'campaign', desc: <CampaignGuide /> },
     { key: 'partner', desc: <PartnerGuide /> },
+    { key: 'number', desc: <NumberGuide /> },
+    { key: 'total', desc: <TotalGuide /> },
+    { key: 'id', desc: <IDGuide /> },
+    { key: 'issue', desc: <IssueGuide /> },
+    { key: 'schedule', desc: <ScheduleGuide /> },
+    { key: 'status', desc: <StatusGuide /> },
     { key: 'donation', desc: <DonationGuide /> },
     { key: 'report', desc: <ReportGuide /> },
   ];
-  const totalSteps = 7;
+  const totalSteps = 10;
   return (
     <Suspense>
       <Provider>
@@ -55,19 +61,25 @@ export default async function PaymentAdvice({
         <main className="mb-auto grow">
           {Object.keys(pay.donations).map((partner, partnerIndex) => (
             <section key={partner}>
-              <header className="flex justify-between">
+              <header className="flex justify-between md:pt-3">
                 <h2 className="xs:pb-6 grid gap-y-1 px-4 text-xs leading-none text-stone-400 md:ps-9 md:pe-0">
-                  <PopoverRoot step="list">
-                    <PopoverReference
-                      tag="span"
-                      className="xs:text-2xl block max-w-max text-xl leading-none text-balance text-stone-600"
-                    >
-                      Donation list
-                    </PopoverReference>
-                    <Popover currentStep="list" steps={steps} totalSteps={totalSteps} />
-                  </PopoverRoot>
+                  {partnerIndex === 0 ? (
+                    <PopoverRoot step="campaign">
+                      <PopoverReference
+                        tag="span"
+                        className="xs:text-2xl block max-w-max text-xl leading-none text-balance text-stone-600"
+                      >
+                        {pay.donations[partner].campaignName}
+                      </PopoverReference>
+                      <Popover currentStep="campaign" steps={steps} totalSteps={totalSteps} />
+                    </PopoverRoot>
+                  ) : (
+                    <span className="xs:text-2xl block max-w-max text-xl leading-none text-balance text-stone-600">
+                      {pay.donations[partner].campaignName}
+                    </span>
+                  )}
                 </h2>
-                <div className="flex flex-row-reverse items-start gap-x-1.5 px-4 pt-3 md:flex-row md:ps-0 md:pe-9">
+                <div className="flex flex-row-reverse items-start gap-x-1.5 px-4 md:flex-row md:ps-0 md:pe-9">
                   <div className="xs:text-end grid justify-items-start gap-y-1 pt-1.5 md:justify-items-end">
                     {pay.donations[partner].partnerName}
                     <span className="text-xs text-stone-400">
@@ -128,20 +140,19 @@ export default async function PaymentAdvice({
                               <PopoverRoot step="donation">
                                 <PopoverReference
                                   tag="td"
-                                  className="w-full py-2 align-middle leading-none text-stone-500"
+                                  className="relative w-full leading-none text-stone-500"
                                 >
-                                  <DonationDialogTrigger
-                                    className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
-                                    tag={donation.tag}
-                                  >
-                                    <span className="absolute inset-0"></span>
-                                    <span className="overflow-x-hidden font-mono text-[0.75rem] overflow-ellipsis whitespace-nowrap">
+                                  <div className="absolute inset-0 inline-flex items-center px-1 py-2 text-[0.75rem] whitespace-nowrap">
+                                    <span className="w-0 grow [flex-basis:0] overflow-x-clip overflow-ellipsis">
                                       {donation.tag}
                                     </span>
-                                    <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
+                                    <DonationDialogTrigger
+                                      className="sr-only inline shrink-0 italic print:hidden [tr:hover_&]:not-sr-only"
+                                      tag={donation.tag}
+                                    >
                                       View status
-                                    </span>
-                                  </DonationDialogTrigger>
+                                    </DonationDialogTrigger>
+                                  </div>
                                   <Popover
                                     currentStep="donation"
                                     steps={steps}
@@ -150,19 +161,18 @@ export default async function PaymentAdvice({
                                 </PopoverReference>
                               </PopoverRoot>
                             ) : (
-                              <td className="w-full py-2 align-middle leading-none text-stone-500">
-                                <DonationDialogTrigger
-                                  className="grid w-full grid-flow-col grid-cols-1 items-baseline pe-4 text-start"
-                                  tag={donation.tag}
-                                >
-                                  <span className="absolute inset-0"></span>
-                                  <span className="overflow-x-hidden font-mono text-[0.75rem] overflow-ellipsis whitespace-nowrap">
+                              <td className="relative w-full leading-none text-stone-500">
+                                <div className="absolute inset-0 inline-flex items-center px-1 py-2 text-[0.75rem] whitespace-nowrap">
+                                  <span className="w-0 grow [flex-basis:0] overflow-x-clip overflow-ellipsis">
                                     {donation.tag}
                                   </span>
-                                  <span className="sr-only text-xs italic print:hidden [button:hover>&]:not-sr-only">
+                                  <DonationDialogTrigger
+                                    className="sr-only inline shrink-0 italic print:hidden [tr:hover_&]:not-sr-only"
+                                    tag={donation.tag}
+                                  >
                                     View status
-                                  </span>
-                                </DonationDialogTrigger>
+                                  </DonationDialogTrigger>
+                                </div>
                               </td>
                             )}
                             <td className="py-2 pe-4 text-end align-middle md:pe-9">

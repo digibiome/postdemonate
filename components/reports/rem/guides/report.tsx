@@ -3,8 +3,9 @@ export default function Report() {
     <>
       <h2 className="font-semibold">Introduction</h2>
       <p>
-        An acknowledgement report lists all donations for a charity campaign accepted by a
-        fundraising partner within a time period
+        This is a report to a specific fundraising partner, showing: All the ACK reports for the
+        current period, the total value of the donations, when those donations should reach the
+        Trustee clearing account, and the banking reference to be quoted in the remittance
       </p>
     </>
   );

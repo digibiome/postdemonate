@@ -5,7 +5,6 @@ import { RM } from '@/libraries/utilities';
 import { RemReport } from '@/services/remittance';
 
 export default function Footer({ rem }: { rem: RemReport }) {
-  console.log(rem.acknowledgements);
   return (
     <SummaryFooter caption="Remittance Request Summary">
       <h2 className="font-semibold">Remittance Request Summary</h2>

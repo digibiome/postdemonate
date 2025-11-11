@@ -193,7 +193,10 @@ function PopoverMenuList({
           buttonStyle,
         )}
         type="button"
-        onClick={() => setCurrent && setCurrent(step)}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (setCurrent) setCurrent(step);
+        }}
       >
         {children}
       </button>

@@ -136,7 +136,7 @@ function tally(partnerships: Partnerships, remitteds: Remitteds) {
     if (scheduleIdx === -1) {
       inputs.push({
         charityId: matched.charityId,
-        tag: ['SCH', matched.serviceTag, matched.charityTag, matched.currency].join('-'),
+        tag: ['DDL', matched.serviceTag, matched.charityTag, matched.currency].join('-'),
         amount: _amount,
         balance: _amount,
         count: _count,
@@ -487,6 +487,15 @@ export async function report(tag: string) {
           tag: true,
           timestamp: true,
           amount: true,
+          partnership: {
+            select: {
+              campaign: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           point: {
             select: {
               site: {
@@ -521,6 +530,7 @@ export async function report(tag: string) {
           partnerId: donation.point.site.merchant.id,
           partnerName,
           partnerSlug,
+          campaignName: donation.partnership.campaign.name || 'Donation list',
           dates: {},
         };
       }
@@ -535,6 +545,7 @@ export async function report(tag: string) {
         partnerId: number;
         partnerName: string;
         partnerSlug: string;
+        campaignName: string;
         dates: { [date: string]: Array<(typeof pay.donations)[0]> };
       };
     },

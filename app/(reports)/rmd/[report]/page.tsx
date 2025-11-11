@@ -1,7 +1,7 @@
 import DateText from '@/components/reports/date-text';
 import Footer from '@/components/reports/rmd/footer';
 import PartnerGuide from '@/components/reports/rmd/guides/partner';
-import ReminderGuide from '@/components/reports/rmd/guides/reminder';
+import IDGuide from '@/components/reports/rmd/guides/reminder';
 import ReportGuide from '@/components/reports/rmd/guides/report';
 import TimestampGuide from '@/components/reports/rmd/guides/timestamp';
 import TotalGuide from '@/components/reports/rmd/guides/total';
@@ -25,9 +25,9 @@ export default async function RemittanceReceipt({
   const title = 'Remittance Reminder';
   const steps = [
     { key: 'partner', desc: <PartnerGuide /> },
-    { key: 'reminder', desc: <ReminderGuide /> },
-    { key: 'timestamp', desc: <TimestampGuide /> },
     { key: 'total', desc: <TotalGuide /> },
+    { key: 'id', desc: <IDGuide /> },
+    { key: 'timestamp', desc: <TimestampGuide /> },
     { key: 'report', desc: <ReportGuide /> },
   ];
   const totalSteps = 4;

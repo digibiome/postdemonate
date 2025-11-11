@@ -6,8 +6,8 @@ export default function Status() {
         <li>
           <h4 className="font-bold">Issued</h4>
           <p>
-            A remittance advice is issued summing up the donations acknowledged within a time period
-            by a fundraising partner
+            Remittance Advice has been closed off, and has now been sent to the fundraising partner,
+            and remittance is expected on the due date
           </p>
         </li>
         <li>
@@ -16,17 +16,11 @@ export default function Status() {
         </li>
         <li>
           <h4 className="font-bold">Delayed</h4>
-          <p>
-            The fundraising partner is delayed from remitting the total donation amount to the
-            Trustee
-          </p>
+          <p>The remittance is late</p>
         </li>
         <li>
           <h4 className="font-bold">Received</h4>
-          <p>
-            DonAid has verified the total donation amount received by the trustees from the
-            fundraising partner
-          </p>
+          <p>The remittance has been received, in full into the clearing account.</p>
         </li>
         <li>
           <h4 className="font-bold">Announced</h4>

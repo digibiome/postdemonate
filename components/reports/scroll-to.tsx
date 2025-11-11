@@ -5,7 +5,7 @@ import { clsx } from 'clsx';
 import { useContext, useEffect, useRef, useState } from 'react';
 
 export default function ScrollToSection({
-  text = 'Scroll to donation',
+  text = 'Scroll to the donation',
   className,
 }: {
   text?: string;
