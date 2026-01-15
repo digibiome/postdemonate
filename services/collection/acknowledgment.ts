@@ -23,7 +23,7 @@ export async function ensureOpenAcknowledgement(
     scheduled = true,
   }: EnsureOpenAcknowledgementDTO,
 ) {
-  const { merchant, campaign } = await verifyPartnershipForAcknowledgement(partnershipId);
+  const { merchant, campaign } = await verifyPartnershipForAcknowledgement(tx, partnershipId);
   const now = new Date();
   const closedBy = getFutureDate(merchant.acknowledgementFrequency, now);
   const latestRemittance = await ensureOpenRemittance(tx, { merchantId: merchant.id, scheduled });

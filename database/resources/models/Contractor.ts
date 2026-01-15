@@ -429,7 +429,15 @@ export type ContractorSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   _count?: boolean | Prisma.ContractorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contractor"]>
 
+export type ContractorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["contractor"]>
 
+export type ContractorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["contractor"]>
 
 export type ContractorSelectScalar = {
   id?: boolean
@@ -440,6 +448,12 @@ export type ContractorInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   contracts?: boolean | Prisma.Contractor$contractsArgs<ExtArgs>
   _count?: boolean | Prisma.ContractorCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type ContractorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}
+export type ContractorIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }
 
 export type $ContractorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -568,6 +582,30 @@ export interface ContractorDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends ContractorCreateManyArgs>(args?: Prisma.SelectSubset<T, ContractorCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Contractors and returns the data saved in the database.
+   * @param {ContractorCreateManyAndReturnArgs} args - Arguments to create many Contractors.
+   * @example
+   * // Create many Contractors
+   * const contractor = await prisma.contractor.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Contractors and only return the `id`
+   * const contractorWithIdOnly = await prisma.contractor.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ContractorCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ContractorCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractorPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Contractor.
    * @param {ContractorDeleteArgs} args - Arguments to delete one Contractor.
    * @example
@@ -630,6 +668,36 @@ export interface ContractorDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends ContractorUpdateManyArgs>(args: Prisma.SelectSubset<T, ContractorUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Contractors and returns the data updated in the database.
+   * @param {ContractorUpdateManyAndReturnArgs} args - Arguments to update many Contractors.
+   * @example
+   * // Update many Contractors
+   * const contractor = await prisma.contractor.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Contractors and only return the `id`
+   * const contractorWithIdOnly = await prisma.contractor.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ContractorUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ContractorUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractorPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Contractor.
@@ -1055,6 +1123,29 @@ export type ContractorCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Contractor createManyAndReturn
+ */
+export type ContractorCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contractor
+   */
+  select?: Prisma.ContractorSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contractor
+   */
+  omit?: Prisma.ContractorOmit<ExtArgs> | null
+  /**
+   * The data used to create many Contractors.
+   */
+  data: Prisma.ContractorCreateManyInput | Prisma.ContractorCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractorIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Contractor update
  */
 export type ContractorUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1096,6 +1187,36 @@ export type ContractorUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Contractors to update.
    */
   limit?: number
+}
+
+/**
+ * Contractor updateManyAndReturn
+ */
+export type ContractorUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contractor
+   */
+  select?: Prisma.ContractorSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contractor
+   */
+  omit?: Prisma.ContractorOmit<ExtArgs> | null
+  /**
+   * The data used to update Contractors.
+   */
+  data: Prisma.XOR<Prisma.ContractorUpdateManyMutationInput, Prisma.ContractorUncheckedUpdateManyInput>
+  /**
+   * Filter which Contractors to update
+   */
+  where?: Prisma.ContractorWhereInput
+  /**
+   * Limit how many Contractors to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractorIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

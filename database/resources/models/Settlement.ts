@@ -326,7 +326,6 @@ export type SettlementOrderByWithRelationInput = {
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
   remittanceSettlements?: Prisma.RemittanceSettlementOrderByRelationAggregateInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
-  _relevance?: Prisma.SettlementOrderByRelevanceInput
 }
 
 export type SettlementWhereUniqueInput = Prisma.AtLeast<{
@@ -530,12 +529,6 @@ export type SettlementScalarRelationFilter = {
 export type SettlementNullableScalarRelationFilter = {
   is?: Prisma.SettlementWhereInput | null
   isNot?: Prisma.SettlementWhereInput | null
-}
-
-export type SettlementOrderByRelevanceInput = {
-  fields: Prisma.SettlementOrderByRelevanceFieldEnum | Prisma.SettlementOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SettlementCountOrderByAggregateInput = {
@@ -1336,7 +1329,41 @@ export type SettlementSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   _count?: boolean | Prisma.SettlementCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["settlement"]>
 
+export type SettlementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  trusteeAccountId?: boolean
+  charityId?: boolean
+  currency?: boolean
+  amount?: boolean
+  balance?: boolean
+  count?: boolean
+  createdAt?: boolean
+  dueBy?: boolean
+  updatedAt?: boolean
+  releasedAt?: boolean
+  status?: boolean
+  trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["settlement"]>
 
+export type SettlementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  trusteeAccountId?: boolean
+  charityId?: boolean
+  currency?: boolean
+  amount?: boolean
+  balance?: boolean
+  count?: boolean
+  createdAt?: boolean
+  dueBy?: boolean
+  updatedAt?: boolean
+  releasedAt?: boolean
+  status?: boolean
+  trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["settlement"]>
 
 export type SettlementSelectScalar = {
   id?: boolean
@@ -1362,6 +1389,14 @@ export type SettlementInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   remittanceSettlements?: boolean | Prisma.Settlement$remittanceSettlementsArgs<ExtArgs>
   donations?: boolean | Prisma.Settlement$donationsArgs<ExtArgs>
   _count?: boolean | Prisma.SettlementCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SettlementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}
+export type SettlementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
 }
 
 export type $SettlementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1505,6 +1540,30 @@ export interface SettlementDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends SettlementCreateManyArgs>(args?: Prisma.SelectSubset<T, SettlementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Settlements and returns the data saved in the database.
+   * @param {SettlementCreateManyAndReturnArgs} args - Arguments to create many Settlements.
+   * @example
+   * // Create many Settlements
+   * const settlement = await prisma.settlement.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Settlements and only return the `id`
+   * const settlementWithIdOnly = await prisma.settlement.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SettlementCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SettlementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SettlementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Settlement.
    * @param {SettlementDeleteArgs} args - Arguments to delete one Settlement.
    * @example
@@ -1567,6 +1626,36 @@ export interface SettlementDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends SettlementUpdateManyArgs>(args: Prisma.SelectSubset<T, SettlementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Settlements and returns the data updated in the database.
+   * @param {SettlementUpdateManyAndReturnArgs} args - Arguments to update many Settlements.
+   * @example
+   * // Update many Settlements
+   * const settlement = await prisma.settlement.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Settlements and only return the `id`
+   * const settlementWithIdOnly = await prisma.settlement.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SettlementUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SettlementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SettlementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Settlement.
@@ -2007,6 +2096,29 @@ export type SettlementCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Settlement createManyAndReturn
+ */
+export type SettlementCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Settlement
+   */
+  select?: Prisma.SettlementSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Settlement
+   */
+  omit?: Prisma.SettlementOmit<ExtArgs> | null
+  /**
+   * The data used to create many Settlements.
+   */
+  data: Prisma.SettlementCreateManyInput | Prisma.SettlementCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SettlementIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Settlement update
  */
 export type SettlementUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2048,6 +2160,36 @@ export type SettlementUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Settlements to update.
    */
   limit?: number
+}
+
+/**
+ * Settlement updateManyAndReturn
+ */
+export type SettlementUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Settlement
+   */
+  select?: Prisma.SettlementSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Settlement
+   */
+  omit?: Prisma.SettlementOmit<ExtArgs> | null
+  /**
+   * The data used to update Settlements.
+   */
+  data: Prisma.XOR<Prisma.SettlementUpdateManyMutationInput, Prisma.SettlementUncheckedUpdateManyInput>
+  /**
+   * Filter which Settlements to update
+   */
+  where?: Prisma.SettlementWhereInput
+  /**
+   * Limit how many Settlements to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SettlementIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

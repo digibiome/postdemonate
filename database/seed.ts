@@ -1,4 +1,4 @@
-import { Currency, OrgType } from '@prisma/client';
+import { Currency, OrgType } from '@/database/resources/client';
 import { prisma } from '@/libraries/prisma';
 import { addMonth } from '@/libraries/utilities';
 
@@ -76,19 +76,19 @@ async function main() {
       },
       bankAccount: {
         create: {
+          tag: 'KULMBB',
           org: {
             connect: {
               id: TRU.id,
             },
           },
-          remittanceReconciliationFrequency: '0 0,12 * * *',
-          settlementScheduleFrequency: '0 1 * * *',
+          reconciliationFrequency: '0 0,3,12 * * *',
+          settlementAdviceFrequency: '0 1 * * *',
           settlementSimulation: {
             create: {
               settlementFrequency: '0 2 * * *',
             },
           },
-          settlementReconciliationFrequency: '0 3 * * *',
         },
       },
     },

@@ -199,7 +199,6 @@ export type SettlementSimulationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   settlementFrequency?: Prisma.SortOrder
   bankAccount?: Prisma.BankAccountOrderByWithRelationInput
-  _relevance?: Prisma.SettlementSimulationOrderByRelevanceInput
 }
 
 export type SettlementSimulationWhereUniqueInput = Prisma.AtLeast<{
@@ -266,12 +265,6 @@ export type SettlementSimulationUncheckedUpdateManyInput = {
 export type SettlementSimulationNullableScalarRelationFilter = {
   is?: Prisma.SettlementSimulationWhereInput | null
   isNot?: Prisma.SettlementSimulationWhereInput | null
-}
-
-export type SettlementSimulationOrderByRelevanceInput = {
-  fields: Prisma.SettlementSimulationOrderByRelevanceFieldEnum | Prisma.SettlementSimulationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SettlementSimulationCountOrderByAggregateInput = {
@@ -369,7 +362,17 @@ export type SettlementSimulationSelect<ExtArgs extends runtime.Types.Extensions.
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["settlementSimulation"]>
 
+export type SettlementSimulationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  settlementFrequency?: boolean
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["settlementSimulation"]>
 
+export type SettlementSimulationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  settlementFrequency?: boolean
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["settlementSimulation"]>
 
 export type SettlementSimulationSelectScalar = {
   id?: boolean
@@ -378,6 +381,12 @@ export type SettlementSimulationSelectScalar = {
 
 export type SettlementSimulationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "settlementFrequency", ExtArgs["result"]["settlementSimulation"]>
 export type SettlementSimulationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}
+export type SettlementSimulationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}
+export type SettlementSimulationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }
 
@@ -507,6 +516,30 @@ export interface SettlementSimulationDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends SettlementSimulationCreateManyArgs>(args?: Prisma.SelectSubset<T, SettlementSimulationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SettlementSimulations and returns the data saved in the database.
+   * @param {SettlementSimulationCreateManyAndReturnArgs} args - Arguments to create many SettlementSimulations.
+   * @example
+   * // Create many SettlementSimulations
+   * const settlementSimulation = await prisma.settlementSimulation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SettlementSimulations and only return the `id`
+   * const settlementSimulationWithIdOnly = await prisma.settlementSimulation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SettlementSimulationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SettlementSimulationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SettlementSimulationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SettlementSimulation.
    * @param {SettlementSimulationDeleteArgs} args - Arguments to delete one SettlementSimulation.
    * @example
@@ -569,6 +602,36 @@ export interface SettlementSimulationDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends SettlementSimulationUpdateManyArgs>(args: Prisma.SelectSubset<T, SettlementSimulationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SettlementSimulations and returns the data updated in the database.
+   * @param {SettlementSimulationUpdateManyAndReturnArgs} args - Arguments to update many SettlementSimulations.
+   * @example
+   * // Update many SettlementSimulations
+   * const settlementSimulation = await prisma.settlementSimulation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SettlementSimulations and only return the `id`
+   * const settlementSimulationWithIdOnly = await prisma.settlementSimulation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SettlementSimulationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SettlementSimulationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SettlementSimulationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SettlementSimulation.
@@ -994,6 +1057,29 @@ export type SettlementSimulationCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * SettlementSimulation createManyAndReturn
+ */
+export type SettlementSimulationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SettlementSimulation
+   */
+  select?: Prisma.SettlementSimulationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SettlementSimulation
+   */
+  omit?: Prisma.SettlementSimulationOmit<ExtArgs> | null
+  /**
+   * The data used to create many SettlementSimulations.
+   */
+  data: Prisma.SettlementSimulationCreateManyInput | Prisma.SettlementSimulationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SettlementSimulationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SettlementSimulation update
  */
 export type SettlementSimulationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1035,6 +1121,36 @@ export type SettlementSimulationUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many SettlementSimulations to update.
    */
   limit?: number
+}
+
+/**
+ * SettlementSimulation updateManyAndReturn
+ */
+export type SettlementSimulationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SettlementSimulation
+   */
+  select?: Prisma.SettlementSimulationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SettlementSimulation
+   */
+  omit?: Prisma.SettlementSimulationOmit<ExtArgs> | null
+  /**
+   * The data used to update SettlementSimulations.
+   */
+  data: Prisma.XOR<Prisma.SettlementSimulationUpdateManyMutationInput, Prisma.SettlementSimulationUncheckedUpdateManyInput>
+  /**
+   * Filter which SettlementSimulations to update
+   */
+  where?: Prisma.SettlementSimulationWhereInput
+  /**
+   * Limit how many SettlementSimulations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SettlementSimulationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

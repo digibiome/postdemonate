@@ -199,7 +199,6 @@ export type RemittanceSimulationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   remittanceFrequency?: Prisma.SortOrder
   merchant?: Prisma.MerchantOrderByWithRelationInput
-  _relevance?: Prisma.RemittanceSimulationOrderByRelevanceInput
 }
 
 export type RemittanceSimulationWhereUniqueInput = Prisma.AtLeast<{
@@ -266,12 +265,6 @@ export type RemittanceSimulationUncheckedUpdateManyInput = {
 export type RemittanceSimulationNullableScalarRelationFilter = {
   is?: Prisma.RemittanceSimulationWhereInput | null
   isNot?: Prisma.RemittanceSimulationWhereInput | null
-}
-
-export type RemittanceSimulationOrderByRelevanceInput = {
-  fields: Prisma.RemittanceSimulationOrderByRelevanceFieldEnum | Prisma.RemittanceSimulationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type RemittanceSimulationCountOrderByAggregateInput = {
@@ -369,7 +362,17 @@ export type RemittanceSimulationSelect<ExtArgs extends runtime.Types.Extensions.
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["remittanceSimulation"]>
 
+export type RemittanceSimulationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  remittanceFrequency?: boolean
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSimulation"]>
 
+export type RemittanceSimulationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  remittanceFrequency?: boolean
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSimulation"]>
 
 export type RemittanceSimulationSelectScalar = {
   id?: boolean
@@ -378,6 +381,12 @@ export type RemittanceSimulationSelectScalar = {
 
 export type RemittanceSimulationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "remittanceFrequency", ExtArgs["result"]["remittanceSimulation"]>
 export type RemittanceSimulationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}
+export type RemittanceSimulationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}
+export type RemittanceSimulationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
 }
 
@@ -507,6 +516,30 @@ export interface RemittanceSimulationDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends RemittanceSimulationCreateManyArgs>(args?: Prisma.SelectSubset<T, RemittanceSimulationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many RemittanceSimulations and returns the data saved in the database.
+   * @param {RemittanceSimulationCreateManyAndReturnArgs} args - Arguments to create many RemittanceSimulations.
+   * @example
+   * // Create many RemittanceSimulations
+   * const remittanceSimulation = await prisma.remittanceSimulation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many RemittanceSimulations and only return the `id`
+   * const remittanceSimulationWithIdOnly = await prisma.remittanceSimulation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends RemittanceSimulationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, RemittanceSimulationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSimulationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a RemittanceSimulation.
    * @param {RemittanceSimulationDeleteArgs} args - Arguments to delete one RemittanceSimulation.
    * @example
@@ -569,6 +602,36 @@ export interface RemittanceSimulationDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends RemittanceSimulationUpdateManyArgs>(args: Prisma.SelectSubset<T, RemittanceSimulationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more RemittanceSimulations and returns the data updated in the database.
+   * @param {RemittanceSimulationUpdateManyAndReturnArgs} args - Arguments to update many RemittanceSimulations.
+   * @example
+   * // Update many RemittanceSimulations
+   * const remittanceSimulation = await prisma.remittanceSimulation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more RemittanceSimulations and only return the `id`
+   * const remittanceSimulationWithIdOnly = await prisma.remittanceSimulation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends RemittanceSimulationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, RemittanceSimulationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSimulationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one RemittanceSimulation.
@@ -994,6 +1057,29 @@ export type RemittanceSimulationCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * RemittanceSimulation createManyAndReturn
+ */
+export type RemittanceSimulationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSimulation
+   */
+  select?: Prisma.RemittanceSimulationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSimulation
+   */
+  omit?: Prisma.RemittanceSimulationOmit<ExtArgs> | null
+  /**
+   * The data used to create many RemittanceSimulations.
+   */
+  data: Prisma.RemittanceSimulationCreateManyInput | Prisma.RemittanceSimulationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSimulationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * RemittanceSimulation update
  */
 export type RemittanceSimulationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1035,6 +1121,36 @@ export type RemittanceSimulationUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many RemittanceSimulations to update.
    */
   limit?: number
+}
+
+/**
+ * RemittanceSimulation updateManyAndReturn
+ */
+export type RemittanceSimulationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSimulation
+   */
+  select?: Prisma.RemittanceSimulationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSimulation
+   */
+  omit?: Prisma.RemittanceSimulationOmit<ExtArgs> | null
+  /**
+   * The data used to update RemittanceSimulations.
+   */
+  data: Prisma.XOR<Prisma.RemittanceSimulationUpdateManyMutationInput, Prisma.RemittanceSimulationUncheckedUpdateManyInput>
+  /**
+   * Filter which RemittanceSimulations to update
+   */
+  where?: Prisma.RemittanceSimulationWhereInput
+  /**
+   * Limit how many RemittanceSimulations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSimulationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -264,7 +264,6 @@ export type PartnershipOrderByWithRelationInput = {
   merchant?: Prisma.MerchantOrderByWithRelationInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
   acknowledgements?: Prisma.AcknowledgementOrderByRelationAggregateInput
-  _relevance?: Prisma.PartnershipOrderByRelevanceInput
 }
 
 export type PartnershipWhereUniqueInput = Prisma.AtLeast<{
@@ -398,12 +397,6 @@ export type PartnershipListRelationFilter = {
 
 export type PartnershipOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PartnershipOrderByRelevanceInput = {
-  fields: Prisma.PartnershipOrderByRelevanceFieldEnum | Prisma.PartnershipOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PartnershipCountOrderByAggregateInput = {
@@ -1047,7 +1040,31 @@ export type PartnershipSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.PartnershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnership"]>
 
+export type PartnershipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  campaignId?: boolean
+  merchantId?: boolean
+  message?: boolean
+  url?: boolean
+  cta?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["partnership"]>
 
+export type PartnershipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  campaignId?: boolean
+  merchantId?: boolean
+  message?: boolean
+  url?: boolean
+  cta?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["partnership"]>
 
 export type PartnershipSelectScalar = {
   id?: boolean
@@ -1067,6 +1084,16 @@ export type PartnershipInclude<ExtArgs extends runtime.Types.Extensions.Internal
   donations?: boolean | Prisma.Partnership$donationsArgs<ExtArgs>
   acknowledgements?: boolean | Prisma.Partnership$acknowledgementsArgs<ExtArgs>
   _count?: boolean | Prisma.PartnershipCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PartnershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}
+export type PartnershipIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
 }
 
 export type $PartnershipPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1204,6 +1231,30 @@ export interface PartnershipDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends PartnershipCreateManyArgs>(args?: Prisma.SelectSubset<T, PartnershipCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Partnerships and returns the data saved in the database.
+   * @param {PartnershipCreateManyAndReturnArgs} args - Arguments to create many Partnerships.
+   * @example
+   * // Create many Partnerships
+   * const partnership = await prisma.partnership.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Partnerships and only return the `id`
+   * const partnershipWithIdOnly = await prisma.partnership.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PartnershipCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PartnershipCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnershipPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Partnership.
    * @param {PartnershipDeleteArgs} args - Arguments to delete one Partnership.
    * @example
@@ -1266,6 +1317,36 @@ export interface PartnershipDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends PartnershipUpdateManyArgs>(args: Prisma.SelectSubset<T, PartnershipUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Partnerships and returns the data updated in the database.
+   * @param {PartnershipUpdateManyAndReturnArgs} args - Arguments to update many Partnerships.
+   * @example
+   * // Update many Partnerships
+   * const partnership = await prisma.partnership.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Partnerships and only return the `id`
+   * const partnershipWithIdOnly = await prisma.partnership.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PartnershipUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PartnershipUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PartnershipPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Partnership.
@@ -1700,6 +1781,29 @@ export type PartnershipCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Partnership createManyAndReturn
+ */
+export type PartnershipCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Partnership
+   */
+  select?: Prisma.PartnershipSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Partnership
+   */
+  omit?: Prisma.PartnershipOmit<ExtArgs> | null
+  /**
+   * The data used to create many Partnerships.
+   */
+  data: Prisma.PartnershipCreateManyInput | Prisma.PartnershipCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnershipIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Partnership update
  */
 export type PartnershipUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1741,6 +1845,36 @@ export type PartnershipUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Partnerships to update.
    */
   limit?: number
+}
+
+/**
+ * Partnership updateManyAndReturn
+ */
+export type PartnershipUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Partnership
+   */
+  select?: Prisma.PartnershipSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Partnership
+   */
+  omit?: Prisma.PartnershipOmit<ExtArgs> | null
+  /**
+   * The data used to update Partnerships.
+   */
+  data: Prisma.XOR<Prisma.PartnershipUpdateManyMutationInput, Prisma.PartnershipUncheckedUpdateManyInput>
+  /**
+   * Filter which Partnerships to update
+   */
+  where?: Prisma.PartnershipWhereInput
+  /**
+   * Limit how many Partnerships to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PartnershipIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

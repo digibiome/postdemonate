@@ -230,7 +230,6 @@ export type RemittanceSupplementaryOrderByWithRelationInput = {
   balance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   remittance?: Prisma.RemittanceOrderByWithRelationInput
-  _relevance?: Prisma.RemittanceSupplementaryOrderByRelevanceInput
 }
 
 export type RemittanceSupplementaryWhereUniqueInput = Prisma.AtLeast<{
@@ -329,12 +328,6 @@ export type RemittanceSupplementaryListRelationFilter = {
 
 export type RemittanceSupplementaryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type RemittanceSupplementaryOrderByRelevanceInput = {
-  fields: Prisma.RemittanceSupplementaryOrderByRelevanceFieldEnum | Prisma.RemittanceSupplementaryOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type RemittanceSupplementaryCountOrderByAggregateInput = {
@@ -501,7 +494,23 @@ export type RemittanceSupplementarySelect<ExtArgs extends runtime.Types.Extensio
   remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["remittanceSupplementary"]>
 
+export type RemittanceSupplementarySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  remittanceTag?: boolean
+  balance?: boolean
+  createdAt?: boolean
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSupplementary"]>
 
+export type RemittanceSupplementarySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  remittanceTag?: boolean
+  balance?: boolean
+  createdAt?: boolean
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSupplementary"]>
 
 export type RemittanceSupplementarySelectScalar = {
   id?: boolean
@@ -513,6 +522,12 @@ export type RemittanceSupplementarySelectScalar = {
 
 export type RemittanceSupplementaryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "remittanceTag" | "balance" | "createdAt", ExtArgs["result"]["remittanceSupplementary"]>
 export type RemittanceSupplementaryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}
+export type RemittanceSupplementaryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}
+export type RemittanceSupplementaryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
 }
 
@@ -645,6 +660,30 @@ export interface RemittanceSupplementaryDelegate<ExtArgs extends runtime.Types.E
   createMany<T extends RemittanceSupplementaryCreateManyArgs>(args?: Prisma.SelectSubset<T, RemittanceSupplementaryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many RemittanceSupplementaries and returns the data saved in the database.
+   * @param {RemittanceSupplementaryCreateManyAndReturnArgs} args - Arguments to create many RemittanceSupplementaries.
+   * @example
+   * // Create many RemittanceSupplementaries
+   * const remittanceSupplementary = await prisma.remittanceSupplementary.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many RemittanceSupplementaries and only return the `id`
+   * const remittanceSupplementaryWithIdOnly = await prisma.remittanceSupplementary.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends RemittanceSupplementaryCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, RemittanceSupplementaryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSupplementaryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a RemittanceSupplementary.
    * @param {RemittanceSupplementaryDeleteArgs} args - Arguments to delete one RemittanceSupplementary.
    * @example
@@ -707,6 +746,36 @@ export interface RemittanceSupplementaryDelegate<ExtArgs extends runtime.Types.E
    * 
    */
   updateMany<T extends RemittanceSupplementaryUpdateManyArgs>(args: Prisma.SelectSubset<T, RemittanceSupplementaryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more RemittanceSupplementaries and returns the data updated in the database.
+   * @param {RemittanceSupplementaryUpdateManyAndReturnArgs} args - Arguments to update many RemittanceSupplementaries.
+   * @example
+   * // Update many RemittanceSupplementaries
+   * const remittanceSupplementary = await prisma.remittanceSupplementary.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more RemittanceSupplementaries and only return the `id`
+   * const remittanceSupplementaryWithIdOnly = await prisma.remittanceSupplementary.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends RemittanceSupplementaryUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, RemittanceSupplementaryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSupplementaryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one RemittanceSupplementary.
@@ -1135,6 +1204,29 @@ export type RemittanceSupplementaryCreateManyArgs<ExtArgs extends runtime.Types.
 }
 
 /**
+ * RemittanceSupplementary createManyAndReturn
+ */
+export type RemittanceSupplementaryCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSupplementary
+   */
+  select?: Prisma.RemittanceSupplementarySelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSupplementary
+   */
+  omit?: Prisma.RemittanceSupplementaryOmit<ExtArgs> | null
+  /**
+   * The data used to create many RemittanceSupplementaries.
+   */
+  data: Prisma.RemittanceSupplementaryCreateManyInput | Prisma.RemittanceSupplementaryCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSupplementaryIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * RemittanceSupplementary update
  */
 export type RemittanceSupplementaryUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1176,6 +1268,36 @@ export type RemittanceSupplementaryUpdateManyArgs<ExtArgs extends runtime.Types.
    * Limit how many RemittanceSupplementaries to update.
    */
   limit?: number
+}
+
+/**
+ * RemittanceSupplementary updateManyAndReturn
+ */
+export type RemittanceSupplementaryUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSupplementary
+   */
+  select?: Prisma.RemittanceSupplementarySelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSupplementary
+   */
+  omit?: Prisma.RemittanceSupplementaryOmit<ExtArgs> | null
+  /**
+   * The data used to update RemittanceSupplementaries.
+   */
+  data: Prisma.XOR<Prisma.RemittanceSupplementaryUpdateManyMutationInput, Prisma.RemittanceSupplementaryUncheckedUpdateManyInput>
+  /**
+   * Filter which RemittanceSupplementaries to update
+   */
+  where?: Prisma.RemittanceSupplementaryWhereInput
+  /**
+   * Limit how many RemittanceSupplementaries to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSupplementaryIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

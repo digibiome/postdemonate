@@ -299,7 +299,8 @@ export const CharityScalarFieldEnum = {
   donationReceived: 'donationReceived',
   donationCount: 'donationCount',
   settlementBalance: 'settlementBalance',
-  settlementDue: 'settlementDue'
+  settlementDue: 'settlementDue',
+  settlementAdviceCount: 'settlementAdviceCount'
 } as const
 
 export type CharityScalarFieldEnum = (typeof CharityScalarFieldEnum)[keyof typeof CharityScalarFieldEnum]
@@ -633,259 +634,18 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const NullsOrder = {
   first: 'first',
   last: 'last'
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
-export const AcknowledgementOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  remittanceTag: 'remittanceTag'
-} as const
-
-export type AcknowledgementOrderByRelevanceFieldEnum = (typeof AcknowledgementOrderByRelevanceFieldEnum)[keyof typeof AcknowledgementOrderByRelevanceFieldEnum]
-
-
-export const SessionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  token: 'token',
-  ipAddress: 'ipAddress',
-  userAgent: 'userAgent',
-  userId: 'userId'
-} as const
-
-export type SessionOrderByRelevanceFieldEnum = (typeof SessionOrderByRelevanceFieldEnum)[keyof typeof SessionOrderByRelevanceFieldEnum]
-
-
-export const AccountOrderByRelevanceFieldEnum = {
-  id: 'id',
-  accountId: 'accountId',
-  providerId: 'providerId',
-  userId: 'userId',
-  accessToken: 'accessToken',
-  refreshToken: 'refreshToken',
-  idToken: 'idToken',
-  scope: 'scope',
-  password: 'password'
-} as const
-
-export type AccountOrderByRelevanceFieldEnum = (typeof AccountOrderByRelevanceFieldEnum)[keyof typeof AccountOrderByRelevanceFieldEnum]
-
-
-export const VerificationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  identifier: 'identifier',
-  value: 'value'
-} as const
-
-export type VerificationOrderByRelevanceFieldEnum = (typeof VerificationOrderByRelevanceFieldEnum)[keyof typeof VerificationOrderByRelevanceFieldEnum]
-
-
-export const BankAccountOrderByRelevanceFieldEnum = {
-  reconciliationFrequency: 'reconciliationFrequency',
-  settlementAdviceFrequency: 'settlementAdviceFrequency',
-  tag: 'tag'
-} as const
-
-export type BankAccountOrderByRelevanceFieldEnum = (typeof BankAccountOrderByRelevanceFieldEnum)[keyof typeof BankAccountOrderByRelevanceFieldEnum]
-
-
-export const CreditOrderByRelevanceFieldEnum = {
-  detailOne: 'detailOne',
-  detailTwo: 'detailTwo',
-  note: 'note'
-} as const
-
-export type CreditOrderByRelevanceFieldEnum = (typeof CreditOrderByRelevanceFieldEnum)[keyof typeof CreditOrderByRelevanceFieldEnum]
-
-
-export const DebitOrderByRelevanceFieldEnum = {
-  detailOne: 'detailOne',
-  detailTwo: 'detailTwo',
-  note: 'note'
-} as const
-
-export type DebitOrderByRelevanceFieldEnum = (typeof DebitOrderByRelevanceFieldEnum)[keyof typeof DebitOrderByRelevanceFieldEnum]
-
-
-export const ReconciliationOrderByRelevanceFieldEnum = {
-  tag: 'tag'
-} as const
-
-export type ReconciliationOrderByRelevanceFieldEnum = (typeof ReconciliationOrderByRelevanceFieldEnum)[keyof typeof ReconciliationOrderByRelevanceFieldEnum]
-
-
-export const CreditReconciliationOrderByRelevanceFieldEnum = {
-  reconciliationTag: 'reconciliationTag',
-  remittanceTag: 'remittanceTag',
-  note: 'note'
-} as const
-
-export type CreditReconciliationOrderByRelevanceFieldEnum = (typeof CreditReconciliationOrderByRelevanceFieldEnum)[keyof typeof CreditReconciliationOrderByRelevanceFieldEnum]
-
-
-export const DebitReconciliationOrderByRelevanceFieldEnum = {
-  reconciliationTag: 'reconciliationTag',
-  settlementTag: 'settlementTag',
-  note: 'note'
-} as const
-
-export type DebitReconciliationOrderByRelevanceFieldEnum = (typeof DebitReconciliationOrderByRelevanceFieldEnum)[keyof typeof DebitReconciliationOrderByRelevanceFieldEnum]
-
-
-export const CampaignOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  name: 'name',
-  slug: 'slug',
-  summary: 'summary',
-  about: 'about',
-  message: 'message',
-  url: 'url',
-  cta: 'cta'
-} as const
-
-export type CampaignOrderByRelevanceFieldEnum = (typeof CampaignOrderByRelevanceFieldEnum)[keyof typeof CampaignOrderByRelevanceFieldEnum]
-
-
-export const CharityOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  name: 'name',
-  slug: 'slug',
-  summary: 'summary',
-  about: 'about',
-  url: 'url',
-  settlementDue: 'settlementDue'
-} as const
-
-export type CharityOrderByRelevanceFieldEnum = (typeof CharityOrderByRelevanceFieldEnum)[keyof typeof CharityOrderByRelevanceFieldEnum]
-
-
-export const DonationOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  acknowledgementTag: 'acknowledgementTag',
-  settlementTag: 'settlementTag'
-} as const
-
-export type DonationOrderByRelevanceFieldEnum = (typeof DonationOrderByRelevanceFieldEnum)[keyof typeof DonationOrderByRelevanceFieldEnum]
-
-
-export const MerchantOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  acknowledgementFrequency: 'acknowledgementFrequency',
-  remittanceAdviceFrequency: 'remittanceAdviceFrequency',
-  remittanceDue: 'remittanceDue',
-  name: 'name',
-  slug: 'slug',
-  summary: 'summary',
-  about: 'about',
-  url: 'url'
-} as const
-
-export type MerchantOrderByRelevanceFieldEnum = (typeof MerchantOrderByRelevanceFieldEnum)[keyof typeof MerchantOrderByRelevanceFieldEnum]
-
-
-export const SiteOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  name: 'name'
-} as const
-
-export type SiteOrderByRelevanceFieldEnum = (typeof SiteOrderByRelevanceFieldEnum)[keyof typeof SiteOrderByRelevanceFieldEnum]
-
-
-export const PartnershipOrderByRelevanceFieldEnum = {
-  message: 'message',
-  url: 'url',
-  cta: 'cta'
-} as const
-
-export type PartnershipOrderByRelevanceFieldEnum = (typeof PartnershipOrderByRelevanceFieldEnum)[keyof typeof PartnershipOrderByRelevanceFieldEnum]
-
-
-export const RemittanceOrderByRelevanceFieldEnum = {
-  tag: 'tag'
-} as const
-
-export type RemittanceOrderByRelevanceFieldEnum = (typeof RemittanceOrderByRelevanceFieldEnum)[keyof typeof RemittanceOrderByRelevanceFieldEnum]
-
-
-export const RemittanceSettlementOrderByRelevanceFieldEnum = {
-  remittanceTag: 'remittanceTag',
-  settlementTag: 'settlementTag'
-} as const
-
-export type RemittanceSettlementOrderByRelevanceFieldEnum = (typeof RemittanceSettlementOrderByRelevanceFieldEnum)[keyof typeof RemittanceSettlementOrderByRelevanceFieldEnum]
-
-
-export const RemittanceSimulationOrderByRelevanceFieldEnum = {
-  remittanceFrequency: 'remittanceFrequency'
-} as const
-
-export type RemittanceSimulationOrderByRelevanceFieldEnum = (typeof RemittanceSimulationOrderByRelevanceFieldEnum)[keyof typeof RemittanceSimulationOrderByRelevanceFieldEnum]
-
-
-export const RemittanceSupersessionOrderByRelevanceFieldEnum = {
-  fromRemittanceTag: 'fromRemittanceTag',
-  toRemittanceTag: 'toRemittanceTag'
-} as const
-
-export type RemittanceSupersessionOrderByRelevanceFieldEnum = (typeof RemittanceSupersessionOrderByRelevanceFieldEnum)[keyof typeof RemittanceSupersessionOrderByRelevanceFieldEnum]
-
-
-export const RemittanceSupplementaryOrderByRelevanceFieldEnum = {
-  tag: 'tag',
-  remittanceTag: 'remittanceTag'
-} as const
-
-export type RemittanceSupplementaryOrderByRelevanceFieldEnum = (typeof RemittanceSupplementaryOrderByRelevanceFieldEnum)[keyof typeof RemittanceSupplementaryOrderByRelevanceFieldEnum]
-
-
-export const ServiceOrderByRelevanceFieldEnum = {
-  tag: 'tag'
-} as const
-
-export type ServiceOrderByRelevanceFieldEnum = (typeof ServiceOrderByRelevanceFieldEnum)[keyof typeof ServiceOrderByRelevanceFieldEnum]
-
-
-export const SettlementOrderByRelevanceFieldEnum = {
-  tag: 'tag'
-} as const
-
-export type SettlementOrderByRelevanceFieldEnum = (typeof SettlementOrderByRelevanceFieldEnum)[keyof typeof SettlementOrderByRelevanceFieldEnum]
-
-
-export const SettlementSimulationOrderByRelevanceFieldEnum = {
-  settlementFrequency: 'settlementFrequency'
-} as const
-
-export type SettlementSimulationOrderByRelevanceFieldEnum = (typeof SettlementSimulationOrderByRelevanceFieldEnum)[keyof typeof SettlementSimulationOrderByRelevanceFieldEnum]
-
-
-export const TrackingOrderByRelevanceFieldEnum = {
-  userId: 'userId',
-  donationTag: 'donationTag',
-  timezone: 'timezone'
-} as const
-
-export type TrackingOrderByRelevanceFieldEnum = (typeof TrackingOrderByRelevanceFieldEnum)[keyof typeof TrackingOrderByRelevanceFieldEnum]
-
-
-export const UserOrderByRelevanceFieldEnum = {
-  id: 'id',
-  name: 'name',
-  email: 'email',
-  image: 'image',
-  phoneNumber: 'phoneNumber'
-} as const
-
-export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
-
-
-export const ProfileOrderByRelevanceFieldEnum = {
-  userId: 'userId'
-} as const
-
-export type ProfileOrderByRelevanceFieldEnum = (typeof ProfileOrderByRelevanceFieldEnum)[keyof typeof ProfileOrderByRelevanceFieldEnum]
 

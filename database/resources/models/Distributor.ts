@@ -1078,7 +1078,19 @@ export type DistributorSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.DistributorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["distributor"]>
 
+export type DistributorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  headquartersId?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  headquarters?: boolean | Prisma.HeadquartersDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["distributor"]>
 
+export type DistributorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  headquartersId?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  headquarters?: boolean | Prisma.HeadquartersDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["distributor"]>
 
 export type DistributorSelectScalar = {
   id?: boolean
@@ -1096,6 +1108,14 @@ export type DistributorInclude<ExtArgs extends runtime.Types.Extensions.Internal
   vendors?: boolean | Prisma.Distributor$vendorsArgs<ExtArgs>
   trustees?: boolean | Prisma.Distributor$trusteesArgs<ExtArgs>
   _count?: boolean | Prisma.DistributorCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type DistributorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  headquarters?: boolean | Prisma.HeadquartersDefaultArgs<ExtArgs>
+}
+export type DistributorIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  headquarters?: boolean | Prisma.HeadquartersDefaultArgs<ExtArgs>
 }
 
 export type $DistributorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1231,6 +1251,30 @@ export interface DistributorDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends DistributorCreateManyArgs>(args?: Prisma.SelectSubset<T, DistributorCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Distributors and returns the data saved in the database.
+   * @param {DistributorCreateManyAndReturnArgs} args - Arguments to create many Distributors.
+   * @example
+   * // Create many Distributors
+   * const distributor = await prisma.distributor.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Distributors and only return the `id`
+   * const distributorWithIdOnly = await prisma.distributor.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DistributorCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DistributorCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistributorPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Distributor.
    * @param {DistributorDeleteArgs} args - Arguments to delete one Distributor.
    * @example
@@ -1293,6 +1337,36 @@ export interface DistributorDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends DistributorUpdateManyArgs>(args: Prisma.SelectSubset<T, DistributorUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Distributors and returns the data updated in the database.
+   * @param {DistributorUpdateManyAndReturnArgs} args - Arguments to update many Distributors.
+   * @example
+   * // Update many Distributors
+   * const distributor = await prisma.distributor.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Distributors and only return the `id`
+   * const distributorWithIdOnly = await prisma.distributor.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DistributorUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DistributorUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DistributorPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Distributor.
@@ -1725,6 +1799,29 @@ export type DistributorCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Distributor createManyAndReturn
+ */
+export type DistributorCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Distributor
+   */
+  select?: Prisma.DistributorSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Distributor
+   */
+  omit?: Prisma.DistributorOmit<ExtArgs> | null
+  /**
+   * The data used to create many Distributors.
+   */
+  data: Prisma.DistributorCreateManyInput | Prisma.DistributorCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DistributorIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Distributor update
  */
 export type DistributorUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1766,6 +1863,36 @@ export type DistributorUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Distributors to update.
    */
   limit?: number
+}
+
+/**
+ * Distributor updateManyAndReturn
+ */
+export type DistributorUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Distributor
+   */
+  select?: Prisma.DistributorSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Distributor
+   */
+  omit?: Prisma.DistributorOmit<ExtArgs> | null
+  /**
+   * The data used to update Distributors.
+   */
+  data: Prisma.XOR<Prisma.DistributorUpdateManyMutationInput, Prisma.DistributorUncheckedUpdateManyInput>
+  /**
+   * Filter which Distributors to update
+   */
+  where?: Prisma.DistributorWhereInput
+  /**
+   * Limit how many Distributors to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DistributorIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

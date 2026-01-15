@@ -234,7 +234,6 @@ export type CreditReconciliationOrderByWithRelationInput = {
   credit?: Prisma.CreditOrderByWithRelationInput
   reconciliation?: Prisma.ReconciliationOrderByWithRelationInput
   remittance?: Prisma.RemittanceOrderByWithRelationInput
-  _relevance?: Prisma.CreditReconciliationOrderByRelevanceInput
 }
 
 export type CreditReconciliationWhereUniqueInput = Prisma.AtLeast<{
@@ -333,12 +332,6 @@ export type CreditReconciliationListRelationFilter = {
 
 export type CreditReconciliationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type CreditReconciliationOrderByRelevanceInput = {
-  fields: Prisma.CreditReconciliationOrderByRelevanceFieldEnum | Prisma.CreditReconciliationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CreditReconciliationCountOrderByAggregateInput = {
@@ -723,7 +716,27 @@ export type CreditReconciliationSelect<ExtArgs extends runtime.Types.Extensions.
   remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["creditReconciliation"]>
 
+export type CreditReconciliationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  creditId?: boolean
+  reconciliationTag?: boolean
+  remittanceTag?: boolean
+  note?: boolean
+  credit?: boolean | Prisma.CreditDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["creditReconciliation"]>
 
+export type CreditReconciliationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  creditId?: boolean
+  reconciliationTag?: boolean
+  remittanceTag?: boolean
+  note?: boolean
+  credit?: boolean | Prisma.CreditDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["creditReconciliation"]>
 
 export type CreditReconciliationSelectScalar = {
   id?: boolean
@@ -735,6 +748,16 @@ export type CreditReconciliationSelectScalar = {
 
 export type CreditReconciliationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "creditId" | "reconciliationTag" | "remittanceTag" | "note", ExtArgs["result"]["creditReconciliation"]>
 export type CreditReconciliationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  credit?: boolean | Prisma.CreditDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}
+export type CreditReconciliationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  credit?: boolean | Prisma.CreditDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}
+export type CreditReconciliationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   credit?: boolean | Prisma.CreditDefaultArgs<ExtArgs>
   reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
   remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
@@ -871,6 +894,30 @@ export interface CreditReconciliationDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends CreditReconciliationCreateManyArgs>(args?: Prisma.SelectSubset<T, CreditReconciliationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many CreditReconciliations and returns the data saved in the database.
+   * @param {CreditReconciliationCreateManyAndReturnArgs} args - Arguments to create many CreditReconciliations.
+   * @example
+   * // Create many CreditReconciliations
+   * const creditReconciliation = await prisma.creditReconciliation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many CreditReconciliations and only return the `id`
+   * const creditReconciliationWithIdOnly = await prisma.creditReconciliation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CreditReconciliationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CreditReconciliationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditReconciliationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a CreditReconciliation.
    * @param {CreditReconciliationDeleteArgs} args - Arguments to delete one CreditReconciliation.
    * @example
@@ -933,6 +980,36 @@ export interface CreditReconciliationDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends CreditReconciliationUpdateManyArgs>(args: Prisma.SelectSubset<T, CreditReconciliationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more CreditReconciliations and returns the data updated in the database.
+   * @param {CreditReconciliationUpdateManyAndReturnArgs} args - Arguments to update many CreditReconciliations.
+   * @example
+   * // Update many CreditReconciliations
+   * const creditReconciliation = await prisma.creditReconciliation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more CreditReconciliations and only return the `id`
+   * const creditReconciliationWithIdOnly = await prisma.creditReconciliation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CreditReconciliationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CreditReconciliationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditReconciliationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one CreditReconciliation.
@@ -1363,6 +1440,29 @@ export type CreditReconciliationCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * CreditReconciliation createManyAndReturn
+ */
+export type CreditReconciliationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditReconciliation
+   */
+  select?: Prisma.CreditReconciliationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditReconciliation
+   */
+  omit?: Prisma.CreditReconciliationOmit<ExtArgs> | null
+  /**
+   * The data used to create many CreditReconciliations.
+   */
+  data: Prisma.CreditReconciliationCreateManyInput | Prisma.CreditReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditReconciliationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * CreditReconciliation update
  */
 export type CreditReconciliationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1404,6 +1504,36 @@ export type CreditReconciliationUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many CreditReconciliations to update.
    */
   limit?: number
+}
+
+/**
+ * CreditReconciliation updateManyAndReturn
+ */
+export type CreditReconciliationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditReconciliation
+   */
+  select?: Prisma.CreditReconciliationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditReconciliation
+   */
+  omit?: Prisma.CreditReconciliationOmit<ExtArgs> | null
+  /**
+   * The data used to update CreditReconciliations.
+   */
+  data: Prisma.XOR<Prisma.CreditReconciliationUpdateManyMutationInput, Prisma.CreditReconciliationUncheckedUpdateManyInput>
+  /**
+   * Filter which CreditReconciliations to update
+   */
+  where?: Prisma.CreditReconciliationWhereInput
+  /**
+   * Limit how many CreditReconciliations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditReconciliationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

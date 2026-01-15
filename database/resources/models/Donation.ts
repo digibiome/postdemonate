@@ -336,7 +336,6 @@ export type DonationOrderByWithRelationInput = {
   acknowledgement?: Prisma.AcknowledgementOrderByWithRelationInput
   settlement?: Prisma.SettlementOrderByWithRelationInput
   tracking?: Prisma.TrackingOrderByRelationAggregateInput
-  _relevance?: Prisma.DonationOrderByRelevanceInput
 }
 
 export type DonationWhereUniqueInput = Prisma.AtLeast<{
@@ -540,12 +539,6 @@ export type DonationListRelationFilter = {
 
 export type DonationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type DonationOrderByRelevanceInput = {
-  fields: Prisma.DonationOrderByRelevanceFieldEnum | Prisma.DonationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type DonationCountOrderByAggregateInput = {
@@ -1493,7 +1486,49 @@ export type DonationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.DonationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["donation"]>
 
+export type DonationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  partnershipId?: boolean
+  pointId?: boolean
+  acknowledgementTag?: boolean
+  settlementTag?: boolean
+  currency?: boolean
+  amount?: boolean
+  createdAt?: boolean
+  issuedAt?: boolean
+  dueRemit?: boolean
+  remittedAt?: boolean
+  dueRelease?: boolean
+  releasedAt?: boolean
+  status?: boolean
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
+  acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.Donation$settlementArgs<ExtArgs>
+}, ExtArgs["result"]["donation"]>
 
+export type DonationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  partnershipId?: boolean
+  pointId?: boolean
+  acknowledgementTag?: boolean
+  settlementTag?: boolean
+  currency?: boolean
+  amount?: boolean
+  createdAt?: boolean
+  issuedAt?: boolean
+  dueRemit?: boolean
+  remittedAt?: boolean
+  dueRelease?: boolean
+  releasedAt?: boolean
+  status?: boolean
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
+  acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.Donation$settlementArgs<ExtArgs>
+}, ExtArgs["result"]["donation"]>
 
 export type DonationSelectScalar = {
   id?: boolean
@@ -1521,6 +1556,18 @@ export type DonationInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   settlement?: boolean | Prisma.Donation$settlementArgs<ExtArgs>
   tracking?: boolean | Prisma.Donation$trackingArgs<ExtArgs>
   _count?: boolean | Prisma.DonationCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type DonationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
+  acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.Donation$settlementArgs<ExtArgs>
+}
+export type DonationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
+  acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.Donation$settlementArgs<ExtArgs>
 }
 
 export type $DonationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1666,6 +1713,30 @@ export interface DonationDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends DonationCreateManyArgs>(args?: Prisma.SelectSubset<T, DonationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Donations and returns the data saved in the database.
+   * @param {DonationCreateManyAndReturnArgs} args - Arguments to create many Donations.
+   * @example
+   * // Create many Donations
+   * const donation = await prisma.donation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Donations and only return the `id`
+   * const donationWithIdOnly = await prisma.donation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DonationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DonationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Donation.
    * @param {DonationDeleteArgs} args - Arguments to delete one Donation.
    * @example
@@ -1728,6 +1799,36 @@ export interface DonationDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends DonationUpdateManyArgs>(args: Prisma.SelectSubset<T, DonationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Donations and returns the data updated in the database.
+   * @param {DonationUpdateManyAndReturnArgs} args - Arguments to update many Donations.
+   * @example
+   * // Update many Donations
+   * const donation = await prisma.donation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Donations and only return the `id`
+   * const donationWithIdOnly = await prisma.donation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DonationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DonationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Donation.
@@ -2170,6 +2271,29 @@ export type DonationCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Donation createManyAndReturn
+ */
+export type DonationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Donation
+   */
+  select?: Prisma.DonationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Donation
+   */
+  omit?: Prisma.DonationOmit<ExtArgs> | null
+  /**
+   * The data used to create many Donations.
+   */
+  data: Prisma.DonationCreateManyInput | Prisma.DonationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DonationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Donation update
  */
 export type DonationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2211,6 +2335,36 @@ export type DonationUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Donations to update.
    */
   limit?: number
+}
+
+/**
+ * Donation updateManyAndReturn
+ */
+export type DonationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Donation
+   */
+  select?: Prisma.DonationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Donation
+   */
+  omit?: Prisma.DonationOmit<ExtArgs> | null
+  /**
+   * The data used to update Donations.
+   */
+  data: Prisma.XOR<Prisma.DonationUpdateManyMutationInput, Prisma.DonationUncheckedUpdateManyInput>
+  /**
+   * Filter which Donations to update
+   */
+  where?: Prisma.DonationWhereInput
+  /**
+   * Limit how many Donations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DonationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

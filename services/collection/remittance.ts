@@ -22,7 +22,7 @@ export async function ensureOpenRemittance(
   tx: TransactionClient,
   { merchantId, serviceTag = 'KUL', tagVersion = 0, scheduled = true }: ScheduledRemittanceDTO,
 ) {
-  const merchant = await verifyMerchantForRemittanceAdvice(merchantId);
+  const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
   const now = new Date();
   const closedBy = getFutureDate(merchant.remittanceAdviceFrequency, now);
   const newRemittanceDetails: OpenRemittanceDetails = {
@@ -79,7 +79,7 @@ export async function issueMerchantRemittance({
   scheduled = true,
 }: ScheduledRemittanceDTO) {
   await prisma.$transaction(async (tx) => {
-    const merchant = await verifyMerchantForRemittanceAdvice(merchantId);
+    const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
     const closedRemittances = await findClosedRemittancesByMerchantId(tx, merchantId);
     if (closedRemittances.length === 0) return;
     if (closedRemittances.length === 1) {

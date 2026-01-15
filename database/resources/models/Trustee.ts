@@ -583,7 +583,19 @@ export type TrusteeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   _count?: boolean | Prisma.TrusteeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trustee"]>
 
+export type TrusteeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["trustee"]>
 
+export type TrusteeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["trustee"]>
 
 export type TrusteeSelectScalar = {
   id?: boolean
@@ -596,6 +608,14 @@ export type TrusteeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
   trusteeships?: boolean | Prisma.Trustee$trusteeshipsArgs<ExtArgs>
   _count?: boolean | Prisma.TrusteeCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type TrusteeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}
+export type TrusteeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
 }
 
 export type $TrusteePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -726,6 +746,30 @@ export interface TrusteeDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   createMany<T extends TrusteeCreateManyArgs>(args?: Prisma.SelectSubset<T, TrusteeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Trustees and returns the data saved in the database.
+   * @param {TrusteeCreateManyAndReturnArgs} args - Arguments to create many Trustees.
+   * @example
+   * // Create many Trustees
+   * const trustee = await prisma.trustee.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Trustees and only return the `id`
+   * const trusteeWithIdOnly = await prisma.trustee.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TrusteeCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TrusteeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrusteePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Trustee.
    * @param {TrusteeDeleteArgs} args - Arguments to delete one Trustee.
    * @example
@@ -788,6 +832,36 @@ export interface TrusteeDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * 
    */
   updateMany<T extends TrusteeUpdateManyArgs>(args: Prisma.SelectSubset<T, TrusteeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Trustees and returns the data updated in the database.
+   * @param {TrusteeUpdateManyAndReturnArgs} args - Arguments to update many Trustees.
+   * @example
+   * // Update many Trustees
+   * const trustee = await prisma.trustee.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Trustees and only return the `id`
+   * const trusteeWithIdOnly = await prisma.trustee.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TrusteeUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TrusteeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrusteePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Trustee.
@@ -1215,6 +1289,29 @@ export type TrusteeCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Trustee createManyAndReturn
+ */
+export type TrusteeCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Trustee
+   */
+  select?: Prisma.TrusteeSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Trustee
+   */
+  omit?: Prisma.TrusteeOmit<ExtArgs> | null
+  /**
+   * The data used to create many Trustees.
+   */
+  data: Prisma.TrusteeCreateManyInput | Prisma.TrusteeCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrusteeIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Trustee update
  */
 export type TrusteeUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1256,6 +1353,36 @@ export type TrusteeUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Trustees to update.
    */
   limit?: number
+}
+
+/**
+ * Trustee updateManyAndReturn
+ */
+export type TrusteeUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Trustee
+   */
+  select?: Prisma.TrusteeSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Trustee
+   */
+  omit?: Prisma.TrusteeOmit<ExtArgs> | null
+  /**
+   * The data used to update Trustees.
+   */
+  data: Prisma.XOR<Prisma.TrusteeUpdateManyMutationInput, Prisma.TrusteeUncheckedUpdateManyInput>
+  /**
+   * Filter which Trustees to update
+   */
+  where?: Prisma.TrusteeWhereInput
+  /**
+   * Limit how many Trustees to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrusteeIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

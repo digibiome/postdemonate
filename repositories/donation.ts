@@ -5,6 +5,23 @@ import type { RecordDonationDTO } from '@/repositories/types';
 export async function recordDonation(tx: TransactionClient, donation: RecordDonationDTO) {
   return await tx.donation.create({ data: { ...donation } });
 }
+export async function aggregateRemittedDonationsByCharity(
+  tx: TransactionClient,
+  charityId: number,
+) {
+  const { _count, _sum } = await tx.donation.aggregate({
+    where: {
+      partnership: { campaign: { charityId: charity.id } },
+      status: DonationStatus.REMITTED,
+    },
+    _sum: { amount: true },
+    _count: true,
+  });
+  return {
+    count: _count,
+    amount: _sum.amount || 0,
+  };
+}
 export async function aggregateDonationsByRemittance(tx: TransactionClient, remittanceTag: string) {
   const { _count, _sum } = await tx.donation.aggregate({
     where: {

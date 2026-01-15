@@ -25,7 +25,7 @@ model Remittance {
   receivedAt DateTime?
   status RemittanceStatus @default(OPEN)
   openReason RemittanceOpenReason @default(SCHEDULED_ROTATION)
-  closeReason RemittanceCloseReason @default(SCHEDULED_ROTATION)
+  closeReason RemittanceCloseReason?
 }
 enum RemittanceOpenReason {
   BOOTSTRAP           // first remittance; no prior history exists

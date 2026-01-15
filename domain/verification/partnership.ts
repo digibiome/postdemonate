@@ -6,9 +6,13 @@ import { required } from '@/domain/utilities';
 import { reconcileMerchantAcknowledgementCount } from '@/services/collection/reconciliation';
 import { prisma } from '@/libraries/prisma';
 import { PartnershipToSchedule } from '@/repositories/types';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
-export async function verifyPartnershipForAcknowledgement(partnershipId: number) {
-  const partnership = await prisma.partnership.findFirst({
+export async function verifyPartnershipForAcknowledgement(
+  tx: TransactionClient,
+  partnershipId: number,
+) {
+  const partnership = await tx.partnership.findFirst({
     where: { id: partnershipId },
     select: {
       merchant: {
@@ -35,6 +39,7 @@ export async function verifyPartnershipForAcknowledgement(partnershipId: number)
   if (campaign.tag === null) throw new DomainError(CharityErrorCode.CAMPAIGN_TAG_MISSING);
   if (campaign.charity.tag === null) throw new DomainError(CharityErrorCode.CHARITY_TAG_MISSING);
   const reconciledAcknowledgementCount = await reconcileMerchantAcknowledgementCount(
+    tx,
     merchant.id,
     merchant.acknowledgementCount,
   );

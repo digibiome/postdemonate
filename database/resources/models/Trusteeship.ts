@@ -687,7 +687,25 @@ export type TrusteeshipSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   bankAccount?: boolean | Prisma.Trusteeship$bankAccountArgs<ExtArgs>
 }, ExtArgs["result"]["trusteeship"]>
 
+export type TrusteeshipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  trusteeId?: boolean
+  bankAccountId?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  trustee?: boolean | Prisma.TrusteeDefaultArgs<ExtArgs>
+  bankAccount?: boolean | Prisma.Trusteeship$bankAccountArgs<ExtArgs>
+}, ExtArgs["result"]["trusteeship"]>
 
+export type TrusteeshipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  trusteeId?: boolean
+  bankAccountId?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  trustee?: boolean | Prisma.TrusteeDefaultArgs<ExtArgs>
+  bankAccount?: boolean | Prisma.Trusteeship$bankAccountArgs<ExtArgs>
+}, ExtArgs["result"]["trusteeship"]>
 
 export type TrusteeshipSelectScalar = {
   id?: boolean
@@ -698,6 +716,16 @@ export type TrusteeshipSelectScalar = {
 
 export type TrusteeshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "serviceId" | "trusteeId" | "bankAccountId", ExtArgs["result"]["trusteeship"]>
 export type TrusteeshipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  trustee?: boolean | Prisma.TrusteeDefaultArgs<ExtArgs>
+  bankAccount?: boolean | Prisma.Trusteeship$bankAccountArgs<ExtArgs>
+}
+export type TrusteeshipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  trustee?: boolean | Prisma.TrusteeDefaultArgs<ExtArgs>
+  bankAccount?: boolean | Prisma.Trusteeship$bankAccountArgs<ExtArgs>
+}
+export type TrusteeshipIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
   trustee?: boolean | Prisma.TrusteeDefaultArgs<ExtArgs>
   bankAccount?: boolean | Prisma.Trusteeship$bankAccountArgs<ExtArgs>
@@ -833,6 +861,30 @@ export interface TrusteeshipDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends TrusteeshipCreateManyArgs>(args?: Prisma.SelectSubset<T, TrusteeshipCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Trusteeships and returns the data saved in the database.
+   * @param {TrusteeshipCreateManyAndReturnArgs} args - Arguments to create many Trusteeships.
+   * @example
+   * // Create many Trusteeships
+   * const trusteeship = await prisma.trusteeship.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Trusteeships and only return the `id`
+   * const trusteeshipWithIdOnly = await prisma.trusteeship.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TrusteeshipCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TrusteeshipCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrusteeshipPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Trusteeship.
    * @param {TrusteeshipDeleteArgs} args - Arguments to delete one Trusteeship.
    * @example
@@ -895,6 +947,36 @@ export interface TrusteeshipDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends TrusteeshipUpdateManyArgs>(args: Prisma.SelectSubset<T, TrusteeshipUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Trusteeships and returns the data updated in the database.
+   * @param {TrusteeshipUpdateManyAndReturnArgs} args - Arguments to update many Trusteeships.
+   * @example
+   * // Update many Trusteeships
+   * const trusteeship = await prisma.trusteeship.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Trusteeships and only return the `id`
+   * const trusteeshipWithIdOnly = await prisma.trusteeship.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TrusteeshipUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TrusteeshipUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrusteeshipPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Trusteeship.
@@ -1324,6 +1406,29 @@ export type TrusteeshipCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Trusteeship createManyAndReturn
+ */
+export type TrusteeshipCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Trusteeship
+   */
+  select?: Prisma.TrusteeshipSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Trusteeship
+   */
+  omit?: Prisma.TrusteeshipOmit<ExtArgs> | null
+  /**
+   * The data used to create many Trusteeships.
+   */
+  data: Prisma.TrusteeshipCreateManyInput | Prisma.TrusteeshipCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrusteeshipIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Trusteeship update
  */
 export type TrusteeshipUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1365,6 +1470,36 @@ export type TrusteeshipUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Trusteeships to update.
    */
   limit?: number
+}
+
+/**
+ * Trusteeship updateManyAndReturn
+ */
+export type TrusteeshipUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Trusteeship
+   */
+  select?: Prisma.TrusteeshipSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Trusteeship
+   */
+  omit?: Prisma.TrusteeshipOmit<ExtArgs> | null
+  /**
+   * The data used to update Trusteeships.
+   */
+  data: Prisma.XOR<Prisma.TrusteeshipUpdateManyMutationInput, Prisma.TrusteeshipUncheckedUpdateManyInput>
+  /**
+   * Filter which Trusteeships to update
+   */
+  where?: Prisma.TrusteeshipWhereInput
+  /**
+   * Limit how many Trusteeships to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrusteeshipIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -651,7 +651,27 @@ export type FeaturedCampaignSelect<ExtArgs extends runtime.Types.Extensions.Inte
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["featuredCampaign"]>
 
+export type FeaturedCampaignSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  campaignId?: boolean
+  startedAt?: boolean
+  endedAt?: boolean
+  status?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["featuredCampaign"]>
 
+export type FeaturedCampaignSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  campaignId?: boolean
+  startedAt?: boolean
+  endedAt?: boolean
+  status?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["featuredCampaign"]>
 
 export type FeaturedCampaignSelectScalar = {
   id?: boolean
@@ -664,6 +684,14 @@ export type FeaturedCampaignSelectScalar = {
 
 export type FeaturedCampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "serviceId" | "campaignId" | "startedAt" | "endedAt" | "status", ExtArgs["result"]["featuredCampaign"]>
 export type FeaturedCampaignInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+}
+export type FeaturedCampaignIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
+}
+export type FeaturedCampaignIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
 }
@@ -799,6 +827,30 @@ export interface FeaturedCampaignDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends FeaturedCampaignCreateManyArgs>(args?: Prisma.SelectSubset<T, FeaturedCampaignCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many FeaturedCampaigns and returns the data saved in the database.
+   * @param {FeaturedCampaignCreateManyAndReturnArgs} args - Arguments to create many FeaturedCampaigns.
+   * @example
+   * // Create many FeaturedCampaigns
+   * const featuredCampaign = await prisma.featuredCampaign.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many FeaturedCampaigns and only return the `id`
+   * const featuredCampaignWithIdOnly = await prisma.featuredCampaign.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends FeaturedCampaignCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, FeaturedCampaignCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedCampaignPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a FeaturedCampaign.
    * @param {FeaturedCampaignDeleteArgs} args - Arguments to delete one FeaturedCampaign.
    * @example
@@ -861,6 +913,36 @@ export interface FeaturedCampaignDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends FeaturedCampaignUpdateManyArgs>(args: Prisma.SelectSubset<T, FeaturedCampaignUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more FeaturedCampaigns and returns the data updated in the database.
+   * @param {FeaturedCampaignUpdateManyAndReturnArgs} args - Arguments to update many FeaturedCampaigns.
+   * @example
+   * // Update many FeaturedCampaigns
+   * const featuredCampaign = await prisma.featuredCampaign.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more FeaturedCampaigns and only return the `id`
+   * const featuredCampaignWithIdOnly = await prisma.featuredCampaign.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends FeaturedCampaignUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, FeaturedCampaignUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedCampaignPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one FeaturedCampaign.
@@ -1291,6 +1373,29 @@ export type FeaturedCampaignCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * FeaturedCampaign createManyAndReturn
+ */
+export type FeaturedCampaignCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedCampaign
+   */
+  select?: Prisma.FeaturedCampaignSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedCampaign
+   */
+  omit?: Prisma.FeaturedCampaignOmit<ExtArgs> | null
+  /**
+   * The data used to create many FeaturedCampaigns.
+   */
+  data: Prisma.FeaturedCampaignCreateManyInput | Prisma.FeaturedCampaignCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedCampaignIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * FeaturedCampaign update
  */
 export type FeaturedCampaignUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1332,6 +1437,36 @@ export type FeaturedCampaignUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many FeaturedCampaigns to update.
    */
   limit?: number
+}
+
+/**
+ * FeaturedCampaign updateManyAndReturn
+ */
+export type FeaturedCampaignUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedCampaign
+   */
+  select?: Prisma.FeaturedCampaignSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedCampaign
+   */
+  omit?: Prisma.FeaturedCampaignOmit<ExtArgs> | null
+  /**
+   * The data used to update FeaturedCampaigns.
+   */
+  data: Prisma.XOR<Prisma.FeaturedCampaignUpdateManyMutationInput, Prisma.FeaturedCampaignUncheckedUpdateManyInput>
+  /**
+   * Filter which FeaturedCampaigns to update
+   */
+  where?: Prisma.FeaturedCampaignWhereInput
+  /**
+   * Limit how many FeaturedCampaigns to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedCampaignIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

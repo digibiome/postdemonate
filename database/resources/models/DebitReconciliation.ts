@@ -234,7 +234,6 @@ export type DebitReconciliationOrderByWithRelationInput = {
   debit?: Prisma.DebitOrderByWithRelationInput
   reconciliation?: Prisma.ReconciliationOrderByWithRelationInput
   settlement?: Prisma.SettlementOrderByWithRelationInput
-  _relevance?: Prisma.DebitReconciliationOrderByRelevanceInput
 }
 
 export type DebitReconciliationWhereUniqueInput = Prisma.AtLeast<{
@@ -333,12 +332,6 @@ export type DebitReconciliationListRelationFilter = {
 
 export type DebitReconciliationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type DebitReconciliationOrderByRelevanceInput = {
-  fields: Prisma.DebitReconciliationOrderByRelevanceFieldEnum | Prisma.DebitReconciliationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type DebitReconciliationCountOrderByAggregateInput = {
@@ -723,7 +716,27 @@ export type DebitReconciliationSelect<ExtArgs extends runtime.Types.Extensions.I
   settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["debitReconciliation"]>
 
+export type DebitReconciliationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  debitId?: boolean
+  reconciliationTag?: boolean
+  settlementTag?: boolean
+  note?: boolean
+  debit?: boolean | Prisma.DebitDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["debitReconciliation"]>
 
+export type DebitReconciliationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  debitId?: boolean
+  reconciliationTag?: boolean
+  settlementTag?: boolean
+  note?: boolean
+  debit?: boolean | Prisma.DebitDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["debitReconciliation"]>
 
 export type DebitReconciliationSelectScalar = {
   id?: boolean
@@ -735,6 +748,16 @@ export type DebitReconciliationSelectScalar = {
 
 export type DebitReconciliationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "debitId" | "reconciliationTag" | "settlementTag" | "note", ExtArgs["result"]["debitReconciliation"]>
 export type DebitReconciliationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  debit?: boolean | Prisma.DebitDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}
+export type DebitReconciliationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  debit?: boolean | Prisma.DebitDefaultArgs<ExtArgs>
+  reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}
+export type DebitReconciliationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   debit?: boolean | Prisma.DebitDefaultArgs<ExtArgs>
   reconciliation?: boolean | Prisma.ReconciliationDefaultArgs<ExtArgs>
   settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
@@ -871,6 +894,30 @@ export interface DebitReconciliationDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends DebitReconciliationCreateManyArgs>(args?: Prisma.SelectSubset<T, DebitReconciliationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many DebitReconciliations and returns the data saved in the database.
+   * @param {DebitReconciliationCreateManyAndReturnArgs} args - Arguments to create many DebitReconciliations.
+   * @example
+   * // Create many DebitReconciliations
+   * const debitReconciliation = await prisma.debitReconciliation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many DebitReconciliations and only return the `id`
+   * const debitReconciliationWithIdOnly = await prisma.debitReconciliation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DebitReconciliationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DebitReconciliationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitReconciliationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a DebitReconciliation.
    * @param {DebitReconciliationDeleteArgs} args - Arguments to delete one DebitReconciliation.
    * @example
@@ -933,6 +980,36 @@ export interface DebitReconciliationDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends DebitReconciliationUpdateManyArgs>(args: Prisma.SelectSubset<T, DebitReconciliationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more DebitReconciliations and returns the data updated in the database.
+   * @param {DebitReconciliationUpdateManyAndReturnArgs} args - Arguments to update many DebitReconciliations.
+   * @example
+   * // Update many DebitReconciliations
+   * const debitReconciliation = await prisma.debitReconciliation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more DebitReconciliations and only return the `id`
+   * const debitReconciliationWithIdOnly = await prisma.debitReconciliation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DebitReconciliationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DebitReconciliationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitReconciliationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one DebitReconciliation.
@@ -1363,6 +1440,29 @@ export type DebitReconciliationCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * DebitReconciliation createManyAndReturn
+ */
+export type DebitReconciliationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DebitReconciliation
+   */
+  select?: Prisma.DebitReconciliationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DebitReconciliation
+   */
+  omit?: Prisma.DebitReconciliationOmit<ExtArgs> | null
+  /**
+   * The data used to create many DebitReconciliations.
+   */
+  data: Prisma.DebitReconciliationCreateManyInput | Prisma.DebitReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DebitReconciliationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * DebitReconciliation update
  */
 export type DebitReconciliationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1404,6 +1504,36 @@ export type DebitReconciliationUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many DebitReconciliations to update.
    */
   limit?: number
+}
+
+/**
+ * DebitReconciliation updateManyAndReturn
+ */
+export type DebitReconciliationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DebitReconciliation
+   */
+  select?: Prisma.DebitReconciliationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DebitReconciliation
+   */
+  omit?: Prisma.DebitReconciliationOmit<ExtArgs> | null
+  /**
+   * The data used to update DebitReconciliations.
+   */
+  data: Prisma.XOR<Prisma.DebitReconciliationUpdateManyMutationInput, Prisma.DebitReconciliationUncheckedUpdateManyInput>
+  /**
+   * Filter which DebitReconciliations to update
+   */
+  where?: Prisma.DebitReconciliationWhereInput
+  /**
+   * Limit how many DebitReconciliations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DebitReconciliationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

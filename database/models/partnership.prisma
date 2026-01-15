@@ -11,7 +11,7 @@ model Partnership {
   donations Donation[]
   acknowledgements Acknowledgement[]
   // for public
-  message String? @db.LongText
+  message String?
   url String?
   cta String?
 }

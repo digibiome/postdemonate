@@ -277,7 +277,6 @@ export type ReconciliationOrderByWithRelationInput = {
   bankAccount?: Prisma.BankAccountOrderByWithRelationInput
   creditReconciliations?: Prisma.CreditReconciliationOrderByRelationAggregateInput
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
-  _relevance?: Prisma.ReconciliationOrderByRelevanceInput
 }
 
 export type ReconciliationWhereUniqueInput = Prisma.AtLeast<{
@@ -416,12 +415,6 @@ export type ReconciliationListRelationFilter = {
 
 export type ReconciliationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ReconciliationOrderByRelevanceInput = {
-  fields: Prisma.ReconciliationOrderByRelevanceFieldEnum | Prisma.ReconciliationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ReconciliationCountOrderByAggregateInput = {
@@ -835,7 +828,29 @@ export type ReconciliationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   _count?: boolean | Prisma.ReconciliationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reconciliation"]>
 
+export type ReconciliationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  bankAccountId?: boolean
+  reconciledRecords?: boolean
+  unreconciledRecords?: boolean
+  openingBalance?: boolean
+  closingBalance?: boolean
+  createdAt?: boolean
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["reconciliation"]>
 
+export type ReconciliationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  bankAccountId?: boolean
+  reconciledRecords?: boolean
+  unreconciledRecords?: boolean
+  openingBalance?: boolean
+  closingBalance?: boolean
+  createdAt?: boolean
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["reconciliation"]>
 
 export type ReconciliationSelectScalar = {
   id?: boolean
@@ -854,6 +869,12 @@ export type ReconciliationInclude<ExtArgs extends runtime.Types.Extensions.Inter
   creditReconciliations?: boolean | Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>
   _count?: boolean | Prisma.ReconciliationCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type ReconciliationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}
+export type ReconciliationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }
 
 export type $ReconciliationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -990,6 +1011,30 @@ export interface ReconciliationDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends ReconciliationCreateManyArgs>(args?: Prisma.SelectSubset<T, ReconciliationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Reconciliations and returns the data saved in the database.
+   * @param {ReconciliationCreateManyAndReturnArgs} args - Arguments to create many Reconciliations.
+   * @example
+   * // Create many Reconciliations
+   * const reconciliation = await prisma.reconciliation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Reconciliations and only return the `id`
+   * const reconciliationWithIdOnly = await prisma.reconciliation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ReconciliationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ReconciliationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReconciliationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Reconciliation.
    * @param {ReconciliationDeleteArgs} args - Arguments to delete one Reconciliation.
    * @example
@@ -1052,6 +1097,36 @@ export interface ReconciliationDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends ReconciliationUpdateManyArgs>(args: Prisma.SelectSubset<T, ReconciliationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Reconciliations and returns the data updated in the database.
+   * @param {ReconciliationUpdateManyAndReturnArgs} args - Arguments to update many Reconciliations.
+   * @example
+   * // Update many Reconciliations
+   * const reconciliation = await prisma.reconciliation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Reconciliations and only return the `id`
+   * const reconciliationWithIdOnly = await prisma.reconciliation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ReconciliationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ReconciliationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReconciliationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Reconciliation.
@@ -1485,6 +1560,29 @@ export type ReconciliationCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * Reconciliation createManyAndReturn
+ */
+export type ReconciliationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Reconciliation
+   */
+  select?: Prisma.ReconciliationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Reconciliation
+   */
+  omit?: Prisma.ReconciliationOmit<ExtArgs> | null
+  /**
+   * The data used to create many Reconciliations.
+   */
+  data: Prisma.ReconciliationCreateManyInput | Prisma.ReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReconciliationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Reconciliation update
  */
 export type ReconciliationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1526,6 +1624,36 @@ export type ReconciliationUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many Reconciliations to update.
    */
   limit?: number
+}
+
+/**
+ * Reconciliation updateManyAndReturn
+ */
+export type ReconciliationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Reconciliation
+   */
+  select?: Prisma.ReconciliationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Reconciliation
+   */
+  omit?: Prisma.ReconciliationOmit<ExtArgs> | null
+  /**
+   * The data used to update Reconciliations.
+   */
+  data: Prisma.XOR<Prisma.ReconciliationUpdateManyMutationInput, Prisma.ReconciliationUncheckedUpdateManyInput>
+  /**
+   * Filter which Reconciliations to update
+   */
+  where?: Prisma.ReconciliationWhereInput
+  /**
+   * Limit how many Reconciliations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReconciliationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

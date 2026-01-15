@@ -363,7 +363,6 @@ export type MerchantOrderByWithRelationInput = {
   remittances?: Prisma.RemittanceOrderByRelationAggregateInput
   featured?: Prisma.FeaturedMerchantOrderByRelationAggregateInput
   remittanceSimulation?: Prisma.RemittanceSimulationOrderByWithRelationInput
-  _relevance?: Prisma.MerchantOrderByRelevanceInput
 }
 
 export type MerchantWhereUniqueInput = Prisma.AtLeast<{
@@ -610,12 +609,6 @@ export type MerchantOrderByRelationAggregateInput = {
 export type MerchantScalarRelationFilter = {
   is?: Prisma.MerchantWhereInput
   isNot?: Prisma.MerchantWhereInput
-}
-
-export type MerchantOrderByRelevanceInput = {
-  fields: Prisma.MerchantOrderByRelevanceFieldEnum | Prisma.MerchantOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type MerchantCountOrderByAggregateInput = {
@@ -1917,7 +1910,47 @@ export type MerchantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.MerchantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["merchant"]>
 
+export type MerchantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  tag?: boolean
+  acknowledgementFrequency?: boolean
+  remittanceAdviceFrequency?: boolean
+  remittanceDue?: boolean
+  name?: boolean
+  slug?: boolean
+  summary?: boolean
+  about?: boolean
+  url?: boolean
+  donationCollected?: boolean
+  donationCount?: boolean
+  acknowledgementCount?: boolean
+  remittanceBalance?: boolean
+  remittanceAdviceCount?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["merchant"]>
 
+export type MerchantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  tag?: boolean
+  acknowledgementFrequency?: boolean
+  remittanceAdviceFrequency?: boolean
+  remittanceDue?: boolean
+  name?: boolean
+  slug?: boolean
+  summary?: boolean
+  about?: boolean
+  url?: boolean
+  donationCollected?: boolean
+  donationCount?: boolean
+  acknowledgementCount?: boolean
+  remittanceBalance?: boolean
+  remittanceAdviceCount?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["merchant"]>
 
 export type MerchantSelectScalar = {
   id?: boolean
@@ -1949,6 +1982,14 @@ export type MerchantInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   featured?: boolean | Prisma.Merchant$featuredArgs<ExtArgs>
   remittanceSimulation?: boolean | Prisma.Merchant$remittanceSimulationArgs<ExtArgs>
   _count?: boolean | Prisma.MerchantCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type MerchantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}
+export type MerchantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
 }
 
 export type $MerchantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2098,6 +2139,30 @@ export interface MerchantDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends MerchantCreateManyArgs>(args?: Prisma.SelectSubset<T, MerchantCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Merchants and returns the data saved in the database.
+   * @param {MerchantCreateManyAndReturnArgs} args - Arguments to create many Merchants.
+   * @example
+   * // Create many Merchants
+   * const merchant = await prisma.merchant.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Merchants and only return the `id`
+   * const merchantWithIdOnly = await prisma.merchant.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends MerchantCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, MerchantCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MerchantPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Merchant.
    * @param {MerchantDeleteArgs} args - Arguments to delete one Merchant.
    * @example
@@ -2160,6 +2225,36 @@ export interface MerchantDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends MerchantUpdateManyArgs>(args: Prisma.SelectSubset<T, MerchantUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Merchants and returns the data updated in the database.
+   * @param {MerchantUpdateManyAndReturnArgs} args - Arguments to update many Merchants.
+   * @example
+   * // Update many Merchants
+   * const merchant = await prisma.merchant.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Merchants and only return the `id`
+   * const merchantWithIdOnly = await prisma.merchant.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends MerchantUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, MerchantUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MerchantPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Merchant.
@@ -2606,6 +2701,29 @@ export type MerchantCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Merchant createManyAndReturn
+ */
+export type MerchantCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Merchant
+   */
+  select?: Prisma.MerchantSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Merchant
+   */
+  omit?: Prisma.MerchantOmit<ExtArgs> | null
+  /**
+   * The data used to create many Merchants.
+   */
+  data: Prisma.MerchantCreateManyInput | Prisma.MerchantCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MerchantIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Merchant update
  */
 export type MerchantUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2647,6 +2765,36 @@ export type MerchantUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Merchants to update.
    */
   limit?: number
+}
+
+/**
+ * Merchant updateManyAndReturn
+ */
+export type MerchantUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Merchant
+   */
+  select?: Prisma.MerchantSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Merchant
+   */
+  omit?: Prisma.MerchantOmit<ExtArgs> | null
+  /**
+   * The data used to update Merchants.
+   */
+  data: Prisma.XOR<Prisma.MerchantUpdateManyMutationInput, Prisma.MerchantUncheckedUpdateManyInput>
+  /**
+   * Filter which Merchants to update
+   */
+  where?: Prisma.MerchantWhereInput
+  /**
+   * Limit how many Merchants to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MerchantIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

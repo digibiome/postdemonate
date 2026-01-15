@@ -651,7 +651,27 @@ export type FeaturedMerchantSelect<ExtArgs extends runtime.Types.Extensions.Inte
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["featuredMerchant"]>
 
+export type FeaturedMerchantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  merchantId?: boolean
+  startedAt?: boolean
+  endedAt?: boolean
+  status?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["featuredMerchant"]>
 
+export type FeaturedMerchantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  merchantId?: boolean
+  startedAt?: boolean
+  endedAt?: boolean
+  status?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["featuredMerchant"]>
 
 export type FeaturedMerchantSelectScalar = {
   id?: boolean
@@ -664,6 +684,14 @@ export type FeaturedMerchantSelectScalar = {
 
 export type FeaturedMerchantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "serviceId" | "merchantId" | "startedAt" | "endedAt" | "status", ExtArgs["result"]["featuredMerchant"]>
 export type FeaturedMerchantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}
+export type FeaturedMerchantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}
+export type FeaturedMerchantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
 }
@@ -799,6 +827,30 @@ export interface FeaturedMerchantDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends FeaturedMerchantCreateManyArgs>(args?: Prisma.SelectSubset<T, FeaturedMerchantCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many FeaturedMerchants and returns the data saved in the database.
+   * @param {FeaturedMerchantCreateManyAndReturnArgs} args - Arguments to create many FeaturedMerchants.
+   * @example
+   * // Create many FeaturedMerchants
+   * const featuredMerchant = await prisma.featuredMerchant.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many FeaturedMerchants and only return the `id`
+   * const featuredMerchantWithIdOnly = await prisma.featuredMerchant.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends FeaturedMerchantCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, FeaturedMerchantCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedMerchantPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a FeaturedMerchant.
    * @param {FeaturedMerchantDeleteArgs} args - Arguments to delete one FeaturedMerchant.
    * @example
@@ -861,6 +913,36 @@ export interface FeaturedMerchantDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends FeaturedMerchantUpdateManyArgs>(args: Prisma.SelectSubset<T, FeaturedMerchantUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more FeaturedMerchants and returns the data updated in the database.
+   * @param {FeaturedMerchantUpdateManyAndReturnArgs} args - Arguments to update many FeaturedMerchants.
+   * @example
+   * // Update many FeaturedMerchants
+   * const featuredMerchant = await prisma.featuredMerchant.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more FeaturedMerchants and only return the `id`
+   * const featuredMerchantWithIdOnly = await prisma.featuredMerchant.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends FeaturedMerchantUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, FeaturedMerchantUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedMerchantPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one FeaturedMerchant.
@@ -1291,6 +1373,29 @@ export type FeaturedMerchantCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * FeaturedMerchant createManyAndReturn
+ */
+export type FeaturedMerchantCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedMerchant
+   */
+  select?: Prisma.FeaturedMerchantSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedMerchant
+   */
+  omit?: Prisma.FeaturedMerchantOmit<ExtArgs> | null
+  /**
+   * The data used to create many FeaturedMerchants.
+   */
+  data: Prisma.FeaturedMerchantCreateManyInput | Prisma.FeaturedMerchantCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedMerchantIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * FeaturedMerchant update
  */
 export type FeaturedMerchantUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1332,6 +1437,36 @@ export type FeaturedMerchantUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many FeaturedMerchants to update.
    */
   limit?: number
+}
+
+/**
+ * FeaturedMerchant updateManyAndReturn
+ */
+export type FeaturedMerchantUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedMerchant
+   */
+  select?: Prisma.FeaturedMerchantSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedMerchant
+   */
+  omit?: Prisma.FeaturedMerchantOmit<ExtArgs> | null
+  /**
+   * The data used to update FeaturedMerchants.
+   */
+  data: Prisma.XOR<Prisma.FeaturedMerchantUpdateManyMutationInput, Prisma.FeaturedMerchantUncheckedUpdateManyInput>
+  /**
+   * Filter which FeaturedMerchants to update
+   */
+  where?: Prisma.FeaturedMerchantWhereInput
+  /**
+   * Limit how many FeaturedMerchants to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedMerchantIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

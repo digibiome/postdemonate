@@ -429,7 +429,15 @@ export type HeadquartersSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.HeadquartersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["headquarters"]>
 
+export type HeadquartersSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["headquarters"]>
 
+export type HeadquartersSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["headquarters"]>
 
 export type HeadquartersSelectScalar = {
   id?: boolean
@@ -440,6 +448,12 @@ export type HeadquartersInclude<ExtArgs extends runtime.Types.Extensions.Interna
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   distributors?: boolean | Prisma.Headquarters$distributorsArgs<ExtArgs>
   _count?: boolean | Prisma.HeadquartersCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type HeadquartersIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}
+export type HeadquartersIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }
 
 export type $HeadquartersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -568,6 +582,30 @@ export interface HeadquartersDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends HeadquartersCreateManyArgs>(args?: Prisma.SelectSubset<T, HeadquartersCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Headquarters and returns the data saved in the database.
+   * @param {HeadquartersCreateManyAndReturnArgs} args - Arguments to create many Headquarters.
+   * @example
+   * // Create many Headquarters
+   * const headquarters = await prisma.headquarters.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Headquarters and only return the `id`
+   * const headquartersWithIdOnly = await prisma.headquarters.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends HeadquartersCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, HeadquartersCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HeadquartersPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Headquarters.
    * @param {HeadquartersDeleteArgs} args - Arguments to delete one Headquarters.
    * @example
@@ -630,6 +668,36 @@ export interface HeadquartersDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends HeadquartersUpdateManyArgs>(args: Prisma.SelectSubset<T, HeadquartersUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Headquarters and returns the data updated in the database.
+   * @param {HeadquartersUpdateManyAndReturnArgs} args - Arguments to update many Headquarters.
+   * @example
+   * // Update many Headquarters
+   * const headquarters = await prisma.headquarters.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Headquarters and only return the `id`
+   * const headquartersWithIdOnly = await prisma.headquarters.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends HeadquartersUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, HeadquartersUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HeadquartersPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Headquarters.
@@ -1055,6 +1123,29 @@ export type HeadquartersCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * Headquarters createManyAndReturn
+ */
+export type HeadquartersCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Headquarters
+   */
+  select?: Prisma.HeadquartersSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Headquarters
+   */
+  omit?: Prisma.HeadquartersOmit<ExtArgs> | null
+  /**
+   * The data used to create many Headquarters.
+   */
+  data: Prisma.HeadquartersCreateManyInput | Prisma.HeadquartersCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HeadquartersIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Headquarters update
  */
 export type HeadquartersUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1096,6 +1187,36 @@ export type HeadquartersUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Headquarters to update.
    */
   limit?: number
+}
+
+/**
+ * Headquarters updateManyAndReturn
+ */
+export type HeadquartersUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Headquarters
+   */
+  select?: Prisma.HeadquartersSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Headquarters
+   */
+  omit?: Prisma.HeadquartersOmit<ExtArgs> | null
+  /**
+   * The data used to update Headquarters.
+   */
+  data: Prisma.XOR<Prisma.HeadquartersUpdateManyMutationInput, Prisma.HeadquartersUncheckedUpdateManyInput>
+  /**
+   * Filter which Headquarters to update
+   */
+  where?: Prisma.HeadquartersWhereInput
+  /**
+   * Limit how many Headquarters to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HeadquartersIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

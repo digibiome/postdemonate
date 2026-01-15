@@ -26,7 +26,7 @@ export interface OpenAcknowledgementDetails extends Closeable {
 export interface OpenAcknowledgementDTO extends OpenAcknowledgementDetails {
   openReason?: AcknowledgementOpenReason;
 }
-interface ServiceTagging {
+export interface ServiceTagging {
   serviceTag?: string;
   tagVersion?: number;
 }
@@ -34,6 +34,7 @@ export interface ScheduledRemittanceDTO extends ServiceTagging {
   merchantId: number;
   scheduled?: boolean;
 }
+
 export interface EnsureOpenAcknowledgementDTO extends ServiceTagging {
   partnershipId: number;
   scheduled?: boolean;

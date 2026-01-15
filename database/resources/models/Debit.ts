@@ -272,7 +272,6 @@ export type DebitOrderByWithRelationInput = {
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   bankAccount?: Prisma.BankAccountOrderByWithRelationInput
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
-  _relevance?: Prisma.DebitOrderByRelevanceInput
 }
 
 export type DebitWhereUniqueInput = Prisma.AtLeast<{
@@ -416,12 +415,6 @@ export type DebitListRelationFilter = {
 
 export type DebitOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type DebitOrderByRelevanceInput = {
-  fields: Prisma.DebitOrderByRelevanceFieldEnum | Prisma.DebitOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type DebitCountOrderByAggregateInput = {
@@ -750,7 +743,31 @@ export type DebitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   _count?: boolean | Prisma.DebitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["debit"]>
 
+export type DebitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  bankAccountId?: boolean
+  amount?: boolean
+  status?: boolean
+  detailOne?: boolean
+  detailTwo?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  note?: boolean
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["debit"]>
 
+export type DebitSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  bankAccountId?: boolean
+  amount?: boolean
+  status?: boolean
+  detailOne?: boolean
+  detailTwo?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  note?: boolean
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["debit"]>
 
 export type DebitSelectScalar = {
   id?: boolean
@@ -769,6 +786,12 @@ export type DebitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Debit$debitReconciliationsArgs<ExtArgs>
   _count?: boolean | Prisma.DebitCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type DebitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
+}
+export type DebitIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }
 
 export type $DebitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -905,6 +928,30 @@ export interface DebitDelegate<ExtArgs extends runtime.Types.Extensions.Internal
   createMany<T extends DebitCreateManyArgs>(args?: Prisma.SelectSubset<T, DebitCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Debits and returns the data saved in the database.
+   * @param {DebitCreateManyAndReturnArgs} args - Arguments to create many Debits.
+   * @example
+   * // Create many Debits
+   * const debit = await prisma.debit.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Debits and only return the `id`
+   * const debitWithIdOnly = await prisma.debit.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DebitCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DebitCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Debit.
    * @param {DebitDeleteArgs} args - Arguments to delete one Debit.
    * @example
@@ -967,6 +1014,36 @@ export interface DebitDelegate<ExtArgs extends runtime.Types.Extensions.Internal
    * 
    */
   updateMany<T extends DebitUpdateManyArgs>(args: Prisma.SelectSubset<T, DebitUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Debits and returns the data updated in the database.
+   * @param {DebitUpdateManyAndReturnArgs} args - Arguments to update many Debits.
+   * @example
+   * // Update many Debits
+   * const debit = await prisma.debit.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Debits and only return the `id`
+   * const debitWithIdOnly = await prisma.debit.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DebitUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DebitUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Debit.
@@ -1400,6 +1477,29 @@ export type DebitCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Debit createManyAndReturn
+ */
+export type DebitCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Debit
+   */
+  select?: Prisma.DebitSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Debit
+   */
+  omit?: Prisma.DebitOmit<ExtArgs> | null
+  /**
+   * The data used to create many Debits.
+   */
+  data: Prisma.DebitCreateManyInput | Prisma.DebitCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DebitIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Debit update
  */
 export type DebitUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1441,6 +1541,36 @@ export type DebitUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Debits to update.
    */
   limit?: number
+}
+
+/**
+ * Debit updateManyAndReturn
+ */
+export type DebitUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Debit
+   */
+  select?: Prisma.DebitSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Debit
+   */
+  omit?: Prisma.DebitOmit<ExtArgs> | null
+  /**
+   * The data used to update Debits.
+   */
+  data: Prisma.XOR<Prisma.DebitUpdateManyMutationInput, Prisma.DebitUncheckedUpdateManyInput>
+  /**
+   * Filter which Debits to update
+   */
+  where?: Prisma.DebitWhereInput
+  /**
+   * Limit how many Debits to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DebitIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

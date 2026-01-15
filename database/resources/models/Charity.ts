@@ -32,6 +32,7 @@ export type CharityAvgAggregateOutputType = {
   donationReceived: number | null
   donationCount: number | null
   settlementBalance: number | null
+  settlementAdviceCount: number | null
 }
 
 export type CharitySumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type CharitySumAggregateOutputType = {
   donationReceived: number | null
   donationCount: number | null
   settlementBalance: number | null
+  settlementAdviceCount: number | null
 }
 
 export type CharityMinAggregateOutputType = {
@@ -55,6 +57,7 @@ export type CharityMinAggregateOutputType = {
   donationCount: number | null
   settlementBalance: number | null
   settlementDue: string | null
+  settlementAdviceCount: number | null
 }
 
 export type CharityMaxAggregateOutputType = {
@@ -70,6 +73,7 @@ export type CharityMaxAggregateOutputType = {
   donationCount: number | null
   settlementBalance: number | null
   settlementDue: string | null
+  settlementAdviceCount: number | null
 }
 
 export type CharityCountAggregateOutputType = {
@@ -85,6 +89,7 @@ export type CharityCountAggregateOutputType = {
   donationCount: number
   settlementBalance: number
   settlementDue: number
+  settlementAdviceCount: number
   _all: number
 }
 
@@ -95,6 +100,7 @@ export type CharityAvgAggregateInputType = {
   donationReceived?: true
   donationCount?: true
   settlementBalance?: true
+  settlementAdviceCount?: true
 }
 
 export type CharitySumAggregateInputType = {
@@ -103,6 +109,7 @@ export type CharitySumAggregateInputType = {
   donationReceived?: true
   donationCount?: true
   settlementBalance?: true
+  settlementAdviceCount?: true
 }
 
 export type CharityMinAggregateInputType = {
@@ -118,6 +125,7 @@ export type CharityMinAggregateInputType = {
   donationCount?: true
   settlementBalance?: true
   settlementDue?: true
+  settlementAdviceCount?: true
 }
 
 export type CharityMaxAggregateInputType = {
@@ -133,6 +141,7 @@ export type CharityMaxAggregateInputType = {
   donationCount?: true
   settlementBalance?: true
   settlementDue?: true
+  settlementAdviceCount?: true
 }
 
 export type CharityCountAggregateInputType = {
@@ -148,6 +157,7 @@ export type CharityCountAggregateInputType = {
   donationCount?: true
   settlementBalance?: true
   settlementDue?: true
+  settlementAdviceCount?: true
   _all?: true
 }
 
@@ -250,6 +260,7 @@ export type CharityGroupByOutputType = {
   donationCount: number
   settlementBalance: number
   settlementDue: string
+  settlementAdviceCount: number
   _count: CharityCountAggregateOutputType | null
   _avg: CharityAvgAggregateOutputType | null
   _sum: CharitySumAggregateOutputType | null
@@ -288,6 +299,7 @@ export type CharityWhereInput = {
   donationCount?: Prisma.IntFilter<"Charity"> | number
   settlementBalance?: Prisma.IntFilter<"Charity"> | number
   settlementDue?: Prisma.StringFilter<"Charity"> | string
+  settlementAdviceCount?: Prisma.IntFilter<"Charity"> | number
   org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
   distributor?: Prisma.XOR<Prisma.DistributorScalarRelationFilter, Prisma.DistributorWhereInput>
   campaigns?: Prisma.CampaignListRelationFilter
@@ -308,12 +320,12 @@ export type CharityOrderByWithRelationInput = {
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
   settlementDue?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
   org?: Prisma.OrgOrderByWithRelationInput
   distributor?: Prisma.DistributorOrderByWithRelationInput
   campaigns?: Prisma.CampaignOrderByRelationAggregateInput
   settlement?: Prisma.SettlementOrderByRelationAggregateInput
   featured?: Prisma.FeaturedCharityOrderByRelationAggregateInput
-  _relevance?: Prisma.CharityOrderByRelevanceInput
 }
 
 export type CharityWhereUniqueInput = Prisma.AtLeast<{
@@ -332,6 +344,7 @@ export type CharityWhereUniqueInput = Prisma.AtLeast<{
   donationCount?: Prisma.IntFilter<"Charity"> | number
   settlementBalance?: Prisma.IntFilter<"Charity"> | number
   settlementDue?: Prisma.StringFilter<"Charity"> | string
+  settlementAdviceCount?: Prisma.IntFilter<"Charity"> | number
   org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
   distributor?: Prisma.XOR<Prisma.DistributorScalarRelationFilter, Prisma.DistributorWhereInput>
   campaigns?: Prisma.CampaignListRelationFilter
@@ -352,6 +365,7 @@ export type CharityOrderByWithAggregationInput = {
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
   settlementDue?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
   _count?: Prisma.CharityCountOrderByAggregateInput
   _avg?: Prisma.CharityAvgOrderByAggregateInput
   _max?: Prisma.CharityMaxOrderByAggregateInput
@@ -375,6 +389,7 @@ export type CharityScalarWhereWithAggregatesInput = {
   donationCount?: Prisma.IntWithAggregatesFilter<"Charity"> | number
   settlementBalance?: Prisma.IntWithAggregatesFilter<"Charity"> | number
   settlementDue?: Prisma.StringWithAggregatesFilter<"Charity"> | string
+  settlementAdviceCount?: Prisma.IntWithAggregatesFilter<"Charity"> | number
 }
 
 export type CharityCreateInput = {
@@ -388,6 +403,7 @@ export type CharityCreateInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   org: Prisma.OrgCreateNestedOneWithoutCharityInput
   distributor: Prisma.DistributorCreateNestedOneWithoutCharitiesInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutCharityInput
@@ -408,6 +424,7 @@ export type CharityUncheckedCreateInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutCharityInput
   settlement?: Prisma.SettlementUncheckedCreateNestedManyWithoutCharityInput
   featured?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutCharityInput
@@ -424,6 +441,7 @@ export type CharityUpdateInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   org?: Prisma.OrgUpdateOneRequiredWithoutCharityNestedInput
   distributor?: Prisma.DistributorUpdateOneRequiredWithoutCharitiesNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutCharityNestedInput
@@ -444,6 +462,7 @@ export type CharityUncheckedUpdateInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutCharityNestedInput
   settlement?: Prisma.SettlementUncheckedUpdateManyWithoutCharityNestedInput
   featured?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutCharityNestedInput
@@ -462,6 +481,7 @@ export type CharityCreateManyInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
 }
 
 export type CharityUpdateManyMutationInput = {
@@ -475,6 +495,7 @@ export type CharityUpdateManyMutationInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type CharityUncheckedUpdateManyInput = {
@@ -490,17 +511,12 @@ export type CharityUncheckedUpdateManyInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type CharityScalarRelationFilter = {
   is?: Prisma.CharityWhereInput
   isNot?: Prisma.CharityWhereInput
-}
-
-export type CharityOrderByRelevanceInput = {
-  fields: Prisma.CharityOrderByRelevanceFieldEnum | Prisma.CharityOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CharityCountOrderByAggregateInput = {
@@ -516,6 +532,7 @@ export type CharityCountOrderByAggregateInput = {
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
   settlementDue?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
 }
 
 export type CharityAvgOrderByAggregateInput = {
@@ -524,6 +541,7 @@ export type CharityAvgOrderByAggregateInput = {
   donationReceived?: Prisma.SortOrder
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
 }
 
 export type CharityMaxOrderByAggregateInput = {
@@ -539,6 +557,7 @@ export type CharityMaxOrderByAggregateInput = {
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
   settlementDue?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
 }
 
 export type CharityMinOrderByAggregateInput = {
@@ -554,6 +573,7 @@ export type CharityMinOrderByAggregateInput = {
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
   settlementDue?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
 }
 
 export type CharitySumOrderByAggregateInput = {
@@ -562,6 +582,7 @@ export type CharitySumOrderByAggregateInput = {
   donationReceived?: Prisma.SortOrder
   donationCount?: Prisma.SortOrder
   settlementBalance?: Prisma.SortOrder
+  settlementAdviceCount?: Prisma.SortOrder
 }
 
 export type CharityListRelationFilter = {
@@ -706,6 +727,7 @@ export type CharityCreateWithoutCampaignsInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   org: Prisma.OrgCreateNestedOneWithoutCharityInput
   distributor: Prisma.DistributorCreateNestedOneWithoutCharitiesInput
   settlement?: Prisma.SettlementCreateNestedManyWithoutCharityInput
@@ -725,6 +747,7 @@ export type CharityUncheckedCreateWithoutCampaignsInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   settlement?: Prisma.SettlementUncheckedCreateNestedManyWithoutCharityInput
   featured?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutCharityInput
 }
@@ -756,6 +779,7 @@ export type CharityUpdateWithoutCampaignsInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   org?: Prisma.OrgUpdateOneRequiredWithoutCharityNestedInput
   distributor?: Prisma.DistributorUpdateOneRequiredWithoutCharitiesNestedInput
   settlement?: Prisma.SettlementUpdateManyWithoutCharityNestedInput
@@ -775,6 +799,7 @@ export type CharityUncheckedUpdateWithoutCampaignsInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlement?: Prisma.SettlementUncheckedUpdateManyWithoutCharityNestedInput
   featured?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutCharityNestedInput
 }
@@ -790,6 +815,7 @@ export type CharityCreateWithoutFeaturedInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   org: Prisma.OrgCreateNestedOneWithoutCharityInput
   distributor: Prisma.DistributorCreateNestedOneWithoutCharitiesInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutCharityInput
@@ -809,6 +835,7 @@ export type CharityUncheckedCreateWithoutFeaturedInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutCharityInput
   settlement?: Prisma.SettlementUncheckedCreateNestedManyWithoutCharityInput
 }
@@ -840,6 +867,7 @@ export type CharityUpdateWithoutFeaturedInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   org?: Prisma.OrgUpdateOneRequiredWithoutCharityNestedInput
   distributor?: Prisma.DistributorUpdateOneRequiredWithoutCharitiesNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutCharityNestedInput
@@ -859,6 +887,7 @@ export type CharityUncheckedUpdateWithoutFeaturedInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutCharityNestedInput
   settlement?: Prisma.SettlementUncheckedUpdateManyWithoutCharityNestedInput
 }
@@ -874,6 +903,7 @@ export type CharityCreateWithoutDistributorInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   org: Prisma.OrgCreateNestedOneWithoutCharityInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutCharityInput
   settlement?: Prisma.SettlementCreateNestedManyWithoutCharityInput
@@ -892,6 +922,7 @@ export type CharityUncheckedCreateWithoutDistributorInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutCharityInput
   settlement?: Prisma.SettlementUncheckedCreateNestedManyWithoutCharityInput
   featured?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutCharityInput
@@ -939,6 +970,7 @@ export type CharityScalarWhereInput = {
   donationCount?: Prisma.IntFilter<"Charity"> | number
   settlementBalance?: Prisma.IntFilter<"Charity"> | number
   settlementDue?: Prisma.StringFilter<"Charity"> | string
+  settlementAdviceCount?: Prisma.IntFilter<"Charity"> | number
 }
 
 export type CharityCreateWithoutOrgInput = {
@@ -952,6 +984,7 @@ export type CharityCreateWithoutOrgInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   distributor: Prisma.DistributorCreateNestedOneWithoutCharitiesInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutCharityInput
   settlement?: Prisma.SettlementCreateNestedManyWithoutCharityInput
@@ -970,6 +1003,7 @@ export type CharityUncheckedCreateWithoutOrgInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutCharityInput
   settlement?: Prisma.SettlementUncheckedCreateNestedManyWithoutCharityInput
   featured?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutCharityInput
@@ -1002,6 +1036,7 @@ export type CharityUpdateWithoutOrgInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   distributor?: Prisma.DistributorUpdateOneRequiredWithoutCharitiesNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutCharityNestedInput
   settlement?: Prisma.SettlementUpdateManyWithoutCharityNestedInput
@@ -1020,6 +1055,7 @@ export type CharityUncheckedUpdateWithoutOrgInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutCharityNestedInput
   settlement?: Prisma.SettlementUncheckedUpdateManyWithoutCharityNestedInput
   featured?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutCharityNestedInput
@@ -1036,6 +1072,7 @@ export type CharityCreateWithoutSettlementInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   org: Prisma.OrgCreateNestedOneWithoutCharityInput
   distributor: Prisma.DistributorCreateNestedOneWithoutCharitiesInput
   campaigns?: Prisma.CampaignCreateNestedManyWithoutCharityInput
@@ -1055,6 +1092,7 @@ export type CharityUncheckedCreateWithoutSettlementInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
   campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutCharityInput
   featured?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutCharityInput
 }
@@ -1086,6 +1124,7 @@ export type CharityUpdateWithoutSettlementInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   org?: Prisma.OrgUpdateOneRequiredWithoutCharityNestedInput
   distributor?: Prisma.DistributorUpdateOneRequiredWithoutCharitiesNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutCharityNestedInput
@@ -1105,6 +1144,7 @@ export type CharityUncheckedUpdateWithoutSettlementInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutCharityNestedInput
   featured?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutCharityNestedInput
 }
@@ -1121,6 +1161,7 @@ export type CharityCreateManyDistributorInput = {
   donationCount?: number
   settlementBalance?: number
   settlementDue?: string
+  settlementAdviceCount?: number
 }
 
 export type CharityUpdateWithoutDistributorInput = {
@@ -1134,6 +1175,7 @@ export type CharityUpdateWithoutDistributorInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   org?: Prisma.OrgUpdateOneRequiredWithoutCharityNestedInput
   campaigns?: Prisma.CampaignUpdateManyWithoutCharityNestedInput
   settlement?: Prisma.SettlementUpdateManyWithoutCharityNestedInput
@@ -1152,6 +1194,7 @@ export type CharityUncheckedUpdateWithoutDistributorInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
   campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutCharityNestedInput
   settlement?: Prisma.SettlementUncheckedUpdateManyWithoutCharityNestedInput
   featured?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutCharityNestedInput
@@ -1169,6 +1212,7 @@ export type CharityUncheckedUpdateManyWithoutDistributorInput = {
   donationCount?: Prisma.IntFieldUpdateOperationsInput | number
   settlementBalance?: Prisma.IntFieldUpdateOperationsInput | number
   settlementDue?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -1233,6 +1277,7 @@ export type CharitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   donationCount?: boolean
   settlementBalance?: boolean
   settlementDue?: boolean
+  settlementAdviceCount?: boolean
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
   campaigns?: boolean | Prisma.Charity$campaignsArgs<ExtArgs>
@@ -1241,7 +1286,41 @@ export type CharitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   _count?: boolean | Prisma.CharityCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["charity"]>
 
+export type CharitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  tag?: boolean
+  name?: boolean
+  slug?: boolean
+  summary?: boolean
+  about?: boolean
+  url?: boolean
+  donationReceived?: boolean
+  donationCount?: boolean
+  settlementBalance?: boolean
+  settlementDue?: boolean
+  settlementAdviceCount?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["charity"]>
 
+export type CharitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  tag?: boolean
+  name?: boolean
+  slug?: boolean
+  summary?: boolean
+  about?: boolean
+  url?: boolean
+  donationReceived?: boolean
+  donationCount?: boolean
+  settlementBalance?: boolean
+  settlementDue?: boolean
+  settlementAdviceCount?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["charity"]>
 
 export type CharitySelectScalar = {
   id?: boolean
@@ -1256,9 +1335,10 @@ export type CharitySelectScalar = {
   donationCount?: boolean
   settlementBalance?: boolean
   settlementDue?: boolean
+  settlementAdviceCount?: boolean
 }
 
-export type CharityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "distributorId" | "tag" | "name" | "slug" | "summary" | "about" | "url" | "donationReceived" | "donationCount" | "settlementBalance" | "settlementDue", ExtArgs["result"]["charity"]>
+export type CharityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "distributorId" | "tag" | "name" | "slug" | "summary" | "about" | "url" | "donationReceived" | "donationCount" | "settlementBalance" | "settlementDue" | "settlementAdviceCount", ExtArgs["result"]["charity"]>
 export type CharityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
@@ -1266,6 +1346,14 @@ export type CharityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   settlement?: boolean | Prisma.Charity$settlementArgs<ExtArgs>
   featured?: boolean | Prisma.Charity$featuredArgs<ExtArgs>
   _count?: boolean | Prisma.CharityCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type CharityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}
+export type CharityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
 }
 
 export type $CharityPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1290,6 +1378,7 @@ export type $CharityPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     donationCount: number
     settlementBalance: number
     settlementDue: string
+    settlementAdviceCount: number
   }, ExtArgs["result"]["charity"]>
   composites: {}
 }
@@ -1408,6 +1497,30 @@ export interface CharityDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   createMany<T extends CharityCreateManyArgs>(args?: Prisma.SelectSubset<T, CharityCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Charities and returns the data saved in the database.
+   * @param {CharityCreateManyAndReturnArgs} args - Arguments to create many Charities.
+   * @example
+   * // Create many Charities
+   * const charity = await prisma.charity.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Charities and only return the `id`
+   * const charityWithIdOnly = await prisma.charity.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CharityCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CharityCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CharityPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Charity.
    * @param {CharityDeleteArgs} args - Arguments to delete one Charity.
    * @example
@@ -1470,6 +1583,36 @@ export interface CharityDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * 
    */
   updateMany<T extends CharityUpdateManyArgs>(args: Prisma.SelectSubset<T, CharityUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Charities and returns the data updated in the database.
+   * @param {CharityUpdateManyAndReturnArgs} args - Arguments to update many Charities.
+   * @example
+   * // Update many Charities
+   * const charity = await prisma.charity.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Charities and only return the `id`
+   * const charityWithIdOnly = await prisma.charity.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CharityUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CharityUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CharityPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Charity.
@@ -1676,6 +1819,7 @@ export interface CharityFieldRefs {
   readonly donationCount: Prisma.FieldRef<"Charity", 'Int'>
   readonly settlementBalance: Prisma.FieldRef<"Charity", 'Int'>
   readonly settlementDue: Prisma.FieldRef<"Charity", 'String'>
+  readonly settlementAdviceCount: Prisma.FieldRef<"Charity", 'Int'>
 }
     
 
@@ -1909,6 +2053,29 @@ export type CharityCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Charity createManyAndReturn
+ */
+export type CharityCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Charity
+   */
+  select?: Prisma.CharitySelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Charity
+   */
+  omit?: Prisma.CharityOmit<ExtArgs> | null
+  /**
+   * The data used to create many Charities.
+   */
+  data: Prisma.CharityCreateManyInput | Prisma.CharityCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CharityIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Charity update
  */
 export type CharityUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1950,6 +2117,36 @@ export type CharityUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Charities to update.
    */
   limit?: number
+}
+
+/**
+ * Charity updateManyAndReturn
+ */
+export type CharityUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Charity
+   */
+  select?: Prisma.CharitySelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Charity
+   */
+  omit?: Prisma.CharityOmit<ExtArgs> | null
+  /**
+   * The data used to update Charities.
+   */
+  data: Prisma.XOR<Prisma.CharityUpdateManyMutationInput, Prisma.CharityUncheckedUpdateManyInput>
+  /**
+   * Filter which Charities to update
+   */
+  where?: Prisma.CharityWhereInput
+  /**
+   * Limit how many Charities to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CharityIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

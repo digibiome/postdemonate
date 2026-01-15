@@ -651,7 +651,27 @@ export type FeaturedCharitySelect<ExtArgs extends runtime.Types.Extensions.Inter
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["featuredCharity"]>
 
+export type FeaturedCharitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  charityId?: boolean
+  startedAt?: boolean
+  endedAt?: boolean
+  status?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["featuredCharity"]>
 
+export type FeaturedCharitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  serviceId?: boolean
+  charityId?: boolean
+  startedAt?: boolean
+  endedAt?: boolean
+  status?: boolean
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["featuredCharity"]>
 
 export type FeaturedCharitySelectScalar = {
   id?: boolean
@@ -664,6 +684,14 @@ export type FeaturedCharitySelectScalar = {
 
 export type FeaturedCharityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "serviceId" | "charityId" | "startedAt" | "endedAt" | "status", ExtArgs["result"]["featuredCharity"]>
 export type FeaturedCharityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}
+export type FeaturedCharityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
+  charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+}
+export type FeaturedCharityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
 }
@@ -799,6 +827,30 @@ export interface FeaturedCharityDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends FeaturedCharityCreateManyArgs>(args?: Prisma.SelectSubset<T, FeaturedCharityCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many FeaturedCharities and returns the data saved in the database.
+   * @param {FeaturedCharityCreateManyAndReturnArgs} args - Arguments to create many FeaturedCharities.
+   * @example
+   * // Create many FeaturedCharities
+   * const featuredCharity = await prisma.featuredCharity.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many FeaturedCharities and only return the `id`
+   * const featuredCharityWithIdOnly = await prisma.featuredCharity.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends FeaturedCharityCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, FeaturedCharityCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedCharityPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a FeaturedCharity.
    * @param {FeaturedCharityDeleteArgs} args - Arguments to delete one FeaturedCharity.
    * @example
@@ -861,6 +913,36 @@ export interface FeaturedCharityDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends FeaturedCharityUpdateManyArgs>(args: Prisma.SelectSubset<T, FeaturedCharityUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more FeaturedCharities and returns the data updated in the database.
+   * @param {FeaturedCharityUpdateManyAndReturnArgs} args - Arguments to update many FeaturedCharities.
+   * @example
+   * // Update many FeaturedCharities
+   * const featuredCharity = await prisma.featuredCharity.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more FeaturedCharities and only return the `id`
+   * const featuredCharityWithIdOnly = await prisma.featuredCharity.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends FeaturedCharityUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, FeaturedCharityUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedCharityPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one FeaturedCharity.
@@ -1291,6 +1373,29 @@ export type FeaturedCharityCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * FeaturedCharity createManyAndReturn
+ */
+export type FeaturedCharityCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedCharity
+   */
+  select?: Prisma.FeaturedCharitySelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedCharity
+   */
+  omit?: Prisma.FeaturedCharityOmit<ExtArgs> | null
+  /**
+   * The data used to create many FeaturedCharities.
+   */
+  data: Prisma.FeaturedCharityCreateManyInput | Prisma.FeaturedCharityCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedCharityIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * FeaturedCharity update
  */
 export type FeaturedCharityUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1332,6 +1437,36 @@ export type FeaturedCharityUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many FeaturedCharities to update.
    */
   limit?: number
+}
+
+/**
+ * FeaturedCharity updateManyAndReturn
+ */
+export type FeaturedCharityUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FeaturedCharity
+   */
+  select?: Prisma.FeaturedCharitySelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FeaturedCharity
+   */
+  omit?: Prisma.FeaturedCharityOmit<ExtArgs> | null
+  /**
+   * The data used to update FeaturedCharities.
+   */
+  data: Prisma.XOR<Prisma.FeaturedCharityUpdateManyMutationInput, Prisma.FeaturedCharityUncheckedUpdateManyInput>
+  /**
+   * Filter which FeaturedCharities to update
+   */
+  where?: Prisma.FeaturedCharityWhereInput
+  /**
+   * Limit how many FeaturedCharities to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeaturedCharityIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

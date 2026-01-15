@@ -1400,7 +1400,15 @@ export type OrgSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   _count?: boolean | Prisma.OrgCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["org"]>
 
+export type OrgSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  type?: boolean
+}, ExtArgs["result"]["org"]>
 
+export type OrgSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  type?: boolean
+}, ExtArgs["result"]["org"]>
 
 export type OrgSelectScalar = {
   id?: boolean
@@ -1422,6 +1430,8 @@ export type OrgInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   bankAccounts?: boolean | Prisma.Org$bankAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.OrgCountOutputTypeDefaultArgs<ExtArgs>
 }
+export type OrgIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type OrgIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $OrgPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Org"
@@ -1559,6 +1569,30 @@ export interface OrgDelegate<ExtArgs extends runtime.Types.Extensions.InternalAr
   createMany<T extends OrgCreateManyArgs>(args?: Prisma.SelectSubset<T, OrgCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Orgs and returns the data saved in the database.
+   * @param {OrgCreateManyAndReturnArgs} args - Arguments to create many Orgs.
+   * @example
+   * // Create many Orgs
+   * const org = await prisma.org.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Orgs and only return the `id`
+   * const orgWithIdOnly = await prisma.org.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends OrgCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, OrgCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrgPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Org.
    * @param {OrgDeleteArgs} args - Arguments to delete one Org.
    * @example
@@ -1621,6 +1655,36 @@ export interface OrgDelegate<ExtArgs extends runtime.Types.Extensions.InternalAr
    * 
    */
   updateMany<T extends OrgUpdateManyArgs>(args: Prisma.SelectSubset<T, OrgUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Orgs and returns the data updated in the database.
+   * @param {OrgUpdateManyAndReturnArgs} args - Arguments to update many Orgs.
+   * @example
+   * // Update many Orgs
+   * const org = await prisma.org.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Orgs and only return the `id`
+   * const orgWithIdOnly = await prisma.org.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends OrgUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, OrgUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrgPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Org.
@@ -2056,6 +2120,25 @@ export type OrgCreateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
+ * Org createManyAndReturn
+ */
+export type OrgCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Org
+   */
+  select?: Prisma.OrgSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Org
+   */
+  omit?: Prisma.OrgOmit<ExtArgs> | null
+  /**
+   * The data used to create many Orgs.
+   */
+  data: Prisma.OrgCreateManyInput | Prisma.OrgCreateManyInput[]
+  skipDuplicates?: boolean
+}
+
+/**
  * Org update
  */
 export type OrgUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2085,6 +2168,32 @@ export type OrgUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs 
  * Org updateMany
  */
 export type OrgUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * The data used to update Orgs.
+   */
+  data: Prisma.XOR<Prisma.OrgUpdateManyMutationInput, Prisma.OrgUncheckedUpdateManyInput>
+  /**
+   * Filter which Orgs to update
+   */
+  where?: Prisma.OrgWhereInput
+  /**
+   * Limit how many Orgs to update.
+   */
+  limit?: number
+}
+
+/**
+ * Org updateManyAndReturn
+ */
+export type OrgUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Org
+   */
+  select?: Prisma.OrgSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Org
+   */
+  omit?: Prisma.OrgOmit<ExtArgs> | null
   /**
    * The data used to update Orgs.
    */

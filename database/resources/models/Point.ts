@@ -573,7 +573,21 @@ export type PointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   _count?: boolean | Prisma.PointCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["point"]>
 
+export type PointSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  siteId?: boolean
+  currency?: boolean
+  tag?: boolean
+  site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["point"]>
 
+export type PointSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  siteId?: boolean
+  currency?: boolean
+  tag?: boolean
+  site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["point"]>
 
 export type PointSelectScalar = {
   id?: boolean
@@ -587,6 +601,12 @@ export type PointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
   donations?: boolean | Prisma.Point$donationsArgs<ExtArgs>
   _count?: boolean | Prisma.PointCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PointIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
+}
+export type PointIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
 }
 
 export type $PointPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -718,6 +738,30 @@ export interface PointDelegate<ExtArgs extends runtime.Types.Extensions.Internal
   createMany<T extends PointCreateManyArgs>(args?: Prisma.SelectSubset<T, PointCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Points and returns the data saved in the database.
+   * @param {PointCreateManyAndReturnArgs} args - Arguments to create many Points.
+   * @example
+   * // Create many Points
+   * const point = await prisma.point.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Points and only return the `id`
+   * const pointWithIdOnly = await prisma.point.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PointCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PointCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PointPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Point.
    * @param {PointDeleteArgs} args - Arguments to delete one Point.
    * @example
@@ -780,6 +824,36 @@ export interface PointDelegate<ExtArgs extends runtime.Types.Extensions.Internal
    * 
    */
   updateMany<T extends PointUpdateManyArgs>(args: Prisma.SelectSubset<T, PointUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Points and returns the data updated in the database.
+   * @param {PointUpdateManyAndReturnArgs} args - Arguments to update many Points.
+   * @example
+   * // Update many Points
+   * const point = await prisma.point.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Points and only return the `id`
+   * const pointWithIdOnly = await prisma.point.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PointUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PointUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PointPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Point.
@@ -1208,6 +1282,29 @@ export type PointCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Point createManyAndReturn
+ */
+export type PointCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Point
+   */
+  select?: Prisma.PointSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Point
+   */
+  omit?: Prisma.PointOmit<ExtArgs> | null
+  /**
+   * The data used to create many Points.
+   */
+  data: Prisma.PointCreateManyInput | Prisma.PointCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PointIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Point update
  */
 export type PointUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1249,6 +1346,36 @@ export type PointUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Points to update.
    */
   limit?: number
+}
+
+/**
+ * Point updateManyAndReturn
+ */
+export type PointUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Point
+   */
+  select?: Prisma.PointSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Point
+   */
+  omit?: Prisma.PointOmit<ExtArgs> | null
+  /**
+   * The data used to update Points.
+   */
+  data: Prisma.XOR<Prisma.PointUpdateManyMutationInput, Prisma.PointUncheckedUpdateManyInput>
+  /**
+   * Filter which Points to update
+   */
+  where?: Prisma.PointWhereInput
+  /**
+   * Limit how many Points to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PointIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

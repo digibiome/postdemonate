@@ -14,12 +14,13 @@ model Charity {
   name String?
   slug String? @unique
   summary String?
-  about String? @db.LongText
+  about String?
   url String?
   donationReceived Int @default(0)
   donationCount Int @default(0)
   settlementBalance Int @default(0)
   settlementDue String @default("0 2 * * *") // 10AM GMT+08 DEMO FROM TRUSTEE TO CHARITY
+  settlementAdviceCount Int @default(0)
 }
 model FeaturedCharity {
   id Int @id @default(autoincrement())

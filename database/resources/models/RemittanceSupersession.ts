@@ -228,7 +228,6 @@ export type RemittanceSupersessionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   fromRemittance?: Prisma.RemittanceOrderByWithRelationInput
   toRemittance?: Prisma.RemittanceOrderByWithRelationInput
-  _relevance?: Prisma.RemittanceSupersessionOrderByRelevanceInput
 }
 
 export type RemittanceSupersessionWhereUniqueInput = Prisma.AtLeast<{
@@ -327,12 +326,6 @@ export type RemittanceSupersessionListRelationFilter = {
 
 export type RemittanceSupersessionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type RemittanceSupersessionOrderByRelevanceInput = {
-  fields: Prisma.RemittanceSupersessionOrderByRelevanceFieldEnum | Prisma.RemittanceSupersessionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type RemittanceSupersessionCountOrderByAggregateInput = {
@@ -610,7 +603,25 @@ export type RemittanceSupersessionSelect<ExtArgs extends runtime.Types.Extension
   toRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["remittanceSupersession"]>
 
+export type RemittanceSupersessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  fromRemittanceTag?: boolean
+  toRemittanceTag?: boolean
+  reason?: boolean
+  createdAt?: boolean
+  fromRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  toRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSupersession"]>
 
+export type RemittanceSupersessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  fromRemittanceTag?: boolean
+  toRemittanceTag?: boolean
+  reason?: boolean
+  createdAt?: boolean
+  fromRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  toRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSupersession"]>
 
 export type RemittanceSupersessionSelectScalar = {
   id?: boolean
@@ -622,6 +633,14 @@ export type RemittanceSupersessionSelectScalar = {
 
 export type RemittanceSupersessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fromRemittanceTag" | "toRemittanceTag" | "reason" | "createdAt", ExtArgs["result"]["remittanceSupersession"]>
 export type RemittanceSupersessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  fromRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  toRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}
+export type RemittanceSupersessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  fromRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  toRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+}
+export type RemittanceSupersessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fromRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
   toRemittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
 }
@@ -756,6 +775,30 @@ export interface RemittanceSupersessionDelegate<ExtArgs extends runtime.Types.Ex
   createMany<T extends RemittanceSupersessionCreateManyArgs>(args?: Prisma.SelectSubset<T, RemittanceSupersessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many RemittanceSupersessions and returns the data saved in the database.
+   * @param {RemittanceSupersessionCreateManyAndReturnArgs} args - Arguments to create many RemittanceSupersessions.
+   * @example
+   * // Create many RemittanceSupersessions
+   * const remittanceSupersession = await prisma.remittanceSupersession.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many RemittanceSupersessions and only return the `id`
+   * const remittanceSupersessionWithIdOnly = await prisma.remittanceSupersession.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends RemittanceSupersessionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, RemittanceSupersessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSupersessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a RemittanceSupersession.
    * @param {RemittanceSupersessionDeleteArgs} args - Arguments to delete one RemittanceSupersession.
    * @example
@@ -818,6 +861,36 @@ export interface RemittanceSupersessionDelegate<ExtArgs extends runtime.Types.Ex
    * 
    */
   updateMany<T extends RemittanceSupersessionUpdateManyArgs>(args: Prisma.SelectSubset<T, RemittanceSupersessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more RemittanceSupersessions and returns the data updated in the database.
+   * @param {RemittanceSupersessionUpdateManyAndReturnArgs} args - Arguments to update many RemittanceSupersessions.
+   * @example
+   * // Update many RemittanceSupersessions
+   * const remittanceSupersession = await prisma.remittanceSupersession.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more RemittanceSupersessions and only return the `id`
+   * const remittanceSupersessionWithIdOnly = await prisma.remittanceSupersession.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends RemittanceSupersessionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, RemittanceSupersessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSupersessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one RemittanceSupersession.
@@ -1247,6 +1320,29 @@ export type RemittanceSupersessionCreateManyArgs<ExtArgs extends runtime.Types.E
 }
 
 /**
+ * RemittanceSupersession createManyAndReturn
+ */
+export type RemittanceSupersessionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSupersession
+   */
+  select?: Prisma.RemittanceSupersessionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSupersession
+   */
+  omit?: Prisma.RemittanceSupersessionOmit<ExtArgs> | null
+  /**
+   * The data used to create many RemittanceSupersessions.
+   */
+  data: Prisma.RemittanceSupersessionCreateManyInput | Prisma.RemittanceSupersessionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSupersessionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * RemittanceSupersession update
  */
 export type RemittanceSupersessionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1288,6 +1384,36 @@ export type RemittanceSupersessionUpdateManyArgs<ExtArgs extends runtime.Types.E
    * Limit how many RemittanceSupersessions to update.
    */
   limit?: number
+}
+
+/**
+ * RemittanceSupersession updateManyAndReturn
+ */
+export type RemittanceSupersessionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSupersession
+   */
+  select?: Prisma.RemittanceSupersessionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSupersession
+   */
+  omit?: Prisma.RemittanceSupersessionOmit<ExtArgs> | null
+  /**
+   * The data used to update RemittanceSupersessions.
+   */
+  data: Prisma.XOR<Prisma.RemittanceSupersessionUpdateManyMutationInput, Prisma.RemittanceSupersessionUncheckedUpdateManyInput>
+  /**
+   * Filter which RemittanceSupersessions to update
+   */
+  where?: Prisma.RemittanceSupersessionWhereInput
+  /**
+   * Limit how many RemittanceSupersessions to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSupersessionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

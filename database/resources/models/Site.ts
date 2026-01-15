@@ -223,7 +223,6 @@ export type SiteOrderByWithRelationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   merchant?: Prisma.MerchantOrderByWithRelationInput
   points?: Prisma.PointOrderByRelationAggregateInput
-  _relevance?: Prisma.SiteOrderByRelevanceInput
 }
 
 export type SiteWhereUniqueInput = Prisma.AtLeast<{
@@ -317,12 +316,6 @@ export type SiteListRelationFilter = {
 
 export type SiteOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SiteOrderByRelevanceInput = {
-  fields: Prisma.SiteOrderByRelevanceFieldEnum | Prisma.SiteOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SiteCountOrderByAggregateInput = {
@@ -574,7 +567,21 @@ export type SiteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   _count?: boolean | Prisma.SiteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["site"]>
 
+export type SiteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  merchantId?: boolean
+  tag?: boolean
+  name?: boolean
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["site"]>
 
+export type SiteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  merchantId?: boolean
+  tag?: boolean
+  name?: boolean
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["site"]>
 
 export type SiteSelectScalar = {
   id?: boolean
@@ -588,6 +595,12 @@ export type SiteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
   points?: boolean | Prisma.Site$pointsArgs<ExtArgs>
   _count?: boolean | Prisma.SiteCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SiteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
+}
+export type SiteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
 }
 
 export type $SitePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -719,6 +732,30 @@ export interface SiteDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
   createMany<T extends SiteCreateManyArgs>(args?: Prisma.SelectSubset<T, SiteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Sites and returns the data saved in the database.
+   * @param {SiteCreateManyAndReturnArgs} args - Arguments to create many Sites.
+   * @example
+   * // Create many Sites
+   * const site = await prisma.site.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Sites and only return the `id`
+   * const siteWithIdOnly = await prisma.site.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SiteCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SiteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Site.
    * @param {SiteDeleteArgs} args - Arguments to delete one Site.
    * @example
@@ -781,6 +818,36 @@ export interface SiteDelegate<ExtArgs extends runtime.Types.Extensions.InternalA
    * 
    */
   updateMany<T extends SiteUpdateManyArgs>(args: Prisma.SelectSubset<T, SiteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Sites and returns the data updated in the database.
+   * @param {SiteUpdateManyAndReturnArgs} args - Arguments to update many Sites.
+   * @example
+   * // Update many Sites
+   * const site = await prisma.site.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Sites and only return the `id`
+   * const siteWithIdOnly = await prisma.site.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SiteUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SiteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Site.
@@ -1209,6 +1276,29 @@ export type SiteCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Site createManyAndReturn
+ */
+export type SiteCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Site
+   */
+  select?: Prisma.SiteSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Site
+   */
+  omit?: Prisma.SiteOmit<ExtArgs> | null
+  /**
+   * The data used to create many Sites.
+   */
+  data: Prisma.SiteCreateManyInput | Prisma.SiteCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SiteIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Site update
  */
 export type SiteUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1250,6 +1340,36 @@ export type SiteUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Sites to update.
    */
   limit?: number
+}
+
+/**
+ * Site updateManyAndReturn
+ */
+export type SiteUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Site
+   */
+  select?: Prisma.SiteSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Site
+   */
+  omit?: Prisma.SiteOmit<ExtArgs> | null
+  /**
+   * The data used to update Sites.
+   */
+  data: Prisma.XOR<Prisma.SiteUpdateManyMutationInput, Prisma.SiteUncheckedUpdateManyInput>
+  /**
+   * Filter which Sites to update
+   */
+  where?: Prisma.SiteWhereInput
+  /**
+   * Limit how many Sites to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SiteIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

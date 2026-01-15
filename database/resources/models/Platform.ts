@@ -583,7 +583,19 @@ export type PlatformSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.PlatformCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platform"]>
 
+export type PlatformSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["platform"]>
 
+export type PlatformSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  distributorId?: boolean
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["platform"]>
 
 export type PlatformSelectScalar = {
   id?: boolean
@@ -596,6 +608,14 @@ export type PlatformInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
   integrations?: boolean | Prisma.Platform$integrationsArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PlatformIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
+}
+export type PlatformIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+  distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
 }
 
 export type $PlatformPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -726,6 +746,30 @@ export interface PlatformDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends PlatformCreateManyArgs>(args?: Prisma.SelectSubset<T, PlatformCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Platforms and returns the data saved in the database.
+   * @param {PlatformCreateManyAndReturnArgs} args - Arguments to create many Platforms.
+   * @example
+   * // Create many Platforms
+   * const platform = await prisma.platform.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Platforms and only return the `id`
+   * const platformWithIdOnly = await prisma.platform.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PlatformCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PlatformCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Platform.
    * @param {PlatformDeleteArgs} args - Arguments to delete one Platform.
    * @example
@@ -788,6 +832,36 @@ export interface PlatformDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends PlatformUpdateManyArgs>(args: Prisma.SelectSubset<T, PlatformUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Platforms and returns the data updated in the database.
+   * @param {PlatformUpdateManyAndReturnArgs} args - Arguments to update many Platforms.
+   * @example
+   * // Update many Platforms
+   * const platform = await prisma.platform.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Platforms and only return the `id`
+   * const platformWithIdOnly = await prisma.platform.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PlatformUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PlatformUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Platform.
@@ -1215,6 +1289,29 @@ export type PlatformCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Platform createManyAndReturn
+ */
+export type PlatformCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Platform
+   */
+  select?: Prisma.PlatformSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Platform
+   */
+  omit?: Prisma.PlatformOmit<ExtArgs> | null
+  /**
+   * The data used to create many Platforms.
+   */
+  data: Prisma.PlatformCreateManyInput | Prisma.PlatformCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Platform update
  */
 export type PlatformUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1256,6 +1353,36 @@ export type PlatformUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Platforms to update.
    */
   limit?: number
+}
+
+/**
+ * Platform updateManyAndReturn
+ */
+export type PlatformUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Platform
+   */
+  select?: Prisma.PlatformSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Platform
+   */
+  omit?: Prisma.PlatformOmit<ExtArgs> | null
+  /**
+   * The data used to update Platforms.
+   */
+  data: Prisma.XOR<Prisma.PlatformUpdateManyMutationInput, Prisma.PlatformUncheckedUpdateManyInput>
+  /**
+   * Filter which Platforms to update
+   */
+  where?: Prisma.PlatformWhereInput
+  /**
+   * Limit how many Platforms to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

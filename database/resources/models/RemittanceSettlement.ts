@@ -210,7 +210,6 @@ export type RemittanceSettlementOrderByWithRelationInput = {
   settlementTag?: Prisma.SortOrder
   remittance?: Prisma.RemittanceOrderByWithRelationInput
   settlement?: Prisma.SettlementOrderByWithRelationInput
-  _relevance?: Prisma.RemittanceSettlementOrderByRelevanceInput
 }
 
 export type RemittanceSettlementWhereUniqueInput = Prisma.AtLeast<{
@@ -290,12 +289,6 @@ export type RemittanceSettlementListRelationFilter = {
 
 export type RemittanceSettlementOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type RemittanceSettlementOrderByRelevanceInput = {
-  fields: Prisma.RemittanceSettlementOrderByRelevanceFieldEnum | Prisma.RemittanceSettlementOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type RemittanceSettlementCountOrderByAggregateInput = {
@@ -535,7 +528,21 @@ export type RemittanceSettlementSelect<ExtArgs extends runtime.Types.Extensions.
   settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["remittanceSettlement"]>
 
+export type RemittanceSettlementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  remittanceTag?: boolean
+  settlementTag?: boolean
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSettlement"]>
 
+export type RemittanceSettlementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  remittanceTag?: boolean
+  settlementTag?: boolean
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["remittanceSettlement"]>
 
 export type RemittanceSettlementSelectScalar = {
   id?: boolean
@@ -545,6 +552,14 @@ export type RemittanceSettlementSelectScalar = {
 
 export type RemittanceSettlementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "remittanceTag" | "settlementTag", ExtArgs["result"]["remittanceSettlement"]>
 export type RemittanceSettlementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}
+export type RemittanceSettlementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
+  settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
+}
+export type RemittanceSettlementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   remittance?: boolean | Prisma.RemittanceDefaultArgs<ExtArgs>
   settlement?: boolean | Prisma.SettlementDefaultArgs<ExtArgs>
 }
@@ -677,6 +692,30 @@ export interface RemittanceSettlementDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends RemittanceSettlementCreateManyArgs>(args?: Prisma.SelectSubset<T, RemittanceSettlementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many RemittanceSettlements and returns the data saved in the database.
+   * @param {RemittanceSettlementCreateManyAndReturnArgs} args - Arguments to create many RemittanceSettlements.
+   * @example
+   * // Create many RemittanceSettlements
+   * const remittanceSettlement = await prisma.remittanceSettlement.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many RemittanceSettlements and only return the `id`
+   * const remittanceSettlementWithIdOnly = await prisma.remittanceSettlement.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends RemittanceSettlementCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, RemittanceSettlementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSettlementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a RemittanceSettlement.
    * @param {RemittanceSettlementDeleteArgs} args - Arguments to delete one RemittanceSettlement.
    * @example
@@ -739,6 +778,36 @@ export interface RemittanceSettlementDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends RemittanceSettlementUpdateManyArgs>(args: Prisma.SelectSubset<T, RemittanceSettlementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more RemittanceSettlements and returns the data updated in the database.
+   * @param {RemittanceSettlementUpdateManyAndReturnArgs} args - Arguments to update many RemittanceSettlements.
+   * @example
+   * // Update many RemittanceSettlements
+   * const remittanceSettlement = await prisma.remittanceSettlement.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more RemittanceSettlements and only return the `id`
+   * const remittanceSettlementWithIdOnly = await prisma.remittanceSettlement.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends RemittanceSettlementUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, RemittanceSettlementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSettlementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one RemittanceSettlement.
@@ -1166,6 +1235,29 @@ export type RemittanceSettlementCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * RemittanceSettlement createManyAndReturn
+ */
+export type RemittanceSettlementCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSettlement
+   */
+  select?: Prisma.RemittanceSettlementSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSettlement
+   */
+  omit?: Prisma.RemittanceSettlementOmit<ExtArgs> | null
+  /**
+   * The data used to create many RemittanceSettlements.
+   */
+  data: Prisma.RemittanceSettlementCreateManyInput | Prisma.RemittanceSettlementCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSettlementIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * RemittanceSettlement update
  */
 export type RemittanceSettlementUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1207,6 +1299,36 @@ export type RemittanceSettlementUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many RemittanceSettlements to update.
    */
   limit?: number
+}
+
+/**
+ * RemittanceSettlement updateManyAndReturn
+ */
+export type RemittanceSettlementUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RemittanceSettlement
+   */
+  select?: Prisma.RemittanceSettlementSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RemittanceSettlement
+   */
+  omit?: Prisma.RemittanceSettlementOmit<ExtArgs> | null
+  /**
+   * The data used to update RemittanceSettlements.
+   */
+  data: Prisma.XOR<Prisma.RemittanceSettlementUpdateManyMutationInput, Prisma.RemittanceSettlementUncheckedUpdateManyInput>
+  /**
+   * Filter which RemittanceSettlements to update
+   */
+  where?: Prisma.RemittanceSettlementWhereInput
+  /**
+   * Limit how many RemittanceSettlements to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RemittanceSettlementIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

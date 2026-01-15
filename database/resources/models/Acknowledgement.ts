@@ -314,7 +314,6 @@ export type AcknowledgementOrderByWithRelationInput = {
   partnership?: Prisma.PartnershipOrderByWithRelationInput
   remittance?: Prisma.RemittanceOrderByWithRelationInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
-  _relevance?: Prisma.AcknowledgementOrderByRelevanceInput
 }
 
 export type AcknowledgementWhereUniqueInput = Prisma.AtLeast<{
@@ -488,12 +487,6 @@ export type AcknowledgementUncheckedUpdateManyInput = {
   status?: Prisma.EnumAcknowledgementStatusFieldUpdateOperationsInput | $Enums.AcknowledgementStatus
   openReason?: Prisma.EnumAcknowledgementOpenReasonFieldUpdateOperationsInput | $Enums.AcknowledgementOpenReason
   closeReason?: Prisma.EnumAcknowledgementCloseReasonFieldUpdateOperationsInput | $Enums.AcknowledgementCloseReason
-}
-
-export type AcknowledgementOrderByRelevanceInput = {
-  fields: Prisma.AcknowledgementOrderByRelevanceFieldEnum | Prisma.AcknowledgementOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type AcknowledgementCountOrderByAggregateInput = {
@@ -1087,7 +1080,41 @@ export type AcknowledgementSelect<ExtArgs extends runtime.Types.Extensions.Inter
   _count?: boolean | Prisma.AcknowledgementCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["acknowledgement"]>
 
+export type AcknowledgementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  partnershipId?: boolean
+  remittanceTag?: boolean
+  amount?: boolean
+  count?: boolean
+  closedBy?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  closedAt?: boolean
+  status?: boolean
+  openReason?: boolean
+  closeReason?: boolean
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
+}, ExtArgs["result"]["acknowledgement"]>
 
+export type AcknowledgementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  tag?: boolean
+  partnershipId?: boolean
+  remittanceTag?: boolean
+  amount?: boolean
+  count?: boolean
+  closedBy?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  closedAt?: boolean
+  status?: boolean
+  openReason?: boolean
+  closeReason?: boolean
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
+}, ExtArgs["result"]["acknowledgement"]>
 
 export type AcknowledgementSelectScalar = {
   id?: boolean
@@ -1111,6 +1138,14 @@ export type AcknowledgementInclude<ExtArgs extends runtime.Types.Extensions.Inte
   remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
   donations?: boolean | Prisma.Acknowledgement$donationsArgs<ExtArgs>
   _count?: boolean | Prisma.AcknowledgementCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type AcknowledgementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
+}
+export type AcknowledgementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
+  remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
 }
 
 export type $AcknowledgementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1252,6 +1287,30 @@ export interface AcknowledgementDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends AcknowledgementCreateManyArgs>(args?: Prisma.SelectSubset<T, AcknowledgementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Acknowledgements and returns the data saved in the database.
+   * @param {AcknowledgementCreateManyAndReturnArgs} args - Arguments to create many Acknowledgements.
+   * @example
+   * // Create many Acknowledgements
+   * const acknowledgement = await prisma.acknowledgement.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Acknowledgements and only return the `id`
+   * const acknowledgementWithIdOnly = await prisma.acknowledgement.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends AcknowledgementCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, AcknowledgementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AcknowledgementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Acknowledgement.
    * @param {AcknowledgementDeleteArgs} args - Arguments to delete one Acknowledgement.
    * @example
@@ -1314,6 +1373,36 @@ export interface AcknowledgementDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends AcknowledgementUpdateManyArgs>(args: Prisma.SelectSubset<T, AcknowledgementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Acknowledgements and returns the data updated in the database.
+   * @param {AcknowledgementUpdateManyAndReturnArgs} args - Arguments to update many Acknowledgements.
+   * @example
+   * // Update many Acknowledgements
+   * const acknowledgement = await prisma.acknowledgement.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Acknowledgements and only return the `id`
+   * const acknowledgementWithIdOnly = await prisma.acknowledgement.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends AcknowledgementUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, AcknowledgementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AcknowledgementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Acknowledgement.
@@ -1752,6 +1841,29 @@ export type AcknowledgementCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * Acknowledgement createManyAndReturn
+ */
+export type AcknowledgementCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Acknowledgement
+   */
+  select?: Prisma.AcknowledgementSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Acknowledgement
+   */
+  omit?: Prisma.AcknowledgementOmit<ExtArgs> | null
+  /**
+   * The data used to create many Acknowledgements.
+   */
+  data: Prisma.AcknowledgementCreateManyInput | Prisma.AcknowledgementCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AcknowledgementIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Acknowledgement update
  */
 export type AcknowledgementUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1793,6 +1905,36 @@ export type AcknowledgementUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Acknowledgements to update.
    */
   limit?: number
+}
+
+/**
+ * Acknowledgement updateManyAndReturn
+ */
+export type AcknowledgementUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Acknowledgement
+   */
+  select?: Prisma.AcknowledgementSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Acknowledgement
+   */
+  omit?: Prisma.AcknowledgementOmit<ExtArgs> | null
+  /**
+   * The data used to update Acknowledgements.
+   */
+  data: Prisma.XOR<Prisma.AcknowledgementUpdateManyMutationInput, Prisma.AcknowledgementUncheckedUpdateManyInput>
+  /**
+   * Filter which Acknowledgements to update
+   */
+  where?: Prisma.AcknowledgementWhereInput
+  /**
+   * Limit how many Acknowledgements to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AcknowledgementIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -540,7 +540,21 @@ export type ContractSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contract"]>
 
+export type ContractSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  contractorId?: boolean
+  orgId?: boolean
+  contractor?: boolean | Prisma.ContractorDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["contract"]>
 
+export type ContractSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  contractorId?: boolean
+  orgId?: boolean
+  contractor?: boolean | Prisma.ContractorDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["contract"]>
 
 export type ContractSelectScalar = {
   id?: boolean
@@ -550,6 +564,14 @@ export type ContractSelectScalar = {
 
 export type ContractOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "contractorId" | "orgId", ExtArgs["result"]["contract"]>
 export type ContractInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  contractor?: boolean | Prisma.ContractorDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}
+export type ContractIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  contractor?: boolean | Prisma.ContractorDefaultArgs<ExtArgs>
+  org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
+}
+export type ContractIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   contractor?: boolean | Prisma.ContractorDefaultArgs<ExtArgs>
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }
@@ -682,6 +704,30 @@ export interface ContractDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends ContractCreateManyArgs>(args?: Prisma.SelectSubset<T, ContractCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Contracts and returns the data saved in the database.
+   * @param {ContractCreateManyAndReturnArgs} args - Arguments to create many Contracts.
+   * @example
+   * // Create many Contracts
+   * const contract = await prisma.contract.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Contracts and only return the `id`
+   * const contractWithIdOnly = await prisma.contract.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ContractCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ContractCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Contract.
    * @param {ContractDeleteArgs} args - Arguments to delete one Contract.
    * @example
@@ -744,6 +790,36 @@ export interface ContractDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends ContractUpdateManyArgs>(args: Prisma.SelectSubset<T, ContractUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Contracts and returns the data updated in the database.
+   * @param {ContractUpdateManyAndReturnArgs} args - Arguments to update many Contracts.
+   * @example
+   * // Update many Contracts
+   * const contract = await prisma.contract.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Contracts and only return the `id`
+   * const contractWithIdOnly = await prisma.contract.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ContractUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ContractUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContractPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Contract.
@@ -1171,6 +1247,29 @@ export type ContractCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Contract createManyAndReturn
+ */
+export type ContractCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contract
+   */
+  select?: Prisma.ContractSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contract
+   */
+  omit?: Prisma.ContractOmit<ExtArgs> | null
+  /**
+   * The data used to create many Contracts.
+   */
+  data: Prisma.ContractCreateManyInput | Prisma.ContractCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Contract update
  */
 export type ContractUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1212,6 +1311,36 @@ export type ContractUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Contracts to update.
    */
   limit?: number
+}
+
+/**
+ * Contract updateManyAndReturn
+ */
+export type ContractUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contract
+   */
+  select?: Prisma.ContractSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contract
+   */
+  omit?: Prisma.ContractOmit<ExtArgs> | null
+  /**
+   * The data used to update Contracts.
+   */
+  data: Prisma.XOR<Prisma.ContractUpdateManyMutationInput, Prisma.ContractUncheckedUpdateManyInput>
+  /**
+   * Filter which Contracts to update
+   */
+  where?: Prisma.ContractWhereInput
+  /**
+   * Limit how many Contracts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

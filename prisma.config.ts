@@ -7,7 +7,7 @@ export default defineConfig({
   // schema: path.join('prisma'),
   migrations: {
     path: 'database/migrations',
-    seed: 'pnpm tsx database/seed.ts',
+    seed: 'tsx database/seed.ts',
   },
   datasource: {
     url: process.env.DATABASE_URL || 'mysql://user:password@localhost:3306/database',

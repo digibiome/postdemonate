@@ -20,3 +20,6 @@ export function recordDomainFailure<C extends Record<string, unknown>>(
     ...context,
   });
 }
+export function recordSystemFailure(error: unknown, context?: Record<string, any>) {
+  console.error('[SYSTEM]', context, error);
+}
