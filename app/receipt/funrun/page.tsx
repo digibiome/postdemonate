@@ -1,6 +1,6 @@
 'use client';
 import QR from '@/components/shared/qr';
-import { WorkSansType } from '@/libraries/fonts';
+import { WorkSansType } from '@/libraries/google-fonts';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 

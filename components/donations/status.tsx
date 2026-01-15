@@ -1,6 +1,6 @@
 'use client';
 import { getDate, getFutureDate } from '@/libraries/utilities';
-import { Donation } from '@/services/donation';
+import { Donation } from '@/services/reporting/types';
 import { DonationStatus } from '@prisma/client';
 import Link from 'next/link';
 
@@ -23,7 +23,8 @@ export default function DonationStatusPara({
           >
             acknowledged
           </Link>{' '}
-          the donation transaction. {donation.partnership.merchant.name} is still holding the donation money.
+          the donation transaction. {donation.partnership.merchant.name} is still holding the
+          donation money.
         </p>
       );
     case DonationStatus.ISSUED:

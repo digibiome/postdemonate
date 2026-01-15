@@ -1,5 +1,5 @@
 'use server';
-import { prisma } from '@/libraries/globals';
+import { prisma } from '@/libraries/prisma';
 import { FeaturedMerchantStatus } from '@prisma/client';
 
 export async function getFeaturedOverview() {

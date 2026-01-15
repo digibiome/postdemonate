@@ -1,0 +1,126 @@
+import { prisma } from '@/libraries/prisma';
+
+export async function read(tagQuery: string) {
+  return await prisma.donation.findUniqueOrThrow({
+    where: {
+      tag: tagQuery,
+    },
+    select: {
+      tag: true,
+      currency: true,
+      amount: true,
+      timestamp: true,
+      dueRemit: true,
+      dueRelease: true,
+      status: true,
+      point: {
+        select: {
+          site: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
+      partnership: {
+        select: {
+          message: true,
+          url: true,
+          cta: true,
+          merchant: {
+            select: {
+              name: true,
+              slug: true,
+              summary: true,
+              about: true,
+              url: true,
+              remittanceAdviceFrequency: true,
+            },
+          },
+          campaign: {
+            select: {
+              name: true,
+              summary: true,
+              about: true,
+              message: true,
+              url: true,
+              cta: true,
+              slug: true,
+              charity: {
+                select: {
+                  name: true,
+                  summary: true,
+                  about: true,
+                  url: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+          service: {
+            select: {
+              trusteeships: {
+                select: {
+                  bankAccount: {
+                    select: {
+                      remittanceReconciliationFrequency: true,
+                      settlementScheduleFrequency: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      acknowledgement: {
+        select: {
+          tag: true,
+          status: true,
+          dueClose: true,
+          createdAt: true,
+          updatedAt: true,
+          closedAt: true,
+          remittance: {
+            select: {
+              tag: true,
+              status: true,
+              dueBy: true,
+              createdAt: true,
+              updatedAt: true,
+              receivedAt: true,
+              remittanceRecords: {
+                select: {
+                  tag: true,
+                  timestamp: true,
+                },
+              },
+              remittanceSupplementaries: {
+                select: {
+                  tag: true,
+                  createdAt: true,
+                  balance: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      settlementSchedule: {
+        select: {
+          tag: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          releasedAt: true,
+          settlementRecords: {
+            select: {
+              tag: true,
+              timestamp: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}

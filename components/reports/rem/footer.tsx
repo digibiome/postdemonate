@@ -5,6 +5,7 @@ import { RM } from '@/libraries/utilities';
 import { RemReport } from '@/services/remittance';
 
 export default function Footer({ rem }: { rem: RemReport }) {
+  if (rem === null) return;
   return (
     <SummaryFooter caption="Remittance Request Summary">
       <h2 className="font-semibold">Remittance Request Summary</h2>
@@ -23,8 +24,8 @@ export default function Footer({ rem }: { rem: RemReport }) {
         quoting bank transfer reference {rem.tag} on or before <DateText date={rem.dueBy} />
       </p>
       <p>
-        All stakeholders, including trackers and{' '}
-        {Object.values(rem.acknowledgements)[0].charityName} may access this report
+        All stakeholders, including trackers and {rem.partnerships[0]?.campaign.charity.name} may
+        access this report
       </p>
     </SummaryFooter>
   );

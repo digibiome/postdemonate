@@ -1,5 +1,5 @@
 'use client';
-import { LalezarType } from '@/libraries/fonts';
+import { LalezarType } from '@/libraries/google-fonts';
 import Image from 'next/image';
 export default function FunRun({
   formAction,

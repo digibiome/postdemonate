@@ -1,4 +1,4 @@
-import { prisma } from '@/libraries/globals';
+import { prisma } from '@/libraries/prisma';
 import { read, add } from './donation';
 import { register } from '../tests/partnership.test';
 

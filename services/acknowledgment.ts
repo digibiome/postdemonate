@@ -1,6 +1,6 @@
 'use server';
-import { prisma } from '@/libraries/globals';
-import { AcknowledgementStatus, DonationStatus } from '@prisma/client';
+import { prisma } from '@/libraries/prisma';
+import { AcknowledgementStatus, DonationStatus } from '@/database/resources/client';
 import { formatTimestamp, getDate, getFutureDate } from '@/libraries/utilities';
 
 type AckDTO = {
@@ -245,10 +245,43 @@ export async function issued(merchantId: number, remittanceTag: string) {
 
 // for reporting
 export type AckReport = Awaited<ReturnType<typeof report>>;
-export async function report(tag: string) {
-  const ack = await prisma.acknowledgement.findUnique({
+export async function report({
+  acknowledgementTag,
+  donationTag,
+  page,
+  take = 30,
+}: {
+  acknowledgementTag: string;
+  donationTag?: string;
+  page?: number;
+  take?: number;
+}) {
+  let donationPageNumber = 1;
+  if (donationTag) {
+    const donation = await prisma.donation.findUnique({
+      where: {
+        tag: donationTag,
+        acknowledgementTag,
+      },
+      select: {
+        timestamp: true,
+      },
+    });
+    if (donation) {
+      const previousDonationsCount = await prisma.donation.count({
+        where: {
+          timestamp: {
+            gte: donation.timestamp,
+          },
+          acknowledgementTag,
+        },
+      });
+      donationPageNumber = Math.ceil(previousDonationsCount / take);
+    }
+  }
+  const queriedAcknowledgement = await prisma.acknowledgement.findUnique({
     where: {
-      tag,
+      tag: acknowledgementTag,
     },
     select: {
       id: true,
@@ -260,6 +293,11 @@ export async function report(tag: string) {
       updatedAt: true,
       closedAt: true,
       status: true,
+      _count: {
+        select: {
+          donations: true,
+        },
+      },
       partnership: {
         select: {
           merchant: {
@@ -290,6 +328,8 @@ export async function report(tag: string) {
           tag: true,
           amount: true,
         },
+        take,
+        skip: take * ((page || donationPageNumber) - 1),
         orderBy: {
           timestamp: 'desc',
         },
@@ -297,23 +337,28 @@ export async function report(tag: string) {
       remittanceTag: true,
     },
   });
-  if (!ack) throw new Error(`Acknowledgement with tag ${tag} not found`);
-  const donationsByDate = ack.donations.reduce(
-    (groups, donation) => {
-      const date = getDate(donation.timestamp);
-      !groups[date] && (groups[date] = []);
-      groups[date].push(donation);
-      return groups;
-    },
-    {} as { [date: string]: Array<(typeof ack.donations)[0]> },
-  );
+  if (queriedAcknowledgement === null) return null;
+  const { _count, ...acknowledgement } = queriedAcknowledgement;
+  if (acknowledgement.amount === null) {
+    const { _sum } = await prisma.donation.aggregate({
+      where: {
+        acknowledgementTag,
+      },
+      _sum: {
+        amount: true,
+      },
+    });
+    acknowledgement.amount = _sum.amount;
+  }
   return {
-    ...ack,
-    amount: ack.amount || ack.donations.reduce((sum, donation) => sum + donation.amount, 0),
-    count: ack.count || ack.donations.length,
-    donations: donationsByDate,
+    ...acknowledgement,
+    count: acknowledgement.count || _count.donations,
     closedAt:
-      ack.closedAt ||
-      getFutureDate(ack.partnership.merchant.acknowledgementFrequency, ack.createdAt),
+      acknowledgement.closedAt ||
+      getFutureDate(
+        acknowledgement.partnership.merchant.acknowledgementFrequency,
+        acknowledgement.createdAt,
+      ),
+    donationPageNumber,
   };
 }

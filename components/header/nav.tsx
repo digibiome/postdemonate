@@ -3,7 +3,7 @@ import AuthDialogTrigger from '@/components/auth/dialog-trigger';
 import Forward from '@/components/graphics/forward';
 import Person from '@/components/graphics/person';
 import { MenuDialogStateContext } from '@/components/header/context';
-import { authClient } from '@/libraries/globals';
+import { authClient } from '@/libraries/better-auth/client';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

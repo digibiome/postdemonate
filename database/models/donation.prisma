@@ -1,0 +1,36 @@
+ model Donation {
+  id  Int @id @default(autoincrement())
+  tag String @unique
+  // belongsTo
+  partnershipId Int
+  partnership Partnership @relation(fields: [partnershipId], references: [id])
+  pointId Int
+  point Point @relation(fields: [pointId], references: [id])
+  // reconciliation
+  acknowledgementTag String
+  acknowledgement Acknowledgement @relation(fields: [acknowledgementTag], references: [tag])
+  // reconciliation
+  settlementTag String?
+  settlement Settlement? @relation(fields: [settlementTag], references: [tag])
+  // details
+  currency Currency @default(MYR)
+  amount Int @default(0)
+  createdAt DateTime @default(now())
+  issuedAt DateTime?
+  dueRemit DateTime @default(now())
+  remittedAt DateTime?
+  dueRelease DateTime
+  releasedAt DateTime?
+  status DonationStatus @default(ACKNOWLEDGED)
+  // tracking
+  tracking Tracking[]
+ }
+ enum DonationStatus {
+  ACKNOWLEDGED
+  ISSUED
+  REMITTED
+  DELAYED
+  SCHEDULED
+  PENDING
+  RELEASED
+ }

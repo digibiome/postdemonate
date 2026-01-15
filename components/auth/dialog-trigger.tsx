@@ -1,6 +1,6 @@
 'use client';
 import { useContext } from 'react';
-import { AuthDialogStateContext } from '@/components/auth/context';
+import { AuthDialogStateContext } from '@/components/auth/functions';
 
 export default function AuthDialogTrigger({
   callback,

@@ -1,0 +1,100 @@
+model BankAccount {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  orgId Int
+  org Org @relation(fields: [orgId], references: [id])
+  // hasMany
+  credits Credit[]
+  debits Debit[]
+  //hasMany
+  trusteeships Trusteeship[]
+  settlements Settlement[]
+  // for Reconciliation
+  reconciliations Reconciliation[]
+  reconciliationType ReconciliationType @default(AUTO)
+  reconciliationFrequency String @default("0 0,3,12 * * *") // Every 8AM, 11AM, & 8PM GMT+08
+  settlementAdviceFrequency String @default("0 1 * * *") // Every 9AM GMT+08
+  settlementSimulation SettlementSimulation?
+  // detail
+  tag String
+  balance Int @default(0)
+  lastReconciledAt DateTime @updatedAt
+}
+enum ReconciliationType {
+  AUTO
+  MANUAL
+}
+model Credit {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  bankAccountId Int
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id])
+  // details
+  amount Int
+  status BankRecordStatus @default(UNRECONCILED)
+  detailOne String?
+  detailTwo String?
+  creditReconciliations CreditReconciliation[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  note String?
+}
+model Debit {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  bankAccountId Int
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id])
+  // hasMany
+  debitReconciliations DebitReconciliation[]
+  // details
+  amount Int
+  status BankRecordStatus @default(UNRECONCILED)
+  detailOne String?
+  detailTwo String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  note String?
+}
+enum BankRecordStatus {
+  UNRECONCILED
+  RECONCILED
+  UNMATCHED
+}
+model Reconciliation {
+  id Int @id @default(autoincrement())
+  tag String @unique
+  // belongsTo
+  bankAccountId Int
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id])
+  // hasMany
+  creditReconciliations CreditReconciliation[]
+  debitReconciliations DebitReconciliation[]
+  // details
+  reconciledRecords Int
+  unreconciledRecords Int
+  openingBalance Int
+  closingBalance Int
+  createdAt DateTime @default(now())
+}
+model CreditReconciliation {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  creditId Int
+  credit Credit @relation(fields: [creditId], references: [id])
+  reconciliationTag String
+  reconciliation Reconciliation @relation(fields: [reconciliationTag], references: [tag])
+  remittanceTag String
+  remittance Remittance @relation(fields: [remittanceTag], references: [tag])
+  note String?
+}
+model DebitReconciliation {
+  id Int @id @default(autoincrement())
+  // belongsTo
+  debitId Int
+  debit Debit @relation(fields: [debitId], references: [id])
+  reconciliationTag String
+  reconciliation Reconciliation @relation(fields: [reconciliationTag], references: [tag])
+  settlementTag String
+  settlement Settlement @relation(fields: [settlementTag], references: [tag])
+  note String?
+}

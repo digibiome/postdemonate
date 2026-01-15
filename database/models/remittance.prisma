@@ -1,0 +1,112 @@
+model Remittance {
+  id Int @id @default(autoincrement())
+  tag String @unique
+  // belongsTo
+  merchantId Int
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  // hasMany
+  acknowledgements Acknowledgement[]
+  remittanceSettlements RemittanceSettlement[]
+  creditReconciliations CreditReconciliation[]
+  remittanceSupersessionsFrom RemittanceSupersession[] @relation("RemittanceSupersessionFrom")
+  remittanceSupersessionsTo RemittanceSupersession[] @relation("RemittanceSupersessionTo")
+  remittanceSupplementaries RemittanceSupplementary[]
+  // reconciliation
+  currency Currency @default(MYR)
+  amount Int @default(0)
+  balance Int @default(0)
+  count Int @default(0)
+  closedBy DateTime
+  dueBy DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  closedAt DateTime?
+  issuedAt DateTime?
+  receivedAt DateTime?
+  status RemittanceStatus @default(OPEN)
+  openReason RemittanceOpenReason @default(SCHEDULED_ROTATION)
+  closeReason RemittanceCloseReason @default(SCHEDULED_ROTATION)
+}
+enum RemittanceOpenReason {
+  BOOTSTRAP           // first remittance; no prior history exists
+  SCHEDULED_ROTATION  // normal time-based rollover
+  SYSTEM_RECOVERY     // opened to repair missing/invalid state
+  MANUAL_INTERVENTION // explicitly opened by a human
+}
+enum RemittanceCloseReason {
+  SCHEDULED_ROTATION  // end of day, end of cycle
+  SYSTEM_RECOVERY     // forced close due to missing/invalid state
+  MANUAL_INTERVENTION // admin forced close
+  SUPERSEDED          // replaced by a corrected remittance
+}
+enum RemittanceStatus {  
+  OPEN
+  CLOSED
+  SUPERSEDED
+  ISSUED
+  INCOMPLETE
+  DELAYED
+  RECEIVED
+}
+model RemittanceSettlement {
+  id Int @id @default(autoincrement())
+  remittanceTag String
+  remittance Remittance @relation(fields: [remittanceTag], references: [tag])
+  settlementTag String
+  settlement Settlement @relation(fields: [settlementTag], references: [tag])
+}
+model RemittanceSimulation {
+  id Int @id
+  merchant Merchant @relation(fields: [id], references: [id])
+  remittanceFrequency String @default("30 11 * * *") // At 7:30PM GMT+08 DEMO FROM MERCHANT TO TRUSTEE
+}
+model RemittanceSupersession {
+  id Int @id @default(autoincrement())
+  fromRemittanceTag String
+  fromRemittance Remittance @relation(name: "RemittanceSupersessionFrom", fields: [fromRemittanceTag], references: [tag])
+  toRemittanceTag String 
+  toRemittance Remittance @relation(name: "RemittanceSupersessionTo", fields: [toRemittanceTag], references: [tag])
+  reason RemittanceSupersessionReason @default(SYSTEM_RECOVERY)
+  createdAt DateTime @default(now())
+}
+enum RemittanceSupersessionReason {
+  // Previous remittance was partially or incorrectly produced due to
+  // system failure, job crash, deployment issue, or inconsistent state.
+  SYSTEM_RECOVERY
+
+  // Totals or derived values were recalculated due to corrected math,
+  // FX rates, rounding logic, or aggregation errors.
+  RECALCULATION
+
+  // New donations or acknowledgements arrived after the remittance
+  // was already closed, requiring a re-issued remittance.
+  LATE_DATA
+
+  // Upstream source (merchant, charity, on-prem system) corrected or
+  // revised previously submitted acknowledgement data.
+  SOURCE_CORRECTION
+
+  // Reporting scope changed, such as time window, campaign mapping,
+  // merchant–charity association, or remittance boundaries.
+  SCOPE_CHANGE
+
+  // Multiple remittances were created for the same logical scope and
+  // only one should exist; the others are superseded.
+  DUPLICATE_ISSUANCE
+
+  // Remittance was re-issued to comply with regulatory, accounting,
+  // or audit-mandated changes.
+  COMPLIANCE_ADJUSTMENT
+
+  // Manual operational intervention where no automated or predefined
+  // reason accurately applies; should be rare and reviewed.
+  MANUAL_OVERRIDE
+}
+model RemittanceSupplementary {
+  id Int @id @default(autoincrement())
+  tag String @unique
+  remittanceTag String
+  remittance Remittance @relation(fields: [remittanceTag], references: [tag])
+  balance Int
+  createdAt DateTime @default(now())
+}

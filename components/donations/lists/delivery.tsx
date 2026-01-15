@@ -1,4 +1,4 @@
-import { Donation } from '@/services/donation';
+import { Donation } from '@/services/reporting/types';
 import List from '@/components/donations/lists/base';
 import { getDate } from '@/libraries/utilities';
 import { DonationStatus } from '@prisma/client';
@@ -28,8 +28,8 @@ export default function DeliveryList({
               description: `Delivery to ${donation.partnership.campaign.charity.name} confirmed`,
             }}
             primaryLink={{
-              href: `/pay/${donation.settlementSchedule?.tag}?tag=${donation.tag}`,
-              text: 'Payment Advice',
+              href: `/adv/${donation.settlementSchedule?.tag}?tag=${donation.tag}`,
+              text: 'Settlement Advice',
             }}
             secondaryLink={{
               href: `/prc/${donation.settlementSchedule?.settlementRecords?.[0]?.tag}`,

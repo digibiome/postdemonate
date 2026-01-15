@@ -1,4 +1,4 @@
-import { prisma } from '@/libraries/globals';
+import { prisma } from '@/libraries/prisma';
 
 export async function partner() {
   return await prisma.merchant.findFirstOrThrow({

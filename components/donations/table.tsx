@@ -1,5 +1,5 @@
 'use client';
-import { Donation } from '@/services/donation';
+import { Donation } from '@/services/reporting/types';
 import clsx from 'clsx';
 import DonationRow from './row';
 export default function DonationTable({

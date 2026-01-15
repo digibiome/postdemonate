@@ -1,0 +1,18 @@
+model Tracking {
+  id Int @id @default(autoincrement())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  donationTag String
+  donation Donation @relation(fields: [donationTag], references: [tag])
+  createdAt DateTime @default(now())  
+  status TrackingStatus @default(TRACKING)
+  timezone String @default("Asia/Kuala_Lumpur")
+  @@unique(fields: [userId, donationTag], name: "tracker")
+}
+enum TrackingStatus {
+  TRACKING
+  REMITTED
+  DELAYED
+  RELEASED
+  PENDING
+}

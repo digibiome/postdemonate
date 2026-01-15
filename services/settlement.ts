@@ -1,5 +1,6 @@
-import { prisma } from '@/libraries/globals';
-import { formatTimestamp, getDate, getFutureDate, RM, whatsapp } from '@/libraries/utilities';
+import { prisma } from '@/libraries/prisma';
+import { formatTimestamp, getDate, getFutureDate, RM } from '@/libraries/utilities';
+import { whatsapp } from './notification/messaging/utilities';
 import {
   BankRecordStatus,
   DonationStatus,
@@ -461,21 +462,86 @@ export async function receipt(tag: string) {
     amountReceived,
   };
 }
-export type PayReport = Awaited<ReturnType<typeof report>>;
-export async function report(tag: string) {
-  const pay = await prisma.settlementSchedule.findUnique({
+export type AdvReport = Awaited<ReturnType<typeof report>>;
+export async function report({
+  settlementTag,
+  donationTag,
+  page,
+  take = 30,
+}: {
+  settlementTag: string;
+  donationTag?: string;
+  page?: number;
+  take?: number;
+}) {
+  let donationPageNumber = 1;
+  if (donationTag) {
+    const donation = await prisma.donation.findUnique({
+      where: {
+        tag: donationTag,
+        settlementScheduleTag: settlementTag,
+      },
+      select: {
+        timestamp: true,
+      },
+    });
+    if (donation) {
+      const previousDonationsCount = await prisma.donation.count({
+        where: {
+          timestamp: {
+            gte: donation.timestamp,
+          },
+          settlementScheduleTag: settlementTag,
+        },
+      });
+      donationPageNumber = Math.ceil(previousDonationsCount / take);
+    }
+  }
+  const queriedSettlement = await prisma.settlementSchedule.findUnique({
     where: {
-      tag: tag,
+      tag: settlementTag,
     },
     select: {
       tag: true,
       amount: true,
       count: true,
-      status: true,
       createdAt: true,
       updatedAt: true,
       releasedAt: true,
+      status: true,
       charity: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+      },
+      donations: {
+        select: {
+          timestamp: true,
+        },
+        orderBy: {
+          timestamp: 'asc',
+        },
+      },
+    },
+  });
+  if (queriedSettlement === null) return null;
+  const partnerships = await prisma.partnership.findMany({
+    where: {
+      donations: {
+        some: {
+          settlementScheduleTag: settlementTag,
+        },
+      },
+    },
+    select: {
+      campaign: {
+        select: {
+          name: true,
+        },
+      },
+      merchant: {
         select: {
           id: true,
           name: true,
@@ -487,73 +553,26 @@ export async function report(tag: string) {
           tag: true,
           timestamp: true,
           amount: true,
-          partnership: {
-            select: {
-              campaign: {
-                select: {
-                  name: true,
-                },
-              },
-            },
-          },
-          point: {
-            select: {
-              site: {
-                select: {
-                  merchant: {
-                    select: {
-                      id: true,
-                      name: true,
-                      slug: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
         },
+        where: {
+          settlementScheduleTag: settlementTag,
+        },
+        take,
+        skip: take * ((page || donationPageNumber) - 1),
         orderBy: {
           timestamp: 'desc',
         },
       },
     },
   });
-  if (!pay) throw new Error(`Payment advice with tag ${tag} not found`);
-  const donationsByDate = pay.donations.reduce(
-    (groups, donation) => {
-      const partnerTag = String(donation.point.site.merchant.slug);
-      const partnerName = String(donation.point.site.merchant.name);
-      const partnerSlug = String(donation.point.site.merchant.slug);
-      const date = getDate(donation.timestamp);
-      if (!groups[partnerTag]) {
-        groups[partnerTag] = {
-          partnerId: donation.point.site.merchant.id,
-          partnerName,
-          partnerSlug,
-          campaignName: donation.partnership.campaign.name || 'Donation list',
-          dates: {},
-        };
-      }
-      if (!groups[partnerTag].dates[date]) {
-        groups[partnerTag].dates[date] = [];
-      }
-      groups[partnerTag].dates[date].push(donation);
-      return groups;
-    },
-    {} as {
-      [partnerTag: string]: {
-        partnerId: number;
-        partnerName: string;
-        partnerSlug: string;
-        campaignName: string;
-        dates: { [date: string]: Array<(typeof pay.donations)[0]> };
-      };
-    },
-  );
+  const { donations, ...settlement } = queriedSettlement;
   return {
-    ...pay,
-    donationCount: pay.donations.length,
-    donations: donationsByDate,
+    ...settlement,
+    partnerships,
+    donationCount: settlement.count,
+    firstDonationTimestamp: donations[0]?.timestamp,
+    lastDonationTimestamp: donations[settlement.count - 1]?.timestamp,
+    donationPageNumber,
   };
 }
 export async function payment(tag: string) {

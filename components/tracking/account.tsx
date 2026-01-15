@@ -1,5 +1,5 @@
 'use client';
-import { authClient } from '@/libraries/globals';
+import { authClient } from '@/libraries/better-auth/client';
 import Link from 'next/link';
 import Forward from '../graphics/forward';
 import clsx from 'clsx';

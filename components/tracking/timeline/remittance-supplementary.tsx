@@ -1,5 +1,5 @@
 'use client';
-import type { Donation } from '@/services/donation';
+import type { Donation } from '@/services/reporting/types';
 import Forward from '@/components/graphics/forward';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';

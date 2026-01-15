@@ -1,8 +1,7 @@
-'use client';
-import { AuthDialogStateContext } from '@/components/auth/context';
+import { AuthDialogStateContext } from '@/components/auth/functions';
 import { DonationDialogStateContext } from '@/components/donations/context';
-import { authClient } from '@/libraries/globals';
-import { follow } from '@/services/tracking';
+import { authClient } from '@/libraries/better-auth/client';
+import { handleFollow } from '@/services/tracking/actions/following';
 import { type TransitionStartFunction, useContext } from 'react';
 
 export default function FollowTrigger({
@@ -19,7 +18,7 @@ export default function FollowTrigger({
   const { data: session, refetch } = authClient.useSession();
   const [, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
   const [, setDonationDialogState] = useContext(DonationDialogStateContext) || [false, () => {}];
-  const following = session?.tracking?.some(({ donation }) => donation.tag === tag) || false;
+  const following = session?.tracking?.some(({ donationTag }) => donationTag === tag) || false;
   function handleFollow() {
     if (!session) {
       setDialogState(true);
@@ -34,7 +33,7 @@ export default function FollowTrigger({
       return false;
     } else {
       startTransition(async () => {
-        await follow({
+        await handleFollow({
           userId: session.user.id,
           donationTag: tag,
           timezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,

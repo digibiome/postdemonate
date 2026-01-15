@@ -1,5 +1,5 @@
 'use client';
-import { AuthDialogStateContext } from '@/components/auth/context';
+import { AuthDialogStateProvider } from '@/components/auth/providers';
 import { DonationDialogStateContext } from '@/components/donations/context';
 import { MenuDialogStateContext } from '@/components/header/context';
 import {
@@ -15,7 +15,7 @@ export default function Context({ children }: { children: React.ReactNode }) {
   const menuState = useState(false);
   const siteDialogState = useState(false);
   const sitePanelActiveState = useState(false);
-  const authDialogState = useState(false);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const donationDialogState = useState(false);
   const currentSiteState = useState(0);
   const SiteImages: RefObject<HTMLPictureElement | null>[] = [
@@ -36,7 +36,7 @@ export default function Context({ children }: { children: React.ReactNode }) {
     <MenuDialogStateContext.Provider value={menuState}>
       <SiteDialogStateContext.Provider value={siteDialogState}>
         <SitePanelActiveStateContext.Provider value={sitePanelActiveState}>
-          <AuthDialogStateContext.Provider value={authDialogState}>
+          <AuthDialogStateProvider>
             <DonationDialogStateContext.Provider value={donationDialogState}>
               <CurrentSiteContext.Provider value={currentSiteState}>
                 <SiteDrawersContext.Provider value={SiteDrawers}>
@@ -46,7 +46,7 @@ export default function Context({ children }: { children: React.ReactNode }) {
                 </SiteDrawersContext.Provider>
               </CurrentSiteContext.Provider>
             </DonationDialogStateContext.Provider>
-          </AuthDialogStateContext.Provider>
+          </AuthDialogStateProvider>
         </SitePanelActiveStateContext.Provider>
       </SiteDialogStateContext.Provider>
     </MenuDialogStateContext.Provider>

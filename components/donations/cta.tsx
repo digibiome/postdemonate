@@ -1,13 +1,13 @@
 'use client';
-import { GochiHandType } from '@/libraries/fonts';
-import { authClient } from '@/libraries/globals';
+import { GochiHandType } from '@/libraries/google-fonts';
+import { authClient } from '@/libraries/better-auth/client';
 import clsx from 'clsx';
 import FollowTrigger from './follow-trigger';
 import { useTransition } from 'react';
 export default function CTA({ className, tag }: { className?: string; tag: string }) {
   const [isPending, startTransition] = useTransition();
   const { data: session } = authClient.useSession();
-  const isFollowing = session?.tracking?.some(({ donation }) => donation.tag === tag) || false;
+  const isFollowing = session?.tracking?.some(({ donationTag }) => donationTag === tag) || false;
   return (
     <p
       className={clsx(

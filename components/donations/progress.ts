@@ -1,4 +1,4 @@
-import { type Donation } from '@/services/donation';
+import { type Donation } from '@/services/reporting/types';
 import { DonationStatus } from '@prisma/client';
 
 // current donation progress

@@ -1,6 +1,5 @@
 import CronJobManager from 'cron-job-manager';
-import { prisma } from '@/libraries/globals';
-
+import { prisma } from '@/libraries/prisma';
 import { reconcile as ackReconcile } from '@/services/acknowledgment';
 import {
   advise as remAdvise,
@@ -16,42 +15,51 @@ import {
   batchDonateHourly,
   batchDonateMcGyver,
   batchDonateHalfDaily,
-} from '@/libraries/generators';
+} from '@/simulation/generators';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { PartnershipToSchedule } from '@/repositories/types';
+import { verifySchedulablePartnership } from '@/domain/verification/partnership';
+import { recordDomainFailure } from '@/system/telemetry';
+import { DomainError } from '@/domain/errors';
+import { issueMerchantRemittance } from '@/services/collection/remittance';
 
 const scheduler = new CronJobManager();
 
 export async function startScheduling() {
   const partnerships = await getAllPartnershipsToSchedule();
+  for (const partnership of partnerships) {
+    try {
+      const { id, service, merchant, campaign } = verifySchedulablePartnership(partnership);
+      scheduler.add(
+        `ack-${id}`,
+        merchant.acknowledgementFrequency,
+        async () =>
+          await prisma.$transaction(async (tx) => {
+            await ensureOpenAcknowledgement(tx, {
+              partnershipId: id,
+              serviceTag: service.tag,
+              tagVersion: service.tagVersion,
+              scheduled: true,
+            });
+          }),
+      );
+      scheduler.add(
+        `adv-${partnership.merchant.id}`,
+        partnership.merchant.remittanceAdviceFrequency,
+        async () =>
+          await issueMerchantRemittance({
+            merchantId: partnership.merchant.id,
+            serviceTag: service.tag,
+            tagVersion: service.tagVersion,
+            scheduled: true,
+          }),
+      );
+    } catch (e) {
+      if (e instanceof DomainError) recordDomainFailure(e, { operation: 'Scheduling error' });
+    }
+  }
   const trusteeAccount = await getTrusteeAccountToSettle();
   for (const partnership of partnerships) {
-    scheduler.add(
-      `ack-${partnership.id}`,
-      partnership.merchant.acknowledgementFrequency,
-      async () =>
-        await ackReconcile(
-          {
-            partnershipId: partnership.id,
-            serviceTag: partnership.service.tag,
-            serviceTagVersion: partnership.service.tagVersion,
-            merchantTag: partnership.merchant.tag,
-            campaignTag: partnership.campaign.tag,
-            charityTag: partnership.campaign.charity.tag,
-          },
-          partnership.merchant.id,
-        ),
-    );
-    scheduler.add(
-      `adv-${partnership.merchant.id}`,
-      partnership.merchant.remittanceAdviceFrequency,
-      async () =>
-        await remAdvise({
-          merchantId: partnership.merchant.id,
-          remittanceDue: partnership.merchant.remittanceDue,
-          serviceTag: partnership.service.tag || '',
-          serviceTagVersion: partnership.service.tagVersion,
-          merchantTag: partnership.merchant.tag || '',
-        }),
-    );
     scheduler.add(
       `rem-${partnership.merchant.id}`,
       partnership.merchant.remittanceSimulation?.remittanceFrequency || '30 11 * * *',

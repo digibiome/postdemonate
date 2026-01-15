@@ -1,0 +1,37 @@
+model Acknowledgement {
+  id  Int @id @default(autoincrement())
+  tag String @unique
+  // belongsTo
+  partnershipId Int
+  partnership Partnership @relation(fields: [partnershipId], references: [id])
+  remittanceTag String
+  remittance Remittance? @relation(fields: [remittanceTag], references: [tag])
+  // hasMany
+  donations Donation[]
+  // reconciliation
+  amount Int @default(0)
+  count Int @default(0)
+  closedBy DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  closedAt DateTime?
+  status AcknowledgementStatus @default(OPEN)
+  openReason AcknowledgementOpenReason @default(SCHEDULED_ROTATION)
+  closeReason AcknowledgementCloseReason @default(SCHEDULED_ROTATION)
+}
+enum AcknowledgementStatus {
+  OPEN
+  CLOSED
+}
+enum AcknowledgementOpenReason {
+  BOOTSTRAP           // first acknowledgement; no prior history exists
+  SCHEDULED_ROTATION  // normal time-based rollover
+  SYSTEM_RECOVERY     // opened to repair missing/invalid state
+  MANUAL_INTERVENTION // explicitly opened by a human
+}
+enum AcknowledgementCloseReason {
+  SCHEDULED_ROTATION  // end of day, end of cycle
+  SYSTEM_RECOVERY     // forced close due to missing/invalid state
+  MANUAL_INTERVENTION // admin forced close
+  SUPERSEDED          // replaced by a corrected acknowledgement
+}

@@ -2,7 +2,7 @@ import SiteDialog from '@/components/sites/dialog';
 import Drawer from '@/components/sites/drawer';
 import PreviewList from '@/components/sites/preview-list';
 import PreviewPane from '@/components/sites/preview-pane';
-import { GochiHandType } from '@/libraries/fonts';
+import { GochiHandType } from '@/libraries/google-fonts';
 
 export default function Home() {
   return (

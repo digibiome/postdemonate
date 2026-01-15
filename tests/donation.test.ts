@@ -1,10 +1,10 @@
-import { prisma } from '@/libraries/globals';
+import { prisma } from '@/libraries/prisma';
 import { formatAmount, formatTimestamp, getReleasedBy, getRemitBy } from '@/libraries/utilities';
 import { register } from '@/tests/partnership.test';
 import { open } from '@/services/acknowledgment';
 import { tag } from '@/tests/partnership.test';
 import { Currency } from '@prisma/client';
-import { DonationDTO } from '@/services/donation';
+import { DonationRequestDTO } from '@/repositories/types';
 
 export async function donate({
   partnershipId,
@@ -14,7 +14,7 @@ export async function donate({
   timezone = 'Asia/Kuala_lumpur',
   timestamp = new Date(),
   count = 69,
-}: Omit<DonationDTO, 'amount'> & { amount?: number; count?: number }) {
+}: Omit<DonationRequestDTO, 'amount'> & { amount?: number; count?: number }) {
   // get the current open ack
   const ack = await open({
     partnershipId: partnershipId,
@@ -28,28 +28,31 @@ export async function donate({
   console.dir(ack);
 
   // create donations
-  const donations: (DonationDTO & { tag: string; acknowledgementTag: string; dueRelease: Date })[] =
-    Array.from({ length: count }, (_, i) => ({
-      partnershipId,
-      pointId,
-      amount,
-      timestamp: new Date(timestamp.getTime() + i),
-      tag: [
-        tag.service,
-        tag.charity,
-        tag.campaign,
-        tag.merchant,
-        tag.site,
-        tag.point,
-        currency,
-        formatAmount(amount),
-        formatTimestamp(new Date(timestamp.getTime() + i), timezone),
-        `V${tag.version}`,
-      ].join('-'),
-      acknowledgementTag: ack.tag,
-      dueRemit: getRemitBy(new Date(timestamp.getTime() + i)),
-      dueRelease: getReleasedBy(new Date(timestamp.getTime() + i)),
-    }));
+  const donations: (DonationRequestDTO & {
+    tag: string;
+    acknowledgementTag: string;
+    dueRelease: Date;
+  })[] = Array.from({ length: count }, (_, i) => ({
+    partnershipId,
+    pointId,
+    amount,
+    timestamp: new Date(timestamp.getTime() + i),
+    tag: [
+      tag.service,
+      tag.charity,
+      tag.campaign,
+      tag.merchant,
+      tag.site,
+      tag.point,
+      currency,
+      formatAmount(amount),
+      formatTimestamp(new Date(timestamp.getTime() + i), timezone),
+      `V${tag.version}`,
+    ].join('-'),
+    acknowledgementTag: ack.tag,
+    dueRemit: getRemitBy(new Date(timestamp.getTime() + i)),
+    dueRelease: getReleasedBy(new Date(timestamp.getTime() + i)),
+  }));
 
   // persist donations
   return await prisma.donation.createMany({ data: donations });

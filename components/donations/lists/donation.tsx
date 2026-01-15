@@ -1,4 +1,4 @@
-import { Donation } from '@/services/donation';
+import { Donation } from '@/services/reporting/types';
 import List from '@/components/donations/lists/base';
 import { getDateTimeLocale } from '@/libraries/utilities';
 

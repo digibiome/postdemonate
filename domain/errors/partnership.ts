@@ -1,0 +1,24 @@
+import { DomainError, DomainErrorCode } from '@/domain/errors';
+import { PartnershipToSchedule } from '@/repositories/types';
+
+export enum PartnershipErrorCode {
+  PARTNERSHIP_NOT_FOUND,
+  CAMPAIGN_TAG_MISSING,
+  CHARITY_TAG_MISSING,
+  MERCHANT_TAG_MISSING,
+  SITE_TAG_MISSING,
+  POINT_TAG_MISSING,
+  SERVICE_TAG_MISSING,
+}
+export function mapPartnershipError(error: DomainError<DomainErrorCode>): string {
+  switch (error.code) {
+    case PartnershipErrorCode.SERVICE_TAG_MISSING:
+      return 'Service tag is missing for this partnership.';
+    case PartnershipErrorCode.CHARITY_TAG_MISSING:
+      return 'Charity tag is missing for this partnership.';
+    case PartnershipErrorCode.MERCHANT_TAG_MISSING:
+      return 'Merchant tag is missing for this partnership.';
+    default:
+      return 'An unexpected partnership error occurred.';
+  }
+}

@@ -1,0 +1,5 @@
+export enum CharityErrorCode {
+  CHARITY_NAME_MISSING,
+  CHARITY_TAG_MISSING,
+  CAMPAIGN_TAG_MISSING
+}

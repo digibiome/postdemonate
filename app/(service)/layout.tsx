@@ -3,7 +3,7 @@ import AuthDialog from '@/components/auth/dialog';
 import DonaidSmall from '@/components/graphics/donaidSmall';
 import BaseHeader from '@/components/header/base';
 import ContextProvider from '@/components/shared/context';
-import { WorkSansType } from '@/libraries/fonts';
+import { WorkSansType } from '@/libraries/google-fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';

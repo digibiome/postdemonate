@@ -1,4 +1,4 @@
-import { prisma } from '@/libraries/globals';
+import { prisma } from '@/libraries/prisma';
 import { addMonth } from '@/libraries/utilities';
 import { OrgType, Currency } from '@prisma/client';
 

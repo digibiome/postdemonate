@@ -6,7 +6,7 @@ import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
 import { RM } from '@/libraries/utilities';
-import { read } from '@/services/donation';
+import { read } from '@/services/reporting/donation';
 import clsx from 'clsx';
 import Image from 'next/image';
 import Link from 'next/link';

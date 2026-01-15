@@ -1,0 +1,126 @@
+import { AcknowledgementCloseReason, AcknowledgementStatus } from '@/database/resources/enums';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { prisma } from '@/libraries/prisma';
+import {
+  aggregateDonationsByAcknowledgement,
+  groupDonationsByAcknowledgementsOfRemittance,
+  groupDonationsByAcknowledgements,
+} from '@/repositories/donation';
+import type { OpenAcknowledgementDTO } from '@/repositories/types';
+
+export async function findOpenAcknowledgementsByPartnershipId(
+  tx: TransactionClient,
+  partnershipId: number,
+) {
+  return await tx.acknowledgement.findMany({
+    where: { partnershipId, status: AcknowledgementStatus.OPEN },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+export async function openAcknowledgement(
+  tx: TransactionClient,
+  acknowledgement: OpenAcknowledgementDTO,
+) {
+  return await tx.acknowledgement.create({ data: { ...acknowledgement } });
+}
+export async function closeAcknowledgement(
+  tx: TransactionClient,
+  id: number,
+  closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SCHEDULED_ROTATION,
+) {
+  const { amount, count } = await aggregateDonationsByAcknowledgement(id);
+  return await tx.acknowledgement.update({
+    where: { id },
+    data: {
+      status: AcknowledgementStatus.CLOSED,
+      closedAt: new Date(),
+      closeReason,
+      amount,
+      count,
+    },
+  });
+}
+export async function closeAcknowledgementsByRemittanceTag(
+  tx: TransactionClient,
+  remittanceTag: string,
+  closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SCHEDULED_ROTATION,
+  closedAt = new Date(),
+) {
+  const acknowledgementTotals = await groupDonationsByAcknowledgementsOfRemittance(
+    tx,
+    remittanceTag,
+  );
+  await Promise.all(
+    acknowledgementTotals.map(async ({ acknowledgementTag, _sum, _count }) => {
+      await tx.acknowledgement.update({
+        where: { tag: acknowledgementTag },
+        data: {
+          closedAt,
+          status: AcknowledgementStatus.CLOSED,
+          amount: _sum.amount || 0,
+          count: _count,
+          closeReason,
+        },
+      });
+    }),
+  );
+}
+export async function closeSupersededAcknowledgements(
+  tx: TransactionClient,
+  ids: number[],
+  closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SUPERSEDED,
+) {
+  const acknowledgementTotals = await groupDonationsByAcknowledgements(tx, ids);
+  await Promise.all(
+    acknowledgementTotals.map(async ({ acknowledgementTag, _sum, _count }) => {
+      await tx.acknowledgement.update({
+        where: { tag: acknowledgementTag },
+        data: {
+          closedAt: new Date(),
+          status: AcknowledgementStatus.CLOSED,
+          amount: _sum.amount || 0,
+          count: _count,
+          closeReason,
+        },
+      });
+    }),
+  );
+}
+export async function getAllPartnershipsToSchedule() {
+  // assume all partnerships are active
+  return await prisma.partnership.findMany({
+    select: {
+      id: true,
+      service: {
+        select: {
+          tag: true,
+          tagVersion: true,
+        },
+      },
+      campaign: {
+        select: {
+          tag: true,
+          charity: {
+            select: {
+              tag: true,
+            },
+          },
+        },
+      },
+      merchant: {
+        select: {
+          id: true,
+          tag: true,
+          acknowledgementFrequency: true,
+          remittanceAdviceFrequency: true,
+          remittanceDue: true,
+          remittanceSimulation: {
+            select: {
+              remittanceFrequency: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}

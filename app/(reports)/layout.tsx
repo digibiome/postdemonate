@@ -1,6 +1,6 @@
 import '@/app/globals.css';
 import Provider from '@/components/reports/provider';
-import { WorkSansType } from '@/libraries/fonts';
+import { WorkSansType } from '@/libraries/google-fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
 

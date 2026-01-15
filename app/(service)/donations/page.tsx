@@ -1,8 +1,8 @@
 import Header from '@/components/donations/header';
 import DonationTable from '@/components/donations/table';
 import SearchTag from '@/components/shared/search';
-import { auth } from '@/libraries/auth';
-import { Donation } from '@/services/donation';
+import { auth } from '@/libraries/better-auth/server';
+import { Donation } from '@/services/reporting/types';
 import { DonationStatus } from '@prisma/client';
 import { headers } from 'next/headers';
 import Image from 'next/image';

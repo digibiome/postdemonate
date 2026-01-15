@@ -1,0 +1,37 @@
+model Charity {
+  // belongsTo
+  id  Int @id
+  org Org @relation(fields: [id], references: [id])
+  distributorId Int
+  distributor Distributor @relation(fields: [distributorId], references: [id])
+  // hasMany
+  campaigns Campaign[]
+  settlement Settlement[]
+  featured FeaturedCharity[]
+  // For donationTag
+  tag String?
+  // for public
+  name String?
+  slug String? @unique
+  summary String?
+  about String? @db.LongText
+  url String?
+  donationReceived Int @default(0)
+  donationCount Int @default(0)
+  settlementBalance Int @default(0)
+  settlementDue String @default("0 2 * * *") // 10AM GMT+08 DEMO FROM TRUSTEE TO CHARITY
+}
+model FeaturedCharity {
+  id Int @id @default(autoincrement())
+  serviceId Int
+  service Service @relation(fields: [serviceId], references: [id])
+  charityId Int
+  charity Charity @relation(fields: [charityId], references: [id])
+  startedAt DateTime @default(now())
+  endedAt DateTime
+  status FeaturedCharityStatus @default(ACTIVE)
+}
+enum FeaturedCharityStatus {
+  ACTIVE
+  ENDED
+}

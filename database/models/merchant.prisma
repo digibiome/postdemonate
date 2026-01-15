@@ -1,0 +1,74 @@
+model Merchant {
+  // belongsTo
+  id Int @id
+  org Org @relation(fields: [id], references: [id])
+  distributorId Int
+  distributor Distributor @relation(fields: [distributorId], references: [id])
+  // hasMany
+  partnerships Partnership[]
+  integrations Integration[]
+  sites Site[]
+  remittances Remittance[]
+  featured FeaturedMerchant[]
+  // for donationTag
+  tag String
+  // for reconciliation
+  acknowledgementFrequency String @default("0 * * * *") // Every hour but add 12 mins for every merchant
+  remittanceAdviceFrequency String @default("0 11 * * *") //  At 7PM GMT+08
+  remittanceDue String @default("30 11 * * *") // 30 11 * * * At 7:30PM GMT+08
+  remittanceSimulation RemittanceSimulation?
+  // for public
+  name String?
+  slug String? @unique
+  summary String?
+  about String? @db.LongText
+  url String?
+  donationCollected Int @default(0)
+  donationCount Int @default(0)
+  acknowledgementCount Int @default(0)
+  remittanceBalance Int @default(0)
+  remittanceAdviceCount Int @default(0)
+}
+model Site {
+  id  Int @id @default(autoincrement())
+  // belongsTo
+  merchantId Int
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  // hasMany
+  points Point[]
+  // for donationTag
+  tag String?
+  // for public
+  name String?
+}
+model Point {
+  id  Int @id @default(autoincrement())
+  // belongsTo
+  siteId Int
+  site Site @relation(fields: [siteId], references: [id])
+  // hasMany
+  donations Donation[]
+  // for donationTag
+  currency Currency @default(MYR)
+  tag Int?
+}
+enum Currency {
+  BTC
+  MYR
+  USD
+  GBP
+}
+model FeaturedMerchant {
+  id Int @id @default(autoincrement())
+  serviceId Int
+  service Service @relation(fields: [serviceId], references: [id])
+  merchantId Int
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  startedAt DateTime @default(now())
+  endedAt DateTime
+  status FeaturedMerchantStatus @default(ACTIVE)
+}
+enum FeaturedMerchantStatus {
+  ACTIVE
+  ENDED
+}

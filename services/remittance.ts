@@ -1,19 +1,13 @@
-import { prisma } from '@/libraries/globals';
-import {
-  formatAmount,
-  formatTimestamp,
-  getDate,
-  getFutureDate,
-  RM,
-  whatsapp,
-} from '@/libraries/utilities';
+import { prisma } from '@/libraries/prisma';
+import { formatAmount, formatTimestamp, getDate, getFutureDate, RM } from '@/libraries/utilities';
+import { whatsapp } from './notification/messaging/utilities';
 import {
   AcknowledgementStatus,
   BankRecordStatus,
   DonationStatus,
   Ledger,
   RemittanceStatus,
-} from '@prisma/client';
+} from '@/database/resources/client';
 import { compile, issued } from './acknowledgment';
 
 // for remittance advice
@@ -384,12 +378,49 @@ export async function receipt(tag: string) {
   };
 }
 export type RemReport = Awaited<ReturnType<typeof report>>;
-export async function report(tag: string) {
-  const rem = await prisma.remittance.findUnique({
+export async function report({
+  remittanceTag,
+  acknowledgementTag,
+  page,
+  take = 30,
+}: {
+  remittanceTag: string;
+  acknowledgementTag?: string;
+  page?: number;
+  take?: number;
+}) {
+  let acknowledgementPageNumber = 1;
+  if (acknowledgementTag) {
+    const acknowledgement = await prisma.acknowledgement.findUnique({
+      where: {
+        tag: acknowledgementTag,
+        remittanceTag,
+      },
+      select: {
+        createdAt: true,
+      },
+    });
+    if (acknowledgement) {
+      const previousAcknowledgementsCount = await prisma.acknowledgement.count({
+        where: {
+          createdAt: {
+            gte: acknowledgement.createdAt,
+          },
+          remittanceTag,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+      });
+      acknowledgementPageNumber = Math.ceil(previousAcknowledgementsCount / take);
+    }
+  }
+  const queriedRemittance = await prisma.remittance.findUnique({
     where: {
-      tag,
+      tag: remittanceTag,
     },
     select: {
+      id: true,
       tag: true,
       count: true,
       amount: true,
@@ -397,6 +428,11 @@ export async function report(tag: string) {
       dueBy: true,
       updatedAt: true,
       createdAt: true,
+      _count: {
+        select: {
+          acknowledgements: true,
+        },
+      },
       merchant: {
         select: {
           id: true,
@@ -409,84 +445,62 @@ export async function report(tag: string) {
           createdAt: 'desc',
         },
         select: {
-          tag: true,
           createdAt: true,
           closedAt: true,
-          amount: true,
-          partnership: {
-            select: {
-              campaign: {
-                select: {
-                  name: true,
-                  tag: true,
-                  charity: {
-                    select: {
-                      id: true,
-                      slug: true,
-                      name: true,
-                      tag: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
         },
       },
     },
   });
-  if (!rem) throw new Error(`Remittance with tag ${tag} not found`);
-  const acksByDate = rem.acknowledgements.reduce(
-    (groups, ack) => {
-      const charityTag = String(ack.partnership.campaign.charity.tag);
-      const charityName = ack.partnership.campaign.charity.name || 'Charity';
-      const charitySlug = ack.partnership.campaign.charity.slug || 'charity';
-      const campaignTag = ack.partnership.campaign.tag || 'CAMPAIGN';
-      const campaignName = ack.partnership.campaign.name || 'Campaign';
-      const date = getDate(ack.createdAt);
-      if (!groups[charityTag]) {
-        groups[charityTag] = {
-          charityId: ack.partnership.campaign.charity.id,
-          charityName,
-          charitySlug,
-          campaigns: {},
-        };
-      }
-      if (!groups[charityTag].campaigns[campaignTag]) {
-        groups[charityTag].campaigns[campaignTag] = {
-          campaignName,
-          dates: {},
-        };
-      }
-      if (!groups[charityTag].campaigns[campaignTag].dates[date]) {
-        groups[charityTag].campaigns[campaignTag].dates[date] = [];
-      }
-      groups[charityTag].campaigns[campaignTag].dates[date].push(ack);
-      return groups;
+  if (queriedRemittance === null) return null;
+  const partnerships = await prisma.partnership.findMany({
+    where: {
+      acknowledgements: {
+        some: {
+          remittanceTag,
+        },
+      },
     },
-    {} as {
-      [charityTag: string]: {
-        charityId: number;
-        charityName: string;
-        charitySlug: string;
-        campaigns: {
-          [campaignTag: string]: {
-            campaignName: string;
-            dates: {
-              [date: string]: Array<(typeof rem.acknowledgements)[0]>;
-            };
-          };
-        };
-      };
+    select: {
+      campaign: {
+        select: {
+          name: true,
+          tag: true,
+          charity: {
+            select: {
+              id: true,
+              slug: true,
+              name: true,
+              tag: true,
+            },
+          },
+        },
+      },
+      acknowledgements: {
+        select: {
+          tag: true,
+          createdAt: true,
+          closedAt: true,
+          amount: true,
+        },
+        where: {
+          remittanceTag,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        take,
+        skip: take * ((page || acknowledgementPageNumber) - 1),
+      },
     },
-  );
+  });
+  const { _count, acknowledgements, ...remittance } = queriedRemittance;
   return {
-    ...rem,
-    acknowledgementCount: rem.acknowledgements.length,
-    acknowledgementStart:
-      rem.acknowledgements[rem.acknowledgements.length - 1]?.createdAt || new Date(),
-    acknowledgementEnd: rem.acknowledgements[0]?.closedAt || new Date(),
-    acknowledgements: acksByDate,
+    ...remittance,
+    partnerships,
+    acknowledgementCount: _count.acknowledgements,
+    acknowledgementStart: acknowledgements[0]?.createdAt,
+    acknowledgementEnd: acknowledgements[_count.acknowledgements - 1]?.closedAt || new Date(),
+    acknowledgementPageNumber,
   };
 }
 export type RemReminder = Awaited<ReturnType<typeof reminder>>;

@@ -9,7 +9,7 @@ import RemittanceList from '@/components/donations/lists/remittance';
 import DonationStatusPara from '@/components/donations/status-para';
 import Forward from '@/components/graphics/forward';
 import { RM, sentenceCase } from '@/libraries/utilities';
-import { type Donation } from '@/services/donation';
+import { type Donation } from '@/services/reporting/types';
 import { cn } from '@sglara/cn';
 import { useContext, useEffect, useRef } from 'react';
 

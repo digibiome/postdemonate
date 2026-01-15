@@ -1,6 +1,6 @@
 import List from '@/components/donations/lists/base';
 import { getDateTimeLocale } from '@/libraries/utilities';
-import { Donation } from '@/services/donation';
+import { Donation } from '@/services/reporting/types';
 
 export default function ReminderList({
   className,

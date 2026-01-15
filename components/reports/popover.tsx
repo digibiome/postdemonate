@@ -1,5 +1,5 @@
 'use client';
-import { WorkSansType } from '@/libraries/fonts';
+import { WorkSansType } from '@/libraries/google-fonts';
 import {
   arrow,
   autoPlacement,

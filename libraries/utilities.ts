@@ -1,6 +1,4 @@
-import { type Donation } from '@/services/donation';
 import { getFutureMatches } from '@datasert/cronjs-matcher';
-import { DonationStatus } from '@prisma/client';
 
 // tag numeric timestamp with date and time
 export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpur'): string {
@@ -92,44 +90,13 @@ export function getFutureDate(frequency: string, from = new Date()) {
 }
 
 // prettify partner IDs for reports
-export function ID(id: number) {
-  return `ID${id.toString().padStart(4, '0')}`;
+export function ID(id: number, maxLength = 4) {
+  return `ID${id.toString().padStart(maxLength, '0')}`;
 }
 
-// message tracker through whatsapp
-export async function whatsapp(
-  text: string,
-  from = process.env.WHATSAPP_PHONE_NUMBER_ID,
-  token = process.env.WHATSAPP_SYSTEM_USER_ACCESS_TOKEN,
-) {
-  if (!from || !token) {
-    throw new Error('WhatsApp configuration is missing');
-  }
-  const headers = new Headers();
-  headers.append('Content-Type', 'application/json');
-  headers.append('Authorization', `Bearer ${token}`);
-
-  try {
-    const response = await fetch(`https://graph.facebook.com/v22.0/${from}/messages`, {
-      method: 'POST',
-      headers,
-      body: text,
-    });
-    const result: {
-      messaging_product: string;
-      contacts: { input: string; wa_id: string }[];
-      messages: {
-        id: string;
-        message_status: string;
-      }[];
-    } = await response.json();
-    console.dir(result);
-    return result;
-  } catch (error) {
-    console.error(error);
-  }
+export function getIssuedBy(timestamp: Date, remittanceAdviceFrequency: '0 11 * * *') {
+  return;
 }
-
 export function getRemitBy(timestamp: Date, remittanceDue = '30 11 * * *') {
   return getFutureDate(remittanceDue, timestamp);
 }
@@ -152,4 +119,19 @@ export function splitStringStem(str: string) {
     return [str, ''];
   }
   return [str.slice(0, index), str.slice(index)];
+}
+// especially for database query and external services
+export async function retry<T>(fn: () => Promise<T>, retries: number): Promise<T> {
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt === retries) break;
+    }
+  }
+
+  throw lastError;
 }

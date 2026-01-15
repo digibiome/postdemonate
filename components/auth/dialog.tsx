@@ -1,11 +1,14 @@
 'use client';
-import { AuthDialogStateContext, AuthFormContext, type AuthForm } from '@/components/auth/context';
+import {
+  AuthDialogStateContext,
+  AuthFormContext,
+  type AuthForm,
+} from '@/components/auth/functions';
 import FollowTrigger from '@/components/donations/follow-trigger';
-import { authClient } from '@/libraries/globals';
+import { authClient } from '@/libraries/better-auth/client';
 import { cn } from '@sglara/cn';
 import { useParams } from 'next/navigation';
 import { useContext, useEffect, useRef, useState, useTransition } from 'react';
-
 export default function AuthDialog() {
   const [dialogState, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
   const [step, setStep] = useState(0);
