@@ -6,6 +6,7 @@ import {
   RemittanceOpenReason,
 } from '@/database/resources/enums';
 import { getAllPartnershipsToSchedule } from '@/repositories/acknowledgement';
+import { recordDonation } from '@/repositories/donation';
 
 interface Closeable {
   tag: string;

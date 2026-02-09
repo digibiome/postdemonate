@@ -1,5 +1,5 @@
 import { AuthDialogStateContext } from '@/components/auth/functions';
-import { DonationDialogStateContext } from '@/components/donations/context';
+import { DonationDialogStateContext } from '@/components/donation/context';
 import { authClient } from '@/libraries/better-auth/client';
 import { handleFollow } from '@/services/tracking/actions/following';
 import { type TransitionStartFunction, useContext } from 'react';

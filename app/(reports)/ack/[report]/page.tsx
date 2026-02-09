@@ -1,4 +1,4 @@
-import Provider from '@/components/donations/provider';
+import Provider from '@/components/donation/provider';
 import Footer from '@/components/reports/ack/footer';
 import CampaignGuide from '@/components/reports/ack/guides/campaign';
 import CharityGuide from '@/components/reports/ack/guides/charity';

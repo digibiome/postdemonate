@@ -1,5 +1,5 @@
 import { Donation } from '@/services/reporting/types';
-import List from '@/components/donations/lists/base';
+import List from '@/components/donation/lists/base';
 import { getDateTimeLocale, getDate } from '@/libraries/utilities';
 import { DonationStatus } from '@prisma/client';
 

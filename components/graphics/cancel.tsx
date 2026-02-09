@@ -3,7 +3,7 @@ export default function Cancel({
   strokeWidth = 1.5,
 }: {
   className?: string;
-  strokeWidth: number;
+  strokeWidth?: number;
 }) {
   return (
     <svg
@@ -13,6 +13,8 @@ export default function Cancel({
       strokeWidth={strokeWidth}
       stroke="currentColor"
       className={className}
+      width={24}
+      height={24}
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
     </svg>

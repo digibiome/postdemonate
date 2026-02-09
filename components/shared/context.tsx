@@ -1,6 +1,6 @@
 'use client';
 import { AuthDialogStateProvider } from '@/components/auth/providers';
-import { DonationDialogStateContext } from '@/components/donations/context';
+import { DonationDialogStateContext } from '@/components/donation/context';
 import { MenuDialogStateContext } from '@/components/header/context';
 import {
   CurrentSiteContext,

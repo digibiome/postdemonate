@@ -1,10 +1,10 @@
 'use client';
-import AdviceList from '@/components/donations/lists/advice';
-import DelayedList from '@/components/donations/lists/delayed';
-import DeliveryList from '@/components/donations/lists/delivery';
-import DonationList from '@/components/donations/lists/donation';
-import ReminderList from '@/components/donations/lists/reminder';
-import RemittanceList from '@/components/donations/lists/remittance';
+import AdviceList from '@/components/donation/lists/advice';
+import DelayedList from '@/components/donation/lists/delayed';
+import DeliveryList from '@/components/donation/lists/delivery';
+import DonationList from '@/components/donation/lists/donation';
+import ReminderList from '@/components/donation/lists/reminder';
+import RemittanceList from '@/components/donation/lists/remittance';
 import Forward from '@/components/graphics/forward';
 import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';

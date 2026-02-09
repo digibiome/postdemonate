@@ -22,7 +22,7 @@ import { report } from '@/services/settlement';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import Provider from '@/components/donations/provider';
+import Provider from '@/components/donation/provider';
 import CurrentDonation from '@/components/reports/current-donation';
 import Link from 'next/link';
 

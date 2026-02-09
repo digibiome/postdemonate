@@ -1,5 +1,6 @@
 import { getFutureMatches } from '@datasert/cronjs-matcher';
-
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 // tag numeric timestamp with date and time
 export function formatTimestamp(date: Date, timezone: string = 'Asia/Kuala_Lumpur'): string {
   const p: Record<string, string> = new Intl.DateTimeFormat('en', {
@@ -134,4 +135,22 @@ export async function retry<T>(fn: () => Promise<T>, retries: number): Promise<T
   }
 
   throw lastError;
+}
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function handlePrint(src: string) {
+  const iframe = document.createElement('iframe');
+  iframe.style.display = 'none';
+  iframe.src = src;
+  iframe.onload = () => {
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    iframe.contentWindow?.addEventListener('afterprint', () => {
+      iframe.remove();
+    });
+  };
+  document.body.appendChild(iframe);
 }

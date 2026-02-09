@@ -63,6 +63,7 @@ export async function verifyPartnershipForDonationTagging(partnershipId: number,
     select: {
       merchant: {
         select: {
+          slug: true,
           tag: true,
           remittanceDue: true,
           sites: {
@@ -104,6 +105,7 @@ export async function verifyPartnershipForDonationTagging(partnershipId: number,
       point: required(merchant.sites[0].points[0].tag, PartnershipErrorCode.POINT_TAG_MISSING),
       version: service.tagVersion, // DB enforced invariant
     },
+    slug: required(merchant.slug, PartnershipErrorCode.MERCHANT_SLUG_MISSING),
   };
 }
 export function verifySchedulablePartnership(partnership: PartnershipToSchedule) {

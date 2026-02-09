@@ -11,7 +11,7 @@ export async function aggregateRemittedDonationsByCharity(
 ) {
   const { _count, _sum } = await tx.donation.aggregate({
     where: {
-      partnership: { campaign: { charityId: charity.id } },
+      partnership: { campaign: { charityId } },
       status: DonationStatus.REMITTED,
     },
     _sum: { amount: true },

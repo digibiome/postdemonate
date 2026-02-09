@@ -9,19 +9,24 @@ import { formatAmount, formatTimestamp, getFutureDate, retry } from '@/libraries
 import { recordDonation } from '@/repositories/donation';
 import { DonationRequestDTO } from '@/repositories/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
-import z from 'zod';
+import { redirect } from 'next/navigation';
+import z, { ZodSafeParseResult } from 'zod';
 import { zfd } from 'zod-form-data';
 
+export type DonateResponse = { tag: string; slug: string };
+const donateAction = withDomainResult(
+  (_: ActionResult<DonateResponse> | undefined, formData: FormData) => donate(formData),
+  mapDonateError,
+);
 export async function handleDonate(
-  _prevState: ActionResult | undefined,
+  prevState: ActionResult<DonateResponse> | undefined,
   formData: FormData,
-): Promise<ActionResult> {
-  return withDomainResult(donate, mapDonateError)(_prevState, formData);
+) {
+  const result = await donate(formData);
+  if (result.ok && result.data) redirect(`/${result.data.slug}/receipt/${result.data.tag}`);
+  return result;
 }
-async function donate(
-  _prevState: ActionResult | undefined,
-  formData: FormData,
-): Promise<ActionResult> {
+async function donate(formData: FormData): Promise<ActionResult<DonateResponse>> {
   const DonationRequestSchema = zfd.formData({
     partnershipId: zfd.numeric(),
     pointId: zfd.numeric(),
@@ -30,19 +35,29 @@ async function donate(
     timestamp: zfd.text().pipe(z.coerce.date()),
     timezone: zfd.text(),
   });
-  const donationRequest: DonationRequestDTO = DonationRequestSchema.parse({
-    partnershipId: formData.get('partnershipId'),
-    pointId: formData.get('pointId'),
-    currency: formData.get('currency'),
-    amount: formData.get('amount'),
-    timestamp: formData.get('timestamp'),
-    timezone: formData.get('timezone'),
-  });
-  const { dues, tags } = await verifyPartnershipForDonationTagging(
-    donationRequest.partnershipId,
-    donationRequest.pointId,
+  const { success, error, data }: ZodSafeParseResult<DonationRequestDTO> =
+    DonationRequestSchema.safeParse({
+      partnershipId: formData.get('partnershipId'),
+      pointId: formData.get('pointId'),
+      currency: formData.get('currency'),
+      amount: formData.get('amount'),
+      timestamp: formData.get('timestamp'),
+      timezone: formData.get('timezone'),
+    });
+  if (!success || data === undefined) {
+    const issue = error.issues[0];
+    return {
+      ok: false,
+      errorCode: 'INVALID_FORM',
+      message: issue.message,
+      field: issue.path.join('.'),
+    };
+  }
+  const { dues, tags, slug } = await verifyPartnershipForDonationTagging(
+    data.partnershipId,
+    data.pointId,
   );
-  const createdAt = donationRequest.timestamp || new Date();
+  const createdAt = data.timestamp || new Date();
   const tag = [
     tags.service,
     tags.charity,
@@ -50,21 +65,21 @@ async function donate(
     tags.merchant,
     tags.site,
     tags.point,
-    donationRequest.currency,
-    formatAmount(donationRequest.amount),
-    formatTimestamp(createdAt, donationRequest.timezone),
+    data.currency,
+    formatAmount(data.amount),
+    formatTimestamp(createdAt, data.timezone),
     `V${tags.version}`,
   ].join('-');
-  const donation = prisma.$transaction(async (tx) => {
+  const donation = await prisma.$transaction(async (tx) => {
     const acknowledgement = await retry(
       () =>
         ensureOpenAcknowledgement(tx, {
-          partnershipId: donationRequest.partnershipId,
+          partnershipId: data.partnershipId,
           scheduled: false,
         }),
       3,
     );
-    const { timezone, timestamp, ...donationDTO } = donationRequest;
+    const { timezone, timestamp, ...donationDTO } = data;
     const donation = await recordDonation(tx, {
       ...donationDTO,
       tag,
@@ -75,5 +90,9 @@ async function donate(
     });
     return donation;
   });
-  return { ok: true, message: `Donation created: ${(await donation).tag}` };
+  return {
+    ok: true,
+    data: { tag: donation.tag, slug },
+    message: `Donation created: ${(await donation).tag}`,
+  };
 }

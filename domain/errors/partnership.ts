@@ -6,6 +6,7 @@ export enum PartnershipErrorCode {
   CAMPAIGN_TAG_MISSING,
   CHARITY_TAG_MISSING,
   MERCHANT_TAG_MISSING,
+  MERCHANT_SLUG_MISSING, // for demo
   SITE_TAG_MISSING,
   POINT_TAG_MISSING,
   SERVICE_TAG_MISSING,
@@ -18,6 +19,8 @@ export function mapPartnershipError(error: DomainError<DomainErrorCode>): string
       return 'Charity tag is missing for this partnership.';
     case PartnershipErrorCode.MERCHANT_TAG_MISSING:
       return 'Merchant tag is missing for this partnership.';
+    case PartnershipErrorCode.MERCHANT_SLUG_MISSING:
+      return 'Merchant slug is missing for this partnership.';
     default:
       return 'An unexpected partnership error occurred.';
   }

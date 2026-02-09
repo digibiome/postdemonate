@@ -1,15 +1,15 @@
 import { PrismaClientKnownRequestError } from '@/database/resources/internal/prismaNamespace';
-import { DomainError, DomainErrorCode } from '@/domain/errors';
-import { ActionResult } from '@/domain/types';
-import { PartnershipErrorCode } from '@/domain/errors/partnership';
+import { DomainError } from '@/domain/errors';
 import { AcknowledgementErrorCode } from '@/domain/errors/acknowledgement';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
+import { PartnershipErrorCode } from '@/domain/errors/partnership';
+import { ActionResult } from '@/domain/types';
 export enum DonationErrorCode {
   DONATION_NOT_FOUND,
   DONATION_DUPLICATE,
   INVALID_AMOUNT,
 }
-export function mapDonateError(err: unknown): ActionResult {
+export function mapDonateError<T = never>(err: unknown): ActionResult<T> {
   // --- Prisma unique constraint (duplicate donation tag)
   if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
     return {

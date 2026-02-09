@@ -4,7 +4,7 @@ import {
   AuthFormContext,
   type AuthForm,
 } from '@/components/auth/functions';
-import FollowTrigger from '@/components/donations/follow-trigger';
+import FollowTrigger from '@/components/donation/follow-trigger';
 import { authClient } from '@/libraries/better-auth/client';
 import { cn } from '@sglara/cn';
 import { useParams } from 'next/navigation';

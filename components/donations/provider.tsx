@@ -1,6 +1,6 @@
 'use client';
 import { DonationContext } from '@/components/reports/context';
-import { DonationDialogStateContext } from '@/components/donations/context';
+import { DonationDialogStateContext } from '@/components/donation/context';
 import { type Donation } from '@/services/reporting/types';
 import { read } from '@/services/reporting/donation';
 import { useActionState, useState } from 'react';

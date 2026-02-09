@@ -1,6 +1,6 @@
 'use client';
-import { progress } from '@/components/donations/progress';
-import DonationDialog from '@/components/donations/dialog';
+import { progress } from '@/components/donation/progress';
+import DonationDialog from '@/components/donation/dialog';
 import { DonationContext } from '@/components/reports/context';
 import { useContext } from 'react';
 

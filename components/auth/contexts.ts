@@ -1,9 +1,7 @@
-import { AuthDialogContextValue } from '@/components/auth/types';
-import { createStrictContext } from '@/components/shared/functions';
-import { createContext, useContext, type Dispatch } from 'react';
+import { DialogContextValue } from '@/components/auth/types';
+import { createContext, type Dispatch } from 'react';
 
-export const [useAuthDialog, AuthDialogProvider] = createStrictContext<AuthDialogContextValue>();
-export const AuthDialogStateContext = createContext<[boolean, Dispatch<boolean>]>(null!);
+export const dialogContext = createContext<DialogContextValue>(null);
 
 export type AuthForm = {
   step: [number, Dispatch<number>];

@@ -8,8 +8,8 @@ export enum AuthProcess {
   PHONE_REQUESTED,
   OTP_SUCCESSFUL,
 }
-export type AuthDialogContextValue = {
+export type DialogContextValue = {
   open: boolean;
   openDialog: () => void;
   closeDialog: () => void;
-};
+} | null;

@@ -1,12 +1,8 @@
 import '@/app/globals.css';
-import AuthDialog from '@/components/auth/dialog';
-import DonaidSmall from '@/components/graphics/donaidSmall';
-import BaseHeader from '@/components/header/base';
-import SharedContextProvider from '@/components/shared/context';
 import { WorkSansType } from '@/libraries/google-fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
-import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
   title: 'DonAid | Donation tracking & audit',
@@ -16,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html className="scroll-smooth" lang="en">
@@ -24,25 +20,9 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
       <body
-        className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 grid-rows-[auto_1fr_auto] items-start bg-stone-200 text-[0.9375rem] leading-[1.25] tracking-[-0.04em] text-stone-700 antialiased`}
+        className={`${WorkSansType.className} grid min-h-lvh grid-cols-2 grid-rows-[auto_1fr] gap-x-12 bg-stone-200 px-6 py-6 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}
       >
-        <SharedContextProvider>
-          <BaseHeader />
-          {children}
-          <AuthDialog />
-          <footer className="border-t border-t-stone-300 px-4 lg:px-14">
-            <p className="inline-flex">
-              <Link href={`${process.env.NEXT_PUBLIC_HOME_URL}`} className="py-2">
-                <DonaidSmall className="me-[0.2em] inline-block h-[0.7em] w-auto align-baseline" />
-                <span className="px-1 font-bold tracking-[-0.5] text-blue-700">DonAid</span>
-                <span>Donation tracking & audit</span>
-              </Link>
-            </p>
-            <p className="flex justify-between pb-2 text-xs">
-              © Interum (M) Sdn Bhd <a href={`/terms`}>Terms & conditions</a>
-            </p>
-          </footer>
-        </SharedContextProvider>
+        {children}
       </body>
     </html>
   );

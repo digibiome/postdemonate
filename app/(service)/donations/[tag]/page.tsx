@@ -1,6 +1,6 @@
-import { progress } from '@/components/donations/progress';
-import CTA from '@/components/donations/cta';
-import DonationDialog from '@/components/donations/dialog';
+import { progress } from '@/components/donation/progress';
+import CTA from '@/components/donation/cta';
+import DonationDialog from '@/components/donation/dialog';
 import Forward from '@/components/graphics/forward';
 import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';

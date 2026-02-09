@@ -1,5 +1,5 @@
-import Header from '@/components/donations/header';
-import DonationTable from '@/components/donations/table';
+import Header from '@/components/donation/header';
+import DonationTable from '@/components/donation/table';
 import SearchTag from '@/components/shared/search';
 import { auth } from '@/libraries/better-auth/server';
 import { Donation } from '@/services/reporting/types';
