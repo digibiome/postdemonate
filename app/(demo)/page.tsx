@@ -24,8 +24,8 @@ export default function Home() {
   const [active, setActive] = useState('mcgyver');
   return (
     <>
-      <header className="z-20 col-span-2 grid grid-cols-2 gap-x-[inherit]">
-        <h2 className="flex grow bg-stone-200 px-7 pt-6 pb-3">
+      <header className="z-20 col-span-full row-1 grid grid-cols-2 gap-x-[inherit]">
+        <h2 className="flex grow rounded-t bg-stone-200 px-7 pt-6 pb-3">
           <a className="flex items-baseline gap-x-[0.2em] text-[1.25rem]" href="/">
             <b className="text-[#0000FF]">DonAid</b>
             <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
@@ -34,34 +34,34 @@ export default function Home() {
         </h2>
         <Menu className="self-start justify-self-end" />
       </header>
-      <main className="z-10 bg-stone-200">
-        <h1 className={`${LustriaType.className} px-7 text-3xl text-balance`}>
+      <main className="z-10 col-1 row-2 flex flex-col overflow-hidden rounded-b bg-stone-200">
+        <h1 className={`${LustriaType.className} px-7 text-[1.75rem] text-balance`}>
           Experience donation tracking first-hand
         </h1>
-        <ol className="flex gap-4 px-7 text-sm leading-none">
+        <ol className="flex gap-4 px-7 text-xs leading-none">
           <li className="flex items-center gap-3 pt-4 pb-6">
             <figure className="flex items-center gap-2">
-              <Click className="size-7 text-[#0000FF]" />
+              <Click className="size-5 text-[#0000FF]" />
               <figcaption>
                 Checkout
                 <br />& donate
               </figcaption>
             </figure>
-            <Next className="size-4" />
+            <Next className="size-4 text-stone-400" />
           </li>
           <li className="flex items-center gap-3 pt-4 pb-6">
             <figure className="flex items-center gap-2">
-              <QRCode className="size-7 text-[#0000FF]" />
+              <QRCode className="size-5 text-[#0000FF]" />
               <figcaption>
                 Receive
                 <br />a QR tag
               </figcaption>
             </figure>
-            <Next className="size-4" />
+            <Next className="size-4 text-stone-400" />
           </li>
           <li className="flex items-center gap-3 pt-4 pb-6">
             <figure className="flex items-center gap-2">
-              <Table className="size-7 text-[#0000FF]" />
+              <Table className="size-5 text-[#0000FF]" />
               <figcaption>
                 Track
                 <br />
@@ -71,7 +71,7 @@ export default function Home() {
           </li>
         </ol>
         <h2 className="sr-only">Demo sites</h2>
-        <ul>
+        <ul className="flex-1 overflow-auto pb-4">
           {sites.map((site) => (
             <li key={site.slug}>
               <details
@@ -91,8 +91,8 @@ export default function Home() {
                   {site.title}
                   {active === site.slug ? <Minus /> : <Plus />}
                 </summary>
-                <p className="grid pt-3 text-stone-500">{site.description}</p>
-                <nav className="flex items-baseline gap-4 py-2">
+                <p className="grid pt-2 leading-snug text-stone-500">{site.description}</p>
+                <nav className="flex items-baseline gap-4 pt-3 pb-2">
                   <Link
                     className="rounded bg-[#0000FF] px-3.5 py-2 text-white"
                     href={`/${site.slug}`}
@@ -121,6 +121,20 @@ export default function Home() {
           ))}
         </ul>
       </main>
+      <div className="pointer-events-none sticky top-0 z-10 col-2 row-span-full -my-6 -ms-12 -me-6 grid h-screen mask-radial-from-10% mask-circle mask-radial-at-center mix-blend-multiply">
+        <span className="bg-black/90 mask-radial-from-10% mask-circle mask-radial-at-center"></span>
+      </div>
+      <aside className="pointer-events-none sticky top-0 z-10 col-2 row-span-full -my-6 grid h-screen place-items-center pe-4 mix-blend-lighten">
+        <video
+          className="h-auto w-3/4"
+          width={1080}
+          height={1080}
+          src="/assets/donaid/process.mp4"
+          autoPlay
+          loop
+          muted
+        ></video>
+      </aside>
       {sites.map((site) => (
         <Image
           key={site.slug}
@@ -128,9 +142,10 @@ export default function Home() {
           src={`/assets/donaid/${site.slug}-start.jpg`}
           width={1080}
           height={720}
+          preload={true}
           className={cn(
             active !== site.slug && 'hidden',
-            'fixed inset-0 z-0 row-span-full h-full w-full object-cover',
+            'pointer-events-none fixed inset-0 z-0 row-span-full h-full w-full object-cover',
           )}
         />
       ))}

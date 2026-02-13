@@ -16,10 +16,9 @@ export default function Menu({ className }: { className?: string }) {
     <nav
       className={clsx(
         className,
-        'fixed',
         open
-          ? 'inset-0 isolate z-50 grid grid-rows-[auto_1fr] self-stretch overflow-y-auto bg-stone-200 md:grid-cols-2'
-          : 'top-6',
+          ? 'fixed inset-0 isolate z-50 grid w-full grid-rows-[auto_1fr] self-stretch overflow-y-auto bg-stone-200 md:grid-cols-2'
+          : 'fixed top-6',
       )}
     >
       <button
