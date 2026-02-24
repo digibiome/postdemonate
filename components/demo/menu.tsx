@@ -5,6 +5,7 @@ import { items } from '@/components/demo/items';
 import { LustriaType } from '@/libraries/google-fonts';
 import clsx from 'clsx';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import RightSidebar from '@/components/graphics/right-sidebar';
 import Cancel from '@/components/graphics/cancel';
@@ -16,15 +17,13 @@ export default function Menu({ className }: { className?: string }) {
     <nav
       className={clsx(
         className,
-        open
-          ? 'fixed inset-0 isolate z-50 grid w-full grid-rows-[auto_1fr] self-stretch overflow-y-auto bg-stone-200 md:grid-cols-2'
-          : 'fixed top-6',
+        'fixed inset-0 isolate z-50 grid w-full grid-rows-[auto_1fr] self-stretch overflow-y-auto lg:grid-cols-[1fr_calc(1rem+50%)]',
+        !open && 'pointer-events-none',
       )}
     >
       <button
         className={clsx(
-          'col-2 row-1 flex items-center gap-1.5 rounded border bg-stone-200 px-3.5 py-2',
-          open ? 'me-10 mt-10 self-start justify-self-end' : 'me-4 mt-4',
+          'pointer-events-auto z-10 col-1 row-1 me-5 mt-3.5 flex items-center gap-1.5 self-start justify-self-end rounded border border-stone-300 bg-stone-200 px-3.5 py-2 lg:col-2 lg:me-10 lg:mt-10 xl:text-xl',
         )}
         onClick={() => {
           setOpen(!open);
@@ -37,44 +36,68 @@ export default function Menu({ className }: { className?: string }) {
       </button>
       <h2
         className={clsx(
-          'col-1 row-1 items-baseline gap-x-[0.2em] px-13 pt-12 pb-3 text-[1.25rem]',
-          open ? 'inline-flex' : 'hidden',
+          'col-1 row-1 items-baseline gap-x-[0.2em] bg-stone-200 px-5 pt-5 pb-3 text-[1.25rem] transition-[opacity,display] transition-discrete delay-[0ms,700ms] duration-[700ms,0ms] lg:px-13 lg:pt-12',
+          'xl:px-15 xl:pt-14 xl:pb-12 xl:text-[2rem]',
+          open
+            ? 'inline-flex opacity-100 starting:opacity-0'
+            : 'hidden opacity-0 starting:opacity-100',
         )}
       >
         <b className="text-[#0000FF]">DonAid</b>
         <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
         Menu
       </h2>
-      <ul className={clsx('col-[1/3] row-2 -mt-5 md:col-1', !open && 'hidden')}>
-        {items.map((item) => (
+      <ul
+        className={clsx(
+          'col-1 row-2 bg-stone-200 transition-[opacity,display] transition-discrete delay-[0ms,700ms] duration-[700ms,0ms]',
+          open ? 'block opacity-100 starting:opacity-0' : 'hidden opacity-0 starting:opacity-100',
+        )}
+      >
+        {items.map((item, index) => (
           <li
             key={item.id}
             id={item.id}
             onMouseEnter={() => setHoveredItem(item.id)}
             onClick={() => setOpen(false)}
-            className="relative border-stone-300 px-13 py-6 not-first:border-t hover:bg-linear-0 hover:from-stone-300/25 hover:to-stone-300/25 first:hover:from-stone-300/50 first:hover:to-stone-300/0 last:hover:from-stone-300/0 last:hover:to-stone-300/50"
+            className={clsx(
+              'relative border-stone-300 px-5 py-6 transition-[opacity,transform] not-first:border-t lg:px-13 lg:first:pt-2 xl:px-15 xl:py-9 xl:first:pt-6',
+              'hover:bg-linear-0 hover:from-stone-300/25 hover:to-stone-300/25 first:hover:from-stone-300/50 first:hover:to-stone-300/0 last:hover:from-stone-300/0 last:hover:to-stone-300/50',
+            )}
+            style={{ transitionDelay: `${index * 100}ms` }}
           >
-            <h3 className={clsx(LustriaType.className, 'text-[1.6rem]')}>
+            <h3 className={clsx(LustriaType.className, 'text-[1.6rem] xl:text-[2rem]')}>
               <Link className="before:absolute before:inset-0" href={item.href}>
                 {item.title}
                 <Forward className="inline-block w-[0.5em]" />
               </Link>
             </h3>
-            <p>{item.description}</p>
+            <p className="pt-1.5 leading-snug tracking-[0.0025em] text-stone-500 xl:text-lg">
+              {item.description}
+            </p>
           </li>
         ))}
       </ul>
-      {items.map((item) => (
-        <p
-          key={item.id}
-          className={clsx(
-            '-z-10 col-2 row-[1/3] grid place-content-center bg-stone-300 text-center',
-            open && hoveredItem === item.id ? 'hidden md:block' : 'hidden',
-          )}
-        >
-          {item.title} image
-        </p>
-      ))}
+      <picture
+        className={clsx(
+          '-z-10 col-2 row-[1/3] grid-cols-1 grid-rows-1 place-items-center bg-stone-300 text-center transition-[opacity,display] transition-discrete delay-[0ms,700ms] duration-[700ms,0ms] *:col-1 *:row-1',
+          open ? 'hidden lg:grid starting:opacity-0' : 'hidden opacity-0 starting:opacity-100',
+        )}
+      >
+        {items.map((item) => (
+          <Image
+            src={`/assets/donaid/${item.img}`}
+            alt=""
+            width={720}
+            height={1080}
+            key={item.id}
+            className={clsx(
+              'h-full w-full object-cover',
+              open && hoveredItem === item.id ? 'opacity-100' : 'opacity-0',
+              'transition-opacity duration-500 starting:opacity-0',
+            )}
+          />
+        ))}
+      </picture>
     </nav>
   );
 }

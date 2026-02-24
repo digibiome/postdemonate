@@ -20,7 +20,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
       <body
-        className={`${WorkSansType.className} relative grid h-lvh grid-cols-2 grid-rows-[auto_1fr] gap-x-12 overflow-hidden bg-stone-200 px-6 py-6 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}
+        className={`${WorkSansType.className} relative grid h-lvh grid-cols-2 grid-rows-[auto_1fr] gap-x-12 overflow-hidden bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased lg:px-6 lg:py-6`}
       >
         {children}
       </body>
