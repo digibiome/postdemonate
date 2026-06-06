@@ -390,11 +390,11 @@ export type EnumRemittanceOpenReasonFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumRemittanceOpenReasonFilter<$PrismaModel> | $Enums.RemittanceOpenReason
 }
 
-export type EnumRemittanceCloseReasonFilter<$PrismaModel = never> = {
-  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRemittanceCloseReasonFilter<$PrismaModel> | $Enums.RemittanceCloseReason
+export type EnumRemittanceCloseReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel> | $Enums.RemittanceCloseReason | null
 }
 
 export type EnumRemittanceStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -417,14 +417,14 @@ export type EnumRemittanceOpenReasonWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumRemittanceOpenReasonFilter<$PrismaModel>
 }
 
-export type EnumRemittanceCloseReasonWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRemittanceCloseReasonWithAggregatesFilter<$PrismaModel> | $Enums.RemittanceCloseReason
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumRemittanceCloseReasonFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumRemittanceCloseReasonFilter<$PrismaModel>
+export type EnumRemittanceCloseReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRemittanceCloseReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.RemittanceCloseReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel>
 }
 
 export type EnumRemittanceSupersessionReasonFilter<$PrismaModel = never> = {
@@ -893,11 +893,11 @@ export type NestedEnumRemittanceOpenReasonFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumRemittanceOpenReasonFilter<$PrismaModel> | $Enums.RemittanceOpenReason
 }
 
-export type NestedEnumRemittanceCloseReasonFilter<$PrismaModel = never> = {
-  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRemittanceCloseReasonFilter<$PrismaModel> | $Enums.RemittanceCloseReason
+export type NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel> | $Enums.RemittanceCloseReason | null
 }
 
 export type NestedEnumRemittanceStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -920,14 +920,14 @@ export type NestedEnumRemittanceOpenReasonWithAggregatesFilter<$PrismaModel = ne
   _max?: Prisma.NestedEnumRemittanceOpenReasonFilter<$PrismaModel>
 }
 
-export type NestedEnumRemittanceCloseReasonWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRemittanceCloseReasonWithAggregatesFilter<$PrismaModel> | $Enums.RemittanceCloseReason
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumRemittanceCloseReasonFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumRemittanceCloseReasonFilter<$PrismaModel>
+export type NestedEnumRemittanceCloseReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RemittanceCloseReason | Prisma.EnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RemittanceCloseReason[] | Prisma.ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRemittanceCloseReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.RemittanceCloseReason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRemittanceCloseReasonNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumRemittanceSupersessionReasonFilter<$PrismaModel = never> = {

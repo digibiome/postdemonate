@@ -1,5 +1,5 @@
 import type { ActionResult } from '@/domain/types';
-import type { DonateResponse } from '@/services/collection/donation';
+import type { DonateResponse } from '@/services/collection/types';
 import type { ReactNode } from 'react';
 
 export default function DonationForm(props: {

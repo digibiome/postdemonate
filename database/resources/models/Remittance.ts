@@ -284,7 +284,7 @@ export type RemittanceGroupByOutputType = {
   receivedAt: Date | null
   status: $Enums.RemittanceStatus
   openReason: $Enums.RemittanceOpenReason
-  closeReason: $Enums.RemittanceCloseReason
+  closeReason: $Enums.RemittanceCloseReason | null
   _count: RemittanceCountAggregateOutputType | null
   _avg: RemittanceAvgAggregateOutputType | null
   _sum: RemittanceSumAggregateOutputType | null
@@ -327,7 +327,7 @@ export type RemittanceWhereInput = {
   receivedAt?: Prisma.DateTimeNullableFilter<"Remittance"> | Date | string | null
   status?: Prisma.EnumRemittanceStatusFilter<"Remittance"> | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFilter<"Remittance"> | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFilter<"Remittance"> | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.EnumRemittanceCloseReasonNullableFilter<"Remittance"> | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.XOR<Prisma.MerchantScalarRelationFilter, Prisma.MerchantWhereInput>
   acknowledgements?: Prisma.AcknowledgementListRelationFilter
   remittanceSettlements?: Prisma.RemittanceSettlementListRelationFilter
@@ -354,7 +354,7 @@ export type RemittanceOrderByWithRelationInput = {
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   openReason?: Prisma.SortOrder
-  closeReason?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   merchant?: Prisma.MerchantOrderByWithRelationInput
   acknowledgements?: Prisma.AcknowledgementOrderByRelationAggregateInput
   remittanceSettlements?: Prisma.RemittanceSettlementOrderByRelationAggregateInput
@@ -384,7 +384,7 @@ export type RemittanceWhereUniqueInput = Prisma.AtLeast<{
   receivedAt?: Prisma.DateTimeNullableFilter<"Remittance"> | Date | string | null
   status?: Prisma.EnumRemittanceStatusFilter<"Remittance"> | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFilter<"Remittance"> | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFilter<"Remittance"> | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.EnumRemittanceCloseReasonNullableFilter<"Remittance"> | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.XOR<Prisma.MerchantScalarRelationFilter, Prisma.MerchantWhereInput>
   acknowledgements?: Prisma.AcknowledgementListRelationFilter
   remittanceSettlements?: Prisma.RemittanceSettlementListRelationFilter
@@ -411,7 +411,7 @@ export type RemittanceOrderByWithAggregationInput = {
   receivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   openReason?: Prisma.SortOrder
-  closeReason?: Prisma.SortOrder
+  closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RemittanceCountOrderByAggregateInput
   _avg?: Prisma.RemittanceAvgOrderByAggregateInput
   _max?: Prisma.RemittanceMaxOrderByAggregateInput
@@ -439,7 +439,7 @@ export type RemittanceScalarWhereWithAggregatesInput = {
   receivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Remittance"> | Date | string | null
   status?: Prisma.EnumRemittanceStatusWithAggregatesFilter<"Remittance"> | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonWithAggregatesFilter<"Remittance"> | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonWithAggregatesFilter<"Remittance"> | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.EnumRemittanceCloseReasonNullableWithAggregatesFilter<"Remittance"> | $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceCreateInput = {
@@ -457,7 +457,7 @@ export type RemittanceCreateInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
@@ -484,7 +484,7 @@ export type RemittanceUncheckedCreateInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
@@ -508,7 +508,7 @@ export type RemittanceUpdateInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
@@ -535,7 +535,7 @@ export type RemittanceUncheckedUpdateInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
@@ -561,7 +561,7 @@ export type RemittanceCreateManyInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceUpdateManyMutationInput = {
@@ -579,7 +579,7 @@ export type RemittanceUpdateManyMutationInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceUncheckedUpdateManyInput = {
@@ -599,7 +599,7 @@ export type RemittanceUncheckedUpdateManyInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceNullableScalarRelationFilter = {
@@ -778,8 +778,8 @@ export type EnumRemittanceOpenReasonFieldUpdateOperationsInput = {
   set?: $Enums.RemittanceOpenReason
 }
 
-export type EnumRemittanceCloseReasonFieldUpdateOperationsInput = {
-  set?: $Enums.RemittanceCloseReason
+export type NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput = {
+  set?: $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceCreateNestedOneWithoutRemittanceSettlementsInput = {
@@ -853,7 +853,7 @@ export type RemittanceCreateWithoutAcknowledgementsInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutRemittanceInput
@@ -879,7 +879,7 @@ export type RemittanceUncheckedCreateWithoutAcknowledgementsInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSupersessionsFrom?: Prisma.RemittanceSupersessionUncheckedCreateNestedManyWithoutFromRemittanceInput
@@ -918,7 +918,7 @@ export type RemittanceUpdateWithoutAcknowledgementsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutRemittanceNestedInput
@@ -944,7 +944,7 @@ export type RemittanceUncheckedUpdateWithoutAcknowledgementsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSupersessionsFrom?: Prisma.RemittanceSupersessionUncheckedUpdateManyWithoutFromRemittanceNestedInput
@@ -967,7 +967,7 @@ export type RemittanceCreateWithoutCreditReconciliationsInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
@@ -993,7 +993,7 @@ export type RemittanceUncheckedCreateWithoutCreditReconciliationsInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSupersessionsFrom?: Prisma.RemittanceSupersessionUncheckedCreateNestedManyWithoutFromRemittanceInput
@@ -1032,7 +1032,7 @@ export type RemittanceUpdateWithoutCreditReconciliationsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
@@ -1058,7 +1058,7 @@ export type RemittanceUncheckedUpdateWithoutCreditReconciliationsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSupersessionsFrom?: Prisma.RemittanceSupersessionUncheckedUpdateManyWithoutFromRemittanceNestedInput
@@ -1081,7 +1081,7 @@ export type RemittanceCreateWithoutMerchantInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutRemittanceInput
@@ -1106,7 +1106,7 @@ export type RemittanceUncheckedCreateWithoutMerchantInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
@@ -1161,7 +1161,7 @@ export type RemittanceScalarWhereInput = {
   receivedAt?: Prisma.DateTimeNullableFilter<"Remittance"> | Date | string | null
   status?: Prisma.EnumRemittanceStatusFilter<"Remittance"> | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFilter<"Remittance"> | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFilter<"Remittance"> | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.EnumRemittanceCloseReasonNullableFilter<"Remittance"> | $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceCreateWithoutRemittanceSettlementsInput = {
@@ -1179,7 +1179,7 @@ export type RemittanceCreateWithoutRemittanceSettlementsInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutRemittanceInput
@@ -1205,7 +1205,7 @@ export type RemittanceUncheckedCreateWithoutRemittanceSettlementsInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSupersessionsFrom?: Prisma.RemittanceSupersessionUncheckedCreateNestedManyWithoutFromRemittanceInput
@@ -1244,7 +1244,7 @@ export type RemittanceUpdateWithoutRemittanceSettlementsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutRemittanceNestedInput
@@ -1270,7 +1270,7 @@ export type RemittanceUncheckedUpdateWithoutRemittanceSettlementsInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSupersessionsFrom?: Prisma.RemittanceSupersessionUncheckedUpdateManyWithoutFromRemittanceNestedInput
@@ -1293,7 +1293,7 @@ export type RemittanceCreateWithoutRemittanceSupersessionsFromInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
@@ -1319,7 +1319,7 @@ export type RemittanceUncheckedCreateWithoutRemittanceSupersessionsFromInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
@@ -1347,7 +1347,7 @@ export type RemittanceCreateWithoutRemittanceSupersessionsToInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
@@ -1373,7 +1373,7 @@ export type RemittanceUncheckedCreateWithoutRemittanceSupersessionsToInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
@@ -1412,7 +1412,7 @@ export type RemittanceUpdateWithoutRemittanceSupersessionsFromInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
@@ -1438,7 +1438,7 @@ export type RemittanceUncheckedUpdateWithoutRemittanceSupersessionsFromInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
@@ -1472,7 +1472,7 @@ export type RemittanceUpdateWithoutRemittanceSupersessionsToInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
@@ -1498,7 +1498,7 @@ export type RemittanceUncheckedUpdateWithoutRemittanceSupersessionsToInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
@@ -1521,7 +1521,7 @@ export type RemittanceCreateWithoutRemittanceSupplementariesInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   merchant: Prisma.MerchantCreateNestedOneWithoutRemittancesInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutRemittanceInput
@@ -1547,7 +1547,7 @@ export type RemittanceUncheckedCreateWithoutRemittanceSupplementariesInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutRemittanceInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutRemittanceInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutRemittanceInput
@@ -1586,7 +1586,7 @@ export type RemittanceUpdateWithoutRemittanceSupplementariesInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutRemittancesNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
@@ -1612,7 +1612,7 @@ export type RemittanceUncheckedUpdateWithoutRemittanceSupplementariesInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
@@ -1636,7 +1636,7 @@ export type RemittanceCreateManyMerchantInput = {
   receivedAt?: Date | string | null
   status?: $Enums.RemittanceStatus
   openReason?: $Enums.RemittanceOpenReason
-  closeReason?: $Enums.RemittanceCloseReason
+  closeReason?: $Enums.RemittanceCloseReason | null
 }
 
 export type RemittanceUpdateWithoutMerchantInput = {
@@ -1654,7 +1654,7 @@ export type RemittanceUpdateWithoutMerchantInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutRemittanceNestedInput
@@ -1679,7 +1679,7 @@ export type RemittanceUncheckedUpdateWithoutMerchantInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutRemittanceNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutRemittanceNestedInput
@@ -1704,7 +1704,7 @@ export type RemittanceUncheckedUpdateManyWithoutMerchantInput = {
   receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumRemittanceStatusFieldUpdateOperationsInput | $Enums.RemittanceStatus
   openReason?: Prisma.EnumRemittanceOpenReasonFieldUpdateOperationsInput | $Enums.RemittanceOpenReason
-  closeReason?: Prisma.EnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason
+  closeReason?: Prisma.NullableEnumRemittanceCloseReasonFieldUpdateOperationsInput | $Enums.RemittanceCloseReason | null
 }
 
 
@@ -1919,7 +1919,7 @@ export type $RemittancePayload<ExtArgs extends runtime.Types.Extensions.Internal
     receivedAt: Date | null
     status: $Enums.RemittanceStatus
     openReason: $Enums.RemittanceOpenReason
-    closeReason: $Enums.RemittanceCloseReason
+    closeReason: $Enums.RemittanceCloseReason | null
   }, ExtArgs["result"]["remittance"]>
   composites: {}
 }

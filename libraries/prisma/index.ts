@@ -1,11 +1,6 @@
 import { PrismaClient } from '@/database/resources/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-// const adapter = new PrismaPg({
-//   host: 'localhost',
-//   port: 3306,
-//   connectionLimit: 5,
-// });
 const connectionString = `${process.env.DATABASE_URL}`;
 const adapter = new PrismaPg({ connectionString });
 const globalForPrisma = global as unknown as { prisma: PrismaClient };

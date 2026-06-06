@@ -24,7 +24,43 @@ export async function message(
   });
   await sendWhatsAppRequest(body);
 }
-
+export async function sendOTP({ code, phoneNumber }: { code: string; phoneNumber: string }) {
+  const body = JSON.stringify({
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: required(phoneNumber, TrackingErrorCode.PHONE_MISSING),
+    type: 'template',
+    template: {
+      name: 'verification_code',
+      language: {
+        code: 'en',
+      },
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            {
+              type: 'text',
+              text: `${code}`,
+            },
+          ],
+        },
+        {
+          type: 'button',
+          sub_type: 'url',
+          index: '0',
+          parameters: [
+            {
+              type: 'text',
+              text: `${code}`,
+            },
+          ],
+        },
+      ],
+    },
+  });
+  await sendWhatsAppRequest(body);
+}
 async function sendWhatsAppRequest(body: string): Promise<WhatsAppResponse[]> {
   const response = await callWhatsAppApi(body);
   const data = await response.json();

@@ -1,10 +1,10 @@
 import Link from 'next/link';
 export default function Terms() {
   return (
-    <main className="mx-auto mb-auto flex max-w-screen-lg flex-col lg:px-10">
+    <main className="mx-auto mb-auto flex max-w-5xl flex-col lg:px-10">
       <header className="px-4 py-3">
         <h1 className="text-xl font-medium">
-          Terms & Conditions
+          <Link href="/activate">Terms & Conditions</Link>
           <br /> for DonAid Demo
         </h1>
       </header>

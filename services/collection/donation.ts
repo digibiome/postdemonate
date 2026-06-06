@@ -1,30 +1,25 @@
 'use server';
 import { Currency } from '@/database/resources/enums';
-import { mapDonateError } from '@/domain/errors/donation';
 import { ActionResult } from '@/domain/types';
-import { withDomainResult } from '@/domain/utilities';
 import { verifyPartnershipForDonationTagging } from '@/domain/verification/partnership';
 import { prisma } from '@/libraries/prisma';
 import { formatAmount, formatTimestamp, getFutureDate, retry } from '@/libraries/utilities';
 import { recordDonation } from '@/repositories/donation';
 import { DonationRequestDTO } from '@/repositories/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { DonateResponse } from '@/services/collection/types';
 import { redirect } from 'next/navigation';
 import z, { ZodSafeParseResult } from 'zod';
 import { zfd } from 'zod-form-data';
 
-export type DonateResponse = { tag: string; slug: string };
-const donateAction = withDomainResult(
-  (_: ActionResult<DonateResponse> | undefined, formData: FormData) => donate(formData),
-  mapDonateError,
-);
 export async function handleDonate(
   prevState: ActionResult<DonateResponse> | undefined,
   formData: FormData,
 ) {
   const result = await donate(formData);
-  if (result.ok && result.data) redirect(`/${result.data.slug}/receipt/${result.data.tag}`);
-  return result;
+  if (result.ok === false || result.data === undefined) return result;
+  if (result.data.slug === 'verdant') result.data.slug = 'besco';
+  redirect(`/${result.data.slug}/receipt/${result.data.tag}`);
 }
 async function donate(formData: FormData): Promise<ActionResult<DonateResponse>> {
   const DonationRequestSchema = zfd.formData({

@@ -77,6 +77,7 @@ export async function groupDonationsByAcknowledgementsOfRemittance(
     _count: true,
   });
 }
+export async function groupDonations
 export async function updateDonationsByRemittance(
   tx: TransactionClient,
   remittanceTag: string,
