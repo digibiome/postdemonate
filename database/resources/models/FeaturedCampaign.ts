@@ -207,7 +207,7 @@ export type FeaturedCampaignGroupByOutputType = {
   _max: FeaturedCampaignMaxAggregateOutputType | null
 }
 
-type GetFeaturedCampaignGroupByPayload<T extends FeaturedCampaignGroupByArgs> = Prisma.PrismaPromise<
+export type GetFeaturedCampaignGroupByPayload<T extends FeaturedCampaignGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<FeaturedCampaignGroupByOutputType, T['by']> &
       {
@@ -1336,6 +1336,11 @@ export type FeaturedCampaignFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` FeaturedCampaigns.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of FeaturedCampaigns.
+   */
   distinct?: Prisma.FeaturedCampaignScalarFieldEnum | Prisma.FeaturedCampaignScalarFieldEnum[]
 }
 

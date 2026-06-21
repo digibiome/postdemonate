@@ -171,7 +171,7 @@ export type SettlementSimulationGroupByOutputType = {
   _max: SettlementSimulationMaxAggregateOutputType | null
 }
 
-type GetSettlementSimulationGroupByPayload<T extends SettlementSimulationGroupByArgs> = Prisma.PrismaPromise<
+export type GetSettlementSimulationGroupByPayload<T extends SettlementSimulationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SettlementSimulationGroupByOutputType, T['by']> &
       {
@@ -1020,6 +1020,11 @@ export type SettlementSimulationFindManyArgs<ExtArgs extends runtime.Types.Exten
    * Skip the first `n` SettlementSimulations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of SettlementSimulations.
+   */
   distinct?: Prisma.SettlementSimulationScalarFieldEnum | Prisma.SettlementSimulationScalarFieldEnum[]
 }
 

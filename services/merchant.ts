@@ -1,6 +1,6 @@
 'use server';
 import { prisma } from '@/libraries/prisma';
-import { FeaturedMerchantStatus } from '@prisma/client';
+import { FeaturedMerchantStatus } from '@/database/resources/enums';
 
 export async function getFeaturedOverview() {
   return await prisma.merchant.findFirst({

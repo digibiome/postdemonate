@@ -3,7 +3,7 @@ import { formatAmount, formatTimestamp, getReleasedBy, getRemitBy } from '@/libr
 import { register } from '@/tests/partnership.test';
 import { open } from '@/services/acknowledgment';
 import { tag } from '@/tests/partnership.test';
-import { Currency } from '@prisma/client';
+import { Currency } from '@/database/resources/enums';
 import { DonationRequestDTO } from '@/repositories/types';
 
 export async function donate({

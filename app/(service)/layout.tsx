@@ -22,7 +22,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="DonAid" />
       </Head>
       <body
-        className={`${WorkSansType.className} relative grid min-h-lvh bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased lg:px-6 lg:py-6`}
+        className={`${WorkSansType.className} flex min-h-lvh flex-col bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}
       >
         {children}
         {modal}

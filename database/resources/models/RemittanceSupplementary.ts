@@ -196,7 +196,7 @@ export type RemittanceSupplementaryGroupByOutputType = {
   _max: RemittanceSupplementaryMaxAggregateOutputType | null
 }
 
-type GetRemittanceSupplementaryGroupByPayload<T extends RemittanceSupplementaryGroupByArgs> = Prisma.PrismaPromise<
+export type GetRemittanceSupplementaryGroupByPayload<T extends RemittanceSupplementaryGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<RemittanceSupplementaryGroupByOutputType, T['by']> &
       {
@@ -1167,6 +1167,11 @@ export type RemittanceSupplementaryFindManyArgs<ExtArgs extends runtime.Types.Ex
    * Skip the first `n` RemittanceSupplementaries.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of RemittanceSupplementaries.
+   */
   distinct?: Prisma.RemittanceSupplementaryScalarFieldEnum | Prisma.RemittanceSupplementaryScalarFieldEnum[]
 }
 

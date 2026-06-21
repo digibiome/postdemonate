@@ -179,7 +179,7 @@ export type SessionGroupByOutputType = {
   _max: SessionMaxAggregateOutputType | null
 }
 
-type GetSessionGroupByPayload<T extends SessionGroupByArgs> = Prisma.PrismaPromise<
+export type GetSessionGroupByPayload<T extends SessionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SessionGroupByOutputType, T['by']> &
       {
@@ -268,8 +268,8 @@ export type SessionCreateInput = {
   id: string
   expiresAt: Date | string
   token: string
-  createdAt: Date | string
-  updatedAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
   user: Prisma.UserCreateNestedOneWithoutSessionsInput
@@ -279,8 +279,8 @@ export type SessionUncheckedCreateInput = {
   id: string
   expiresAt: Date | string
   token: string
-  createdAt: Date | string
-  updatedAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
   userId: string
@@ -312,8 +312,8 @@ export type SessionCreateManyInput = {
   id: string
   expiresAt: Date | string
   token: string
-  createdAt: Date | string
-  updatedAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
   userId: string
@@ -433,8 +433,8 @@ export type SessionCreateWithoutUserInput = {
   id: string
   expiresAt: Date | string
   token: string
-  createdAt: Date | string
-  updatedAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
 }
@@ -443,8 +443,8 @@ export type SessionUncheckedCreateWithoutUserInput = {
   id: string
   expiresAt: Date | string
   token: string
-  createdAt: Date | string
-  updatedAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
 }
@@ -493,8 +493,8 @@ export type SessionCreateManyUserInput = {
   id: string
   expiresAt: Date | string
   token: string
-  createdAt: Date | string
-  updatedAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
 }
@@ -1231,6 +1231,11 @@ export type SessionFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Skip the first `n` Sessions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Sessions.
+   */
   distinct?: Prisma.SessionScalarFieldEnum | Prisma.SessionScalarFieldEnum[]
 }
 

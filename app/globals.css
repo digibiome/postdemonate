@@ -1,9 +1,20 @@
 @import 'tailwindcss';
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 @theme {
   --breakpoint-xs: 28rem;
+  --color-brand-50: #f0f7ff;
+  --color-brand-100: #dbecff;
+  --color-brand-200: #b8d9ff;
+  --color-brand-300: #009bff;
+  --color-brand-400: #005cff;
+  --color-brand-500: #0000ff;
+  --color-brand-600: #0000d9;
+  --color-brand-700: #0000bf;
+  --color-brand-800: #000099;
+  --color-brand-900: #000073;
+  --color-brand-950: #00004d;
 }
 @layer base {
   :root {
@@ -229,7 +240,7 @@
         var(--color-stone-200),
         var(--color-stone-100)
       ),
-      linear-gradient(175deg, transparent 10%, #0000ff, white 75%);
+      linear-gradient(175deg, transparent 10%, var(--color-brand-500), white 75%);
     background-clip: padding-box, border-box;
     background-origin: padding-box, border-box;
   }

@@ -228,7 +228,7 @@ export type DebitGroupByOutputType = {
   _max: DebitMaxAggregateOutputType | null
 }
 
-type GetDebitGroupByPayload<T extends DebitGroupByArgs> = Prisma.PrismaPromise<
+export type GetDebitGroupByPayload<T extends DebitGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DebitGroupByOutputType, T['by']> &
       {
@@ -1440,6 +1440,11 @@ export type DebitFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Skip the first `n` Debits.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Debits.
+   */
   distinct?: Prisma.DebitScalarFieldEnum | Prisma.DebitScalarFieldEnum[]
 }
 

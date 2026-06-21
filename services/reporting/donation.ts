@@ -1,6 +1,7 @@
+'use server';
 import { prisma } from '@/libraries/prisma';
 
-export async function read(tagQuery: string) {
+export async function readDonation(tagQuery: string) {
   return await prisma.donation.findUniqueOrThrow({
     where: {
       tag: tagQuery,
@@ -9,7 +10,7 @@ export async function read(tagQuery: string) {
       tag: true,
       currency: true,
       amount: true,
-      timestamp: true,
+      createdAt: true,
       dueRemit: true,
       dueRelease: true,
       status: true,
@@ -63,8 +64,7 @@ export async function read(tagQuery: string) {
                 select: {
                   bankAccount: {
                     select: {
-                      remittanceReconciliationFrequency: true,
-                      settlementScheduleFrequency: true,
+                      reconciliationFrequency: true,
                     },
                   },
                 },
@@ -77,7 +77,7 @@ export async function read(tagQuery: string) {
         select: {
           tag: true,
           status: true,
-          dueClose: true,
+          closedBy: true,
           createdAt: true,
           updatedAt: true,
           closedAt: true,
@@ -89,10 +89,14 @@ export async function read(tagQuery: string) {
               createdAt: true,
               updatedAt: true,
               receivedAt: true,
-              remittanceRecords: {
+              creditReconciliations: {
                 select: {
-                  tag: true,
-                  timestamp: true,
+                  reconciliation: {
+                    select: {
+                      tag: true,
+                      createdAt: true,
+                    },
+                  },
                 },
               },
               remittanceSupplementaries: {
@@ -106,17 +110,21 @@ export async function read(tagQuery: string) {
           },
         },
       },
-      settlementSchedule: {
+      settlement: {
         select: {
           tag: true,
           status: true,
           createdAt: true,
           updatedAt: true,
           releasedAt: true,
-          settlementRecords: {
+          debitReconciliations: {
             select: {
-              tag: true,
-              timestamp: true,
+              reconciliation: {
+                select: {
+                  tag: true,
+                  createdAt: true,
+                },
+              },
             },
           },
         },

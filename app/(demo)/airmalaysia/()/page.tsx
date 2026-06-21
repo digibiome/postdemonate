@@ -3,7 +3,7 @@ import { sites } from '@/components/demo';
 import DonationForm from '@/components/donation/create/form';
 import Next from '@/components/graphics/next';
 import { ActionResult } from '@/domain/types';
-import { handleDonate } from '@/services/collection/donation';
+import { handleDonate } from '@/actions/collection/donation';
 import { DonateResponse } from '@/services/collection/types';
 import { useActionState, useRef } from 'react';
 

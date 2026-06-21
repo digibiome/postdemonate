@@ -197,7 +197,7 @@ export type TrusteeshipGroupByOutputType = {
   _max: TrusteeshipMaxAggregateOutputType | null
 }
 
-type GetTrusteeshipGroupByPayload<T extends TrusteeshipGroupByArgs> = Prisma.PrismaPromise<
+export type GetTrusteeshipGroupByPayload<T extends TrusteeshipGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TrusteeshipGroupByOutputType, T['by']> &
       {
@@ -1369,6 +1369,11 @@ export type TrusteeshipFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` Trusteeships.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Trusteeships.
+   */
   distinct?: Prisma.TrusteeshipScalarFieldEnum | Prisma.TrusteeshipScalarFieldEnum[]
 }
 

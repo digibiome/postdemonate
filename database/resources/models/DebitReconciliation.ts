@@ -196,7 +196,7 @@ export type DebitReconciliationGroupByOutputType = {
   _max: DebitReconciliationMaxAggregateOutputType | null
 }
 
-type GetDebitReconciliationGroupByPayload<T extends DebitReconciliationGroupByArgs> = Prisma.PrismaPromise<
+export type GetDebitReconciliationGroupByPayload<T extends DebitReconciliationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DebitReconciliationGroupByOutputType, T['by']> &
       {
@@ -1403,6 +1403,11 @@ export type DebitReconciliationFindManyArgs<ExtArgs extends runtime.Types.Extens
    * Skip the first `n` DebitReconciliations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of DebitReconciliations.
+   */
   distinct?: Prisma.DebitReconciliationScalarFieldEnum | Prisma.DebitReconciliationScalarFieldEnum[]
 }
 

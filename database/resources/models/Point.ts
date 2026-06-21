@@ -193,7 +193,7 @@ export type PointGroupByOutputType = {
   _max: PointMaxAggregateOutputType | null
 }
 
-type GetPointGroupByPayload<T extends PointGroupByArgs> = Prisma.PrismaPromise<
+export type GetPointGroupByPayload<T extends PointGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PointGroupByOutputType, T['by']> &
       {
@@ -1245,6 +1245,11 @@ export type PointFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Skip the first `n` Points.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Points.
+   */
   distinct?: Prisma.PointScalarFieldEnum | Prisma.PointScalarFieldEnum[]
 }
 

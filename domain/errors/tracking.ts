@@ -1,5 +1,5 @@
 import { DomainError, DomainErrorCode } from '@/domain/errors';
-import { ActionResult } from '@/domain/types';
+import type { ActionResult } from '@/domain/types';
 import { CharityErrorCode } from './charity';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { DonationErrorCode } from '@/domain/errors/donation';
@@ -10,7 +10,7 @@ export enum TrackingErrorCode {
   TRACKING_NOT_FOUND,
 }
 
-export function mapFollowError(err: DomainError<DomainErrorCode>): ActionResult {
+export function mapFollowError(err: DomainError<DomainErrorCode>): ActionResult<void> {
   switch (err.code) {
     case TrackingErrorCode.TRACKER_NOT_FOUND:
       return {
@@ -58,7 +58,7 @@ export function mapFollowError(err: DomainError<DomainErrorCode>): ActionResult 
       };
   }
 }
-export function mapUnfollowError(err: DomainError<DomainErrorCode>): ActionResult {
+export function mapUnfollowError(err: DomainError<DomainErrorCode>): ActionResult<void> {
   switch (err.code) {
     case TrackingErrorCode.TRACKING_NOT_FOUND:
       return { ok: false, errorCode: err.code, message: 'Tracking not found' };

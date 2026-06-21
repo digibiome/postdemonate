@@ -218,7 +218,7 @@ export type PartnershipGroupByOutputType = {
   _max: PartnershipMaxAggregateOutputType | null
 }
 
-type GetPartnershipGroupByPayload<T extends PartnershipGroupByArgs> = Prisma.PrismaPromise<
+export type GetPartnershipGroupByPayload<T extends PartnershipGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<PartnershipGroupByOutputType, T['by']> &
       {
@@ -1744,6 +1744,11 @@ export type PartnershipFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Skip the first `n` Partnerships.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Partnerships.
+   */
   distinct?: Prisma.PartnershipScalarFieldEnum | Prisma.PartnershipScalarFieldEnum[]
 }
 

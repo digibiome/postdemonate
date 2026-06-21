@@ -602,8 +602,10 @@ export const UserScalarFieldEnum = {
   image: 'image',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  phoneCallingCode: 'phoneCallingCode',
   phoneNumber: 'phoneNumber',
-  phoneNumberVerified: 'phoneNumberVerified'
+  phoneNumberVerified: 'phoneNumberVerified',
+  isAnonymous: 'isAnonymous'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]

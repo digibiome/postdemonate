@@ -293,7 +293,7 @@ export type MerchantGroupByOutputType = {
   _max: MerchantMaxAggregateOutputType | null
 }
 
-type GetMerchantGroupByPayload<T extends MerchantGroupByArgs> = Prisma.PrismaPromise<
+export type GetMerchantGroupByPayload<T extends MerchantGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<MerchantGroupByOutputType, T['by']> &
       {
@@ -2664,6 +2664,11 @@ export type MerchantFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Skip the first `n` Merchants.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Merchants.
+   */
   distinct?: Prisma.MerchantScalarFieldEnum | Prisma.MerchantScalarFieldEnum[]
 }
 

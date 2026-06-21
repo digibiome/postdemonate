@@ -12,15 +12,15 @@ import { sendFollowingNotification } from '@/services/notification/messaging';
 import { revalidatePath } from 'next/cache';
 
 export async function handleFollow(
-  _prevState: ActionResult | undefined,
+  _prevState: ActionResult<void> | undefined,
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<ActionResult<void>> {
   return withDomainResult(follow, mapFollowError)(_prevState, formData);
 }
 async function follow(
-  _prevState: ActionResult | undefined,
+  _prevState: ActionResult<void> | undefined,
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<ActionResult<void>> {
   // collect fields
   const userId = String(formData.get('userId') ?? '');
   const donationTag = String(formData.get('donationTag') ?? '');
@@ -37,5 +37,5 @@ async function follow(
   });
   revalidatePath('/donations');
   await sendFollowingNotification(tracker.phoneNumber, donation);
-  return { ok: true, message: 'Followed successfully' };
+  return { ok: true, data: undefined, message: 'Followed successfully' };
 }

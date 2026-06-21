@@ -1,5 +1,5 @@
 import { type Donation } from '@/services/reporting/types';
-import { DonationStatus } from '@prisma/client';
+import { DonationStatus } from '@/database/resources/enums';
 
 // current donation progress
 export function progress(donation: Donation) {

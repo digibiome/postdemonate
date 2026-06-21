@@ -42,7 +42,7 @@ export default function ReceiptPreview({
         </figure>
         <nav className="flex flex-row-reverse gap-x-2 pb-8 md:pb-12 lg:justify-end lg:gap-x-4 lg:self-start">
           <Link
-            className="grow rounded bg-[#0000FF] px-5 py-3 text-center font-medium md:text-[1.25rem] lg:grow-0 lg:text-base"
+            className="bg-brand-500 grow rounded px-5 py-3 text-center font-medium md:text-[1.25rem] lg:grow-0 lg:text-base"
             href={`/donations/${tag}`}
           >
             View tracking

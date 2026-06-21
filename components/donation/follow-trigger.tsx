@@ -1,7 +1,7 @@
-import { AuthDialogStateContext } from '@/components/auth/functions';
-import { DonationDialogStateContext } from '@/components/donations/context';
+import { DonationDialogStateContext } from '@/components/donation/context';
 import { authClient } from '@/libraries/better-auth/client';
-import { handleFollow } from '@/services/tracking/actions/following';
+import { handleFollow as handleFollowAction } from '@/services/tracking/actions/following';
+import { useRouter } from 'next/navigation';
 import { type TransitionStartFunction, useContext } from 'react';
 
 export default function FollowTrigger({
@@ -15,13 +15,15 @@ export default function FollowTrigger({
   tag: string;
   onSuccess?: () => void;
 }) {
+  const router = useRouter();
   const { data: session, refetch } = authClient.useSession();
-  const [, setDialogState] = useContext(AuthDialogStateContext) || [false, () => {}];
   const [, setDonationDialogState] = useContext(DonationDialogStateContext) || [false, () => {}];
-  const following = session?.tracking?.some(({ donationTag }) => donationTag === tag) || false;
+  // TODO: Restore the session tracking lookup after Better Auth exposes the migrated relation.
+  // const following = session?.tracking?.some(({ donationTag }) => donationTag === tag) || false;
+  const following = false;
   function handleFollow() {
     if (!session) {
-      setDialogState(true);
+      router.push('/activate');
       return false;
     }
     if (following) {
@@ -33,14 +35,14 @@ export default function FollowTrigger({
       return false;
     } else {
       startTransition(async () => {
-        await handleFollow({
-          userId: session.user.id,
-          donationTag: tag,
-          timezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
-        });
+        const formData = new FormData();
+        formData.set('userId', session.user.id);
+        formData.set('donationTag', tag);
+        formData.set('timezone', new Intl.DateTimeFormat().resolvedOptions().timeZone);
+        await handleFollowAction(undefined, formData);
+        await refetch();
+        onSuccess?.();
       });
-      refetch();
-      onSuccess?.();
       return true;
     }
   }

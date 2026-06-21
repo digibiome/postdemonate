@@ -32,8 +32,10 @@ export type UserMinAggregateOutputType = {
   image: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  phoneCallingCode: string | null
   phoneNumber: string | null
   phoneNumberVerified: boolean | null
+  isAnonymous: boolean | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -44,8 +46,10 @@ export type UserMaxAggregateOutputType = {
   image: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  phoneCallingCode: string | null
   phoneNumber: string | null
   phoneNumberVerified: boolean | null
+  isAnonymous: boolean | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -56,8 +60,10 @@ export type UserCountAggregateOutputType = {
   image: number
   createdAt: number
   updatedAt: number
+  phoneCallingCode: number
   phoneNumber: number
   phoneNumberVerified: number
+  isAnonymous: number
   _all: number
 }
 
@@ -70,8 +76,10 @@ export type UserMinAggregateInputType = {
   image?: true
   createdAt?: true
   updatedAt?: true
+  phoneCallingCode?: true
   phoneNumber?: true
   phoneNumberVerified?: true
+  isAnonymous?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -82,8 +90,10 @@ export type UserMaxAggregateInputType = {
   image?: true
   createdAt?: true
   updatedAt?: true
+  phoneCallingCode?: true
   phoneNumber?: true
   phoneNumberVerified?: true
+  isAnonymous?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -94,8 +104,10 @@ export type UserCountAggregateInputType = {
   image?: true
   createdAt?: true
   updatedAt?: true
+  phoneCallingCode?: true
   phoneNumber?: true
   phoneNumberVerified?: true
+  isAnonymous?: true
   _all?: true
 }
 
@@ -179,14 +191,16 @@ export type UserGroupByOutputType = {
   image: string | null
   createdAt: Date
   updatedAt: Date
+  phoneCallingCode: string | null
   phoneNumber: string | null
   phoneNumberVerified: boolean | null
+  isAnonymous: boolean | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
 
-type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserGroupByOutputType, T['by']> &
       {
@@ -212,8 +226,10 @@ export type UserWhereInput = {
   image?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  phoneCallingCode?: Prisma.StringNullableFilter<"User"> | string | null
   phoneNumber?: Prisma.StringNullableFilter<"User"> | string | null
   phoneNumberVerified?: Prisma.BoolNullableFilter<"User"> | boolean | null
+  isAnonymous?: Prisma.BoolNullableFilter<"User"> | boolean | null
   profile?: Prisma.ProfileListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
@@ -228,8 +244,10 @@ export type UserOrderByWithRelationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  phoneCallingCode?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneNumberVerified?: Prisma.SortOrderInput | Prisma.SortOrder
+  isAnonymous?: Prisma.SortOrderInput | Prisma.SortOrder
   profile?: Prisma.ProfileOrderByRelationAggregateInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   accounts?: Prisma.AccountOrderByRelationAggregateInput
@@ -239,7 +257,7 @@ export type UserOrderByWithRelationInput = {
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   email?: string
-  phoneNumber?: string
+  phoneNumber_isAnonymous?: Prisma.UserPhoneNumberIsAnonymousCompoundUniqueInput
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -248,12 +266,15 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   image?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  phoneCallingCode?: Prisma.StringNullableFilter<"User"> | string | null
+  phoneNumber?: Prisma.StringNullableFilter<"User"> | string | null
   phoneNumberVerified?: Prisma.BoolNullableFilter<"User"> | boolean | null
+  isAnonymous?: Prisma.BoolNullableFilter<"User"> | boolean | null
   profile?: Prisma.ProfileListRelationFilter
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   trackings?: Prisma.TrackingListRelationFilter
-}, "id" | "email" | "phoneNumber">
+}, "id" | "email" | "phoneNumber_isAnonymous">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -263,8 +284,10 @@ export type UserOrderByWithAggregationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  phoneCallingCode?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneNumberVerified?: Prisma.SortOrderInput | Prisma.SortOrder
+  isAnonymous?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -281,8 +304,10 @@ export type UserScalarWhereWithAggregatesInput = {
   image?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  phoneCallingCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phoneNumber?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phoneNumberVerified?: Prisma.BoolNullableWithAggregatesFilter<"User"> | boolean | null
+  isAnonymous?: Prisma.BoolNullableWithAggregatesFilter<"User"> | boolean | null
 }
 
 export type UserCreateInput = {
@@ -293,8 +318,10 @@ export type UserCreateInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -309,8 +336,10 @@ export type UserUncheckedCreateInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
@@ -325,8 +354,10 @@ export type UserUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -341,8 +372,10 @@ export type UserUncheckedUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -357,8 +390,10 @@ export type UserCreateManyInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -369,8 +404,10 @@ export type UserUpdateManyMutationInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -381,13 +418,20 @@ export type UserUncheckedUpdateManyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
 }
 
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserPhoneNumberIsAnonymousCompoundUniqueInput = {
+  phoneNumber: string
+  isAnonymous: boolean
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -398,8 +442,10 @@ export type UserCountOrderByAggregateInput = {
   image?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  phoneCallingCode?: Prisma.SortOrder
   phoneNumber?: Prisma.SortOrder
   phoneNumberVerified?: Prisma.SortOrder
+  isAnonymous?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -410,8 +456,10 @@ export type UserMaxOrderByAggregateInput = {
   image?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  phoneCallingCode?: Prisma.SortOrder
   phoneNumber?: Prisma.SortOrder
   phoneNumberVerified?: Prisma.SortOrder
+  isAnonymous?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -422,8 +470,10 @@ export type UserMinOrderByAggregateInput = {
   image?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  phoneCallingCode?: Prisma.SortOrder
   phoneNumber?: Prisma.SortOrder
   phoneNumberVerified?: Prisma.SortOrder
+  isAnonymous?: Prisma.SortOrder
 }
 
 export type UserCreateNestedOneWithoutSessionsInput = {
@@ -498,8 +548,10 @@ export type UserCreateWithoutSessionsInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
@@ -513,8 +565,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
@@ -544,8 +598,10 @@ export type UserUpdateWithoutSessionsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
@@ -559,8 +615,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
@@ -574,8 +632,10 @@ export type UserCreateWithoutAccountsInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
@@ -589,8 +649,10 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
@@ -620,8 +682,10 @@ export type UserUpdateWithoutAccountsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
@@ -635,8 +699,10 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
@@ -650,8 +716,10 @@ export type UserCreateWithoutTrackingsInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
@@ -665,8 +733,10 @@ export type UserUncheckedCreateWithoutTrackingsInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
@@ -696,8 +766,10 @@ export type UserUpdateWithoutTrackingsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
@@ -711,8 +783,10 @@ export type UserUncheckedUpdateWithoutTrackingsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -726,8 +800,10 @@ export type UserCreateWithoutProfileInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
@@ -741,8 +817,10 @@ export type UserUncheckedCreateWithoutProfileInput = {
   image?: string | null
   createdAt: Date | string
   updatedAt: Date | string
+  phoneCallingCode?: string | null
   phoneNumber?: string | null
   phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
@@ -772,8 +850,10 @@ export type UserUpdateWithoutProfileInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
@@ -787,8 +867,10 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
@@ -860,8 +942,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   image?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  phoneCallingCode?: boolean
   phoneNumber?: boolean
   phoneNumberVerified?: boolean
+  isAnonymous?: boolean
   profile?: boolean | Prisma.User$profileArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
@@ -877,8 +961,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   image?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  phoneCallingCode?: boolean
   phoneNumber?: boolean
   phoneNumberVerified?: boolean
+  isAnonymous?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -889,8 +975,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   image?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  phoneCallingCode?: boolean
   phoneNumber?: boolean
   phoneNumberVerified?: boolean
+  isAnonymous?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -901,11 +989,13 @@ export type UserSelectScalar = {
   image?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  phoneCallingCode?: boolean
   phoneNumber?: boolean
   phoneNumberVerified?: boolean
+  isAnonymous?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "createdAt" | "updatedAt" | "phoneNumber" | "phoneNumberVerified", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "createdAt" | "updatedAt" | "phoneCallingCode" | "phoneNumber" | "phoneNumberVerified" | "isAnonymous", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   profile?: boolean | Prisma.User$profileArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -932,8 +1022,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     image: string | null
     createdAt: Date
     updatedAt: Date
+    phoneCallingCode: string | null
     phoneNumber: string | null
     phoneNumberVerified: boolean | null
+    isAnonymous: boolean | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -1368,8 +1460,10 @@ export interface UserFieldRefs {
   readonly image: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly phoneCallingCode: Prisma.FieldRef<"User", 'String'>
   readonly phoneNumber: Prisma.FieldRef<"User", 'String'>
   readonly phoneNumberVerified: Prisma.FieldRef<"User", 'Boolean'>
+  readonly isAnonymous: Prisma.FieldRef<"User", 'Boolean'>
 }
     
 
@@ -1566,6 +1660,11 @@ export type UserFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Users.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Users.
+   */
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 

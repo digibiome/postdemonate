@@ -233,7 +233,7 @@ export type ReconciliationGroupByOutputType = {
   _max: ReconciliationMaxAggregateOutputType | null
 }
 
-type GetReconciliationGroupByPayload<T extends ReconciliationGroupByArgs> = Prisma.PrismaPromise<
+export type GetReconciliationGroupByPayload<T extends ReconciliationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ReconciliationGroupByOutputType, T['by']> &
       {
@@ -1523,6 +1523,11 @@ export type ReconciliationFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` Reconciliations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Reconciliations.
+   */
   distinct?: Prisma.ReconciliationScalarFieldEnum | Prisma.ReconciliationScalarFieldEnum[]
 }
 

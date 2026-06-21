@@ -268,7 +268,7 @@ export type CharityGroupByOutputType = {
   _max: CharityMaxAggregateOutputType | null
 }
 
-type GetCharityGroupByPayload<T extends CharityGroupByArgs> = Prisma.PrismaPromise<
+export type GetCharityGroupByPayload<T extends CharityGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CharityGroupByOutputType, T['by']> &
       {
@@ -2016,6 +2016,11 @@ export type CharityFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Skip the first `n` Charities.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Charities.
+   */
   distinct?: Prisma.CharityScalarFieldEnum | Prisma.CharityScalarFieldEnum[]
 }
 

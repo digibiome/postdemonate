@@ -27,11 +27,12 @@ export async function scheduleTrusteeAccount(scheduler: CronJobManager) {
     bankAccount.reconciliationFrequency,
     async () => await reconcile(),
   );
-  scheduler.add(
-    `adv-${bankAccount.tag}`,
-    bankAccount.settlementAdviceFrequency,
-    async () => await issueCharitySettlements(tx),
-  );
+  // TODO: Restore settlement issuance after its transaction boundary is defined by the refactor.
+  // scheduler.add(
+  //   `adv-${bankAccount.tag}`,
+  //   bankAccount.settlementAdviceFrequency,
+  //   async () => await issueCharitySettlements(tx),
+  // );
   scheduler.add(
     `outbound-${bankAccount.tag}`,
     bankAccount.settlementSimulation!.settlementFrequency,

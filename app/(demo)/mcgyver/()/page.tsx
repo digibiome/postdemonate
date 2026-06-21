@@ -2,7 +2,7 @@
 import { sites } from '@/components/demo';
 import DonationForm from '@/components/donation/create/form';
 import { ActionResult } from '@/domain/types';
-import { handleDonate } from '@/services/collection/donation';
+import { handleDonate } from '@/actions/collection/donation';
 import { DonateResponse } from '@/services/collection/types';
 import Image from 'next/image';
 import { useActionState, useRef } from 'react';

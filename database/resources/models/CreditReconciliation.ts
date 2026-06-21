@@ -196,7 +196,7 @@ export type CreditReconciliationGroupByOutputType = {
   _max: CreditReconciliationMaxAggregateOutputType | null
 }
 
-type GetCreditReconciliationGroupByPayload<T extends CreditReconciliationGroupByArgs> = Prisma.PrismaPromise<
+export type GetCreditReconciliationGroupByPayload<T extends CreditReconciliationGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<CreditReconciliationGroupByOutputType, T['by']> &
       {
@@ -1403,6 +1403,11 @@ export type CreditReconciliationFindManyArgs<ExtArgs extends runtime.Types.Exten
    * Skip the first `n` CreditReconciliations.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of CreditReconciliations.
+   */
   distinct?: Prisma.CreditReconciliationScalarFieldEnum | Prisma.CreditReconciliationScalarFieldEnum[]
 }
 

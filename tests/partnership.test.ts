@@ -1,6 +1,6 @@
 import { prisma } from '@/libraries/prisma';
 import { addMonth } from '@/libraries/utilities';
-import { OrgType, Currency } from '@prisma/client';
+import { Currency, OrgType } from '@/database/resources/enums';
 
 const service = { id: 1 };
 const distributor = { id: 2 };

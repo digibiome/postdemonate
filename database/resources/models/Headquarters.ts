@@ -164,7 +164,7 @@ export type HeadquartersGroupByOutputType = {
   _max: HeadquartersMaxAggregateOutputType | null
 }
 
-type GetHeadquartersGroupByPayload<T extends HeadquartersGroupByArgs> = Prisma.PrismaPromise<
+export type GetHeadquartersGroupByPayload<T extends HeadquartersGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<HeadquartersGroupByOutputType, T['by']> &
       {
@@ -1086,6 +1086,11 @@ export type HeadquartersFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Skip the first `n` Headquarters.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Headquarters.
+   */
   distinct?: Prisma.HeadquartersScalarFieldEnum | Prisma.HeadquartersScalarFieldEnum[]
 }
 

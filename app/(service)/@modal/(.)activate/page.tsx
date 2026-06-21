@@ -1,23 +1,26 @@
 'use client';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import PhoneActivationForm from '@/components/activate';
+import { useModalDialog } from '@/components/shared/dialog';
+import { useDialogNavigation } from '@/components/shared/dialog/handler';
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 
-export default function Activate() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  });
+export default function Page() {
   return (
-    <dialog
-      onClick={(e) => {
-        if (e.target === e.currentTarget) router.back();
-      }}
-      ref={dialogRef}
-    >
-      <form action="">
-        <input type="text" name="phoneNumber" />
-      </form>
+    <Suspense fallback={null}>
+      <ActivationModal />
+    </Suspense>
+  );
+}
+
+function ActivationModal() {
+  const dialogRef = useModalDialog();
+  const { handleBackdropClick, handleCancel } = useDialogNavigation();
+  const redirect = useSearchParams().get('redirect') || undefined;
+
+  return (
+    <dialog onCancel={handleCancel} onClick={handleBackdropClick} ref={dialogRef}>
+      <PhoneActivationForm redirect={redirect} intercepted />
     </dialog>
   );
 }

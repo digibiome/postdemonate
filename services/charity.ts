@@ -1,6 +1,6 @@
 'use server';
 import { prisma } from '@/libraries/prisma';
-import { FeaturedCharityStatus } from '@prisma/client';
+import { FeaturedCharityStatus } from '@/database/resources/enums';
 
 export async function getFeaturedOverview() {
   return await prisma.charity.findFirst({
@@ -76,7 +76,7 @@ export async function getSomeDonations(slug: string, take = 20, skip = 0) {
     select: {
       tag: true,
       amount: true,
-      timestamp: true,
+      createdAt: true,
       status: true,
       partnership: {
         select: {
@@ -86,8 +86,7 @@ export async function getSomeDonations(slug: string, take = 20, skip = 0) {
                 select: {
                   bankAccount: {
                     select: {
-                      remittanceReconciliationFrequency: true,
-                      settlementReconciliationFrequency: true,
+                      reconciliationFrequency: true,
                     },
                   },
                 },
@@ -128,17 +127,14 @@ export async function getSomeDonations(slug: string, take = 20, skip = 0) {
           },
         },
       },
-      settlementSchedule: {
+      // TODO: Restore schedule-specific fields after the legacy settlement schedule model is migrated.
+      settlement: {
         select: {
-          id: true,
+          tag: true,
           status: true,
           createdAt: true,
-          settlement: {
-            select: {
-              id: true,
-              status: true,
-            },
-          },
+          updatedAt: true,
+          releasedAt: true,
         },
       },
     },

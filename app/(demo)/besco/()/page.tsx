@@ -2,7 +2,7 @@
 import { sites } from '@/components/demo';
 import DonationForm from '@/components/donation/create/form';
 import { ActionResult } from '@/domain/types';
-import { handleDonate } from '@/services/collection/donation';
+import { handleDonate } from '@/actions/collection/donation';
 import { DonateResponse } from '@/services/collection/types';
 import Image from 'next/image';
 import { useActionState } from 'react';
@@ -66,7 +66,7 @@ export default function Besco() {
           </figure>
         </li>
         <li>
-          <figure className="grid grid-cols-[auto_1fr] grid-rows-2 gap-x-5 border-t border-t-stone-300 bg-[#009BFF]/10 px-5 pt-5 md:bg-transparent md:px-10 md:py-10 lg:grid-cols-[auto_auto_1fr_auto] lg:grid-rows-[auto_1fr] lg:bg-[#009BFF]/10">
+          <figure className="bg-brand-300/10 lg:bg-brand-300/10 grid grid-cols-[auto_1fr] grid-rows-2 gap-x-5 border-t border-t-stone-300 px-5 pt-5 md:bg-transparent md:px-10 md:py-10 lg:grid-cols-[auto_auto_1fr_auto] lg:grid-rows-[auto_1fr]">
             <Image
               className="col-1 row-[1/3] size-24 object-contain xl:size-36"
               src="/assets/sites/besco/bottle.png"
@@ -80,7 +80,7 @@ export default function Besco() {
                 <span className="lg:col-4 lg:row-1">4.20</span>
               </p>
               <p className="col-2 row-2 mt-1 text-stone-500 lg:self-start">
-                <span className="inline-block rounded-xs bg-[#009BFF] px-2 pt-px pb-0.5 text-white">
+                <span className="bg-brand-300 inline-block rounded-xs px-2 pt-px pb-0.5 text-white">
                   Hopewell Campaign
                 </span>{' '}
                 500mL
@@ -106,7 +106,7 @@ export default function Besco() {
       >
         <p className="inline md:self-end">SST (8%) 1.92</p>
         <button
-          className="mt-3 block w-full rounded-xl bg-[#000AFF] px-5 py-3 font-bold tracking-wide text-white md:col-2 md:row-[1/3] md:mt-0 md:w-auto md:min-w-[20ch] md:items-end md:py-4"
+          className="bg-brand-500 mt-3 block w-full rounded-xl px-5 py-3 font-bold tracking-wide text-white md:col-2 md:row-[1/3] md:mt-0 md:w-auto md:min-w-[20ch] md:items-end md:py-4"
           disabled={isPending}
           name="amount"
           type="submit"

@@ -45,7 +45,7 @@ export default function Menu({ className }: { className?: string }) {
             : 'hidden opacity-0 starting:opacity-100',
         )}
       >
-        <b className="text-[#0000FF]">DonAid</b>
+        <b className="text-brand-500">DonAid</b>
         <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
         Menu
       </h2>

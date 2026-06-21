@@ -199,7 +199,7 @@ export type TrackingGroupByOutputType = {
   _max: TrackingMaxAggregateOutputType | null
 }
 
-type GetTrackingGroupByPayload<T extends TrackingGroupByArgs> = Prisma.PrismaPromise<
+export type GetTrackingGroupByPayload<T extends TrackingGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<TrackingGroupByOutputType, T['by']> &
       {
@@ -1330,6 +1330,11 @@ export type TrackingFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Skip the first `n` Trackings.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Trackings.
+   */
   distinct?: Prisma.TrackingScalarFieldEnum | Prisma.TrackingScalarFieldEnum[]
 }
 

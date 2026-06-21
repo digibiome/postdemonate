@@ -260,7 +260,7 @@ export type AcknowledgementGroupByOutputType = {
   _max: AcknowledgementMaxAggregateOutputType | null
 }
 
-type GetAcknowledgementGroupByPayload<T extends AcknowledgementGroupByArgs> = Prisma.PrismaPromise<
+export type GetAcknowledgementGroupByPayload<T extends AcknowledgementGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AcknowledgementGroupByOutputType, T['by']> &
       {
@@ -1804,6 +1804,11 @@ export type AcknowledgementFindManyArgs<ExtArgs extends runtime.Types.Extensions
    * Skip the first `n` Acknowledgements.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Acknowledgements.
+   */
   distinct?: Prisma.AcknowledgementScalarFieldEnum | Prisma.AcknowledgementScalarFieldEnum[]
 }
 

@@ -164,7 +164,7 @@ export type ContractorGroupByOutputType = {
   _max: ContractorMaxAggregateOutputType | null
 }
 
-type GetContractorGroupByPayload<T extends ContractorGroupByArgs> = Prisma.PrismaPromise<
+export type GetContractorGroupByPayload<T extends ContractorGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ContractorGroupByOutputType, T['by']> &
       {
@@ -1086,6 +1086,11 @@ export type ContractorFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Skip the first `n` Contractors.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of Contractors.
+   */
   distinct?: Prisma.ContractorScalarFieldEnum | Prisma.ContractorScalarFieldEnum[]
 }
 

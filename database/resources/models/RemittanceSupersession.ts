@@ -192,7 +192,7 @@ export type RemittanceSupersessionGroupByOutputType = {
   _max: RemittanceSupersessionMaxAggregateOutputType | null
 }
 
-type GetRemittanceSupersessionGroupByPayload<T extends RemittanceSupersessionGroupByArgs> = Prisma.PrismaPromise<
+export type GetRemittanceSupersessionGroupByPayload<T extends RemittanceSupersessionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<RemittanceSupersessionGroupByOutputType, T['by']> &
       {
@@ -1283,6 +1283,11 @@ export type RemittanceSupersessionFindManyArgs<ExtArgs extends runtime.Types.Ext
    * Skip the first `n` RemittanceSupersessions.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of RemittanceSupersessions.
+   */
   distinct?: Prisma.RemittanceSupersessionScalarFieldEnum | Prisma.RemittanceSupersessionScalarFieldEnum[]
 }
 

@@ -1,5 +1,5 @@
 'use client';
-import AuthDialogTrigger from '@/components/auth/dialog-trigger';
+import ActivationTrigger from '@/components/activate/trigger';
 import Forward from '@/components/graphics/forward';
 import Person from '@/components/graphics/person';
 import { MenuDialogStateContext } from '@/components/header/context';
@@ -56,14 +56,14 @@ export default function Nav() {
               </button>
             </header>
           ) : (
-            <AuthDialogTrigger
+            <ActivationTrigger
               className={`${linkStyle} mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border border-stone-300 text-start`}
               callback={() => setMenuOpen(false)}
             >
               <Person className="size-4" />
               Log in
               <Forward className="size-4 lg:size-3" strokeWidth={1} />
-            </AuthDialogTrigger>
+            </ActivationTrigger>
           )}
         </Suspense>
         {navItems.map(({ name, url }) => (

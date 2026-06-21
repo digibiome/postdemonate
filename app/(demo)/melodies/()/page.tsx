@@ -3,7 +3,7 @@ import { sites } from '@/components/demo';
 import DonationForm from '@/components/donation/create/form';
 import { ActionResult } from '@/domain/types';
 import { LustriaType } from '@/libraries/google-fonts';
-import { handleDonate } from '@/services/collection/donation';
+import { handleDonate } from '@/actions/collection/donation';
 import { DonateResponse } from '@/services/collection/types';
 import Image from 'next/image';
 import { useActionState } from 'react';
@@ -67,7 +67,7 @@ export default function Melodies() {
           className="grid"
         >
           <button
-            className="mt-3 bg-[#009BFF] px-5 py-4 text-[1.15em]/[1] font-medium text-white"
+            className="bg-brand-300 mt-3 px-5 py-4 text-[1.15em]/[1] font-medium text-white"
             type="submit"
             name="amount"
             value={site.amount}

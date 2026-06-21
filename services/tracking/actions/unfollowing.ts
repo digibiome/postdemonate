@@ -9,15 +9,15 @@ import { isPrismaNotFound } from '@/system/guards/prisma';
 import { revalidatePath } from 'next/cache';
 
 export async function handleUnfollow(
-  prevState: ActionResult | undefined,
+  prevState: ActionResult<void> | undefined,
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<ActionResult<void>> {
   return withDomainResult(unfollow, mapUnfollowError)(prevState, formData);
 }
 async function unfollow(
-  _prevState: ActionResult | undefined,
+  _prevState: ActionResult<void> | undefined,
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<ActionResult<void>> {
   // collect fields
   const userId = String(formData.get('userId') ?? '');
   const donationTag = String(formData.get('donationTag') ?? '');
@@ -32,5 +32,5 @@ async function unfollow(
     throw err; // system / infra error
   }
   revalidatePath('/donations');
-  return { ok: true, message: 'Unfollowed successfully' };
+  return { ok: true, data: undefined, message: 'Unfollowed successfully' };
 }
