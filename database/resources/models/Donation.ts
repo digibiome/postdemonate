@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -846,7 +846,6 @@ export type DonationCreateOrConnectWithoutAcknowledgementInput = {
 
 export type DonationCreateManyAcknowledgementInputEnvelope = {
   data: Prisma.DonationCreateManyAcknowledgementInput | Prisma.DonationCreateManyAcknowledgementInput[]
-  skipDuplicates?: boolean
 }
 
 export type DonationUpsertWithWhereUniqueWithoutAcknowledgementInput = {
@@ -928,7 +927,6 @@ export type DonationCreateOrConnectWithoutPointInput = {
 
 export type DonationCreateManyPointInputEnvelope = {
   data: Prisma.DonationCreateManyPointInput | Prisma.DonationCreateManyPointInput[]
-  skipDuplicates?: boolean
 }
 
 export type DonationUpsertWithWhereUniqueWithoutPointInput = {
@@ -989,7 +987,6 @@ export type DonationCreateOrConnectWithoutPartnershipInput = {
 
 export type DonationCreateManyPartnershipInputEnvelope = {
   data: Prisma.DonationCreateManyPartnershipInput | Prisma.DonationCreateManyPartnershipInput[]
-  skipDuplicates?: boolean
 }
 
 export type DonationUpsertWithWhereUniqueWithoutPartnershipInput = {
@@ -1050,7 +1047,6 @@ export type DonationCreateOrConnectWithoutSettlementInput = {
 
 export type DonationCreateManySettlementInputEnvelope = {
   data: Prisma.DonationCreateManySettlementInput | Prisma.DonationCreateManySettlementInput[]
-  skipDuplicates?: boolean
 }
 
 export type DonationUpsertWithWhereUniqueWithoutSettlementInput = {
@@ -2272,7 +2268,6 @@ export type DonationCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many Donations.
    */
   data: Prisma.DonationCreateManyInput | Prisma.DonationCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -2291,7 +2286,6 @@ export type DonationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many Donations.
    */
   data: Prisma.DonationCreateManyInput | Prisma.DonationCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

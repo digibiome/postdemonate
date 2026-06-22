@@ -26,30 +26,31 @@ export async function reconcile() {
   // balancing account
   const closingBalance = bankAccount.balance + totalCredited - totalDebited;
   // record banking reconciliation
-  await prisma.$transaction(async (tx) => {
-    await tx.bankAccount.update({
-      where: { id: bankAccount.id },
-      data: {
-        balance: closingBalance,
-        reconciliations: {
-          create: {
-            tag: reconciliation.tag,
-            reconciledRecords: matchedCredits.size + matchedDebits.size,
-            unreconciledRecords: unmatchedCredits.size + unmatchedDebits.size,
-            openingBalance: bankAccount.balance,
-            closingBalance,
-            createdAt: reconciliation.timestamp,
-          },
+  await prisma.bankAccount.update({
+    where: { id: bankAccount.id },
+    data: {
+      balance: closingBalance,
+      reconciliations: {
+        create: {
+          tag: reconciliation.tag,
+          reconciledRecords: matchedCredits.size + matchedDebits.size,
+          unreconciledRecords: unmatchedCredits.size + unmatchedDebits.size,
+          openingBalance: bankAccount.balance,
+          closingBalance,
+          createdAt: reconciliation.timestamp,
         },
       },
-    });
-    // save all credit & debit scanned entries
-    await creditConfig.saveReconciledEntries(matchedCredits, unmatchedCredits, reconciliation, tx);
-    await debitConfig.saveReconciledEntries(matchedDebits, unmatchedDebits, reconciliation, tx);
+    },
   });
+  // save all credit & debit scanned entries
+  await creditConfig.saveReconciledEntries(
+    matchedCredits,
+    unmatchedCredits,
+    reconciliation,
+    prisma,
+  );
+  await debitConfig.saveReconciledEntries(matchedDebits, unmatchedDebits, reconciliation, prisma);
   // update all remittances & advices
-  await prisma.$transaction(async (tx) => {
-    await creditConfig.updateAdvicesAndDonations(remittances, reconciliation.timestamp, tx);
-    await debitConfig.updateAdvicesAndDonations(settlements, reconciliation.timestamp, tx);
-  });
+  await creditConfig.updateAdvicesAndDonations(remittances, reconciliation.timestamp, prisma);
+  await debitConfig.updateAdvicesAndDonations(settlements, reconciliation.timestamp, prisma);
 }

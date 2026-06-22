@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 // TODO: Remove these guards as each legacy report route is migrated and restored.
-export function proxy() {
+export function middleware() {
   return new NextResponse(null, { status: 404 });
 }
 

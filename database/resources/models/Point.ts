@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -478,7 +478,6 @@ export type PointCreateOrConnectWithoutSiteInput = {
 
 export type PointCreateManySiteInputEnvelope = {
   data: Prisma.PointCreateManySiteInput | Prisma.PointCreateManySiteInput[]
-  skipDuplicates?: boolean
 }
 
 export type PointUpsertWithWhereUniqueWithoutSiteInput = {
@@ -1283,7 +1282,6 @@ export type PointCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * The data used to create many Points.
    */
   data: Prisma.PointCreateManyInput | Prisma.PointCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1302,7 +1300,6 @@ export type PointCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extension
    * The data used to create many Points.
    */
   data: Prisma.PointCreateManyInput | Prisma.PointCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

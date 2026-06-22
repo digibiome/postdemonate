@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -504,7 +504,6 @@ export type FeaturedCampaignCreateOrConnectWithoutCampaignInput = {
 
 export type FeaturedCampaignCreateManyCampaignInputEnvelope = {
   data: Prisma.FeaturedCampaignCreateManyCampaignInput | Prisma.FeaturedCampaignCreateManyCampaignInput[]
-  skipDuplicates?: boolean
 }
 
 export type FeaturedCampaignUpsertWithWhereUniqueWithoutCampaignInput = {
@@ -557,7 +556,6 @@ export type FeaturedCampaignCreateOrConnectWithoutServiceInput = {
 
 export type FeaturedCampaignCreateManyServiceInputEnvelope = {
   data: Prisma.FeaturedCampaignCreateManyServiceInput | Prisma.FeaturedCampaignCreateManyServiceInput[]
-  skipDuplicates?: boolean
 }
 
 export type FeaturedCampaignUpsertWithWhereUniqueWithoutServiceInput = {
@@ -1374,7 +1372,6 @@ export type FeaturedCampaignCreateManyArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many FeaturedCampaigns.
    */
   data: Prisma.FeaturedCampaignCreateManyInput | Prisma.FeaturedCampaignCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1393,7 +1390,6 @@ export type FeaturedCampaignCreateManyAndReturnArgs<ExtArgs extends runtime.Type
    * The data used to create many FeaturedCampaigns.
    */
   data: Prisma.FeaturedCampaignCreateManyInput | Prisma.FeaturedCampaignCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

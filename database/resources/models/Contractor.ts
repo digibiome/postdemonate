@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1124,7 +1124,6 @@ export type ContractorCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * The data used to create many Contractors.
    */
   data: Prisma.ContractorCreateManyInput | Prisma.ContractorCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1143,7 +1142,6 @@ export type ContractorCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many Contractors.
    */
   data: Prisma.ContractorCreateManyInput | Prisma.ContractorCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

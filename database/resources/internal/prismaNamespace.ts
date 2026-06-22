@@ -15,7 +15,7 @@
  * model files in the `model` directory!
  */
 
-import * as runtime from "@prisma/client/runtime/client"
+import * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as Prisma from "../models.ts"
 import { type PrismaClient } from "./class.ts"
 
@@ -3508,9 +3508,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
  */
 
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
-  ReadUncommitted: 'ReadUncommitted',
-  ReadCommitted: 'ReadCommitted',
-  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 } as const)
 
@@ -4043,14 +4040,6 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
-
-
 export const NullsOrder = {
   first: 'first',
   last: 'last'
@@ -4073,23 +4062,9 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
 
 
 /**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-/**
  * Reference to a field of type 'String'
  */
 export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
-    
-
-
-/**
- * Reference to a field of type 'String[]'
- */
-export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
     
 
 
@@ -4101,23 +4076,9 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 
 
 /**
- * Reference to a field of type 'DateTime[]'
- */
-export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
-    
-
-
-/**
  * Reference to a field of type 'AcknowledgementStatus'
  */
 export type EnumAcknowledgementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementStatus'>
-    
-
-
-/**
- * Reference to a field of type 'AcknowledgementStatus[]'
- */
-export type ListEnumAcknowledgementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementStatus[]'>
     
 
 
@@ -4129,23 +4090,9 @@ export type EnumAcknowledgementOpenReasonFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
- * Reference to a field of type 'AcknowledgementOpenReason[]'
- */
-export type ListEnumAcknowledgementOpenReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementOpenReason[]'>
-    
-
-
-/**
  * Reference to a field of type 'AcknowledgementCloseReason'
  */
 export type EnumAcknowledgementCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementCloseReason'>
-    
-
-
-/**
- * Reference to a field of type 'AcknowledgementCloseReason[]'
- */
-export type ListEnumAcknowledgementCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementCloseReason[]'>
     
 
 
@@ -4157,23 +4104,9 @@ export type EnumReconciliationTypeFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
- * Reference to a field of type 'ReconciliationType[]'
- */
-export type ListEnumReconciliationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationType[]'>
-    
-
-
-/**
  * Reference to a field of type 'BankRecordStatus'
  */
 export type EnumBankRecordStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankRecordStatus'>
-    
-
-
-/**
- * Reference to a field of type 'BankRecordStatus[]'
- */
-export type ListEnumBankRecordStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankRecordStatus[]'>
     
 
 
@@ -4185,23 +4118,9 @@ export type EnumFeaturedCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
- * Reference to a field of type 'FeaturedCampaignStatus[]'
- */
-export type ListEnumFeaturedCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedCampaignStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'FeaturedCharityStatus'
  */
 export type EnumFeaturedCharityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedCharityStatus'>
-    
-
-
-/**
- * Reference to a field of type 'FeaturedCharityStatus[]'
- */
-export type ListEnumFeaturedCharityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedCharityStatus[]'>
     
 
 
@@ -4213,23 +4132,9 @@ export type EnumCurrencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'Currency[]'
- */
-export type ListEnumCurrencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Currency[]'>
-    
-
-
-/**
  * Reference to a field of type 'DonationStatus'
  */
 export type EnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus'>
-    
-
-
-/**
- * Reference to a field of type 'DonationStatus[]'
- */
-export type ListEnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus[]'>
     
 
 
@@ -4241,23 +4146,9 @@ export type EnumFeaturedMerchantStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
- * Reference to a field of type 'FeaturedMerchantStatus[]'
- */
-export type ListEnumFeaturedMerchantStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedMerchantStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'OrgType'
  */
 export type EnumOrgTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgType'>
-    
-
-
-/**
- * Reference to a field of type 'OrgType[]'
- */
-export type ListEnumOrgTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgType[]'>
     
 
 
@@ -4269,23 +4160,9 @@ export type EnumRemittanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
- * Reference to a field of type 'RemittanceStatus[]'
- */
-export type ListEnumRemittanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'RemittanceOpenReason'
  */
 export type EnumRemittanceOpenReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceOpenReason'>
-    
-
-
-/**
- * Reference to a field of type 'RemittanceOpenReason[]'
- */
-export type ListEnumRemittanceOpenReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceOpenReason[]'>
     
 
 
@@ -4297,23 +4174,9 @@ export type EnumRemittanceCloseReasonFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
- * Reference to a field of type 'RemittanceCloseReason[]'
- */
-export type ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceCloseReason[]'>
-    
-
-
-/**
  * Reference to a field of type 'RemittanceSupersessionReason'
  */
 export type EnumRemittanceSupersessionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceSupersessionReason'>
-    
-
-
-/**
- * Reference to a field of type 'RemittanceSupersessionReason[]'
- */
-export type ListEnumRemittanceSupersessionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceSupersessionReason[]'>
     
 
 
@@ -4325,23 +4188,9 @@ export type EnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
- * Reference to a field of type 'SettlementStatus[]'
- */
-export type ListEnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettlementStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'TrackingStatus'
  */
 export type EnumTrackingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrackingStatus'>
-    
-
-
-/**
- * Reference to a field of type 'TrackingStatus[]'
- */
-export type ListEnumTrackingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrackingStatus[]'>
     
 
 
@@ -4356,13 +4205,6 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**

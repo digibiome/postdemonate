@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -426,7 +426,6 @@ export type TrusteeCreateOrConnectWithoutDistributorInput = {
 
 export type TrusteeCreateManyDistributorInputEnvelope = {
   data: Prisma.TrusteeCreateManyDistributorInput | Prisma.TrusteeCreateManyDistributorInput[]
-  skipDuplicates?: boolean
 }
 
 export type TrusteeUpsertWithWhereUniqueWithoutDistributorInput = {
@@ -1290,7 +1289,6 @@ export type TrusteeCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Trustees.
    */
   data: Prisma.TrusteeCreateManyInput | Prisma.TrusteeCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1309,7 +1307,6 @@ export type TrusteeCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Trustees.
    */
   data: Prisma.TrusteeCreateManyInput | Prisma.TrusteeCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

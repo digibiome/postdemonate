@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -503,7 +503,6 @@ export type TrusteeshipCreateOrConnectWithoutBankAccountInput = {
 
 export type TrusteeshipCreateManyBankAccountInputEnvelope = {
   data: Prisma.TrusteeshipCreateManyBankAccountInput | Prisma.TrusteeshipCreateManyBankAccountInput[]
-  skipDuplicates?: boolean
 }
 
 export type TrusteeshipUpsertWithWhereUniqueWithoutBankAccountInput = {
@@ -550,7 +549,6 @@ export type TrusteeshipCreateOrConnectWithoutServiceInput = {
 
 export type TrusteeshipCreateManyServiceInputEnvelope = {
   data: Prisma.TrusteeshipCreateManyServiceInput | Prisma.TrusteeshipCreateManyServiceInput[]
-  skipDuplicates?: boolean
 }
 
 export type TrusteeshipUpsertWithWhereUniqueWithoutServiceInput = {
@@ -587,7 +585,6 @@ export type TrusteeshipCreateOrConnectWithoutTrusteeInput = {
 
 export type TrusteeshipCreateManyTrusteeInputEnvelope = {
   data: Prisma.TrusteeshipCreateManyTrusteeInput | Prisma.TrusteeshipCreateManyTrusteeInput[]
-  skipDuplicates?: boolean
 }
 
 export type TrusteeshipUpsertWithWhereUniqueWithoutTrusteeInput = {
@@ -1407,7 +1404,6 @@ export type TrusteeshipCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * The data used to create many Trusteeships.
    */
   data: Prisma.TrusteeshipCreateManyInput | Prisma.TrusteeshipCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1426,7 +1422,6 @@ export type TrusteeshipCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many Trusteeships.
    */
   data: Prisma.TrusteeshipCreateManyInput | Prisma.TrusteeshipCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

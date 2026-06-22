@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -597,7 +597,6 @@ export type DistributorCreateOrConnectWithoutHeadquartersInput = {
 
 export type DistributorCreateManyHeadquartersInputEnvelope = {
   data: Prisma.DistributorCreateManyHeadquartersInput | Prisma.DistributorCreateManyHeadquartersInput[]
-  skipDuplicates?: boolean
 }
 
 export type DistributorUpsertWithWhereUniqueWithoutHeadquartersInput = {
@@ -1800,7 +1799,6 @@ export type DistributorCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * The data used to create many Distributors.
    */
   data: Prisma.DistributorCreateManyInput | Prisma.DistributorCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1819,7 +1817,6 @@ export type DistributorCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many Distributors.
    */
   data: Prisma.DistributorCreateManyInput | Prisma.DistributorCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

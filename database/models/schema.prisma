@@ -8,8 +8,10 @@ generator client {
   provider   = "prisma-client"
   output     = "../resources"
   importFileExtension = "ts"
+  runtime    = "cloudflare"
+  compilerBuild = "small"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }

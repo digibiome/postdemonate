@@ -6,11 +6,16 @@ import { nextCookies } from 'better-auth/next-js';
 import { phoneNumber, anonymous, customSession } from 'better-auth/plugins';
 
 const options = {
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ['cf-connecting-ip'],
+    },
+  },
   emailAndPassword: {
     enabled: true,
   },
   database: prismaAdapter(prisma, {
-    provider: 'postgresql',
+    provider: 'sqlite',
   }),
   user: {
     deleteUser: {
@@ -54,19 +59,19 @@ const options = {
         if (anonymousUser.user.id === newUser.user.id) return;
 
         // perform actions like moving the cart items from anonymous user to the new user
-        await prisma.$transaction(async (tx) => {
-          await tx.user.update({
+        const trackings = await prisma.tracking.findMany({
+          where: {
+            userId: anonymousUser.user.id,
+          },
+        });
+
+        await prisma.$transaction([
+          prisma.user.update({
             where: { id: newUser.user.id },
             data: { phoneCallingCode: anonymousUser.user.phoneCallingCode },
-          });
-          const trackings = await tx.tracking.findMany({
-            where: {
-              userId: anonymousUser.user.id,
-            },
-          });
-
-          for (const tracking of trackings) {
-            await tx.tracking.upsert({
+          }),
+          ...trackings.map((tracking) =>
+            prisma.tracking.upsert({
               where: {
                 tracker: {
                   userId: newUser.user.id,
@@ -79,15 +84,14 @@ const options = {
                 donationTag: tracking.donationTag,
                 timezone: tracking.timezone,
               },
-            });
-          }
-
-          await tx.tracking.deleteMany({
+            }),
+          ),
+          prisma.tracking.deleteMany({
             where: {
               userId: anonymousUser.user.id,
             },
-          });
-        });
+          }),
+        ]);
       },
     }),
   ],

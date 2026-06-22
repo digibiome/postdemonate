@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -504,7 +504,6 @@ export type FeaturedMerchantCreateOrConnectWithoutMerchantInput = {
 
 export type FeaturedMerchantCreateManyMerchantInputEnvelope = {
   data: Prisma.FeaturedMerchantCreateManyMerchantInput | Prisma.FeaturedMerchantCreateManyMerchantInput[]
-  skipDuplicates?: boolean
 }
 
 export type FeaturedMerchantUpsertWithWhereUniqueWithoutMerchantInput = {
@@ -557,7 +556,6 @@ export type FeaturedMerchantCreateOrConnectWithoutServiceInput = {
 
 export type FeaturedMerchantCreateManyServiceInputEnvelope = {
   data: Prisma.FeaturedMerchantCreateManyServiceInput | Prisma.FeaturedMerchantCreateManyServiceInput[]
-  skipDuplicates?: boolean
 }
 
 export type FeaturedMerchantUpsertWithWhereUniqueWithoutServiceInput = {
@@ -1374,7 +1372,6 @@ export type FeaturedMerchantCreateManyArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many FeaturedMerchants.
    */
   data: Prisma.FeaturedMerchantCreateManyInput | Prisma.FeaturedMerchantCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1393,7 +1390,6 @@ export type FeaturedMerchantCreateManyAndReturnArgs<ExtArgs extends runtime.Type
    * The data used to create many FeaturedMerchants.
    */
   data: Prisma.FeaturedMerchantCreateManyInput | Prisma.FeaturedMerchantCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

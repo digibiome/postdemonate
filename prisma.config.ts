@@ -4,12 +4,11 @@ import { defineConfig } from 'prisma/config';
 
 export default defineConfig({
   schema: path.join('database', 'models'),
-  // schema: path.join('prisma'),
   migrations: {
     path: 'database/migrations',
-    seed: 'tsx database/seed.ts',
   },
   datasource: {
-    url: process.env.DATABASE_URL || 'mysql://user:password@localhost:3306/database',
+    // Prisma's CLI requires a SQLite URL even though the application uses a D1 binding at runtime.
+    url: process.env.LOCAL_DATABASE_URL || `file:${path.resolve('database', 'dev.sqlite')}`,
   },
 });

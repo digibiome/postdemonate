@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -556,7 +556,6 @@ export type DebitCreateOrConnectWithoutBankAccountInput = {
 
 export type DebitCreateManyBankAccountInputEnvelope = {
   data: Prisma.DebitCreateManyBankAccountInput | Prisma.DebitCreateManyBankAccountInput[]
-  skipDuplicates?: boolean
 }
 
 export type DebitUpsertWithWhereUniqueWithoutBankAccountInput = {
@@ -1478,7 +1477,6 @@ export type DebitCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * The data used to create many Debits.
    */
   data: Prisma.DebitCreateManyInput | Prisma.DebitCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1497,7 +1495,6 @@ export type DebitCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extension
    * The data used to create many Debits.
    */
   data: Prisma.DebitCreateManyInput | Prisma.DebitCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -4,6 +4,9 @@ import type { Metadata } from 'next';
 import Head from 'next/head';
 import type { ReactNode } from 'react';
 
+// Service routes depend on request-scoped Cloudflare bindings and cannot be prerendered.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'DonAid | Donation tracking & audit',
   description: 'Donaid: Donation tracking and audit',

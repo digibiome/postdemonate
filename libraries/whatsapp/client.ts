@@ -1,6 +1,6 @@
 import { TrackingErrorCode } from '@/domain/errors/tracking';
 import { required } from '@/domain/utilities';
-import type { WhatsappMessageTemplateInput, WhatsAppResponse } from '@/libraries/whatsapp/types';
+import type { WhatsappMessageTemplateInput } from '@/libraries/whatsapp/types';
 import { SystemError } from '@/system/errors';
 import { requireEnv } from '@/system/guards';
 import { assertWhatsAppResponseOk } from '@/system/guards/whatsapp';
@@ -61,11 +61,10 @@ export async function sendOTP({ code, phoneNumber }: { code: string; phoneNumber
   });
   await sendWhatsAppRequest(body);
 }
-async function sendWhatsAppRequest(body: string): Promise<WhatsAppResponse[]> {
+async function sendWhatsAppRequest(body: string): Promise<void> {
   const response = await callWhatsAppApi(body);
   const data = await response.json();
   assertWhatsAppResponseOk(response, data);
-  return data;
 }
 async function callWhatsAppApi(body: string): Promise<Response> {
   // get whatsapp config from env

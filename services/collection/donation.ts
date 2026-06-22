@@ -27,29 +27,26 @@ export async function createDonation(
     formatTimestamp(createdAt, data.timezone),
     `V${tags.version}`,
   ].join('-');
-  const donation = await prisma.$transaction(async (tx) => {
-    const acknowledgement = await retry(
-      () =>
-        ensureOpenAcknowledgement(tx, {
-          partnershipId: data.partnershipId,
-          scheduled: false,
-        }),
-      3,
-    );
-    const { timezone, timestamp, ...donationDTO } = data;
-    const donation = await recordDonation(tx, {
-      ...donationDTO,
-      tag,
-      createdAt,
-      dueRemit: getFutureDate(dues.remittance, createdAt),
-      dueRelease: getFutureDate(dues.settlement, createdAt),
-      acknowledgementTag: acknowledgement.tag,
-    });
-    return donation;
+  const acknowledgement = await retry(
+    () =>
+      ensureOpenAcknowledgement(prisma, {
+        partnershipId: data.partnershipId,
+        scheduled: false,
+      }),
+    3,
+  );
+  const { timezone, timestamp, ...donationDTO } = data;
+  const donation = await recordDonation(prisma, {
+    ...donationDTO,
+    tag,
+    createdAt,
+    dueRemit: getFutureDate(dues.remittance, createdAt),
+    dueRelease: getFutureDate(dues.settlement, createdAt),
+    acknowledgementTag: acknowledgement.tag,
   });
   return {
     ok: true,
     data: { tag: donation.tag, slug },
-    message: `Donation created: ${(await donation).tag}`,
+    message: `Donation created: ${donation.tag}`,
   };
 }

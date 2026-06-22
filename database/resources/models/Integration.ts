@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -503,7 +503,6 @@ export type IntegrationCreateOrConnectWithoutMerchantInput = {
 
 export type IntegrationCreateManyMerchantInputEnvelope = {
   data: Prisma.IntegrationCreateManyMerchantInput | Prisma.IntegrationCreateManyMerchantInput[]
-  skipDuplicates?: boolean
 }
 
 export type IntegrationUpsertWithWhereUniqueWithoutMerchantInput = {
@@ -550,7 +549,6 @@ export type IntegrationCreateOrConnectWithoutPlatformInput = {
 
 export type IntegrationCreateManyPlatformInputEnvelope = {
   data: Prisma.IntegrationCreateManyPlatformInput | Prisma.IntegrationCreateManyPlatformInput[]
-  skipDuplicates?: boolean
 }
 
 export type IntegrationUpsertWithWhereUniqueWithoutPlatformInput = {
@@ -587,7 +585,6 @@ export type IntegrationCreateOrConnectWithoutServiceInput = {
 
 export type IntegrationCreateManyServiceInputEnvelope = {
   data: Prisma.IntegrationCreateManyServiceInput | Prisma.IntegrationCreateManyServiceInput[]
-  skipDuplicates?: boolean
 }
 
 export type IntegrationUpsertWithWhereUniqueWithoutServiceInput = {
@@ -1407,7 +1404,6 @@ export type IntegrationCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * The data used to create many Integrations.
    */
   data: Prisma.IntegrationCreateManyInput | Prisma.IntegrationCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1426,7 +1422,6 @@ export type IntegrationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many Integrations.
    */
   data: Prisma.IntegrationCreateManyInput | Prisma.IntegrationCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -426,7 +426,6 @@ export type PlatformCreateOrConnectWithoutDistributorInput = {
 
 export type PlatformCreateManyDistributorInputEnvelope = {
   data: Prisma.PlatformCreateManyDistributorInput | Prisma.PlatformCreateManyDistributorInput[]
-  skipDuplicates?: boolean
 }
 
 export type PlatformUpsertWithWhereUniqueWithoutDistributorInput = {
@@ -1290,7 +1289,6 @@ export type PlatformCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many Platforms.
    */
   data: Prisma.PlatformCreateManyInput | Prisma.PlatformCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1309,7 +1307,6 @@ export type PlatformCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many Platforms.
    */
   data: Prisma.PlatformCreateManyInput | Prisma.PlatformCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

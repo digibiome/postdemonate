@@ -50,8 +50,8 @@ export async function setActivationPhoneNumber({
 }: ActivationPhoneInput) {
   const phoneNumber = formatActivationPhoneNumber({ callingCode, phone });
 
-  await prisma.$transaction(async (tx) => {
-    await tx.user.updateMany({
+  await prisma.$transaction([
+    prisma.user.updateMany({
       where: {
         phoneNumber,
         isAnonymous: true,
@@ -63,12 +63,12 @@ export async function setActivationPhoneNumber({
         phoneNumber: null,
         phoneCallingCode: null,
       },
-    });
-    await tx.user.update({
+    }),
+    prisma.user.update({
       where: { id: userId },
       data: { phoneNumber, phoneCallingCode: callingCode },
-    });
-  });
+    }),
+  ]);
 
   return phoneNumber;
 }

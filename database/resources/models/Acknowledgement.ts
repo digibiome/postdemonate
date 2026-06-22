@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -812,7 +812,6 @@ export type AcknowledgementCreateOrConnectWithoutPartnershipInput = {
 
 export type AcknowledgementCreateManyPartnershipInputEnvelope = {
   data: Prisma.AcknowledgementCreateManyPartnershipInput | Prisma.AcknowledgementCreateManyPartnershipInput[]
-  skipDuplicates?: boolean
 }
 
 export type AcknowledgementUpsertWithWhereUniqueWithoutPartnershipInput = {
@@ -888,7 +887,6 @@ export type AcknowledgementCreateOrConnectWithoutRemittanceInput = {
 
 export type AcknowledgementCreateManyRemittanceInputEnvelope = {
   data: Prisma.AcknowledgementCreateManyRemittanceInput | Prisma.AcknowledgementCreateManyRemittanceInput[]
-  skipDuplicates?: boolean
 }
 
 export type AcknowledgementUpsertWithWhereUniqueWithoutRemittanceInput = {
@@ -1842,7 +1840,6 @@ export type AcknowledgementCreateManyArgs<ExtArgs extends runtime.Types.Extensio
    * The data used to create many Acknowledgements.
    */
   data: Prisma.AcknowledgementCreateManyInput | Prisma.AcknowledgementCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1861,7 +1858,6 @@ export type AcknowledgementCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    * The data used to create many Acknowledgements.
    */
   data: Prisma.AcknowledgementCreateManyInput | Prisma.AcknowledgementCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

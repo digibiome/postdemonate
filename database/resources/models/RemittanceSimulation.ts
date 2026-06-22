@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1058,7 +1058,6 @@ export type RemittanceSimulationCreateManyArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many RemittanceSimulations.
    */
   data: Prisma.RemittanceSimulationCreateManyInput | Prisma.RemittanceSimulationCreateManyInput[]
-  skipDuplicates?: boolean
 }
 
 /**
@@ -1077,7 +1076,6 @@ export type RemittanceSimulationCreateManyAndReturnArgs<ExtArgs extends runtime.
    * The data used to create many RemittanceSimulations.
    */
   data: Prisma.RemittanceSimulationCreateManyInput | Prisma.RemittanceSimulationCreateManyInput[]
-  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

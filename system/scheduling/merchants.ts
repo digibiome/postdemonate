@@ -43,11 +43,9 @@ export async function scheduleMerchants(scheduler: CronJobManager) {
         `ack-${merchant.tag}-${partnership.campaign.tag}`,
         merchant.remittanceAdviceFrequency,
         async () =>
-          await prisma.$transaction(async (tx) => {
-            await ensureOpenAcknowledgement(tx, {
-              partnershipId: partnership.id,
-              scheduled: true,
-            });
+          await ensureOpenAcknowledgement(prisma, {
+            partnershipId: partnership.id,
+            scheduled: true,
           }),
       );
     }
