@@ -1,0 +1,608 @@
+import {
+  AcknowledgementStatus,
+  RemittanceStatus,
+  ScheduledJobStatus,
+  ScheduledJobType,
+} from '@/database/resources/enums';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { prepareReconciliation } from '@/services/banking/reconciliation';
+import type { ReconciliationPlan } from '@/services/banking/types';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { issueMerchantRemittance } from '@/services/collection/remittance';
+import {
+  issueCharitySettlements,
+  prepareCharitySettlementIssuance,
+  verifyCharitySettlementIssuance,
+  type SettlementIssuancePlanData,
+} from '@/services/delivery/settlement';
+import {
+  recordMerchantInboundRemittances,
+  type MerchantRemittanceSimulationItem,
+} from '@/system/simulation/merchant';
+import {
+  recordTrusteeOutboundSettlements,
+  type TrusteeSettlementSimulationItem,
+} from '@/system/simulation/trustee';
+import {
+  getScheduledJobType,
+  parseScheduledJobInput,
+  serializeScheduledJobInput,
+  type ScheduledJobInputV1,
+  type ScheduledTask,
+} from '@/system/scheduling/types';
+
+export type AcknowledgementRotationPlan = {
+  version: 1;
+  type: 'rotate-acknowledgement';
+  priorAcknowledgementTags: string[];
+  priorRemittanceTags: string[];
+};
+
+export type RemittanceIssuancePlan = {
+  version: 1;
+  type: 'issue-merchant-remittance';
+  sourceRemittanceTags: string[];
+};
+
+export type MerchantSimulationPlan = {
+  version: 1;
+  type: 'simulate-merchant-remittance';
+  items: MerchantRemittanceSimulationItem[];
+};
+
+export type ReconciliationJobPlan = {
+  version: 1;
+  type: 'reconcile-trustee';
+  reconciliation: ReconciliationPlan;
+};
+
+export type SettlementSimulationPlan = {
+  version: 1;
+  type: 'simulate-trustee-settlement';
+  items: TrusteeSettlementSimulationItem[];
+};
+
+export type SettlementIssuancePlan = SettlementIssuancePlanData & {
+  version: 1;
+  type: 'issue-trustee-settlements';
+};
+
+export type ScheduledJobPlan =
+  | AcknowledgementRotationPlan
+  | RemittanceIssuancePlan
+  | MerchantSimulationPlan
+  | ReconciliationJobPlan
+  | SettlementIssuancePlan
+  | SettlementSimulationPlan;
+
+function stableJson(value: unknown) {
+  return JSON.stringify(value);
+}
+
+function assertPlanShape(plan: Partial<ScheduledJobPlan>): asserts plan is ScheduledJobPlan {
+  if (plan.version !== 1 || typeof plan.type !== 'string') {
+    throw new Error('Invalid persisted scheduled job plan');
+  }
+  switch (plan.type) {
+    case 'rotate-acknowledgement':
+      if (
+        !Array.isArray(plan.priorAcknowledgementTags) ||
+        !Array.isArray(plan.priorRemittanceTags)
+      ) {
+        throw new Error('Invalid acknowledgement rotation plan');
+      }
+      return;
+    case 'issue-merchant-remittance':
+      if (!Array.isArray(plan.sourceRemittanceTags)) {
+        throw new Error('Invalid remittance issuance plan');
+      }
+      return;
+    case 'simulate-merchant-remittance':
+    case 'simulate-trustee-settlement':
+      if (!Array.isArray(plan.items)) throw new Error('Invalid simulation plan');
+      return;
+    case 'issue-trustee-settlements':
+      if (
+        !Number.isInteger(plan.bankAccountId) ||
+        !Array.isArray(plan.advices) ||
+        (plan.paymentSchedule !== null && typeof plan.paymentSchedule !== 'object') ||
+        (plan.paymentSchedule === null && plan.advices.length !== 0) ||
+        plan.advices.some(
+          (advice) =>
+            typeof advice !== 'object' ||
+            advice === null ||
+            typeof advice.tag !== 'string' ||
+            !Array.isArray(advice.donationIds) ||
+            !Array.isArray(advice.remittanceTags),
+        )
+      ) {
+        throw new Error('Invalid settlement issuance plan');
+      }
+      return;
+    case 'reconcile-trustee':
+      if (typeof plan.reconciliation !== 'object' || plan.reconciliation === null) {
+        throw new Error('Invalid reconciliation plan');
+      }
+      return;
+    default:
+      throw new Error('Unknown persisted scheduled job plan type');
+  }
+}
+
+export function parseScheduledJobPlan(planJson: string): ScheduledJobPlan {
+  const plan = JSON.parse(planJson) as Partial<ScheduledJobPlan>;
+  assertPlanShape(plan);
+  return plan;
+}
+
+export async function discoverScheduledJobs(tx: TransactionClient, tasks: ScheduledTask[]) {
+  for (const task of tasks) {
+    const inputJson = serializeScheduledJobInput(task);
+    let job;
+    try {
+      job = await tx.scheduledJobRun.create({
+        data: {
+          id: task.jobId,
+          type: getScheduledJobType(task),
+          entityKey: task.entityKey,
+          scheduledAt: new Date(task.scheduledAt),
+          inputJson,
+        },
+      });
+    } catch (error) {
+      // The deterministic primary key arbitrates concurrent discovery. A
+      // matching readback means another dispatcher won safely.
+      job = await tx.scheduledJobRun.findUnique({ where: { id: task.jobId } });
+      if (job === null) throw error;
+    }
+    if (
+      job.inputJson !== inputJson ||
+      job.type !== getScheduledJobType(task) ||
+      job.entityKey !== task.entityKey ||
+      job.scheduledAt.toISOString() !== task.scheduledAt
+    ) {
+      throw new Error(`Scheduled job identity collision for ${task.jobId}`);
+    }
+  }
+}
+
+export async function loadRecoverableScheduledJobs(tx: TransactionClient, take = 100) {
+  return await tx.scheduledJobRun.findMany({
+    where: { status: { not: ScheduledJobStatus.COMPLETED } },
+    orderBy: [{ updatedAt: 'asc' }, { scheduledAt: 'asc' }],
+    take: Math.min(take, 100),
+    select: { id: true, status: true, failureCount: true },
+  });
+}
+
+export async function loadScheduledJob(tx: TransactionClient, jobId: string) {
+  const job = await tx.scheduledJobRun.findUnique({ where: { id: jobId } });
+  if (job === null) throw new Error(`Scheduled job ${jobId} does not exist`);
+  const input = parseScheduledJobInput(job.inputJson);
+  if (input.jobId !== job.id) throw new Error(`Scheduled job ${jobId} input mismatch`);
+  return { job, input };
+}
+
+async function preparePlan(
+  tx: TransactionClient,
+  input: ScheduledJobInputV1,
+): Promise<ScheduledJobPlan> {
+  const scheduledAt = new Date(input.scheduledAt);
+  switch (input.type) {
+    case 'rotate-acknowledgement': {
+      const [acknowledgements, remittances] = await Promise.all([
+        tx.acknowledgement.findMany({
+          where: { partnershipId: input.partnershipId, status: AcknowledgementStatus.OPEN },
+          orderBy: [{ createdAt: 'desc' }, { tag: 'asc' }],
+          select: { tag: true },
+        }),
+        tx.remittance.findMany({
+          where: {
+            merchant: { partnerships: { some: { id: input.partnershipId } } },
+            status: RemittanceStatus.OPEN,
+          },
+          orderBy: [{ createdAt: 'desc' }, { tag: 'asc' }],
+          select: { tag: true },
+        }),
+      ]);
+      return {
+        version: 1,
+        type: input.type,
+        priorAcknowledgementTags: acknowledgements.map(({ tag }) => tag),
+        priorRemittanceTags: remittances.map(({ tag }) => tag),
+      };
+    }
+    case 'issue-merchant-remittance': {
+      const remittances = await tx.remittance.findMany({
+        where: {
+          merchantId: input.merchantId,
+          OR: [
+            { status: RemittanceStatus.CLOSED },
+            { status: RemittanceStatus.OPEN, closedBy: { lte: scheduledAt } },
+          ],
+        },
+        orderBy: [{ createdAt: 'asc' }, { tag: 'asc' }],
+        select: { tag: true },
+      });
+      return {
+        version: 1,
+        type: input.type,
+        sourceRemittanceTags: remittances.map(({ tag }) => tag),
+      };
+    }
+    case 'simulate-merchant-remittance': {
+      const items = await tx.remittance.findMany({
+        where: {
+          merchantId: input.merchantId,
+          status: {
+            in: [RemittanceStatus.ISSUED, RemittanceStatus.DELAYED, RemittanceStatus.INCOMPLETE],
+          },
+        },
+        orderBy: { tag: 'asc' },
+        select: { tag: true, amount: true },
+      });
+      return {
+        version: 1,
+        type: input.type,
+        items: items.map(({ tag, amount }) => ({
+          simulationKey: tag,
+          sourceTag: tag,
+          amount,
+          bankAccountId: 1,
+        })),
+      };
+    }
+    case 'reconcile-trustee': {
+      const olderJob = await tx.scheduledJobRun.findFirst({
+        where: {
+          id: { not: input.jobId },
+          type: ScheduledJobType.RECONCILIATION,
+          entityKey: String(input.bankAccountId),
+          status: { not: 'COMPLETED' },
+          scheduledAt: { lt: scheduledAt },
+        },
+        select: { id: true },
+        orderBy: { scheduledAt: 'asc' },
+      });
+      if (olderJob !== null) {
+        throw new Error(`Older reconciliation job ${olderJob.id} must complete first`);
+      }
+      return {
+        version: 1,
+        type: input.type,
+        reconciliation: await prepareReconciliation(tx, input.bankAccountId, scheduledAt),
+      };
+    }
+    case 'issue-trustee-settlements': {
+      const olderJob = await tx.scheduledJobRun.findFirst({
+        where: {
+          id: { not: input.jobId },
+          type: ScheduledJobType.SETTLEMENT_ISSUANCE,
+          entityKey: String(input.bankAccountId),
+          status: { not: ScheduledJobStatus.COMPLETED },
+          scheduledAt: { lt: scheduledAt },
+        },
+        select: { id: true },
+        orderBy: { scheduledAt: 'asc' },
+      });
+      if (olderJob !== null) {
+        throw new Error(`Older settlement issuance job ${olderJob.id} must complete first`);
+      }
+      return {
+        version: 1,
+        type: input.type,
+        ...(await prepareCharitySettlementIssuance(
+          tx,
+          input.bankAccountId,
+          scheduledAt,
+          input.jobId,
+        )),
+      };
+    }
+    case 'simulate-trustee-settlement': {
+      const items = await tx.settlement.findMany({
+        where: {
+          trusteeAccountId: input.bankAccountId,
+          status: { in: ['SCHEDULED', 'PENDING', 'INCOMPLETE'] },
+        },
+        orderBy: { tag: 'asc' },
+        select: { tag: true, amount: true },
+      });
+      return {
+        version: 1,
+        type: input.type,
+        items: items.map(({ tag, amount }) => ({
+          simulationKey: tag,
+          sourceTag: tag,
+          amount,
+          bankAccountId: input.bankAccountId,
+        })),
+      };
+    }
+  }
+}
+
+export async function prepareScheduledJob(tx: TransactionClient, jobId: string) {
+  const { job, input } = await loadScheduledJob(tx, jobId);
+  const plan =
+    job.planJson === null ? await preparePlan(tx, input) : parseScheduledJobPlan(job.planJson);
+  if (plan.type !== input.type) throw new Error(`Scheduled job ${jobId} plan type mismatch`);
+  const planJson = stableJson(plan);
+
+  if (job.planJson === null) {
+    await tx.scheduledJobRun.updateMany({
+      where: { id: jobId, planJson: null, status: ScheduledJobStatus.DISCOVERED },
+      data: { planJson, status: ScheduledJobStatus.PREPARED },
+    });
+  }
+  const persisted = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  if (persisted.planJson !== planJson) throw new Error(`Scheduled job ${jobId} plan changed`);
+  if (persisted.status === ScheduledJobStatus.DISCOVERED) {
+    await tx.scheduledJobRun.updateMany({
+      where: { id: jobId, status: ScheduledJobStatus.DISCOVERED },
+      data: { status: ScheduledJobStatus.PREPARED },
+    });
+  }
+  return plan;
+}
+
+async function setResultKey(tx: TransactionClient, jobId: string, resultKey: string) {
+  await tx.scheduledJobRun.updateMany({
+    where: { id: jobId, resultKey: null },
+    data: { resultKey },
+  });
+  const job = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  if (job.resultKey !== resultKey) throw new Error(`Scheduled job ${jobId} result key changed`);
+}
+
+export async function executeNonReconciliationJob(tx: TransactionClient, jobId: string) {
+  const { job, input } = await loadScheduledJob(tx, jobId);
+  if (job.planJson === null) throw new Error(`Scheduled job ${jobId} is not prepared`);
+  const plan = parseScheduledJobPlan(job.planJson);
+  if (plan.type === 'reconcile-trustee') throw new Error('Reconciliation uses phased execution');
+
+  await tx.scheduledJobRun.updateMany({
+    where: { id: jobId, status: ScheduledJobStatus.PREPARED },
+    data: { status: ScheduledJobStatus.RUNNING, startedAt: new Date(input.scheduledAt) },
+  });
+
+  switch (plan.type) {
+    case 'rotate-acknowledgement': {
+      if (input.type !== plan.type) throw new Error('Acknowledgement input mismatch');
+      const acknowledgement = await ensureOpenAcknowledgement(tx, {
+        partnershipId: input.partnershipId,
+        scheduled: true,
+        timestamp: new Date(input.scheduledAt),
+        scheduledJobId: jobId,
+      });
+      await setResultKey(tx, jobId, acknowledgement.tag);
+      break;
+    }
+    case 'issue-merchant-remittance': {
+      if (input.type !== plan.type) throw new Error('Remittance input mismatch');
+      const remittance = await issueMerchantRemittance(tx, {
+        merchantId: input.merchantId,
+        scheduled: true,
+        timestamp: new Date(input.scheduledAt),
+        scheduledJobId: jobId,
+      });
+      await setResultKey(tx, jobId, remittance?.tag ?? 'zero-work');
+      break;
+    }
+    case 'simulate-merchant-remittance':
+      await recordMerchantInboundRemittances(tx, plan.items);
+      await setResultKey(tx, jobId, `credits:${plan.items.length}`);
+      break;
+    case 'issue-trustee-settlements':
+      await issueCharitySettlements(tx, plan);
+      await setResultKey(tx, jobId, plan.paymentSchedule?.tag ?? 'zero-work');
+      break;
+    case 'simulate-trustee-settlement':
+      await recordTrusteeOutboundSettlements(tx, plan.items);
+      await setResultKey(tx, jobId, `debits:${plan.items.length}`);
+      break;
+  }
+  await verifyScheduledJobResult(tx, jobId);
+  await tx.scheduledJobRun.updateMany({
+    where: { id: jobId, status: ScheduledJobStatus.RUNNING },
+    data: { status: ScheduledJobStatus.VERIFYING },
+  });
+}
+
+function assertExactCount(actual: number, expected: number, subject: string) {
+  if (actual !== expected) throw new Error(`${subject}: expected ${expected}, found ${actual}`);
+}
+
+function logJobVerification(
+  job: { id: string; type: string; status: string; failureCount: number },
+  expectedCounts: Record<string, number>,
+  actualCounts: Record<string, number>,
+) {
+  console.log(
+    JSON.stringify({
+      message: 'scheduled job result verified',
+      jobId: job.id,
+      type: job.type,
+      phase: job.status,
+      failureCount: job.failureCount,
+      expectedCounts,
+      actualCounts,
+      verificationErrors: [],
+    }),
+  );
+}
+
+export async function verifyScheduledJobResult(tx: TransactionClient, jobId: string) {
+  const { job, input } = await loadScheduledJob(tx, jobId);
+  if (job.planJson === null) throw new Error(`Scheduled job ${jobId} has no persisted plan`);
+  const plan = parseScheduledJobPlan(job.planJson);
+  switch (plan.type) {
+    case 'rotate-acknowledgement': {
+      if (input.type !== plan.type || job.resultKey === null)
+        throw new Error('Missing acknowledgement result');
+      const result = await tx.acknowledgement.findUnique({
+        where: { tag: job.resultKey },
+        include: { remittance: true },
+      });
+      if (
+        result === null ||
+        result.partnershipId !== input.partnershipId ||
+        result.status !== AcknowledgementStatus.OPEN ||
+        result.remittance === null ||
+        result.remittance.status !== RemittanceStatus.OPEN
+      ) {
+        throw new Error(`Acknowledgement rotation ${jobId} is incomplete`);
+      }
+      if (!plan.priorAcknowledgementTags.includes(result.tag) && result.scheduledJobId !== jobId) {
+        throw new Error(`Acknowledgement ${result.tag} is missing its scheduled job marker`);
+      }
+      if (
+        !plan.priorRemittanceTags.includes(result.remittance.tag) &&
+        result.remittance.scheduledJobId !== jobId
+      ) {
+        throw new Error(`Remittance ${result.remittance.tag} is missing its scheduled job marker`);
+      }
+      const unclosedPrior = await tx.acknowledgement.count({
+        where: {
+          tag: { in: plan.priorAcknowledgementTags.filter((tag) => tag !== result.tag) },
+          status: AcknowledgementStatus.OPEN,
+        },
+      });
+      assertExactCount(unclosedPrior, 0, 'open prior acknowledgements');
+      logJobVerification(
+        job,
+        { resultAcknowledgements: 1, resultRemittances: 1, openPriorAcknowledgements: 0 },
+        {
+          resultAcknowledgements: 1,
+          resultRemittances: 1,
+          openPriorAcknowledgements: unclosedPrior,
+        },
+      );
+      return;
+    }
+    case 'issue-merchant-remittance': {
+      const pending = await tx.remittance.count({
+        where: {
+          tag: { in: plan.sourceRemittanceTags },
+          status: { in: [RemittanceStatus.OPEN, RemittanceStatus.CLOSED] },
+        },
+      });
+      assertExactCount(pending, 0, 'pending planned remittances');
+      if (plan.sourceRemittanceTags.length === 0 && job.resultKey !== 'zero-work') {
+        throw new Error('Zero-work remittance plan has a non-empty result');
+      }
+      if (job.resultKey !== null && job.resultKey !== 'zero-work') {
+        const result = await tx.remittance.findUnique({ where: { tag: job.resultKey } });
+        if (result === null || result.status !== RemittanceStatus.ISSUED) {
+          throw new Error(`Issued remittance ${job.resultKey} is missing`);
+        }
+        if (!plan.sourceRemittanceTags.includes(result.tag) && result.scheduledJobId !== jobId) {
+          throw new Error(`Issued remittance ${result.tag} is missing its scheduled job marker`);
+        }
+      }
+      logJobVerification(
+        job,
+        { terminalSources: plan.sourceRemittanceTags.length, pendingSources: 0 },
+        { terminalSources: plan.sourceRemittanceTags.length - pending, pendingSources: pending },
+      );
+      return;
+    }
+    case 'simulate-merchant-remittance': {
+      let actual = 0;
+      for (const item of plan.items) {
+        const credits = await tx.credit.findMany({ where: { simulationKey: item.simulationKey } });
+        assertExactCount(credits.length, 1, `credit ${item.simulationKey}`);
+        actual += credits.length;
+        const credit = credits[0];
+        if (
+          credit.amount !== item.amount ||
+          credit.bankAccountId !== item.bankAccountId ||
+          credit.detailOne !== item.sourceTag
+        ) {
+          throw new Error(`Credit ${item.simulationKey} does not match its plan`);
+        }
+      }
+      logJobVerification(job, { credits: plan.items.length }, { credits: actual });
+      return;
+    }
+    case 'simulate-trustee-settlement': {
+      let actual = 0;
+      for (const item of plan.items) {
+        const debits = await tx.debit.findMany({ where: { simulationKey: item.simulationKey } });
+        assertExactCount(debits.length, 1, `debit ${item.simulationKey}`);
+        actual += debits.length;
+        const debit = debits[0];
+        if (
+          debit.amount !== item.amount ||
+          debit.bankAccountId !== item.bankAccountId ||
+          debit.detailOne !== item.sourceTag
+        ) {
+          throw new Error(`Debit ${item.simulationKey} does not match its plan`);
+        }
+      }
+      logJobVerification(job, { debits: plan.items.length }, { debits: actual });
+      return;
+    }
+    case 'issue-trustee-settlements': {
+      if (input.type !== plan.type) throw new Error('Settlement issuance input mismatch');
+      const expectedResult = plan.paymentSchedule?.tag ?? 'zero-work';
+      if (job.resultKey !== expectedResult) {
+        throw new Error(`Settlement issuance ${jobId} has an incorrect result key`);
+      }
+      await verifyCharitySettlementIssuance(tx, plan);
+      logJobVerification(
+        job,
+        { paymentSchedules: plan.paymentSchedule === null ? 0 : 1, advices: plan.advices.length },
+        { paymentSchedules: plan.paymentSchedule === null ? 0 : 1, advices: plan.advices.length },
+      );
+      return;
+    }
+    case 'reconcile-trustee':
+      throw new Error('Use reconciliation final verification');
+  }
+}
+
+export async function completeScheduledJob(tx: TransactionClient, jobId: string) {
+  await verifyScheduledJobResult(tx, jobId);
+  const verifiedAt = new Date();
+  await tx.scheduledJobRun.updateMany({
+    where: { id: jobId, status: ScheduledJobStatus.VERIFYING },
+    data: {
+      status: ScheduledJobStatus.COMPLETED,
+      verifiedAt,
+      completedAt: verifiedAt,
+      lastError: null,
+    },
+  });
+  const completed = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  if (completed.status !== ScheduledJobStatus.COMPLETED) {
+    throw new Error(`Scheduled job ${jobId} did not persist completion`);
+  }
+  await verifyScheduledJobResult(tx, jobId);
+  return completed;
+}
+
+export async function recordScheduledJobFailure(
+  tx: TransactionClient,
+  jobId: string,
+  error: unknown,
+) {
+  const message = error instanceof Error ? error.message : String(error);
+  const result = await tx.scheduledJobRun.update({
+    where: { id: jobId },
+    data: { failureCount: { increment: 1 }, lastError: message.slice(0, 4_000) },
+    select: { type: true, status: true, failureCount: true },
+  });
+  console.error(
+    JSON.stringify({
+      message: 'scheduled job step failed',
+      jobId,
+      type: result.type,
+      phase: result.status,
+      failureCount: result.failureCount,
+      verificationError: message,
+      expectedCounts: null,
+      actualCounts: null,
+    }),
+  );
+}

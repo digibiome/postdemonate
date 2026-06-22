@@ -1,9 +1,13 @@
 import { DomainError } from '@/domain/errors';
 import { BankingErrorcode } from '@/domain/errors/banking';
-import { prisma } from '@/libraries/prisma';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
-export async function verifyBankAccountForReconciliation() {
-  const bankAccount = await prisma.bankAccount.findFirst({
+export async function verifyBankAccountForReconciliation(
+  tx: TransactionClient,
+  bankAccountId?: number,
+) {
+  const bankAccount = await tx.bankAccount.findFirst({
+    where: bankAccountId === undefined ? undefined : { id: bankAccountId },
     select: {
       id: true,
       balance: true,

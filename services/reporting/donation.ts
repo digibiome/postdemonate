@@ -113,6 +113,11 @@ export async function readDonation(tagQuery: string) {
       settlement: {
         select: {
           tag: true,
+          paymentSchedule: {
+            select: {
+              tag: true,
+            },
+          },
           status: true,
           createdAt: true,
           updatedAt: true,

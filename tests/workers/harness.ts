@@ -1,0 +1,167 @@
+import { createPrismaClient } from '@/libraries/prisma';
+import {
+  completeReconciliationJob,
+  recordReconciledCredits,
+  recordReconciledDebits,
+  recordReconciliation,
+  updateReconciledAdvices,
+} from '@/services/banking/reconciliation';
+import {
+  completeScheduledJob,
+  discoverScheduledJobs,
+  executeNonReconciliationJob,
+  loadScheduledJob,
+  parseScheduledJobPlan,
+  prepareScheduledJob,
+} from '@/system/scheduling/jobs';
+import { getDonationScheduler } from '@/system/scheduling/scheduler';
+import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/types';
+
+type HarnessRequest =
+  | { action: 'migrate'; migrations: Array<{ name: string; queries: string[] }> }
+  | { action: 'sql'; query: string; params?: unknown[]; mode?: 'all' | 'run' }
+  | {
+      action: 'discover';
+      input: ScheduledTaskInput;
+      scheduledAt: string;
+      key: string;
+      repeat?: number;
+      concurrent?: boolean;
+    }
+  | { action: 'prepare'; jobId: string }
+  | { action: 'execute'; jobId: string; repeat?: number; concurrent?: boolean }
+  | { action: 'complete'; jobId: string; repeat?: number }
+  | { action: 'schedulerEnsure'; referenceTime: number }
+  | { action: 'schedulerReschedule'; referenceTime: number }
+  | { action: 'schedulerInspect' }
+  | {
+      action: 'reconciliation';
+      jobId: string;
+      phase: 'header' | 'credits' | 'debits' | 'advices' | 'complete';
+      repeat?: number;
+    };
+
+async function withPrisma<T>(
+  env: CloudflareEnv,
+  operation: (client: ReturnType<typeof createPrismaClient>) => Promise<T>,
+) {
+  const client = createPrismaClient(env.DB, { acknowledgeNonAtomicWrites: true });
+  try {
+    return await operation(client);
+  } finally {
+    await client.$disconnect();
+  }
+}
+
+async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
+  switch (input.action) {
+    case 'migrate':
+      for (const migration of input.migrations) {
+        await env.DB.batch(migration.queries.map((query) => env.DB.prepare(query)));
+      }
+      return { migrations: input.migrations.length };
+    case 'sql': {
+      const statement = env.DB.prepare(input.query).bind(...(input.params ?? []));
+      return input.mode === 'run' ? await statement.run() : await statement.all();
+    }
+    case 'discover': {
+      const task = createScheduledTask(input.input, new Date(input.scheduledAt), input.key);
+      await withPrisma(env, async (client) => {
+        const operations = Array.from(
+          { length: input.repeat ?? 1 },
+          () => () => discoverScheduledJobs(client, [task]),
+        );
+        if (input.concurrent) {
+          await Promise.all(operations.map((operation) => operation()));
+        } else {
+          for (const operation of operations) await operation();
+        }
+      });
+      return task;
+    }
+    case 'prepare':
+      return await withPrisma(
+        env,
+        async (client) => await prepareScheduledJob(client, input.jobId),
+      );
+    case 'execute':
+      return await withPrisma(env, async (client) => {
+        const operations = Array.from(
+          { length: input.repeat ?? 1 },
+          () => () => executeNonReconciliationJob(client, input.jobId),
+        );
+        if (input.concurrent) {
+          const attempts = await Promise.allSettled(operations.map((operation) => operation()));
+          if (
+            attempts.some(({ status }) => status === 'rejected') &&
+            attempts.every(({ status }) => status === 'rejected')
+          ) {
+            throw (attempts[0] as PromiseRejectedResult).reason;
+          }
+        } else {
+          for (const operation of operations) await operation();
+        }
+        return { jobId: input.jobId };
+      });
+    case 'complete':
+      return await withPrisma(env, async (client) => {
+        for (let attempt = 0; attempt < (input.repeat ?? 1); attempt += 1) {
+          await completeScheduledJob(client, input.jobId);
+        }
+        return { jobId: input.jobId };
+      });
+    case 'schedulerEnsure':
+      return await getDonationScheduler(env).ensureAlarm(input.referenceTime);
+    case 'schedulerReschedule':
+      return await getDonationScheduler(env).reschedule(input.referenceTime);
+    case 'schedulerInspect':
+      return await getDonationScheduler(env).inspectAlarm();
+    case 'reconciliation':
+      return await withPrisma(env, async (client) => {
+        for (let attempt = 0; attempt < (input.repeat ?? 1); attempt += 1) {
+          const { job } = await loadScheduledJob(client, input.jobId);
+          if (job.planJson === null) throw new Error('Missing reconciliation plan');
+          const persisted = parseScheduledJobPlan(job.planJson);
+          if (persisted.type !== 'reconcile-trustee') throw new Error('Not a reconciliation job');
+          const plan = persisted.reconciliation;
+          switch (input.phase) {
+            case 'header':
+              await recordReconciliation(client, plan, input.jobId, job.planJson);
+              break;
+            case 'credits':
+              await recordReconciledCredits(client, plan, input.jobId);
+              break;
+            case 'debits':
+              await recordReconciledDebits(client, plan, input.jobId);
+              break;
+            case 'advices':
+              await updateReconciledAdvices(client, plan, input.jobId);
+              break;
+            case 'complete':
+              await completeReconciliationJob(client, plan, input.jobId);
+              break;
+          }
+        }
+        return { jobId: input.jobId, phase: input.phase };
+      });
+  }
+}
+
+export { DonationScheduler } from '@/system/scheduling/scheduler';
+
+export default {
+  async fetch(request: Request, env: CloudflareEnv) {
+    try {
+      const result = await runRequest(env, (await request.json()) as HarnessRequest);
+      return Response.json({ ok: true, result });
+    } catch (error) {
+      return Response.json(
+        {
+          ok: false,
+          error: error instanceof Error ? error.message : String(error),
+        },
+        { status: 500 },
+      );
+    }
+  },
+} satisfies ExportedHandler<CloudflareEnv>;

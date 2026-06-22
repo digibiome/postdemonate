@@ -1,3 +1,16 @@
+model PaymentSchedule {
+  id Int @id @default(autoincrement())
+  tag String @unique
+  scheduledJobId String @unique
+  trusteeAccountId Int
+  trusteeAccount BankAccount @relation(fields: [trusteeAccountId], references: [id])
+  settlements Settlement[]
+  currency Currency @default(MYR)
+  amount Int
+  count Int
+  createdAt DateTime @default(now())
+}
+
 model Settlement {
   id Int @id @default(autoincrement())
   tag String @unique
@@ -6,6 +19,8 @@ model Settlement {
   trusteeAccount BankAccount @relation(fields: [trusteeAccountId], references: [id])
   charityId Int
   charity Charity @relation(fields: [charityId], references: [id])
+  paymentScheduleTag String?
+  paymentSchedule PaymentSchedule? @relation(fields: [paymentScheduleTag], references: [tag])
   // hasMany
   debitReconciliations DebitReconciliation[]
   remittanceSettlements RemittanceSettlement[]
@@ -20,6 +35,7 @@ model Settlement {
   updatedAt DateTime @updatedAt
   releasedAt DateTime?
   status SettlementStatus @default(SCHEDULED)
+  lastReconciliationTag String?
 }
 enum SettlementStatus {
   SCHEDULED

@@ -22,6 +22,7 @@
   dueRelease DateTime
   releasedAt DateTime?
   status DonationStatus @default(ACKNOWLEDGED)
+  lastReconciliationTag String?
   // tracking
   tracking Tracking[]
  }

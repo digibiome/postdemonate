@@ -43,6 +43,7 @@ export type AcknowledgementSumAggregateOutputType = {
 export type AcknowledgementMinAggregateOutputType = {
   id: number | null
   tag: string | null
+  scheduledJobId: string | null
   partnershipId: number | null
   remittanceTag: string | null
   amount: number | null
@@ -59,6 +60,7 @@ export type AcknowledgementMinAggregateOutputType = {
 export type AcknowledgementMaxAggregateOutputType = {
   id: number | null
   tag: string | null
+  scheduledJobId: string | null
   partnershipId: number | null
   remittanceTag: string | null
   amount: number | null
@@ -75,6 +77,7 @@ export type AcknowledgementMaxAggregateOutputType = {
 export type AcknowledgementCountAggregateOutputType = {
   id: number
   tag: number
+  scheduledJobId: number
   partnershipId: number
   remittanceTag: number
   amount: number
@@ -107,6 +110,7 @@ export type AcknowledgementSumAggregateInputType = {
 export type AcknowledgementMinAggregateInputType = {
   id?: true
   tag?: true
+  scheduledJobId?: true
   partnershipId?: true
   remittanceTag?: true
   amount?: true
@@ -123,6 +127,7 @@ export type AcknowledgementMinAggregateInputType = {
 export type AcknowledgementMaxAggregateInputType = {
   id?: true
   tag?: true
+  scheduledJobId?: true
   partnershipId?: true
   remittanceTag?: true
   amount?: true
@@ -139,6 +144,7 @@ export type AcknowledgementMaxAggregateInputType = {
 export type AcknowledgementCountAggregateInputType = {
   id?: true
   tag?: true
+  scheduledJobId?: true
   partnershipId?: true
   remittanceTag?: true
   amount?: true
@@ -242,6 +248,7 @@ export type AcknowledgementGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 export type AcknowledgementGroupByOutputType = {
   id: number
   tag: string
+  scheduledJobId: string | null
   partnershipId: number
   remittanceTag: string
   amount: number
@@ -281,6 +288,7 @@ export type AcknowledgementWhereInput = {
   NOT?: Prisma.AcknowledgementWhereInput | Prisma.AcknowledgementWhereInput[]
   id?: Prisma.IntFilter<"Acknowledgement"> | number
   tag?: Prisma.StringFilter<"Acknowledgement"> | string
+  scheduledJobId?: Prisma.StringNullableFilter<"Acknowledgement"> | string | null
   partnershipId?: Prisma.IntFilter<"Acknowledgement"> | number
   remittanceTag?: Prisma.StringFilter<"Acknowledgement"> | string
   amount?: Prisma.IntFilter<"Acknowledgement"> | number
@@ -300,6 +308,7 @@ export type AcknowledgementWhereInput = {
 export type AcknowledgementOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   tag?: Prisma.SortOrder
+  scheduledJobId?: Prisma.SortOrderInput | Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -319,6 +328,7 @@ export type AcknowledgementOrderByWithRelationInput = {
 export type AcknowledgementWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   tag?: string
+  scheduledJobId?: string
   AND?: Prisma.AcknowledgementWhereInput | Prisma.AcknowledgementWhereInput[]
   OR?: Prisma.AcknowledgementWhereInput[]
   NOT?: Prisma.AcknowledgementWhereInput | Prisma.AcknowledgementWhereInput[]
@@ -336,11 +346,12 @@ export type AcknowledgementWhereUniqueInput = Prisma.AtLeast<{
   partnership?: Prisma.XOR<Prisma.PartnershipScalarRelationFilter, Prisma.PartnershipWhereInput>
   remittance?: Prisma.XOR<Prisma.RemittanceNullableScalarRelationFilter, Prisma.RemittanceWhereInput> | null
   donations?: Prisma.DonationListRelationFilter
-}, "id" | "tag">
+}, "id" | "tag" | "scheduledJobId">
 
 export type AcknowledgementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   tag?: Prisma.SortOrder
+  scheduledJobId?: Prisma.SortOrderInput | Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -365,6 +376,7 @@ export type AcknowledgementScalarWhereWithAggregatesInput = {
   NOT?: Prisma.AcknowledgementScalarWhereWithAggregatesInput | Prisma.AcknowledgementScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Acknowledgement"> | number
   tag?: Prisma.StringWithAggregatesFilter<"Acknowledgement"> | string
+  scheduledJobId?: Prisma.StringNullableWithAggregatesFilter<"Acknowledgement"> | string | null
   partnershipId?: Prisma.IntWithAggregatesFilter<"Acknowledgement"> | number
   remittanceTag?: Prisma.StringWithAggregatesFilter<"Acknowledgement"> | string
   amount?: Prisma.IntWithAggregatesFilter<"Acknowledgement"> | number
@@ -380,6 +392,7 @@ export type AcknowledgementScalarWhereWithAggregatesInput = {
 
 export type AcknowledgementCreateInput = {
   tag: string
+  scheduledJobId?: string | null
   amount?: number
   count?: number
   closedBy: Date | string
@@ -397,6 +410,7 @@ export type AcknowledgementCreateInput = {
 export type AcknowledgementUncheckedCreateInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   partnershipId: number
   remittanceTag: string
   amount?: number
@@ -413,6 +427,7 @@ export type AcknowledgementUncheckedCreateInput = {
 
 export type AcknowledgementUpdateInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -430,6 +445,7 @@ export type AcknowledgementUpdateInput = {
 export type AcknowledgementUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -447,6 +463,7 @@ export type AcknowledgementUncheckedUpdateInput = {
 export type AcknowledgementCreateManyInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   partnershipId: number
   remittanceTag: string
   amount?: number
@@ -462,6 +479,7 @@ export type AcknowledgementCreateManyInput = {
 
 export type AcknowledgementUpdateManyMutationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -476,6 +494,7 @@ export type AcknowledgementUpdateManyMutationInput = {
 export type AcknowledgementUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -492,6 +511,7 @@ export type AcknowledgementUncheckedUpdateManyInput = {
 export type AcknowledgementCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tag?: Prisma.SortOrder
+  scheduledJobId?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -515,6 +535,7 @@ export type AcknowledgementAvgOrderByAggregateInput = {
 export type AcknowledgementMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tag?: Prisma.SortOrder
+  scheduledJobId?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -531,6 +552,7 @@ export type AcknowledgementMaxOrderByAggregateInput = {
 export type AcknowledgementMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tag?: Prisma.SortOrder
+  scheduledJobId?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -568,6 +590,10 @@ export type AcknowledgementOrderByRelationAggregateInput = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -698,6 +724,7 @@ export type AcknowledgementUncheckedUpdateManyWithoutRemittanceNestedInput = {
 
 export type AcknowledgementCreateWithoutDonationsInput = {
   tag: string
+  scheduledJobId?: string | null
   amount?: number
   count?: number
   closedBy: Date | string
@@ -714,6 +741,7 @@ export type AcknowledgementCreateWithoutDonationsInput = {
 export type AcknowledgementUncheckedCreateWithoutDonationsInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   partnershipId: number
   remittanceTag: string
   amount?: number
@@ -745,6 +773,7 @@ export type AcknowledgementUpdateToOneWithWhereWithoutDonationsInput = {
 
 export type AcknowledgementUpdateWithoutDonationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -761,6 +790,7 @@ export type AcknowledgementUpdateWithoutDonationsInput = {
 export type AcknowledgementUncheckedUpdateWithoutDonationsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -776,6 +806,7 @@ export type AcknowledgementUncheckedUpdateWithoutDonationsInput = {
 
 export type AcknowledgementCreateWithoutPartnershipInput = {
   tag: string
+  scheduledJobId?: string | null
   amount?: number
   count?: number
   closedBy: Date | string
@@ -792,6 +823,7 @@ export type AcknowledgementCreateWithoutPartnershipInput = {
 export type AcknowledgementUncheckedCreateWithoutPartnershipInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   remittanceTag: string
   amount?: number
   count?: number
@@ -836,6 +868,7 @@ export type AcknowledgementScalarWhereInput = {
   NOT?: Prisma.AcknowledgementScalarWhereInput | Prisma.AcknowledgementScalarWhereInput[]
   id?: Prisma.IntFilter<"Acknowledgement"> | number
   tag?: Prisma.StringFilter<"Acknowledgement"> | string
+  scheduledJobId?: Prisma.StringNullableFilter<"Acknowledgement"> | string | null
   partnershipId?: Prisma.IntFilter<"Acknowledgement"> | number
   remittanceTag?: Prisma.StringFilter<"Acknowledgement"> | string
   amount?: Prisma.IntFilter<"Acknowledgement"> | number
@@ -851,6 +884,7 @@ export type AcknowledgementScalarWhereInput = {
 
 export type AcknowledgementCreateWithoutRemittanceInput = {
   tag: string
+  scheduledJobId?: string | null
   amount?: number
   count?: number
   closedBy: Date | string
@@ -867,6 +901,7 @@ export type AcknowledgementCreateWithoutRemittanceInput = {
 export type AcknowledgementUncheckedCreateWithoutRemittanceInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   partnershipId: number
   amount?: number
   count?: number
@@ -908,6 +943,7 @@ export type AcknowledgementUpdateManyWithWhereWithoutRemittanceInput = {
 export type AcknowledgementCreateManyPartnershipInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   remittanceTag: string
   amount?: number
   count?: number
@@ -922,6 +958,7 @@ export type AcknowledgementCreateManyPartnershipInput = {
 
 export type AcknowledgementUpdateWithoutPartnershipInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -938,6 +975,7 @@ export type AcknowledgementUpdateWithoutPartnershipInput = {
 export type AcknowledgementUncheckedUpdateWithoutPartnershipInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
@@ -954,6 +992,7 @@ export type AcknowledgementUncheckedUpdateWithoutPartnershipInput = {
 export type AcknowledgementUncheckedUpdateManyWithoutPartnershipInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
@@ -969,6 +1008,7 @@ export type AcknowledgementUncheckedUpdateManyWithoutPartnershipInput = {
 export type AcknowledgementCreateManyRemittanceInput = {
   id?: number
   tag: string
+  scheduledJobId?: string | null
   partnershipId: number
   amount?: number
   count?: number
@@ -983,6 +1023,7 @@ export type AcknowledgementCreateManyRemittanceInput = {
 
 export type AcknowledgementUpdateWithoutRemittanceInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -999,6 +1040,7 @@ export type AcknowledgementUpdateWithoutRemittanceInput = {
 export type AcknowledgementUncheckedUpdateWithoutRemittanceInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1015,6 +1057,7 @@ export type AcknowledgementUncheckedUpdateWithoutRemittanceInput = {
 export type AcknowledgementUncheckedUpdateManyWithoutRemittanceInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1061,6 +1104,7 @@ export type AcknowledgementCountOutputTypeCountDonationsArgs<ExtArgs extends run
 export type AcknowledgementSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tag?: boolean
+  scheduledJobId?: boolean
   partnershipId?: boolean
   remittanceTag?: boolean
   amount?: boolean
@@ -1081,6 +1125,7 @@ export type AcknowledgementSelect<ExtArgs extends runtime.Types.Extensions.Inter
 export type AcknowledgementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tag?: boolean
+  scheduledJobId?: boolean
   partnershipId?: boolean
   remittanceTag?: boolean
   amount?: boolean
@@ -1099,6 +1144,7 @@ export type AcknowledgementSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
 export type AcknowledgementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tag?: boolean
+  scheduledJobId?: boolean
   partnershipId?: boolean
   remittanceTag?: boolean
   amount?: boolean
@@ -1117,6 +1163,7 @@ export type AcknowledgementSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
 export type AcknowledgementSelectScalar = {
   id?: boolean
   tag?: boolean
+  scheduledJobId?: boolean
   partnershipId?: boolean
   remittanceTag?: boolean
   amount?: boolean
@@ -1130,7 +1177,7 @@ export type AcknowledgementSelectScalar = {
   closeReason?: boolean
 }
 
-export type AcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "partnershipId" | "remittanceTag" | "amount" | "count" | "closedBy" | "createdAt" | "updatedAt" | "closedAt" | "status" | "openReason" | "closeReason", ExtArgs["result"]["acknowledgement"]>
+export type AcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "scheduledJobId" | "partnershipId" | "remittanceTag" | "amount" | "count" | "closedBy" | "createdAt" | "updatedAt" | "closedAt" | "status" | "openReason" | "closeReason", ExtArgs["result"]["acknowledgement"]>
 export type AcknowledgementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
@@ -1156,6 +1203,7 @@ export type $AcknowledgementPayload<ExtArgs extends runtime.Types.Extensions.Int
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     tag: string
+    scheduledJobId: string | null
     partnershipId: number
     remittanceTag: string
     amount: number
@@ -1595,6 +1643,7 @@ export interface Prisma__AcknowledgementClient<T, Null = never, ExtArgs extends 
 export interface AcknowledgementFieldRefs {
   readonly id: Prisma.FieldRef<"Acknowledgement", 'Int'>
   readonly tag: Prisma.FieldRef<"Acknowledgement", 'String'>
+  readonly scheduledJobId: Prisma.FieldRef<"Acknowledgement", 'String'>
   readonly partnershipId: Prisma.FieldRef<"Acknowledgement", 'Int'>
   readonly remittanceTag: Prisma.FieldRef<"Acknowledgement", 'String'>
   readonly amount: Prisma.FieldRef<"Acknowledgement", 'Int'>

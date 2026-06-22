@@ -1,0 +1,65 @@
+enum ScheduledJobType {
+  ACKNOWLEDGEMENT_ROTATION
+  REMITTANCE_ISSUANCE
+  REMITTANCE_SIMULATION
+  RECONCILIATION
+  SETTLEMENT_ISSUANCE
+  SETTLEMENT_SIMULATION
+}
+
+enum ScheduledJobStatus {
+  DISCOVERED
+  PREPARED
+  RUNNING
+  VERIFYING
+  COMPLETED
+}
+
+enum ReconciliationRunStatus {
+  PREPARED
+  RECORDING_CREDITS
+  RECORDING_DEBITS
+  UPDATING_ADVICES
+  VERIFYING
+  COMPLETED
+}
+
+model ScheduledJobRun {
+  id           String             @id
+  type         ScheduledJobType
+  entityKey    String
+  scheduledAt  DateTime
+  status       ScheduledJobStatus @default(DISCOVERED)
+  inputJson    String
+  planJson     String?
+  resultKey    String?
+  failureCount Int                @default(0)
+  lastError    String?
+  startedAt    DateTime?
+  verifiedAt   DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  reconciliationRun ReconciliationRun?
+
+  @@unique([type, entityKey, scheduledAt])
+  @@index([status, updatedAt])
+}
+
+model ReconciliationRun {
+  jobId                       String                  @id
+  job                         ScheduledJobRun         @relation(fields: [jobId], references: [id])
+  reconciliationTag           String                  @unique
+  reconciliation              Reconciliation          @relation(fields: [reconciliationTag], references: [tag])
+  status                      ReconciliationRunStatus @default(PREPARED)
+  planJson                    String
+  expectedMatchedCredits      Int
+  expectedUnmatchedCredits    Int
+  expectedMatchedDebits       Int
+  expectedUnmatchedDebits     Int
+  verifiedAt                  DateTime?
+  completedAt                 DateTime?
+  createdAt                   DateTime                @default(now())
+  updatedAt                   DateTime                @updatedAt
+}

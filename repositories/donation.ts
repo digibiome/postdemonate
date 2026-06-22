@@ -1,6 +1,5 @@
 import { DonationStatus } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { prisma } from '@/libraries/prisma';
 import type { RecordDonationDTO } from '@/repositories/types';
 export async function recordDonation(tx: TransactionClient, donation: RecordDonationDTO) {
   return await tx.donation.create({ data: { ...donation } });
@@ -45,8 +44,8 @@ export async function aggregateDonationsByRemittance(tx: TransactionClient, remi
     amount: _sum.amount || 0,
   };
 }
-export async function aggregateDonationsByAcknowledgement(id: number) {
-  const { _sum, _count } = await prisma.donation.aggregate({
+export async function aggregateDonationsByAcknowledgement(tx: TransactionClient, id: number) {
+  const { _sum, _count } = await tx.donation.aggregate({
     where: { acknowledgement: { id } },
     _sum: { amount: true },
     _count: true,

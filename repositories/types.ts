@@ -16,16 +16,20 @@ interface Closeable {
 export interface OpenRemittanceDetails extends Closeable {
   merchantId: number;
   dueBy: Date;
+  scheduledJobId?: string;
 }
 export interface OpenRemittanceDTO extends OpenRemittanceDetails {
   openReason?: RemittanceOpenReason;
+  scheduledJobId?: string;
 }
 export interface OpenAcknowledgementDetails extends Closeable {
   partnershipId: number;
   remittanceTag: string;
+  scheduledJobId?: string;
 }
 export interface OpenAcknowledgementDTO extends OpenAcknowledgementDetails {
   openReason?: AcknowledgementOpenReason;
+  scheduledJobId?: string;
 }
 export interface ServiceTagging {
   serviceTag?: string;
@@ -34,11 +38,15 @@ export interface ServiceTagging {
 export interface ScheduledRemittanceDTO extends ServiceTagging {
   merchantId: number;
   scheduled?: boolean;
+  timestamp?: Date;
+  scheduledJobId?: string;
 }
 
 export interface EnsureOpenAcknowledgementDTO extends ServiceTagging {
   partnershipId: number;
   scheduled?: boolean;
+  timestamp?: Date;
+  scheduledJobId?: string;
 }
 export interface RecordDonationDTO {
   tag: string;

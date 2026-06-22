@@ -56,6 +56,7 @@ export type DonationMinAggregateOutputType = {
   dueRelease: Date | null
   releasedAt: Date | null
   status: $Enums.DonationStatus | null
+  lastReconciliationTag: string | null
 }
 
 export type DonationMaxAggregateOutputType = {
@@ -74,6 +75,7 @@ export type DonationMaxAggregateOutputType = {
   dueRelease: Date | null
   releasedAt: Date | null
   status: $Enums.DonationStatus | null
+  lastReconciliationTag: string | null
 }
 
 export type DonationCountAggregateOutputType = {
@@ -92,6 +94,7 @@ export type DonationCountAggregateOutputType = {
   dueRelease: number
   releasedAt: number
   status: number
+  lastReconciliationTag: number
   _all: number
 }
 
@@ -126,6 +129,7 @@ export type DonationMinAggregateInputType = {
   dueRelease?: true
   releasedAt?: true
   status?: true
+  lastReconciliationTag?: true
 }
 
 export type DonationMaxAggregateInputType = {
@@ -144,6 +148,7 @@ export type DonationMaxAggregateInputType = {
   dueRelease?: true
   releasedAt?: true
   status?: true
+  lastReconciliationTag?: true
 }
 
 export type DonationCountAggregateInputType = {
@@ -162,6 +167,7 @@ export type DonationCountAggregateInputType = {
   dueRelease?: true
   releasedAt?: true
   status?: true
+  lastReconciliationTag?: true
   _all?: true
 }
 
@@ -267,6 +273,7 @@ export type DonationGroupByOutputType = {
   dueRelease: Date
   releasedAt: Date | null
   status: $Enums.DonationStatus
+  lastReconciliationTag: string | null
   _count: DonationCountAggregateOutputType | null
   _avg: DonationAvgAggregateOutputType | null
   _sum: DonationSumAggregateOutputType | null
@@ -308,6 +315,7 @@ export type DonationWhereInput = {
   dueRelease?: Prisma.DateTimeFilter<"Donation"> | Date | string
   releasedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
   status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.StringNullableFilter<"Donation"> | string | null
   partnership?: Prisma.XOR<Prisma.PartnershipScalarRelationFilter, Prisma.PartnershipWhereInput>
   point?: Prisma.XOR<Prisma.PointScalarRelationFilter, Prisma.PointWhereInput>
   acknowledgement?: Prisma.XOR<Prisma.AcknowledgementScalarRelationFilter, Prisma.AcknowledgementWhereInput>
@@ -331,6 +339,7 @@ export type DonationOrderByWithRelationInput = {
   dueRelease?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrderInput | Prisma.SortOrder
   partnership?: Prisma.PartnershipOrderByWithRelationInput
   point?: Prisma.PointOrderByWithRelationInput
   acknowledgement?: Prisma.AcknowledgementOrderByWithRelationInput
@@ -357,6 +366,7 @@ export type DonationWhereUniqueInput = Prisma.AtLeast<{
   dueRelease?: Prisma.DateTimeFilter<"Donation"> | Date | string
   releasedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
   status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.StringNullableFilter<"Donation"> | string | null
   partnership?: Prisma.XOR<Prisma.PartnershipScalarRelationFilter, Prisma.PartnershipWhereInput>
   point?: Prisma.XOR<Prisma.PointScalarRelationFilter, Prisma.PointWhereInput>
   acknowledgement?: Prisma.XOR<Prisma.AcknowledgementScalarRelationFilter, Prisma.AcknowledgementWhereInput>
@@ -380,6 +390,7 @@ export type DonationOrderByWithAggregationInput = {
   dueRelease?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DonationCountOrderByAggregateInput
   _avg?: Prisma.DonationAvgOrderByAggregateInput
   _max?: Prisma.DonationMaxOrderByAggregateInput
@@ -406,6 +417,7 @@ export type DonationScalarWhereWithAggregatesInput = {
   dueRelease?: Prisma.DateTimeWithAggregatesFilter<"Donation"> | Date | string
   releasedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Donation"> | Date | string | null
   status?: Prisma.EnumDonationStatusWithAggregatesFilter<"Donation"> | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.StringNullableWithAggregatesFilter<"Donation"> | string | null
 }
 
 export type DonationCreateInput = {
@@ -419,6 +431,7 @@ export type DonationCreateInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   partnership: Prisma.PartnershipCreateNestedOneWithoutDonationsInput
   point: Prisma.PointCreateNestedOneWithoutDonationsInput
   acknowledgement: Prisma.AcknowledgementCreateNestedOneWithoutDonationsInput
@@ -442,6 +455,7 @@ export type DonationUncheckedCreateInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   tracking?: Prisma.TrackingUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -456,6 +470,7 @@ export type DonationUpdateInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDonationsNestedInput
   point?: Prisma.PointUpdateOneRequiredWithoutDonationsNestedInput
   acknowledgement?: Prisma.AcknowledgementUpdateOneRequiredWithoutDonationsNestedInput
@@ -479,6 +494,7 @@ export type DonationUncheckedUpdateInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tracking?: Prisma.TrackingUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -498,6 +514,7 @@ export type DonationCreateManyInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
 }
 
 export type DonationUpdateManyMutationInput = {
@@ -511,6 +528,7 @@ export type DonationUpdateManyMutationInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DonationUncheckedUpdateManyInput = {
@@ -529,6 +547,7 @@ export type DonationUncheckedUpdateManyInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DonationListRelationFilter = {
@@ -557,6 +576,7 @@ export type DonationCountOrderByAggregateInput = {
   dueRelease?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
 }
 
 export type DonationAvgOrderByAggregateInput = {
@@ -582,6 +602,7 @@ export type DonationMaxOrderByAggregateInput = {
   dueRelease?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
 }
 
 export type DonationMinOrderByAggregateInput = {
@@ -600,6 +621,7 @@ export type DonationMinOrderByAggregateInput = {
   dueRelease?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
 }
 
 export type DonationSumOrderByAggregateInput = {
@@ -815,6 +837,7 @@ export type DonationCreateWithoutAcknowledgementInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   partnership: Prisma.PartnershipCreateNestedOneWithoutDonationsInput
   point: Prisma.PointCreateNestedOneWithoutDonationsInput
   settlement?: Prisma.SettlementCreateNestedOneWithoutDonationsInput
@@ -836,6 +859,7 @@ export type DonationUncheckedCreateWithoutAcknowledgementInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   tracking?: Prisma.TrackingUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -883,6 +907,7 @@ export type DonationScalarWhereInput = {
   dueRelease?: Prisma.DateTimeFilter<"Donation"> | Date | string
   releasedAt?: Prisma.DateTimeNullableFilter<"Donation"> | Date | string | null
   status?: Prisma.EnumDonationStatusFilter<"Donation"> | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.StringNullableFilter<"Donation"> | string | null
 }
 
 export type DonationCreateWithoutPointInput = {
@@ -896,6 +921,7 @@ export type DonationCreateWithoutPointInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   partnership: Prisma.PartnershipCreateNestedOneWithoutDonationsInput
   acknowledgement: Prisma.AcknowledgementCreateNestedOneWithoutDonationsInput
   settlement?: Prisma.SettlementCreateNestedOneWithoutDonationsInput
@@ -917,6 +943,7 @@ export type DonationUncheckedCreateWithoutPointInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   tracking?: Prisma.TrackingUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -956,6 +983,7 @@ export type DonationCreateWithoutPartnershipInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   point: Prisma.PointCreateNestedOneWithoutDonationsInput
   acknowledgement: Prisma.AcknowledgementCreateNestedOneWithoutDonationsInput
   settlement?: Prisma.SettlementCreateNestedOneWithoutDonationsInput
@@ -977,6 +1005,7 @@ export type DonationUncheckedCreateWithoutPartnershipInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   tracking?: Prisma.TrackingUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -1016,6 +1045,7 @@ export type DonationCreateWithoutSettlementInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   partnership: Prisma.PartnershipCreateNestedOneWithoutDonationsInput
   point: Prisma.PointCreateNestedOneWithoutDonationsInput
   acknowledgement: Prisma.AcknowledgementCreateNestedOneWithoutDonationsInput
@@ -1037,6 +1067,7 @@ export type DonationUncheckedCreateWithoutSettlementInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   tracking?: Prisma.TrackingUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -1076,6 +1107,7 @@ export type DonationCreateWithoutTrackingInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
   partnership: Prisma.PartnershipCreateNestedOneWithoutDonationsInput
   point: Prisma.PointCreateNestedOneWithoutDonationsInput
   acknowledgement: Prisma.AcknowledgementCreateNestedOneWithoutDonationsInput
@@ -1098,6 +1130,7 @@ export type DonationUncheckedCreateWithoutTrackingInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
 }
 
 export type DonationCreateOrConnectWithoutTrackingInput = {
@@ -1127,6 +1160,7 @@ export type DonationUpdateWithoutTrackingInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDonationsNestedInput
   point?: Prisma.PointUpdateOneRequiredWithoutDonationsNestedInput
   acknowledgement?: Prisma.AcknowledgementUpdateOneRequiredWithoutDonationsNestedInput
@@ -1149,6 +1183,7 @@ export type DonationUncheckedUpdateWithoutTrackingInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DonationCreateManyAcknowledgementInput = {
@@ -1166,6 +1201,7 @@ export type DonationCreateManyAcknowledgementInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
 }
 
 export type DonationUpdateWithoutAcknowledgementInput = {
@@ -1179,6 +1215,7 @@ export type DonationUpdateWithoutAcknowledgementInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDonationsNestedInput
   point?: Prisma.PointUpdateOneRequiredWithoutDonationsNestedInput
   settlement?: Prisma.SettlementUpdateOneWithoutDonationsNestedInput
@@ -1200,6 +1237,7 @@ export type DonationUncheckedUpdateWithoutAcknowledgementInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tracking?: Prisma.TrackingUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -1218,6 +1256,7 @@ export type DonationUncheckedUpdateManyWithoutAcknowledgementInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DonationCreateManyPointInput = {
@@ -1235,6 +1274,7 @@ export type DonationCreateManyPointInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
 }
 
 export type DonationUpdateWithoutPointInput = {
@@ -1248,6 +1288,7 @@ export type DonationUpdateWithoutPointInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDonationsNestedInput
   acknowledgement?: Prisma.AcknowledgementUpdateOneRequiredWithoutDonationsNestedInput
   settlement?: Prisma.SettlementUpdateOneWithoutDonationsNestedInput
@@ -1269,6 +1310,7 @@ export type DonationUncheckedUpdateWithoutPointInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tracking?: Prisma.TrackingUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -1287,6 +1329,7 @@ export type DonationUncheckedUpdateManyWithoutPointInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DonationCreateManyPartnershipInput = {
@@ -1304,6 +1347,7 @@ export type DonationCreateManyPartnershipInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
 }
 
 export type DonationUpdateWithoutPartnershipInput = {
@@ -1317,6 +1361,7 @@ export type DonationUpdateWithoutPartnershipInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   point?: Prisma.PointUpdateOneRequiredWithoutDonationsNestedInput
   acknowledgement?: Prisma.AcknowledgementUpdateOneRequiredWithoutDonationsNestedInput
   settlement?: Prisma.SettlementUpdateOneWithoutDonationsNestedInput
@@ -1338,6 +1383,7 @@ export type DonationUncheckedUpdateWithoutPartnershipInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tracking?: Prisma.TrackingUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -1356,6 +1402,7 @@ export type DonationUncheckedUpdateManyWithoutPartnershipInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DonationCreateManySettlementInput = {
@@ -1373,6 +1420,7 @@ export type DonationCreateManySettlementInput = {
   dueRelease: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.DonationStatus
+  lastReconciliationTag?: string | null
 }
 
 export type DonationUpdateWithoutSettlementInput = {
@@ -1386,6 +1434,7 @@ export type DonationUpdateWithoutSettlementInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDonationsNestedInput
   point?: Prisma.PointUpdateOneRequiredWithoutDonationsNestedInput
   acknowledgement?: Prisma.AcknowledgementUpdateOneRequiredWithoutDonationsNestedInput
@@ -1407,6 +1456,7 @@ export type DonationUncheckedUpdateWithoutSettlementInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tracking?: Prisma.TrackingUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -1425,6 +1475,7 @@ export type DonationUncheckedUpdateManyWithoutSettlementInput = {
   dueRelease?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDonationStatusFieldUpdateOperationsInput | $Enums.DonationStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1474,6 +1525,7 @@ export type DonationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   dueRelease?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
   acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
@@ -1498,6 +1550,7 @@ export type DonationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   dueRelease?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
   acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
@@ -1520,6 +1573,7 @@ export type DonationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   dueRelease?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
   acknowledgement?: boolean | Prisma.AcknowledgementDefaultArgs<ExtArgs>
@@ -1542,9 +1596,10 @@ export type DonationSelectScalar = {
   dueRelease?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
 }
 
-export type DonationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "partnershipId" | "pointId" | "acknowledgementTag" | "settlementTag" | "currency" | "amount" | "createdAt" | "issuedAt" | "dueRemit" | "remittedAt" | "dueRelease" | "releasedAt" | "status", ExtArgs["result"]["donation"]>
+export type DonationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "partnershipId" | "pointId" | "acknowledgementTag" | "settlementTag" | "currency" | "amount" | "createdAt" | "issuedAt" | "dueRemit" | "remittedAt" | "dueRelease" | "releasedAt" | "status" | "lastReconciliationTag", ExtArgs["result"]["donation"]>
 export type DonationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
@@ -1591,6 +1646,7 @@ export type $DonationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     dueRelease: Date
     releasedAt: Date | null
     status: $Enums.DonationStatus
+    lastReconciliationTag: string | null
   }, ExtArgs["result"]["donation"]>
   composites: {}
 }
@@ -2034,6 +2090,7 @@ export interface DonationFieldRefs {
   readonly dueRelease: Prisma.FieldRef<"Donation", 'DateTime'>
   readonly releasedAt: Prisma.FieldRef<"Donation", 'DateTime'>
   readonly status: Prisma.FieldRef<"Donation", 'DonationStatus'>
+  readonly lastReconciliationTag: Prisma.FieldRef<"Donation", 'String'>
 }
     
 

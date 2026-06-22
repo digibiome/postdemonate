@@ -36,8 +36,8 @@ export type UnmatchedEntries = Set<number>;
 
 export type ReconciliationConfig = {
   regex: RegExp;
-  getEntries: () => Promise<Entry[]>;
-  getAdvices: () => Promise<Advice[]>;
+  getEntries: (tx: TransactionClient) => Promise<Entry[]>;
+  getAdvices: (tx: TransactionClient) => Promise<Advice[]>;
   saveReconciledEntries: (
     matchedEntries: MatchedEntries,
     unmatchedEntries: UnmatchedEntries,
@@ -46,7 +46,41 @@ export type ReconciliationConfig = {
   ) => Promise<void>;
   updateAdvicesAndDonations: (
     matchedAdvices: Map<string, MatchingAdvice>,
+    donationIds: number[],
     reconciliationTimestamp: Date,
+    reconciliationTag: string,
     tx: TransactionClient,
   ) => Promise<void>;
+};
+
+export type ScheduledMatchingAdvice = {
+  tag: string;
+  amount: number;
+  balance: number;
+  dueBy: string;
+  latestTransactionAt?: string;
+};
+
+export type ReconciliationPlan = {
+  bankAccount: {
+    id: number;
+    openingBalance: number;
+    closingBalance: number;
+  };
+  reconciliation: {
+    tag: string;
+    timestamp: string;
+  };
+  credits: {
+    matched: Array<[number, string]>;
+    unmatched: number[];
+    advices: ScheduledMatchingAdvice[];
+    donationIds: number[];
+  };
+  debits: {
+    matched: Array<[number, string]>;
+    unmatched: number[];
+    advices: ScheduledMatchingAdvice[];
+    donationIds: number[];
+  };
 };

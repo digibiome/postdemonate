@@ -238,17 +238,17 @@ export type DebitReconciliationOrderByWithRelationInput = {
 
 export type DebitReconciliationWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  debitId?: number
   AND?: Prisma.DebitReconciliationWhereInput | Prisma.DebitReconciliationWhereInput[]
   OR?: Prisma.DebitReconciliationWhereInput[]
   NOT?: Prisma.DebitReconciliationWhereInput | Prisma.DebitReconciliationWhereInput[]
-  debitId?: Prisma.IntFilter<"DebitReconciliation"> | number
   reconciliationTag?: Prisma.StringFilter<"DebitReconciliation"> | string
   settlementTag?: Prisma.StringFilter<"DebitReconciliation"> | string
   note?: Prisma.StringNullableFilter<"DebitReconciliation"> | string | null
   debit?: Prisma.XOR<Prisma.DebitScalarRelationFilter, Prisma.DebitWhereInput>
   reconciliation?: Prisma.XOR<Prisma.ReconciliationScalarRelationFilter, Prisma.ReconciliationWhereInput>
   settlement?: Prisma.XOR<Prisma.SettlementScalarRelationFilter, Prisma.SettlementWhereInput>
-}, "id">
+}, "id" | "debitId">
 
 export type DebitReconciliationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

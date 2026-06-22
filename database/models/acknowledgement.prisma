@@ -1,6 +1,7 @@
 model Acknowledgement {
   id  Int @id @default(autoincrement())
   tag String @unique
+  scheduledJobId String? @unique
   // belongsTo
   partnershipId Int
   partnership Partnership @relation(fields: [partnershipId], references: [id])

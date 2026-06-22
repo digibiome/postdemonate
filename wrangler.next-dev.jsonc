@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "donaid-demo-next-dev",
+  "compatibility_date": "2026-06-21",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "donaid-demo",
+      "database_id": "3d972062-a80e-4863-abe5-1956de0928f2",
+      "migrations_dir": "database/migrations",
+    },
+    {
+      "binding": "donaid_demo",
+      "database_name": "donaid-demo",
+      "database_id": "3d972062-a80e-4863-abe5-1956de0928f2",
+    },
+  ],
+}

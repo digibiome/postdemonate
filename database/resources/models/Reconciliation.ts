@@ -263,6 +263,7 @@ export type ReconciliationWhereInput = {
   bankAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   creditReconciliations?: Prisma.CreditReconciliationListRelationFilter
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
+  reconciliationRun?: Prisma.XOR<Prisma.ReconciliationRunNullableScalarRelationFilter, Prisma.ReconciliationRunWhereInput> | null
 }
 
 export type ReconciliationOrderByWithRelationInput = {
@@ -277,6 +278,7 @@ export type ReconciliationOrderByWithRelationInput = {
   bankAccount?: Prisma.BankAccountOrderByWithRelationInput
   creditReconciliations?: Prisma.CreditReconciliationOrderByRelationAggregateInput
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
+  reconciliationRun?: Prisma.ReconciliationRunOrderByWithRelationInput
 }
 
 export type ReconciliationWhereUniqueInput = Prisma.AtLeast<{
@@ -294,6 +296,7 @@ export type ReconciliationWhereUniqueInput = Prisma.AtLeast<{
   bankAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   creditReconciliations?: Prisma.CreditReconciliationListRelationFilter
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
+  reconciliationRun?: Prisma.XOR<Prisma.ReconciliationRunNullableScalarRelationFilter, Prisma.ReconciliationRunWhereInput> | null
 }, "id" | "tag">
 
 export type ReconciliationOrderByWithAggregationInput = {
@@ -336,6 +339,7 @@ export type ReconciliationCreateInput = {
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateInput = {
@@ -349,6 +353,7 @@ export type ReconciliationUncheckedCreateInput = {
   createdAt?: Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationUpdateInput = {
@@ -361,6 +366,7 @@ export type ReconciliationUpdateInput = {
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateInput = {
@@ -374,6 +380,7 @@ export type ReconciliationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationCreateManyInput = {
@@ -543,6 +550,20 @@ export type ReconciliationUpdateOneRequiredWithoutDebitReconciliationsNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReconciliationUpdateToOneWithWhereWithoutDebitReconciliationsInput, Prisma.ReconciliationUpdateWithoutDebitReconciliationsInput>, Prisma.ReconciliationUncheckedUpdateWithoutDebitReconciliationsInput>
 }
 
+export type ReconciliationCreateNestedOneWithoutReconciliationRunInput = {
+  create?: Prisma.XOR<Prisma.ReconciliationCreateWithoutReconciliationRunInput, Prisma.ReconciliationUncheckedCreateWithoutReconciliationRunInput>
+  connectOrCreate?: Prisma.ReconciliationCreateOrConnectWithoutReconciliationRunInput
+  connect?: Prisma.ReconciliationWhereUniqueInput
+}
+
+export type ReconciliationUpdateOneRequiredWithoutReconciliationRunNestedInput = {
+  create?: Prisma.XOR<Prisma.ReconciliationCreateWithoutReconciliationRunInput, Prisma.ReconciliationUncheckedCreateWithoutReconciliationRunInput>
+  connectOrCreate?: Prisma.ReconciliationCreateOrConnectWithoutReconciliationRunInput
+  upsert?: Prisma.ReconciliationUpsertWithoutReconciliationRunInput
+  connect?: Prisma.ReconciliationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReconciliationUpdateToOneWithWhereWithoutReconciliationRunInput, Prisma.ReconciliationUpdateWithoutReconciliationRunInput>, Prisma.ReconciliationUncheckedUpdateWithoutReconciliationRunInput>
+}
+
 export type ReconciliationCreateWithoutBankAccountInput = {
   tag: string
   reconciledRecords: number
@@ -552,6 +573,7 @@ export type ReconciliationCreateWithoutBankAccountInput = {
   createdAt?: Date | string
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutBankAccountInput = {
@@ -564,6 +586,7 @@ export type ReconciliationUncheckedCreateWithoutBankAccountInput = {
   createdAt?: Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutBankAccountInput = {
@@ -614,6 +637,7 @@ export type ReconciliationCreateWithoutCreditReconciliationsInput = {
   createdAt?: Date | string
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutCreditReconciliationsInput = {
@@ -626,6 +650,7 @@ export type ReconciliationUncheckedCreateWithoutCreditReconciliationsInput = {
   closingBalance: number
   createdAt?: Date | string
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutCreditReconciliationsInput = {
@@ -653,6 +678,7 @@ export type ReconciliationUpdateWithoutCreditReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutCreditReconciliationsInput = {
@@ -665,6 +691,7 @@ export type ReconciliationUncheckedUpdateWithoutCreditReconciliationsInput = {
   closingBalance?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationCreateWithoutDebitReconciliationsInput = {
@@ -676,6 +703,7 @@ export type ReconciliationCreateWithoutDebitReconciliationsInput = {
   createdAt?: Date | string
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutDebitReconciliationsInput = {
@@ -688,6 +716,7 @@ export type ReconciliationUncheckedCreateWithoutDebitReconciliationsInput = {
   closingBalance: number
   createdAt?: Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutDebitReconciliationsInput = {
@@ -715,6 +744,7 @@ export type ReconciliationUpdateWithoutDebitReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutDebitReconciliationsInput = {
@@ -727,6 +757,73 @@ export type ReconciliationUncheckedUpdateWithoutDebitReconciliationsInput = {
   closingBalance?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
+}
+
+export type ReconciliationCreateWithoutReconciliationRunInput = {
+  tag: string
+  reconciledRecords: number
+  unreconciledRecords: number
+  openingBalance: number
+  closingBalance: number
+  createdAt?: Date | string
+  bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
+  creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
+  debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
+}
+
+export type ReconciliationUncheckedCreateWithoutReconciliationRunInput = {
+  id?: number
+  tag: string
+  bankAccountId: number
+  reconciledRecords: number
+  unreconciledRecords: number
+  openingBalance: number
+  closingBalance: number
+  createdAt?: Date | string
+  creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
+  debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
+}
+
+export type ReconciliationCreateOrConnectWithoutReconciliationRunInput = {
+  where: Prisma.ReconciliationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReconciliationCreateWithoutReconciliationRunInput, Prisma.ReconciliationUncheckedCreateWithoutReconciliationRunInput>
+}
+
+export type ReconciliationUpsertWithoutReconciliationRunInput = {
+  update: Prisma.XOR<Prisma.ReconciliationUpdateWithoutReconciliationRunInput, Prisma.ReconciliationUncheckedUpdateWithoutReconciliationRunInput>
+  create: Prisma.XOR<Prisma.ReconciliationCreateWithoutReconciliationRunInput, Prisma.ReconciliationUncheckedCreateWithoutReconciliationRunInput>
+  where?: Prisma.ReconciliationWhereInput
+}
+
+export type ReconciliationUpdateToOneWithWhereWithoutReconciliationRunInput = {
+  where?: Prisma.ReconciliationWhereInput
+  data: Prisma.XOR<Prisma.ReconciliationUpdateWithoutReconciliationRunInput, Prisma.ReconciliationUncheckedUpdateWithoutReconciliationRunInput>
+}
+
+export type ReconciliationUpdateWithoutReconciliationRunInput = {
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledRecords?: Prisma.IntFieldUpdateOperationsInput | number
+  unreconciledRecords?: Prisma.IntFieldUpdateOperationsInput | number
+  openingBalance?: Prisma.IntFieldUpdateOperationsInput | number
+  closingBalance?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
+  creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
+  debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
+}
+
+export type ReconciliationUncheckedUpdateWithoutReconciliationRunInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
+  reconciledRecords?: Prisma.IntFieldUpdateOperationsInput | number
+  unreconciledRecords?: Prisma.IntFieldUpdateOperationsInput | number
+  openingBalance?: Prisma.IntFieldUpdateOperationsInput | number
+  closingBalance?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
+  debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
 }
 
 export type ReconciliationCreateManyBankAccountInput = {
@@ -748,6 +845,7 @@ export type ReconciliationUpdateWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutBankAccountInput = {
@@ -760,6 +858,7 @@ export type ReconciliationUncheckedUpdateWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateManyWithoutBankAccountInput = {
@@ -824,6 +923,7 @@ export type ReconciliationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   creditReconciliations?: boolean | Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>
+  reconciliationRun?: boolean | Prisma.Reconciliation$reconciliationRunArgs<ExtArgs>
   _count?: boolean | Prisma.ReconciliationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reconciliation"]>
 
@@ -867,6 +967,7 @@ export type ReconciliationInclude<ExtArgs extends runtime.Types.Extensions.Inter
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   creditReconciliations?: boolean | Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>
+  reconciliationRun?: boolean | Prisma.Reconciliation$reconciliationRunArgs<ExtArgs>
   _count?: boolean | Prisma.ReconciliationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ReconciliationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -882,6 +983,7 @@ export type $ReconciliationPayload<ExtArgs extends runtime.Types.Extensions.Inte
     bankAccount: Prisma.$BankAccountPayload<ExtArgs>
     creditReconciliations: Prisma.$CreditReconciliationPayload<ExtArgs>[]
     debitReconciliations: Prisma.$DebitReconciliationPayload<ExtArgs>[]
+    reconciliationRun: Prisma.$ReconciliationRunPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1289,6 +1391,7 @@ export interface Prisma__ReconciliationClient<T, Null = never, ExtArgs extends r
   bankAccount<T extends Prisma.BankAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__BankAccountClient<runtime.Types.Result.GetResult<Prisma.$BankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   creditReconciliations<T extends Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debitReconciliations<T extends Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reconciliationRun<T extends Prisma.Reconciliation$reconciliationRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$reconciliationRunArgs<ExtArgs>>): Prisma.Prisma__ReconciliationRunClient<runtime.Types.Result.GetResult<Prisma.$ReconciliationRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1770,6 +1873,25 @@ export type Reconciliation$debitReconciliationsArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.DebitReconciliationScalarFieldEnum | Prisma.DebitReconciliationScalarFieldEnum[]
+}
+
+/**
+ * Reconciliation.reconciliationRun
+ */
+export type Reconciliation$reconciliationRunArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReconciliationRun
+   */
+  select?: Prisma.ReconciliationRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReconciliationRun
+   */
+  omit?: Prisma.ReconciliationRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReconciliationRunInclude<ExtArgs> | null
+  where?: Prisma.ReconciliationRunWhereInput
 }
 
 /**

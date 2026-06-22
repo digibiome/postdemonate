@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "donaid-demo",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-06-21",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -14,6 +14,33 @@
       "service": "donaid-demo",
     },
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DONATION_SCHEDULER",
+        "class_name": "DonationScheduler",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DonationScheduler"],
+    },
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"],
+  },
+  "workflows": [
+    {
+      "binding": "DONATION_JOB_WORKFLOW",
+      "name": "donaid-scheduled-job",
+      "class_name": "DonationJobWorkflow",
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
   "d1_databases": [
     {
       "binding": "DB",

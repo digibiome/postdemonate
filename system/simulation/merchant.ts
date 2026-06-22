@@ -1,8 +1,33 @@
 import { RemittanceStatus } from '@/database/resources/enums';
-import { prisma } from '@/libraries/prisma';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
-export async function simulateMerchantInboundRemittance(merchantId: number) {
-  const remittances = await prisma.remittance.findMany({
+export type MerchantRemittanceSimulationItem = {
+  simulationKey: string;
+  sourceTag: string;
+  amount: number;
+  bankAccountId: number;
+};
+
+export async function recordMerchantInboundRemittances(
+  tx: TransactionClient,
+  items: MerchantRemittanceSimulationItem[],
+) {
+  for (const item of items) {
+    await tx.credit.upsert({
+      where: { simulationKey: item.simulationKey },
+      create: {
+        bankAccountId: item.bankAccountId,
+        amount: item.amount,
+        detailOne: item.sourceTag,
+        simulationKey: item.simulationKey,
+      },
+      update: {},
+    });
+  }
+}
+
+export async function simulateMerchantInboundRemittance(tx: TransactionClient, merchantId: number) {
+  const remittances = await tx.remittance.findMany({
     where: {
       merchantId,
       status: {
@@ -10,12 +35,13 @@ export async function simulateMerchantInboundRemittance(merchantId: number) {
       },
     },
   });
-  if (remittances.length === 0) return;
-  await prisma.credit.createMany({
-    data: remittances.map((remittance) => ({
+  await recordMerchantInboundRemittances(
+    tx,
+    remittances.map(({ tag, amount }) => ({
+      simulationKey: tag,
+      sourceTag: tag,
+      amount,
       bankAccountId: 1,
-      amount: remittance.amount,
-      detailOne: remittance.tag,
     })),
-  });
+  );
 }

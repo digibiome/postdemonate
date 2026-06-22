@@ -1,4 +1,3 @@
-import { prisma } from '@/libraries/prisma';
 import {
   BankRecordStatus,
   DonationStatus,
@@ -9,9 +8,12 @@ import type { ReconciliationConfig } from '@/services/banking/types';
 
 export const creditConfig: ReconciliationConfig = {
   regex: /REM-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V0/,
-  getEntries: async () =>
-    await prisma.credit.findMany({
-      where: { status: BankRecordStatus.UNRECONCILED },
+  getEntries: async (tx) =>
+    await tx.credit.findMany({
+      where: {
+        status: BankRecordStatus.UNRECONCILED,
+        creditReconciliations: { none: {} },
+      },
       select: {
         id: true,
         amount: true,
@@ -23,8 +25,8 @@ export const creditConfig: ReconciliationConfig = {
         createdAt: 'asc',
       },
     }),
-  getAdvices: async () =>
-    await prisma.remittance.findMany({
+  getAdvices: async (tx) =>
+    await tx.remittance.findMany({
       where: {
         balance: { gt: 0 },
       },
@@ -36,28 +38,33 @@ export const creditConfig: ReconciliationConfig = {
       },
     }),
   saveReconciledEntries: async (matchedCredits, unmatchedCredits, reconciliation, tx) => {
-    await tx.creditReconciliation.createMany({
-      data: Array.from(matchedCredits, ([id, tag]) => ({
-        creditId: id,
-        reconciliationTag: reconciliation.tag,
-        remittanceTag: tag,
-        timestamp: reconciliation.timestamp,
-      })),
+    for (const [id, tag] of matchedCredits) {
+      await tx.creditReconciliation.upsert({
+        where: { creditId: id },
+        create: {
+          creditId: id,
+          reconciliationTag: reconciliation.tag,
+          remittanceTag: tag,
+        },
+        update: {},
+      });
+    }
+    await tx.credit.updateMany({
+      where: { id: { in: Array.from(matchedCredits.keys()) } },
+      data: { status: BankRecordStatus.RECONCILED, updatedAt: reconciliation.timestamp },
     });
     await tx.credit.updateMany({
-      data: [
-        {
-          where: { id: { in: Array.from(matchedCredits.keys()) } },
-          data: { status: BankRecordStatus.RECONCILED, updatedAt: reconciliation.timestamp },
-        },
-        {
-          where: { id: { in: Array.from(unmatchedCredits) } },
-          data: { status: BankRecordStatus.UNMATCHED, updatedAt: reconciliation.timestamp },
-        },
-      ],
+      where: { id: { in: Array.from(unmatchedCredits) } },
+      data: { status: BankRecordStatus.UNMATCHED, updatedAt: reconciliation.timestamp },
     });
   },
-  updateAdvicesAndDonations: async (matchedRemittances, reconciliationTimestamp, tx) => {
+  updateAdvicesAndDonations: async (
+    matchedRemittances,
+    donationIds,
+    reconciliationTimestamp,
+    reconciliationTag,
+    tx,
+  ) => {
     for (const [tag, remittance] of matchedRemittances) {
       const status =
         remittance.balance > 0
@@ -70,13 +77,14 @@ export const creditConfig: ReconciliationConfig = {
         data: {
           balance: remittance.balance,
           status,
-          receivedAt:
-            status === RemittanceStatus.RECEIVED ? remittance.latestTransactionAt : undefined,
+          lastReconciliationTag: reconciliationTag,
+          receivedAt: status === RemittanceStatus.RECEIVED ? remittance.latestTransactionAt : null,
         },
       });
       if (status !== RemittanceStatus.INCOMPLETE) {
         await tx.donation.updateMany({
           where: {
+            id: { in: donationIds },
             acknowledgement: { remittanceTag: tag },
           },
           data: {
@@ -85,7 +93,8 @@ export const creditConfig: ReconciliationConfig = {
                 ? DonationStatus.REMITTED
                 : DonationStatus.DELAYED,
             remittedAt:
-              status === RemittanceStatus.RECEIVED ? remittance.latestTransactionAt : undefined,
+              status === RemittanceStatus.RECEIVED ? remittance.latestTransactionAt : null,
+            lastReconciliationTag: reconciliationTag,
           },
         });
       }
@@ -93,10 +102,13 @@ export const creditConfig: ReconciliationConfig = {
   },
 };
 export const debitConfig: ReconciliationConfig = {
-  regex: /PAY-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V0/,
-  getEntries: () =>
-    prisma.debit.findMany({
-      where: { status: BankRecordStatus.UNRECONCILED },
+  regex: /ADV-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V\d+/,
+  getEntries: (tx) =>
+    tx.debit.findMany({
+      where: {
+        status: BankRecordStatus.UNRECONCILED,
+        debitReconciliations: { none: {} },
+      },
       select: {
         id: true,
         amount: true,
@@ -108,8 +120,8 @@ export const debitConfig: ReconciliationConfig = {
         createdAt: 'asc',
       },
     }),
-  getAdvices: () =>
-    prisma.settlement.findMany({
+  getAdvices: (tx) =>
+    tx.settlement.findMany({
       where: {
         balance: { gt: 0 },
       },
@@ -121,28 +133,33 @@ export const debitConfig: ReconciliationConfig = {
       },
     }),
   saveReconciledEntries: async (matchedDebits, unmatchedDebits, reconciliation, tx) => {
-    await tx.debitReconciliation.createMany({
-      data: Array.from(matchedDebits, ([id, tag]) => ({
-        debitId: id,
-        reconciliationTag: reconciliation.tag,
-        settlementTag: tag,
-        timestamp: reconciliation.timestamp,
-      })),
+    for (const [id, tag] of matchedDebits) {
+      await tx.debitReconciliation.upsert({
+        where: { debitId: id },
+        create: {
+          debitId: id,
+          reconciliationTag: reconciliation.tag,
+          settlementTag: tag,
+        },
+        update: {},
+      });
+    }
+    await tx.debit.updateMany({
+      where: { id: { in: Array.from(matchedDebits.keys()) } },
+      data: { status: BankRecordStatus.RECONCILED, updatedAt: reconciliation.timestamp },
     });
     await tx.debit.updateMany({
-      data: [
-        {
-          where: { id: { in: Array.from(matchedDebits.keys()) } },
-          data: { status: BankRecordStatus.RECONCILED, updatedAt: reconciliation.timestamp },
-        },
-        {
-          where: { id: { in: Array.from(unmatchedDebits) } },
-          data: { status: BankRecordStatus.UNMATCHED, updatedAt: reconciliation.timestamp },
-        },
-      ],
+      where: { id: { in: Array.from(unmatchedDebits) } },
+      data: { status: BankRecordStatus.UNMATCHED, updatedAt: reconciliation.timestamp },
     });
   },
-  updateAdvicesAndDonations: async (matchedSettlements, reconciliationTimestamp, tx) => {
+  updateAdvicesAndDonations: async (
+    matchedSettlements,
+    donationIds,
+    reconciliationTimestamp,
+    reconciliationTag,
+    tx,
+  ) => {
     for (const [tag, settlement] of matchedSettlements) {
       const status =
         settlement.balance > 0
@@ -155,14 +172,15 @@ export const debitConfig: ReconciliationConfig = {
         data: {
           balance: settlement.balance,
           status,
-          releasedAt:
-            status === SettlementStatus.RELEASED ? settlement.latestTransactionAt : undefined,
+          lastReconciliationTag: reconciliationTag,
+          releasedAt: status === SettlementStatus.RELEASED ? settlement.latestTransactionAt : null,
           donations:
             status === SettlementStatus.INCOMPLETE
               ? undefined
               : {
                   updateMany: {
                     where: {
+                      id: { in: donationIds },
                       settlementTag: tag,
                     },
                     data: {
@@ -173,7 +191,8 @@ export const debitConfig: ReconciliationConfig = {
                       releasedAt:
                         status === SettlementStatus.RELEASED
                           ? settlement.latestTransactionAt
-                          : undefined,
+                          : null,
+                      lastReconciliationTag: reconciliationTag,
                     },
                   },
                 },

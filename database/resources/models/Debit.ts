@@ -48,6 +48,7 @@ export type DebitMinAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   note: string | null
+  simulationKey: string | null
 }
 
 export type DebitMaxAggregateOutputType = {
@@ -60,6 +61,7 @@ export type DebitMaxAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   note: string | null
+  simulationKey: string | null
 }
 
 export type DebitCountAggregateOutputType = {
@@ -72,6 +74,7 @@ export type DebitCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   note: number
+  simulationKey: number
   _all: number
 }
 
@@ -98,6 +101,7 @@ export type DebitMinAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   note?: true
+  simulationKey?: true
 }
 
 export type DebitMaxAggregateInputType = {
@@ -110,6 +114,7 @@ export type DebitMaxAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   note?: true
+  simulationKey?: true
 }
 
 export type DebitCountAggregateInputType = {
@@ -122,6 +127,7 @@ export type DebitCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   note?: true
+  simulationKey?: true
   _all?: true
 }
 
@@ -221,6 +227,7 @@ export type DebitGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   note: string | null
+  simulationKey: string | null
   _count: DebitCountAggregateOutputType | null
   _avg: DebitAvgAggregateOutputType | null
   _sum: DebitSumAggregateOutputType | null
@@ -256,6 +263,7 @@ export type DebitWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
   note?: Prisma.StringNullableFilter<"Debit"> | string | null
+  simulationKey?: Prisma.StringNullableFilter<"Debit"> | string | null
   bankAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
 }
@@ -270,12 +278,14 @@ export type DebitOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  simulationKey?: Prisma.SortOrderInput | Prisma.SortOrder
   bankAccount?: Prisma.BankAccountOrderByWithRelationInput
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
 }
 
 export type DebitWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  simulationKey?: string
   AND?: Prisma.DebitWhereInput | Prisma.DebitWhereInput[]
   OR?: Prisma.DebitWhereInput[]
   NOT?: Prisma.DebitWhereInput | Prisma.DebitWhereInput[]
@@ -289,7 +299,7 @@ export type DebitWhereUniqueInput = Prisma.AtLeast<{
   note?: Prisma.StringNullableFilter<"Debit"> | string | null
   bankAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
-}, "id">
+}, "id" | "simulationKey">
 
 export type DebitOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -301,6 +311,7 @@ export type DebitOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  simulationKey?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DebitCountOrderByAggregateInput
   _avg?: Prisma.DebitAvgOrderByAggregateInput
   _max?: Prisma.DebitMaxOrderByAggregateInput
@@ -321,6 +332,7 @@ export type DebitScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Debit"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Debit"> | Date | string
   note?: Prisma.StringNullableWithAggregatesFilter<"Debit"> | string | null
+  simulationKey?: Prisma.StringNullableWithAggregatesFilter<"Debit"> | string | null
 }
 
 export type DebitCreateInput = {
@@ -331,6 +343,7 @@ export type DebitCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutDebitsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutDebitInput
 }
@@ -345,6 +358,7 @@ export type DebitUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutDebitInput
 }
 
@@ -356,6 +370,7 @@ export type DebitUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutDebitsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutDebitNestedInput
 }
@@ -370,6 +385,7 @@ export type DebitUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutDebitNestedInput
 }
 
@@ -383,6 +399,7 @@ export type DebitCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
 }
 
 export type DebitUpdateManyMutationInput = {
@@ -393,6 +410,7 @@ export type DebitUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DebitUncheckedUpdateManyInput = {
@@ -405,6 +423,7 @@ export type DebitUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DebitListRelationFilter = {
@@ -427,6 +446,7 @@ export type DebitCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  simulationKey?: Prisma.SortOrder
 }
 
 export type DebitAvgOrderByAggregateInput = {
@@ -445,6 +465,7 @@ export type DebitMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  simulationKey?: Prisma.SortOrder
 }
 
 export type DebitMinOrderByAggregateInput = {
@@ -457,6 +478,7 @@ export type DebitMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  simulationKey?: Prisma.SortOrder
 }
 
 export type DebitSumOrderByAggregateInput = {
@@ -534,6 +556,7 @@ export type DebitCreateWithoutBankAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutDebitInput
 }
 
@@ -546,6 +569,7 @@ export type DebitUncheckedCreateWithoutBankAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutDebitInput
 }
 
@@ -587,6 +611,7 @@ export type DebitScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
   note?: Prisma.StringNullableFilter<"Debit"> | string | null
+  simulationKey?: Prisma.StringNullableFilter<"Debit"> | string | null
 }
 
 export type DebitCreateWithoutDebitReconciliationsInput = {
@@ -597,6 +622,7 @@ export type DebitCreateWithoutDebitReconciliationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutDebitsInput
 }
 
@@ -610,6 +636,7 @@ export type DebitUncheckedCreateWithoutDebitReconciliationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
 }
 
 export type DebitCreateOrConnectWithoutDebitReconciliationsInput = {
@@ -636,6 +663,7 @@ export type DebitUpdateWithoutDebitReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutDebitsNestedInput
 }
 
@@ -649,6 +677,7 @@ export type DebitUncheckedUpdateWithoutDebitReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DebitCreateManyBankAccountInput = {
@@ -660,6 +689,7 @@ export type DebitCreateManyBankAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
 }
 
 export type DebitUpdateWithoutBankAccountInput = {
@@ -670,6 +700,7 @@ export type DebitUpdateWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutDebitNestedInput
 }
 
@@ -682,6 +713,7 @@ export type DebitUncheckedUpdateWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutDebitNestedInput
 }
 
@@ -694,6 +726,7 @@ export type DebitUncheckedUpdateManyWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -737,6 +770,7 @@ export type DebitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Debit$debitReconciliationsArgs<ExtArgs>
   _count?: boolean | Prisma.DebitCountOutputTypeDefaultArgs<ExtArgs>
@@ -752,6 +786,7 @@ export type DebitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["debit"]>
 
@@ -765,6 +800,7 @@ export type DebitSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["debit"]>
 
@@ -778,9 +814,10 @@ export type DebitSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
 }
 
-export type DebitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note", ExtArgs["result"]["debit"]>
+export type DebitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note" | "simulationKey", ExtArgs["result"]["debit"]>
 export type DebitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Debit$debitReconciliationsArgs<ExtArgs>
@@ -809,6 +846,7 @@ export type $DebitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     createdAt: Date
     updatedAt: Date
     note: string | null
+    simulationKey: string | null
   }, ExtArgs["result"]["debit"]>
   composites: {}
 }
@@ -1243,6 +1281,7 @@ export interface DebitFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Debit", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Debit", 'DateTime'>
   readonly note: Prisma.FieldRef<"Debit", 'String'>
+  readonly simulationKey: Prisma.FieldRef<"Debit", 'String'>
 }
     
 

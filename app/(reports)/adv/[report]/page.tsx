@@ -1,10 +1,131 @@
+import { readSettlementAdvice } from '@/services/reporting/settlement';
+import { getDateTimeLocale, RM } from '@/libraries/utilities';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-export function generateMetadata() {
-  notFound();
+type Props = { params: Promise<{ report: string }> };
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { report } = await params;
+  return { title: `${report} | Settlement advice` };
 }
 
-// TODO: Restore the settlement advice report after migrating it to the current Prisma schema.
-export default function SettlementAdviceReport() {
-  notFound();
+export default async function SettlementAdviceReport({ params }: Props) {
+  const { report } = await params;
+  const advice = await readSettlementAdvice(report);
+  if (advice === null) notFound();
+
+  return (
+    <main className="flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
+      <header className="border-b border-stone-300 pb-6">
+        <p className="text-brand-500 text-sm font-semibold tracking-widest uppercase">ADV</p>
+        <h1 className="mt-2 text-2xl font-semibold">Settlement advice</h1>
+        <p className="mt-3 text-sm break-all text-stone-500">{advice.tag}</p>
+      </header>
+
+      <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+        <div>
+          <dt className="text-sm text-stone-500">Charity</dt>
+          <dd className="mt-1 font-semibold">{advice.charity.name}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">Status</dt>
+          <dd className="mt-1 font-semibold">{advice.status}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">Donations</dt>
+          <dd className="mt-1 font-semibold">{advice.count}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">Total</dt>
+          <dd className="mt-1 font-semibold">{RM(advice.amount)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">Issued</dt>
+          <dd className="mt-1">{getDateTimeLocale(advice.createdAt)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">Due</dt>
+          <dd className="mt-1">{getDateTimeLocale(advice.dueBy)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">Balance</dt>
+          <dd className="mt-1">{RM(advice.balance)}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-stone-500">PAY schedule</dt>
+          <dd className="mt-1 break-all">
+            {advice.paymentSchedule === null ? (
+              'Legacy advice'
+            ) : (
+              <Link className="underline" href={`/sch/${advice.paymentSchedule.tag}`}>
+                {advice.paymentSchedule.tag}
+              </Link>
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Source remittances</h2>
+        <ul className="divide-y divide-stone-200 border-y border-stone-200">
+          {advice.remittanceSettlements.map(({ remittance }) => (
+            <li className="flex justify-between gap-4 py-3" key={remittance.tag}>
+              <span>{remittance.merchant.name}</span>
+              <span className="text-right text-sm break-all">{remittance.tag}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Donations</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-stone-300">
+                <th className="py-3 pr-4">Donation</th>
+                <th className="py-3 pr-4">Merchant</th>
+                <th className="py-3 pr-4">Campaign</th>
+                <th className="py-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {advice.donations.map((donation) => (
+                <tr className="border-b border-stone-200" key={donation.tag}>
+                  <td className="py-3 pr-4">
+                    <Link className="underline" href={`/donations/${donation.tag}`}>
+                      {donation.tag}
+                    </Link>
+                  </td>
+                  <td className="py-3 pr-4">{donation.partnership.merchant.name}</td>
+                  <td className="py-3 pr-4">{donation.partnership.campaign.name}</td>
+                  <td className="py-3 text-right">{RM(donation.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {advice.debitReconciliations.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">Reconciliation proof</h2>
+          <ul className="divide-y divide-stone-200 border-y border-stone-200">
+            {advice.debitReconciliations.map(({ reconciliation, debit }) => (
+              <li className="flex justify-between py-3" key={reconciliation.tag}>
+                <span>{reconciliation.tag}</span>
+                <span>
+                  {RM(debit.amount)} · {getDateTimeLocale(debit.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
 }

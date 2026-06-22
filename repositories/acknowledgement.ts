@@ -21,19 +21,24 @@ export async function openAcknowledgement(
   tx: TransactionClient,
   acknowledgement: OpenAcknowledgementDTO,
 ) {
-  return await tx.acknowledgement.create({ data: { ...acknowledgement } });
+  return await tx.acknowledgement.upsert({
+    where: { tag: acknowledgement.tag },
+    create: acknowledgement,
+    update: {},
+  });
 }
 export async function closeAcknowledgement(
   tx: TransactionClient,
   id: number,
   closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SCHEDULED_ROTATION,
+  closedAt = new Date(),
 ) {
-  const { amount, count } = await aggregateDonationsByAcknowledgement(id);
+  const { amount, count } = await aggregateDonationsByAcknowledgement(tx, id);
   return await tx.acknowledgement.update({
     where: { id },
     data: {
       status: AcknowledgementStatus.CLOSED,
-      closedAt: new Date(),
+      closedAt,
       closeReason,
       amount,
       count,
@@ -69,6 +74,7 @@ export async function closeSupersededAcknowledgements(
   tx: TransactionClient,
   ids: number[],
   closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SUPERSEDED,
+  closedAt = new Date(),
 ) {
   const acknowledgementTotals = await groupDonationsByAcknowledgements(tx, ids);
   await Promise.all(
@@ -76,7 +82,7 @@ export async function closeSupersededAcknowledgements(
       await tx.acknowledgement.update({
         where: { tag: acknowledgementTag },
         data: {
-          closedAt: new Date(),
+          closedAt,
           status: AcknowledgementStatus.CLOSED,
           amount: _sum.amount || 0,
           count: _count,

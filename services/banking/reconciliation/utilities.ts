@@ -1,4 +1,5 @@
 import { verifyBankAccountForReconciliation } from '@/domain/verification/banking';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { formatTimestamp } from '@/libraries/utilities';
 import type {
   Advice,
@@ -49,12 +50,15 @@ export function matchEntriesToAdvices(
   }
   return [matchedEntries, unmatchedEntries, matchingAdvices, columnTotal];
 }
-export async function prepareBankingContext(): Promise<BankingContext> {
-  const { tags, account } = await verifyBankAccountForReconciliation();
-  const now = new Date();
+export async function prepareBankingContext(
+  tx: TransactionClient,
+  bankAccountId?: number,
+  timestamp = new Date(),
+): Promise<BankingContext> {
+  const { tags, account } = await verifyBankAccountForReconciliation(tx, bankAccountId);
   const reconciliation = {
-    timestamp: now,
-    tag: `REC-${tags.service}-${tags.account}-${formatTimestamp(now)}-V0`,
+    timestamp,
+    tag: `REC-${tags.service}-${tags.account}-${formatTimestamp(timestamp)}-V0`,
   }; // reconciliation identifier is time-derived and unique per run
   return {
     bankAccount: account,

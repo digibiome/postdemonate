@@ -238,17 +238,17 @@ export type CreditReconciliationOrderByWithRelationInput = {
 
 export type CreditReconciliationWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  creditId?: number
   AND?: Prisma.CreditReconciliationWhereInput | Prisma.CreditReconciliationWhereInput[]
   OR?: Prisma.CreditReconciliationWhereInput[]
   NOT?: Prisma.CreditReconciliationWhereInput | Prisma.CreditReconciliationWhereInput[]
-  creditId?: Prisma.IntFilter<"CreditReconciliation"> | number
   reconciliationTag?: Prisma.StringFilter<"CreditReconciliation"> | string
   remittanceTag?: Prisma.StringFilter<"CreditReconciliation"> | string
   note?: Prisma.StringNullableFilter<"CreditReconciliation"> | string | null
   credit?: Prisma.XOR<Prisma.CreditScalarRelationFilter, Prisma.CreditWhereInput>
   reconciliation?: Prisma.XOR<Prisma.ReconciliationScalarRelationFilter, Prisma.ReconciliationWhereInput>
   remittance?: Prisma.XOR<Prisma.RemittanceScalarRelationFilter, Prisma.RemittanceWhereInput>
-}, "id">
+}, "id" | "creditId">
 
 export type CreditReconciliationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

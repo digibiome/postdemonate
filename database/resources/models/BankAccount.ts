@@ -47,6 +47,8 @@ export type BankAccountMinAggregateOutputType = {
   tag: string | null
   balance: number | null
   lastReconciledAt: Date | null
+  lastReconciliationTag: string | null
+  lastReconciliationAt: Date | null
 }
 
 export type BankAccountMaxAggregateOutputType = {
@@ -58,6 +60,8 @@ export type BankAccountMaxAggregateOutputType = {
   tag: string | null
   balance: number | null
   lastReconciledAt: Date | null
+  lastReconciliationTag: string | null
+  lastReconciliationAt: Date | null
 }
 
 export type BankAccountCountAggregateOutputType = {
@@ -69,6 +73,8 @@ export type BankAccountCountAggregateOutputType = {
   tag: number
   balance: number
   lastReconciledAt: number
+  lastReconciliationTag: number
+  lastReconciliationAt: number
   _all: number
 }
 
@@ -94,6 +100,8 @@ export type BankAccountMinAggregateInputType = {
   tag?: true
   balance?: true
   lastReconciledAt?: true
+  lastReconciliationTag?: true
+  lastReconciliationAt?: true
 }
 
 export type BankAccountMaxAggregateInputType = {
@@ -105,6 +113,8 @@ export type BankAccountMaxAggregateInputType = {
   tag?: true
   balance?: true
   lastReconciledAt?: true
+  lastReconciliationTag?: true
+  lastReconciliationAt?: true
 }
 
 export type BankAccountCountAggregateInputType = {
@@ -116,6 +126,8 @@ export type BankAccountCountAggregateInputType = {
   tag?: true
   balance?: true
   lastReconciledAt?: true
+  lastReconciliationTag?: true
+  lastReconciliationAt?: true
   _all?: true
 }
 
@@ -214,6 +226,8 @@ export type BankAccountGroupByOutputType = {
   tag: string
   balance: number
   lastReconciledAt: Date
+  lastReconciliationTag: string | null
+  lastReconciliationAt: Date | null
   _count: BankAccountCountAggregateOutputType | null
   _avg: BankAccountAvgAggregateOutputType | null
   _sum: BankAccountSumAggregateOutputType | null
@@ -248,11 +262,14 @@ export type BankAccountWhereInput = {
   tag?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
+  lastReconciliationTag?: Prisma.StringNullableFilter<"BankAccount"> | string | null
+  lastReconciliationAt?: Prisma.DateTimeNullableFilter<"BankAccount"> | Date | string | null
   org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
   credits?: Prisma.CreditListRelationFilter
   debits?: Prisma.DebitListRelationFilter
   trusteeships?: Prisma.TrusteeshipListRelationFilter
   settlements?: Prisma.SettlementListRelationFilter
+  paymentSchedules?: Prisma.PaymentScheduleListRelationFilter
   reconciliations?: Prisma.ReconciliationListRelationFilter
   settlementSimulation?: Prisma.XOR<Prisma.SettlementSimulationNullableScalarRelationFilter, Prisma.SettlementSimulationWhereInput> | null
 }
@@ -266,11 +283,14 @@ export type BankAccountOrderByWithRelationInput = {
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastReconciliationAt?: Prisma.SortOrderInput | Prisma.SortOrder
   org?: Prisma.OrgOrderByWithRelationInput
   credits?: Prisma.CreditOrderByRelationAggregateInput
   debits?: Prisma.DebitOrderByRelationAggregateInput
   trusteeships?: Prisma.TrusteeshipOrderByRelationAggregateInput
   settlements?: Prisma.SettlementOrderByRelationAggregateInput
+  paymentSchedules?: Prisma.PaymentScheduleOrderByRelationAggregateInput
   reconciliations?: Prisma.ReconciliationOrderByRelationAggregateInput
   settlementSimulation?: Prisma.SettlementSimulationOrderByWithRelationInput
 }
@@ -287,11 +307,14 @@ export type BankAccountWhereUniqueInput = Prisma.AtLeast<{
   tag?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
+  lastReconciliationTag?: Prisma.StringNullableFilter<"BankAccount"> | string | null
+  lastReconciliationAt?: Prisma.DateTimeNullableFilter<"BankAccount"> | Date | string | null
   org?: Prisma.XOR<Prisma.OrgScalarRelationFilter, Prisma.OrgWhereInput>
   credits?: Prisma.CreditListRelationFilter
   debits?: Prisma.DebitListRelationFilter
   trusteeships?: Prisma.TrusteeshipListRelationFilter
   settlements?: Prisma.SettlementListRelationFilter
+  paymentSchedules?: Prisma.PaymentScheduleListRelationFilter
   reconciliations?: Prisma.ReconciliationListRelationFilter
   settlementSimulation?: Prisma.XOR<Prisma.SettlementSimulationNullableScalarRelationFilter, Prisma.SettlementSimulationWhereInput> | null
 }, "id">
@@ -305,6 +328,8 @@ export type BankAccountOrderByWithAggregationInput = {
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastReconciliationAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BankAccountCountOrderByAggregateInput
   _avg?: Prisma.BankAccountAvgOrderByAggregateInput
   _max?: Prisma.BankAccountMaxOrderByAggregateInput
@@ -324,6 +349,8 @@ export type BankAccountScalarWhereWithAggregatesInput = {
   tag?: Prisma.StringWithAggregatesFilter<"BankAccount"> | string
   balance?: Prisma.IntWithAggregatesFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeWithAggregatesFilter<"BankAccount"> | Date | string
+  lastReconciliationTag?: Prisma.StringNullableWithAggregatesFilter<"BankAccount"> | string | null
+  lastReconciliationAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BankAccount"> | Date | string | null
 }
 
 export type BankAccountCreateInput = {
@@ -333,11 +360,14 @@ export type BankAccountCreateInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
@@ -351,10 +381,13 @@ export type BankAccountUncheckedCreateInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
@@ -366,11 +399,14 @@ export type BankAccountUpdateInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
@@ -384,10 +420,13 @@ export type BankAccountUncheckedUpdateInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
@@ -401,6 +440,8 @@ export type BankAccountCreateManyInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
 }
 
 export type BankAccountUpdateManyMutationInput = {
@@ -410,6 +451,8 @@ export type BankAccountUpdateManyMutationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BankAccountUncheckedUpdateManyInput = {
@@ -421,6 +464,8 @@ export type BankAccountUncheckedUpdateManyInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type BankAccountCountOrderByAggregateInput = {
@@ -432,6 +477,8 @@ export type BankAccountCountOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
+  lastReconciliationAt?: Prisma.SortOrder
 }
 
 export type BankAccountAvgOrderByAggregateInput = {
@@ -449,6 +496,8 @@ export type BankAccountMaxOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
+  lastReconciliationAt?: Prisma.SortOrder
 }
 
 export type BankAccountMinOrderByAggregateInput = {
@@ -460,6 +509,8 @@ export type BankAccountMinOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
+  lastReconciliationAt?: Prisma.SortOrder
 }
 
 export type BankAccountSumOrderByAggregateInput = {
@@ -576,6 +627,20 @@ export type BankAccountUncheckedUpdateManyWithoutOrgNestedInput = {
   deleteMany?: Prisma.BankAccountScalarWhereInput | Prisma.BankAccountScalarWhereInput[]
 }
 
+export type BankAccountCreateNestedOneWithoutPaymentSchedulesInput = {
+  create?: Prisma.XOR<Prisma.BankAccountCreateWithoutPaymentSchedulesInput, Prisma.BankAccountUncheckedCreateWithoutPaymentSchedulesInput>
+  connectOrCreate?: Prisma.BankAccountCreateOrConnectWithoutPaymentSchedulesInput
+  connect?: Prisma.BankAccountWhereUniqueInput
+}
+
+export type BankAccountUpdateOneRequiredWithoutPaymentSchedulesNestedInput = {
+  create?: Prisma.XOR<Prisma.BankAccountCreateWithoutPaymentSchedulesInput, Prisma.BankAccountUncheckedCreateWithoutPaymentSchedulesInput>
+  connectOrCreate?: Prisma.BankAccountCreateOrConnectWithoutPaymentSchedulesInput
+  upsert?: Prisma.BankAccountUpsertWithoutPaymentSchedulesInput
+  connect?: Prisma.BankAccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BankAccountUpdateToOneWithWhereWithoutPaymentSchedulesInput, Prisma.BankAccountUpdateWithoutPaymentSchedulesInput>, Prisma.BankAccountUncheckedUpdateWithoutPaymentSchedulesInput>
+}
+
 export type BankAccountCreateNestedOneWithoutSettlementsInput = {
   create?: Prisma.XOR<Prisma.BankAccountCreateWithoutSettlementsInput, Prisma.BankAccountUncheckedCreateWithoutSettlementsInput>
   connectOrCreate?: Prisma.BankAccountCreateOrConnectWithoutSettlementsInput
@@ -627,10 +692,13 @@ export type BankAccountCreateWithoutCreditsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
@@ -644,9 +712,12 @@ export type BankAccountUncheckedCreateWithoutCreditsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
@@ -674,10 +745,13 @@ export type BankAccountUpdateWithoutCreditsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
@@ -691,9 +765,12 @@ export type BankAccountUncheckedUpdateWithoutCreditsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
@@ -705,10 +782,13 @@ export type BankAccountCreateWithoutDebitsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
@@ -722,9 +802,12 @@ export type BankAccountUncheckedCreateWithoutDebitsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
@@ -752,10 +835,13 @@ export type BankAccountUpdateWithoutDebitsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
@@ -769,9 +855,12 @@ export type BankAccountUncheckedUpdateWithoutDebitsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
@@ -783,11 +872,14 @@ export type BankAccountCreateWithoutReconciliationsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
 
@@ -800,10 +892,13 @@ export type BankAccountUncheckedCreateWithoutReconciliationsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
 
@@ -830,11 +925,14 @@ export type BankAccountUpdateWithoutReconciliationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
 
@@ -847,10 +945,13 @@ export type BankAccountUncheckedUpdateWithoutReconciliationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
 
@@ -861,10 +962,13 @@ export type BankAccountCreateWithoutOrgInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
@@ -877,10 +981,13 @@ export type BankAccountUncheckedCreateWithoutOrgInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
@@ -922,6 +1029,98 @@ export type BankAccountScalarWhereInput = {
   tag?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
+  lastReconciliationTag?: Prisma.StringNullableFilter<"BankAccount"> | string | null
+  lastReconciliationAt?: Prisma.DateTimeNullableFilter<"BankAccount"> | Date | string | null
+}
+
+export type BankAccountCreateWithoutPaymentSchedulesInput = {
+  reconciliationType?: $Enums.ReconciliationType
+  reconciliationFrequency?: string
+  settlementAdviceFrequency?: string
+  tag: string
+  balance?: number
+  lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
+  org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
+  credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
+  debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
+  trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
+  settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
+  settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
+}
+
+export type BankAccountUncheckedCreateWithoutPaymentSchedulesInput = {
+  id?: number
+  orgId: number
+  reconciliationType?: $Enums.ReconciliationType
+  reconciliationFrequency?: string
+  settlementAdviceFrequency?: string
+  tag: string
+  balance?: number
+  lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
+  credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
+  debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
+  trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
+  settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
+  settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
+}
+
+export type BankAccountCreateOrConnectWithoutPaymentSchedulesInput = {
+  where: Prisma.BankAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.BankAccountCreateWithoutPaymentSchedulesInput, Prisma.BankAccountUncheckedCreateWithoutPaymentSchedulesInput>
+}
+
+export type BankAccountUpsertWithoutPaymentSchedulesInput = {
+  update: Prisma.XOR<Prisma.BankAccountUpdateWithoutPaymentSchedulesInput, Prisma.BankAccountUncheckedUpdateWithoutPaymentSchedulesInput>
+  create: Prisma.XOR<Prisma.BankAccountCreateWithoutPaymentSchedulesInput, Prisma.BankAccountUncheckedCreateWithoutPaymentSchedulesInput>
+  where?: Prisma.BankAccountWhereInput
+}
+
+export type BankAccountUpdateToOneWithWhereWithoutPaymentSchedulesInput = {
+  where?: Prisma.BankAccountWhereInput
+  data: Prisma.XOR<Prisma.BankAccountUpdateWithoutPaymentSchedulesInput, Prisma.BankAccountUncheckedUpdateWithoutPaymentSchedulesInput>
+}
+
+export type BankAccountUpdateWithoutPaymentSchedulesInput = {
+  reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
+  reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.IntFieldUpdateOperationsInput | number
+  lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
+  credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
+  debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
+  trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
+  settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
+  settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
+}
+
+export type BankAccountUncheckedUpdateWithoutPaymentSchedulesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  orgId?: Prisma.IntFieldUpdateOperationsInput | number
+  reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
+  reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  balance?: Prisma.IntFieldUpdateOperationsInput | number
+  lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
+  debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
+  trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
+  settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
+  settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
 
 export type BankAccountCreateWithoutSettlementsInput = {
@@ -931,10 +1130,13 @@ export type BankAccountCreateWithoutSettlementsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
@@ -948,9 +1150,12 @@ export type BankAccountUncheckedCreateWithoutSettlementsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
@@ -978,10 +1183,13 @@ export type BankAccountUpdateWithoutSettlementsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
@@ -995,9 +1203,12 @@ export type BankAccountUncheckedUpdateWithoutSettlementsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
@@ -1009,11 +1220,14 @@ export type BankAccountCreateWithoutSettlementSimulationInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
 }
 
@@ -1026,10 +1240,13 @@ export type BankAccountUncheckedCreateWithoutSettlementSimulationInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
 }
 
@@ -1056,11 +1273,14 @@ export type BankAccountUpdateWithoutSettlementSimulationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
 }
 
@@ -1073,10 +1293,13 @@ export type BankAccountUncheckedUpdateWithoutSettlementSimulationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
 }
 
@@ -1087,10 +1310,13 @@ export type BankAccountCreateWithoutTrusteeshipsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   org: Prisma.OrgCreateNestedOneWithoutBankAccountsInput
   credits?: Prisma.CreditCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationCreateNestedOneWithoutBankAccountInput
 }
@@ -1104,9 +1330,12 @@ export type BankAccountUncheckedCreateWithoutTrusteeshipsInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
   credits?: Prisma.CreditUncheckedCreateNestedManyWithoutBankAccountInput
   debits?: Prisma.DebitUncheckedCreateNestedManyWithoutBankAccountInput
   settlements?: Prisma.SettlementUncheckedCreateNestedManyWithoutTrusteeAccountInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedCreateNestedManyWithoutTrusteeAccountInput
   reconciliations?: Prisma.ReconciliationUncheckedCreateNestedManyWithoutBankAccountInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedCreateNestedOneWithoutBankAccountInput
 }
@@ -1134,10 +1363,13 @@ export type BankAccountUpdateWithoutTrusteeshipsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   org?: Prisma.OrgUpdateOneRequiredWithoutBankAccountsNestedInput
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
@@ -1151,9 +1383,12 @@ export type BankAccountUncheckedUpdateWithoutTrusteeshipsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
@@ -1166,6 +1401,8 @@ export type BankAccountCreateManyOrgInput = {
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
+  lastReconciliationTag?: string | null
+  lastReconciliationAt?: Date | string | null
 }
 
 export type BankAccountUpdateWithoutOrgInput = {
@@ -1175,10 +1412,13 @@ export type BankAccountUpdateWithoutOrgInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUpdateOneWithoutBankAccountNestedInput
 }
@@ -1191,10 +1431,13 @@ export type BankAccountUncheckedUpdateWithoutOrgInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   credits?: Prisma.CreditUncheckedUpdateManyWithoutBankAccountNestedInput
   debits?: Prisma.DebitUncheckedUpdateManyWithoutBankAccountNestedInput
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutBankAccountNestedInput
   settlements?: Prisma.SettlementUncheckedUpdateManyWithoutTrusteeAccountNestedInput
+  paymentSchedules?: Prisma.PaymentScheduleUncheckedUpdateManyWithoutTrusteeAccountNestedInput
   reconciliations?: Prisma.ReconciliationUncheckedUpdateManyWithoutBankAccountNestedInput
   settlementSimulation?: Prisma.SettlementSimulationUncheckedUpdateOneWithoutBankAccountNestedInput
 }
@@ -1207,6 +1450,8 @@ export type BankAccountUncheckedUpdateManyWithoutOrgInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReconciliationAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1219,6 +1464,7 @@ export type BankAccountCountOutputType = {
   debits: number
   trusteeships: number
   settlements: number
+  paymentSchedules: number
   reconciliations: number
 }
 
@@ -1227,6 +1473,7 @@ export type BankAccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   debits?: boolean | BankAccountCountOutputTypeCountDebitsArgs
   trusteeships?: boolean | BankAccountCountOutputTypeCountTrusteeshipsArgs
   settlements?: boolean | BankAccountCountOutputTypeCountSettlementsArgs
+  paymentSchedules?: boolean | BankAccountCountOutputTypeCountPaymentSchedulesArgs
   reconciliations?: boolean | BankAccountCountOutputTypeCountReconciliationsArgs
 }
 
@@ -1271,6 +1518,13 @@ export type BankAccountCountOutputTypeCountSettlementsArgs<ExtArgs extends runti
 /**
  * BankAccountCountOutputType without action
  */
+export type BankAccountCountOutputTypeCountPaymentSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentScheduleWhereInput
+}
+
+/**
+ * BankAccountCountOutputType without action
+ */
 export type BankAccountCountOutputTypeCountReconciliationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReconciliationWhereInput
 }
@@ -1285,11 +1539,14 @@ export type BankAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
+  lastReconciliationTag?: boolean
+  lastReconciliationAt?: boolean
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   credits?: boolean | Prisma.BankAccount$creditsArgs<ExtArgs>
   debits?: boolean | Prisma.BankAccount$debitsArgs<ExtArgs>
   trusteeships?: boolean | Prisma.BankAccount$trusteeshipsArgs<ExtArgs>
   settlements?: boolean | Prisma.BankAccount$settlementsArgs<ExtArgs>
+  paymentSchedules?: boolean | Prisma.BankAccount$paymentSchedulesArgs<ExtArgs>
   reconciliations?: boolean | Prisma.BankAccount$reconciliationsArgs<ExtArgs>
   settlementSimulation?: boolean | Prisma.BankAccount$settlementSimulationArgs<ExtArgs>
   _count?: boolean | Prisma.BankAccountCountOutputTypeDefaultArgs<ExtArgs>
@@ -1304,6 +1561,8 @@ export type BankAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
+  lastReconciliationTag?: boolean
+  lastReconciliationAt?: boolean
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bankAccount"]>
 
@@ -1316,6 +1575,8 @@ export type BankAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
+  lastReconciliationTag?: boolean
+  lastReconciliationAt?: boolean
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bankAccount"]>
 
@@ -1328,15 +1589,18 @@ export type BankAccountSelectScalar = {
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
+  lastReconciliationTag?: boolean
+  lastReconciliationAt?: boolean
 }
 
-export type BankAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orgId" | "reconciliationType" | "reconciliationFrequency" | "settlementAdviceFrequency" | "tag" | "balance" | "lastReconciledAt", ExtArgs["result"]["bankAccount"]>
+export type BankAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orgId" | "reconciliationType" | "reconciliationFrequency" | "settlementAdviceFrequency" | "tag" | "balance" | "lastReconciledAt" | "lastReconciliationTag" | "lastReconciliationAt", ExtArgs["result"]["bankAccount"]>
 export type BankAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   credits?: boolean | Prisma.BankAccount$creditsArgs<ExtArgs>
   debits?: boolean | Prisma.BankAccount$debitsArgs<ExtArgs>
   trusteeships?: boolean | Prisma.BankAccount$trusteeshipsArgs<ExtArgs>
   settlements?: boolean | Prisma.BankAccount$settlementsArgs<ExtArgs>
+  paymentSchedules?: boolean | Prisma.BankAccount$paymentSchedulesArgs<ExtArgs>
   reconciliations?: boolean | Prisma.BankAccount$reconciliationsArgs<ExtArgs>
   settlementSimulation?: boolean | Prisma.BankAccount$settlementSimulationArgs<ExtArgs>
   _count?: boolean | Prisma.BankAccountCountOutputTypeDefaultArgs<ExtArgs>
@@ -1356,6 +1620,7 @@ export type $BankAccountPayload<ExtArgs extends runtime.Types.Extensions.Interna
     debits: Prisma.$DebitPayload<ExtArgs>[]
     trusteeships: Prisma.$TrusteeshipPayload<ExtArgs>[]
     settlements: Prisma.$SettlementPayload<ExtArgs>[]
+    paymentSchedules: Prisma.$PaymentSchedulePayload<ExtArgs>[]
     reconciliations: Prisma.$ReconciliationPayload<ExtArgs>[]
     settlementSimulation: Prisma.$SettlementSimulationPayload<ExtArgs> | null
   }
@@ -1368,6 +1633,8 @@ export type $BankAccountPayload<ExtArgs extends runtime.Types.Extensions.Interna
     tag: string
     balance: number
     lastReconciledAt: Date
+    lastReconciliationTag: string | null
+    lastReconciliationAt: Date | null
   }, ExtArgs["result"]["bankAccount"]>
   composites: {}
 }
@@ -1767,6 +2034,7 @@ export interface Prisma__BankAccountClient<T, Null = never, ExtArgs extends runt
   debits<T extends Prisma.BankAccount$debitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccount$debitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   trusteeships<T extends Prisma.BankAccount$trusteeshipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccount$trusteeshipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrusteeshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   settlements<T extends Prisma.BankAccount$settlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccount$settlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SettlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  paymentSchedules<T extends Prisma.BankAccount$paymentSchedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccount$paymentSchedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reconciliations<T extends Prisma.BankAccount$reconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccount$reconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   settlementSimulation<T extends Prisma.BankAccount$settlementSimulationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccount$settlementSimulationArgs<ExtArgs>>): Prisma.Prisma__SettlementSimulationClient<runtime.Types.Result.GetResult<Prisma.$SettlementSimulationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1806,6 +2074,8 @@ export interface BankAccountFieldRefs {
   readonly tag: Prisma.FieldRef<"BankAccount", 'String'>
   readonly balance: Prisma.FieldRef<"BankAccount", 'Int'>
   readonly lastReconciledAt: Prisma.FieldRef<"BankAccount", 'DateTime'>
+  readonly lastReconciliationTag: Prisma.FieldRef<"BankAccount", 'String'>
+  readonly lastReconciliationAt: Prisma.FieldRef<"BankAccount", 'DateTime'>
 }
     
 
@@ -2298,6 +2568,30 @@ export type BankAccount$settlementsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.SettlementScalarFieldEnum | Prisma.SettlementScalarFieldEnum[]
+}
+
+/**
+ * BankAccount.paymentSchedules
+ */
+export type BankAccount$paymentSchedulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentSchedule
+   */
+  select?: Prisma.PaymentScheduleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentSchedule
+   */
+  omit?: Prisma.PaymentScheduleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentScheduleInclude<ExtArgs> | null
+  where?: Prisma.PaymentScheduleWhereInput
+  orderBy?: Prisma.PaymentScheduleOrderByWithRelationInput | Prisma.PaymentScheduleOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentScheduleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScheduleScalarFieldEnum | Prisma.PaymentScheduleScalarFieldEnum[]
 }
 
 /**

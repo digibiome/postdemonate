@@ -27,7 +27,7 @@ The latest deployment work focused on:
 - Merchant, campaign, and charity overview/profile pages.
 - Better Auth integration with email/password and phone-number OTP support.
 - Domain models for acknowledgements, remittances, settlements, bank reconciliation, and donor tracking.
-- Process-local cron scheduling and bank-transfer simulation code.
+- Scheduled Cloudflare Workflow orchestration and idempotent bank-transfer simulation code.
 - Audit report pages for acknowledgement, remittance, settlement, and payment records.
 - Local D1 migrations and demo data through Wrangler.
 - Cloudflare Worker builds through OpenNext.
@@ -37,10 +37,9 @@ The latest deployment work focused on:
 - Several reporting and timeline queries still use fields from the previous Prisma schema.
 - `app/(service)/donations/page.tsx` is an empty tracking-list shell.
 - `/account` is a placeholder; menu links to `/ledger` and `/profile` do not have routes.
-- The files under `tests/` are database-mutating scripts, not a configured automated test suite.
+- Most legacy files under `tests/` are database-mutating scripts; scheduled jobs now have an isolated Workerd+D1 integration suite.
 - The `lint` package script still calls `next lint`, which is not supported by the installed Next.js version.
-- Process-local cron scheduling is not a reliable Workers scheduling mechanism and still needs migration to Cloudflare Cron Triggers or Workflows.
-- The generated Worker is about 3.4 MiB after gzip, so it requires the Workers Paid 10 MB bundle limit rather than the Free plan's 3 MB limit.
+- The generated Worker is about 4.3 MiB after gzip, so it requires the Workers Paid 10 MB bundle limit rather than the Free plan's 3 MB limit.
 
 See [Resume Work](#resume-work) for the recommended repair order.
 
@@ -52,7 +51,7 @@ The main donor journey is:
 2. Submit a donation from the simulated checkout.
 3. Validate that the selected point belongs to the merchant partnership.
 4. Ensure that the partnership has an open acknowledgement.
-5. Create the donation and its audit tag in one database transaction.
+5. Create the donation and its audit tag through the donation write path.
 6. Redirect to a merchant-specific receipt containing the tracking tag.
 7. Open `/donations/[tag]` to follow acknowledgement, remittance, settlement, and release progress.
 8. Optionally register a phone number and follow the donation through WhatsApp notifications.
@@ -173,6 +172,38 @@ Service
 
 Bank credits are reconciled to merchant remittances. Bank debits are reconciled to charity settlements. The scheduler and simulation modules model these transfers for the demo.
 
+## Scheduled Jobs
+
+The scheduler has one timer and many independent jobs:
+
+```text
+Schedules in D1
+      |
+      v
+DonationScheduler
+(one named Durable Object)
+      |
+      | alarm at the next due time
+      v
+ScheduledJobRun in D1
+(deterministic job ID and status)
+      |
+      | start or resume
+      v
+DonationJobWorkflow
+(one Workflow per job)
+      |
+      | idempotent writes and DB verification
+      v
+COMPLETED in D1
+
+Hourly Cron Trigger --------> check and repair the scheduler alarm
+```
+
+D1 is the source of truth for both schedules and job progress. The Durable Object only decides when to wake up, while each Workflow performs one job. If an alarm or Workflow runs more than once, deterministic IDs and retry-safe writes let it continue without creating duplicate results.
+
+When a schedule changes, the write path should update D1 and call `rescheduleDonationScheduler`. The hourly Cron Trigger is a fallback watchdog: it repairs a missing or stale alarm but never runs business jobs itself.
+
 ## Local Setup
 
 ### Requirements
@@ -212,9 +243,10 @@ pnpm run db:migrate:local
 
 Important:
 
-- `0001_initial.sql` creates the schema and `0002_demo_seed.sql` installs the five demo journeys.
+- `0001_initial.sql` creates the schema, `0002_demo_seed.sql` installs the five demo journeys, `0003_workflow_idempotency.sql` adds retry-safe simulation and reconciliation keys, and `0004_scheduled_job_state.sql` adds durable scheduled-job state machines.
 - Local D1 state is stored under `.wrangler/` and ignored by Git.
-- The application scheduler queries seeded merchants and the trustee account during startup.
+- The named `DonationScheduler` Durable Object keeps one alarm at the next UTC schedule stored in D1. Its alarm discovers deterministic jobs and dispatches one child Workflow per job.
+- An hourly Cron Trigger is only a bootstrap and repair watchdog. It re-evaluates D1 and restores or moves the Durable Object alarm; it does not execute domain jobs itself.
 
 ### Start Development
 
@@ -230,7 +262,7 @@ To test the actual Workers runtime instead of Node.js development mode:
 pnpm preview
 ```
 
-The scheduler is loaded from `instrumentation.ts` and runs inside the Node.js application process. A persistent process is therefore required for scheduled work; a serverless deployment alone will not provide reliable cron execution.
+The `DonationScheduler` alarm and hourly watchdog are configured through `wrangler.jsonc`. Local `next dev` does not run them; use the Workers preview or the Workerd integration suite when testing scheduled execution. Any code that changes a stored cron expression should call `rescheduleDonationScheduler` after the D1 write so a sleeping alarm moves immediately; the hourly watchdog is the fallback if that call fails or is omitted.
 
 ## Commands
 
@@ -243,24 +275,24 @@ The scheduler is loaded from `instrumentation.ts` and runs inside the Node.js ap
 | `pnpm run db:migrate:local`  | Apply schema and demo data to local D1       | Passes                                                                                |
 | `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1      | Requires remote D1 setup                                                              |
 | `pnpm run cf-typegen`        | Regenerate Cloudflare binding types          | Passes                                                                                |
+| `pnpm run test:workers`      | Run scheduled-job tests in Workerd with D1   | Passes                                                                                |
 | `pnpm exec tsc --noEmit`     | Type-check the repository                    | Passes                                                                                |
 | `pnpm exec prisma validate`  | Validate the split Prisma schema             | Passes                                                                                |
 | `pnpm lint`                  | Run linting                                  | Broken because the script calls removed `next lint` behavior                          |
 
-There is no `test` script or test-runner configuration at present.
+`tests/workers/scheduled-jobs.test.ts` starts a disposable Wrangler Worker, applies all D1 migrations, and exercises retry/recovery behavior in the Workers runtime.
 
 ## Resume Work
 
 Recommended order for continuing the refactor:
 
-1. Move process-local scheduling to Cloudflare Cron Triggers, Workflows, or another durable scheduler.
-2. Replace hardcoded demo IDs with stable lookup keys before adding more seed data.
-3. Reconcile the Besco checkout amount with its demo configuration.
-4. Restore the followed-donations page and decide whether `/ledger`, `/profile`, and `/account` remain in scope.
-5. Exercise the legacy report routes against D1 and align any remaining old field assumptions.
-6. Replace `next lint` with an ESLint command and add scripts for type-checking and tests.
-7. Convert the database-mutating files in `tests/` into isolated tests using local D1 setup and teardown.
-8. Add CI checks for Prisma generation, local migrations, type-checking, OpenNext build, and deployment dry run.
+1. Replace hardcoded demo IDs with stable lookup keys before adding more seed data.
+2. Reconcile the Besco checkout amount with its demo configuration.
+3. Restore the followed-donations page and decide whether `/ledger`, `/profile`, and `/account` remain in scope.
+4. Exercise the legacy report routes against D1 and align any remaining old field assumptions.
+5. Replace `next lint` with an ESLint command and add a dedicated type-check script.
+6. Convert the remaining database-mutating files in `tests/` into isolated tests using local D1 setup and teardown.
+7. Add CI checks for Prisma generation, local migrations, type-checking, OpenNext build, and deployment dry run.
 
 ## Deployment Notes
 
@@ -278,8 +310,8 @@ pnpm deploy
 
 Before production use:
 
-- move scheduled workflows to a durable worker or external cron system, or deploy the app as a persistent Node process;
+- monitor Durable Object alarm failures, increasing scheduled-job failure counts, and child Workflow execution history;
 - use managed secrets for database, Better Auth, and WhatsApp credentials;
 - prevent simulation jobs from running in production unless explicitly enabled;
 - add structured logging and monitoring around scheduled financial workflows; and
-- establish automated tests for donation tagging, acknowledgement rotation, reconciliation, and settlement transitions.
+- expand automated coverage for donation tagging and the remaining settlement transitions.

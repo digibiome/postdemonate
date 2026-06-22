@@ -214,6 +214,7 @@ export type RemittanceSettlementOrderByWithRelationInput = {
 
 export type RemittanceSettlementWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  remittanceTag_settlementTag?: Prisma.RemittanceSettlementRemittanceTagSettlementTagCompoundUniqueInput
   AND?: Prisma.RemittanceSettlementWhereInput | Prisma.RemittanceSettlementWhereInput[]
   OR?: Prisma.RemittanceSettlementWhereInput[]
   NOT?: Prisma.RemittanceSettlementWhereInput | Prisma.RemittanceSettlementWhereInput[]
@@ -221,7 +222,7 @@ export type RemittanceSettlementWhereUniqueInput = Prisma.AtLeast<{
   settlementTag?: Prisma.StringFilter<"RemittanceSettlement"> | string
   remittance?: Prisma.XOR<Prisma.RemittanceScalarRelationFilter, Prisma.RemittanceWhereInput>
   settlement?: Prisma.XOR<Prisma.SettlementScalarRelationFilter, Prisma.SettlementWhereInput>
-}, "id">
+}, "id" | "remittanceTag_settlementTag">
 
 export type RemittanceSettlementOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -289,6 +290,11 @@ export type RemittanceSettlementListRelationFilter = {
 
 export type RemittanceSettlementOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type RemittanceSettlementRemittanceTagSettlementTagCompoundUniqueInput = {
+  remittanceTag: string
+  settlementTag: string
 }
 
 export type RemittanceSettlementCountOrderByAggregateInput = {

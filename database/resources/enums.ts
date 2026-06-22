@@ -162,6 +162,41 @@ export const RemittanceSupersessionReason = {
 export type RemittanceSupersessionReason = (typeof RemittanceSupersessionReason)[keyof typeof RemittanceSupersessionReason]
 
 
+export const ScheduledJobType = {
+  ACKNOWLEDGEMENT_ROTATION: 'ACKNOWLEDGEMENT_ROTATION',
+  REMITTANCE_ISSUANCE: 'REMITTANCE_ISSUANCE',
+  REMITTANCE_SIMULATION: 'REMITTANCE_SIMULATION',
+  RECONCILIATION: 'RECONCILIATION',
+  SETTLEMENT_ISSUANCE: 'SETTLEMENT_ISSUANCE',
+  SETTLEMENT_SIMULATION: 'SETTLEMENT_SIMULATION'
+} as const
+
+export type ScheduledJobType = (typeof ScheduledJobType)[keyof typeof ScheduledJobType]
+
+
+export const ScheduledJobStatus = {
+  DISCOVERED: 'DISCOVERED',
+  PREPARED: 'PREPARED',
+  RUNNING: 'RUNNING',
+  VERIFYING: 'VERIFYING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type ScheduledJobStatus = (typeof ScheduledJobStatus)[keyof typeof ScheduledJobStatus]
+
+
+export const ReconciliationRunStatus = {
+  PREPARED: 'PREPARED',
+  RECORDING_CREDITS: 'RECORDING_CREDITS',
+  RECORDING_DEBITS: 'RECORDING_DEBITS',
+  UPDATING_ADVICES: 'UPDATING_ADVICES',
+  VERIFYING: 'VERIFYING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type ReconciliationRunStatus = (typeof ReconciliationRunStatus)[keyof typeof ReconciliationRunStatus]
+
+
 export const SettlementStatus = {
   SCHEDULED: 'SCHEDULED',
   INCOMPLETE: 'INCOMPLETE',

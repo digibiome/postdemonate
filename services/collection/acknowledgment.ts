@@ -1,7 +1,7 @@
 import { AcknowledgementCloseReason, AcknowledgementOpenReason } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { verifyPartnershipForAcknowledgement } from '@/domain/verification/partnership';
-import { getFutureDate, ID } from '@/libraries/utilities';
+import { deterministicNumericId, getFutureDate, ID } from '@/libraries/utilities';
 import {
   closeAcknowledgement,
   closeSupersededAcknowledgements,
@@ -21,18 +21,26 @@ export async function ensureOpenAcknowledgement(
     serviceTag = 'KUL',
     tagVersion = 0,
     scheduled = true,
+    timestamp,
+    scheduledJobId,
   }: EnsureOpenAcknowledgementDTO,
 ) {
   const { merchant, campaign } = await verifyPartnershipForAcknowledgement(tx, partnershipId);
-  const now = new Date();
+  const now = timestamp ?? new Date();
   const closedBy = getFutureDate(merchant.acknowledgementFrequency, now);
-  const latestRemittance = await ensureOpenRemittance(tx, { merchantId: merchant.id, scheduled });
+  const latestRemittance = await ensureOpenRemittance(tx, {
+    merchantId: merchant.id,
+    scheduled,
+    timestamp: now,
+    scheduledJobId,
+  });
   const newAcknowledgmentDetails: OpenAcknowledgementDetails = {
     partnershipId,
     remittanceTag: latestRemittance.tag,
     closedBy,
     createdAt: now,
-    tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${ID(merchant.acknowledgementCount + 1, 12)}-V${tagVersion}`,
+    tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${scheduledJobId === undefined ? ID(merchant.acknowledgementCount + 1, 12) : deterministicNumericId(scheduledJobId)}-V${tagVersion}`,
+    scheduledJobId,
   };
   const openAcknowledgements = await findOpenAcknowledgementsByPartnershipId(tx, partnershipId);
   const latestAcknowledgement = openAcknowledgements[0];
@@ -49,6 +57,8 @@ export async function ensureOpenAcknowledgement(
     await closeSupersededAcknowledgements(
       tx,
       supersededAcknowledgements.map(({ id }) => id),
+      undefined,
+      now,
     );
   }
   if (latestAcknowledgement.closedBy <= now && latestAcknowledgement.closedAt === null) {
@@ -58,6 +68,7 @@ export async function ensureOpenAcknowledgement(
       scheduled
         ? AcknowledgementCloseReason.SCHEDULED_ROTATION
         : AcknowledgementCloseReason.SYSTEM_RECOVERY,
+      now,
     );
     return await openAcknowledgement(tx, {
       ...newAcknowledgmentDetails,

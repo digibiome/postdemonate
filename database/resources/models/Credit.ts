@@ -48,6 +48,7 @@ export type CreditMinAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   note: string | null
+  simulationKey: string | null
 }
 
 export type CreditMaxAggregateOutputType = {
@@ -60,6 +61,7 @@ export type CreditMaxAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   note: string | null
+  simulationKey: string | null
 }
 
 export type CreditCountAggregateOutputType = {
@@ -72,6 +74,7 @@ export type CreditCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   note: number
+  simulationKey: number
   _all: number
 }
 
@@ -98,6 +101,7 @@ export type CreditMinAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   note?: true
+  simulationKey?: true
 }
 
 export type CreditMaxAggregateInputType = {
@@ -110,6 +114,7 @@ export type CreditMaxAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   note?: true
+  simulationKey?: true
 }
 
 export type CreditCountAggregateInputType = {
@@ -122,6 +127,7 @@ export type CreditCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   note?: true
+  simulationKey?: true
   _all?: true
 }
 
@@ -221,6 +227,7 @@ export type CreditGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   note: string | null
+  simulationKey: string | null
   _count: CreditCountAggregateOutputType | null
   _avg: CreditAvgAggregateOutputType | null
   _sum: CreditSumAggregateOutputType | null
@@ -256,6 +263,7 @@ export type CreditWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
   note?: Prisma.StringNullableFilter<"Credit"> | string | null
+  simulationKey?: Prisma.StringNullableFilter<"Credit"> | string | null
   bankAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   creditReconciliations?: Prisma.CreditReconciliationListRelationFilter
 }
@@ -270,12 +278,14 @@ export type CreditOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  simulationKey?: Prisma.SortOrderInput | Prisma.SortOrder
   bankAccount?: Prisma.BankAccountOrderByWithRelationInput
   creditReconciliations?: Prisma.CreditReconciliationOrderByRelationAggregateInput
 }
 
 export type CreditWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  simulationKey?: string
   AND?: Prisma.CreditWhereInput | Prisma.CreditWhereInput[]
   OR?: Prisma.CreditWhereInput[]
   NOT?: Prisma.CreditWhereInput | Prisma.CreditWhereInput[]
@@ -289,7 +299,7 @@ export type CreditWhereUniqueInput = Prisma.AtLeast<{
   note?: Prisma.StringNullableFilter<"Credit"> | string | null
   bankAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   creditReconciliations?: Prisma.CreditReconciliationListRelationFilter
-}, "id">
+}, "id" | "simulationKey">
 
 export type CreditOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -301,6 +311,7 @@ export type CreditOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  simulationKey?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CreditCountOrderByAggregateInput
   _avg?: Prisma.CreditAvgOrderByAggregateInput
   _max?: Prisma.CreditMaxOrderByAggregateInput
@@ -321,6 +332,7 @@ export type CreditScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Credit"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Credit"> | Date | string
   note?: Prisma.StringNullableWithAggregatesFilter<"Credit"> | string | null
+  simulationKey?: Prisma.StringNullableWithAggregatesFilter<"Credit"> | string | null
 }
 
 export type CreditCreateInput = {
@@ -331,6 +343,7 @@ export type CreditCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutCreditsInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutCreditInput
 }
@@ -345,6 +358,7 @@ export type CreditUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutCreditInput
 }
 
@@ -356,6 +370,7 @@ export type CreditUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutCreditsNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutCreditNestedInput
 }
@@ -370,6 +385,7 @@ export type CreditUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutCreditNestedInput
 }
 
@@ -383,6 +399,7 @@ export type CreditCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
 }
 
 export type CreditUpdateManyMutationInput = {
@@ -393,6 +410,7 @@ export type CreditUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CreditUncheckedUpdateManyInput = {
@@ -405,6 +423,7 @@ export type CreditUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CreditListRelationFilter = {
@@ -427,6 +446,7 @@ export type CreditCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  simulationKey?: Prisma.SortOrder
 }
 
 export type CreditAvgOrderByAggregateInput = {
@@ -445,6 +465,7 @@ export type CreditMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  simulationKey?: Prisma.SortOrder
 }
 
 export type CreditMinOrderByAggregateInput = {
@@ -457,6 +478,7 @@ export type CreditMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  simulationKey?: Prisma.SortOrder
 }
 
 export type CreditSumOrderByAggregateInput = {
@@ -538,6 +560,7 @@ export type CreditCreateWithoutBankAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutCreditInput
 }
 
@@ -550,6 +573,7 @@ export type CreditUncheckedCreateWithoutBankAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutCreditInput
 }
 
@@ -591,6 +615,7 @@ export type CreditScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
   note?: Prisma.StringNullableFilter<"Credit"> | string | null
+  simulationKey?: Prisma.StringNullableFilter<"Credit"> | string | null
 }
 
 export type CreditCreateWithoutCreditReconciliationsInput = {
@@ -601,6 +626,7 @@ export type CreditCreateWithoutCreditReconciliationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutCreditsInput
 }
 
@@ -614,6 +640,7 @@ export type CreditUncheckedCreateWithoutCreditReconciliationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
 }
 
 export type CreditCreateOrConnectWithoutCreditReconciliationsInput = {
@@ -640,6 +667,7 @@ export type CreditUpdateWithoutCreditReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutCreditsNestedInput
 }
 
@@ -653,6 +681,7 @@ export type CreditUncheckedUpdateWithoutCreditReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CreditCreateManyBankAccountInput = {
@@ -664,6 +693,7 @@ export type CreditCreateManyBankAccountInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   note?: string | null
+  simulationKey?: string | null
 }
 
 export type CreditUpdateWithoutBankAccountInput = {
@@ -674,6 +704,7 @@ export type CreditUpdateWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutCreditNestedInput
 }
 
@@ -686,6 +717,7 @@ export type CreditUncheckedUpdateWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutCreditNestedInput
 }
 
@@ -698,6 +730,7 @@ export type CreditUncheckedUpdateManyWithoutBankAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  simulationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -741,6 +774,7 @@ export type CreditSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   creditReconciliations?: boolean | Prisma.Credit$creditReconciliationsArgs<ExtArgs>
   _count?: boolean | Prisma.CreditCountOutputTypeDefaultArgs<ExtArgs>
@@ -756,6 +790,7 @@ export type CreditSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["credit"]>
 
@@ -769,6 +804,7 @@ export type CreditSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["credit"]>
 
@@ -782,9 +818,10 @@ export type CreditSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   note?: boolean
+  simulationKey?: boolean
 }
 
-export type CreditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note", ExtArgs["result"]["credit"]>
+export type CreditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note" | "simulationKey", ExtArgs["result"]["credit"]>
 export type CreditInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   creditReconciliations?: boolean | Prisma.Credit$creditReconciliationsArgs<ExtArgs>
@@ -813,6 +850,7 @@ export type $CreditPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     createdAt: Date
     updatedAt: Date
     note: string | null
+    simulationKey: string | null
   }, ExtArgs["result"]["credit"]>
   composites: {}
 }
@@ -1247,6 +1285,7 @@ export interface CreditFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Credit", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Credit", 'DateTime'>
   readonly note: Prisma.FieldRef<"Credit", 'String'>
+  readonly simulationKey: Prisma.FieldRef<"Credit", 'String'>
 }
     
 

@@ -49,6 +49,7 @@ export type SettlementMinAggregateOutputType = {
   tag: string | null
   trusteeAccountId: number | null
   charityId: number | null
+  paymentScheduleTag: string | null
   currency: $Enums.Currency | null
   amount: number | null
   balance: number | null
@@ -58,6 +59,7 @@ export type SettlementMinAggregateOutputType = {
   updatedAt: Date | null
   releasedAt: Date | null
   status: $Enums.SettlementStatus | null
+  lastReconciliationTag: string | null
 }
 
 export type SettlementMaxAggregateOutputType = {
@@ -65,6 +67,7 @@ export type SettlementMaxAggregateOutputType = {
   tag: string | null
   trusteeAccountId: number | null
   charityId: number | null
+  paymentScheduleTag: string | null
   currency: $Enums.Currency | null
   amount: number | null
   balance: number | null
@@ -74,6 +77,7 @@ export type SettlementMaxAggregateOutputType = {
   updatedAt: Date | null
   releasedAt: Date | null
   status: $Enums.SettlementStatus | null
+  lastReconciliationTag: string | null
 }
 
 export type SettlementCountAggregateOutputType = {
@@ -81,6 +85,7 @@ export type SettlementCountAggregateOutputType = {
   tag: number
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag: number
   currency: number
   amount: number
   balance: number
@@ -90,6 +95,7 @@ export type SettlementCountAggregateOutputType = {
   updatedAt: number
   releasedAt: number
   status: number
+  lastReconciliationTag: number
   _all: number
 }
 
@@ -117,6 +123,7 @@ export type SettlementMinAggregateInputType = {
   tag?: true
   trusteeAccountId?: true
   charityId?: true
+  paymentScheduleTag?: true
   currency?: true
   amount?: true
   balance?: true
@@ -126,6 +133,7 @@ export type SettlementMinAggregateInputType = {
   updatedAt?: true
   releasedAt?: true
   status?: true
+  lastReconciliationTag?: true
 }
 
 export type SettlementMaxAggregateInputType = {
@@ -133,6 +141,7 @@ export type SettlementMaxAggregateInputType = {
   tag?: true
   trusteeAccountId?: true
   charityId?: true
+  paymentScheduleTag?: true
   currency?: true
   amount?: true
   balance?: true
@@ -142,6 +151,7 @@ export type SettlementMaxAggregateInputType = {
   updatedAt?: true
   releasedAt?: true
   status?: true
+  lastReconciliationTag?: true
 }
 
 export type SettlementCountAggregateInputType = {
@@ -149,6 +159,7 @@ export type SettlementCountAggregateInputType = {
   tag?: true
   trusteeAccountId?: true
   charityId?: true
+  paymentScheduleTag?: true
   currency?: true
   amount?: true
   balance?: true
@@ -158,6 +169,7 @@ export type SettlementCountAggregateInputType = {
   updatedAt?: true
   releasedAt?: true
   status?: true
+  lastReconciliationTag?: true
   _all?: true
 }
 
@@ -252,6 +264,7 @@ export type SettlementGroupByOutputType = {
   tag: string
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag: string | null
   currency: $Enums.Currency
   amount: number
   balance: number
@@ -261,6 +274,7 @@ export type SettlementGroupByOutputType = {
   updatedAt: Date
   releasedAt: Date | null
   status: $Enums.SettlementStatus
+  lastReconciliationTag: string | null
   _count: SettlementCountAggregateOutputType | null
   _avg: SettlementAvgAggregateOutputType | null
   _sum: SettlementSumAggregateOutputType | null
@@ -291,6 +305,7 @@ export type SettlementWhereInput = {
   tag?: Prisma.StringFilter<"Settlement"> | string
   trusteeAccountId?: Prisma.IntFilter<"Settlement"> | number
   charityId?: Prisma.IntFilter<"Settlement"> | number
+  paymentScheduleTag?: Prisma.StringNullableFilter<"Settlement"> | string | null
   currency?: Prisma.EnumCurrencyFilter<"Settlement"> | $Enums.Currency
   amount?: Prisma.IntFilter<"Settlement"> | number
   balance?: Prisma.IntFilter<"Settlement"> | number
@@ -300,8 +315,10 @@ export type SettlementWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Settlement"> | Date | string
   releasedAt?: Prisma.DateTimeNullableFilter<"Settlement"> | Date | string | null
   status?: Prisma.EnumSettlementStatusFilter<"Settlement"> | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.StringNullableFilter<"Settlement"> | string | null
   trusteeAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   charity?: Prisma.XOR<Prisma.CharityScalarRelationFilter, Prisma.CharityWhereInput>
+  paymentSchedule?: Prisma.XOR<Prisma.PaymentScheduleNullableScalarRelationFilter, Prisma.PaymentScheduleWhereInput> | null
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
   remittanceSettlements?: Prisma.RemittanceSettlementListRelationFilter
   donations?: Prisma.DonationListRelationFilter
@@ -312,6 +329,7 @@ export type SettlementOrderByWithRelationInput = {
   tag?: Prisma.SortOrder
   trusteeAccountId?: Prisma.SortOrder
   charityId?: Prisma.SortOrder
+  paymentScheduleTag?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   balance?: Prisma.SortOrder
@@ -321,8 +339,10 @@ export type SettlementOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrderInput | Prisma.SortOrder
   trusteeAccount?: Prisma.BankAccountOrderByWithRelationInput
   charity?: Prisma.CharityOrderByWithRelationInput
+  paymentSchedule?: Prisma.PaymentScheduleOrderByWithRelationInput
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
   remittanceSettlements?: Prisma.RemittanceSettlementOrderByRelationAggregateInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
@@ -336,6 +356,7 @@ export type SettlementWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SettlementWhereInput | Prisma.SettlementWhereInput[]
   trusteeAccountId?: Prisma.IntFilter<"Settlement"> | number
   charityId?: Prisma.IntFilter<"Settlement"> | number
+  paymentScheduleTag?: Prisma.StringNullableFilter<"Settlement"> | string | null
   currency?: Prisma.EnumCurrencyFilter<"Settlement"> | $Enums.Currency
   amount?: Prisma.IntFilter<"Settlement"> | number
   balance?: Prisma.IntFilter<"Settlement"> | number
@@ -345,8 +366,10 @@ export type SettlementWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Settlement"> | Date | string
   releasedAt?: Prisma.DateTimeNullableFilter<"Settlement"> | Date | string | null
   status?: Prisma.EnumSettlementStatusFilter<"Settlement"> | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.StringNullableFilter<"Settlement"> | string | null
   trusteeAccount?: Prisma.XOR<Prisma.BankAccountScalarRelationFilter, Prisma.BankAccountWhereInput>
   charity?: Prisma.XOR<Prisma.CharityScalarRelationFilter, Prisma.CharityWhereInput>
+  paymentSchedule?: Prisma.XOR<Prisma.PaymentScheduleNullableScalarRelationFilter, Prisma.PaymentScheduleWhereInput> | null
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
   remittanceSettlements?: Prisma.RemittanceSettlementListRelationFilter
   donations?: Prisma.DonationListRelationFilter
@@ -357,6 +380,7 @@ export type SettlementOrderByWithAggregationInput = {
   tag?: Prisma.SortOrder
   trusteeAccountId?: Prisma.SortOrder
   charityId?: Prisma.SortOrder
+  paymentScheduleTag?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   balance?: Prisma.SortOrder
@@ -366,6 +390,7 @@ export type SettlementOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SettlementCountOrderByAggregateInput
   _avg?: Prisma.SettlementAvgOrderByAggregateInput
   _max?: Prisma.SettlementMaxOrderByAggregateInput
@@ -381,6 +406,7 @@ export type SettlementScalarWhereWithAggregatesInput = {
   tag?: Prisma.StringWithAggregatesFilter<"Settlement"> | string
   trusteeAccountId?: Prisma.IntWithAggregatesFilter<"Settlement"> | number
   charityId?: Prisma.IntWithAggregatesFilter<"Settlement"> | number
+  paymentScheduleTag?: Prisma.StringNullableWithAggregatesFilter<"Settlement"> | string | null
   currency?: Prisma.EnumCurrencyWithAggregatesFilter<"Settlement"> | $Enums.Currency
   amount?: Prisma.IntWithAggregatesFilter<"Settlement"> | number
   balance?: Prisma.IntWithAggregatesFilter<"Settlement"> | number
@@ -390,6 +416,7 @@ export type SettlementScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Settlement"> | Date | string
   releasedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Settlement"> | Date | string | null
   status?: Prisma.EnumSettlementStatusWithAggregatesFilter<"Settlement"> | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.StringNullableWithAggregatesFilter<"Settlement"> | string | null
 }
 
 export type SettlementCreateInput = {
@@ -403,8 +430,10 @@ export type SettlementCreateInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   trusteeAccount: Prisma.BankAccountCreateNestedOneWithoutSettlementsInput
   charity: Prisma.CharityCreateNestedOneWithoutSettlementInput
+  paymentSchedule?: Prisma.PaymentScheduleCreateNestedOneWithoutSettlementsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationCreateNestedManyWithoutSettlementInput
@@ -415,6 +444,7 @@ export type SettlementUncheckedCreateInput = {
   tag: string
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -424,6 +454,7 @@ export type SettlementUncheckedCreateInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutSettlementInput
@@ -440,8 +471,10 @@ export type SettlementUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trusteeAccount?: Prisma.BankAccountUpdateOneRequiredWithoutSettlementsNestedInput
   charity?: Prisma.CharityUpdateOneRequiredWithoutSettlementNestedInput
+  paymentSchedule?: Prisma.PaymentScheduleUpdateOneWithoutSettlementsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUpdateManyWithoutSettlementNestedInput
@@ -452,6 +485,7 @@ export type SettlementUncheckedUpdateInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -461,6 +495,7 @@ export type SettlementUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutSettlementNestedInput
@@ -471,6 +506,7 @@ export type SettlementCreateManyInput = {
   tag: string
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -480,6 +516,7 @@ export type SettlementCreateManyInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
 }
 
 export type SettlementUpdateManyMutationInput = {
@@ -493,6 +530,7 @@ export type SettlementUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SettlementUncheckedUpdateManyInput = {
@@ -500,6 +538,7 @@ export type SettlementUncheckedUpdateManyInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -509,6 +548,7 @@ export type SettlementUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SettlementListRelationFilter = {
@@ -536,6 +576,7 @@ export type SettlementCountOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   trusteeAccountId?: Prisma.SortOrder
   charityId?: Prisma.SortOrder
+  paymentScheduleTag?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   balance?: Prisma.SortOrder
@@ -545,6 +586,7 @@ export type SettlementCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
 }
 
 export type SettlementAvgOrderByAggregateInput = {
@@ -561,6 +603,7 @@ export type SettlementMaxOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   trusteeAccountId?: Prisma.SortOrder
   charityId?: Prisma.SortOrder
+  paymentScheduleTag?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   balance?: Prisma.SortOrder
@@ -570,6 +613,7 @@ export type SettlementMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
 }
 
 export type SettlementMinOrderByAggregateInput = {
@@ -577,6 +621,7 @@ export type SettlementMinOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   trusteeAccountId?: Prisma.SortOrder
   charityId?: Prisma.SortOrder
+  paymentScheduleTag?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   balance?: Prisma.SortOrder
@@ -586,6 +631,7 @@ export type SettlementMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   releasedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  lastReconciliationTag?: Prisma.SortOrder
 }
 
 export type SettlementSumOrderByAggregateInput = {
@@ -725,6 +771,48 @@ export type SettlementUpdateOneRequiredWithoutRemittanceSettlementsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.SettlementUpdateToOneWithWhereWithoutRemittanceSettlementsInput, Prisma.SettlementUpdateWithoutRemittanceSettlementsInput>, Prisma.SettlementUncheckedUpdateWithoutRemittanceSettlementsInput>
 }
 
+export type SettlementCreateNestedManyWithoutPaymentScheduleInput = {
+  create?: Prisma.XOR<Prisma.SettlementCreateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput> | Prisma.SettlementCreateWithoutPaymentScheduleInput[] | Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput[]
+  connectOrCreate?: Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput | Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput[]
+  createMany?: Prisma.SettlementCreateManyPaymentScheduleInputEnvelope
+  connect?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+}
+
+export type SettlementUncheckedCreateNestedManyWithoutPaymentScheduleInput = {
+  create?: Prisma.XOR<Prisma.SettlementCreateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput> | Prisma.SettlementCreateWithoutPaymentScheduleInput[] | Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput[]
+  connectOrCreate?: Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput | Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput[]
+  createMany?: Prisma.SettlementCreateManyPaymentScheduleInputEnvelope
+  connect?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+}
+
+export type SettlementUpdateManyWithoutPaymentScheduleNestedInput = {
+  create?: Prisma.XOR<Prisma.SettlementCreateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput> | Prisma.SettlementCreateWithoutPaymentScheduleInput[] | Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput[]
+  connectOrCreate?: Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput | Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput[]
+  upsert?: Prisma.SettlementUpsertWithWhereUniqueWithoutPaymentScheduleInput | Prisma.SettlementUpsertWithWhereUniqueWithoutPaymentScheduleInput[]
+  createMany?: Prisma.SettlementCreateManyPaymentScheduleInputEnvelope
+  set?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  disconnect?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  delete?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  connect?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  update?: Prisma.SettlementUpdateWithWhereUniqueWithoutPaymentScheduleInput | Prisma.SettlementUpdateWithWhereUniqueWithoutPaymentScheduleInput[]
+  updateMany?: Prisma.SettlementUpdateManyWithWhereWithoutPaymentScheduleInput | Prisma.SettlementUpdateManyWithWhereWithoutPaymentScheduleInput[]
+  deleteMany?: Prisma.SettlementScalarWhereInput | Prisma.SettlementScalarWhereInput[]
+}
+
+export type SettlementUncheckedUpdateManyWithoutPaymentScheduleNestedInput = {
+  create?: Prisma.XOR<Prisma.SettlementCreateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput> | Prisma.SettlementCreateWithoutPaymentScheduleInput[] | Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput[]
+  connectOrCreate?: Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput | Prisma.SettlementCreateOrConnectWithoutPaymentScheduleInput[]
+  upsert?: Prisma.SettlementUpsertWithWhereUniqueWithoutPaymentScheduleInput | Prisma.SettlementUpsertWithWhereUniqueWithoutPaymentScheduleInput[]
+  createMany?: Prisma.SettlementCreateManyPaymentScheduleInputEnvelope
+  set?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  disconnect?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  delete?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  connect?: Prisma.SettlementWhereUniqueInput | Prisma.SettlementWhereUniqueInput[]
+  update?: Prisma.SettlementUpdateWithWhereUniqueWithoutPaymentScheduleInput | Prisma.SettlementUpdateWithWhereUniqueWithoutPaymentScheduleInput[]
+  updateMany?: Prisma.SettlementUpdateManyWithWhereWithoutPaymentScheduleInput | Prisma.SettlementUpdateManyWithWhereWithoutPaymentScheduleInput[]
+  deleteMany?: Prisma.SettlementScalarWhereInput | Prisma.SettlementScalarWhereInput[]
+}
+
 export type EnumSettlementStatusFieldUpdateOperationsInput = {
   set?: $Enums.SettlementStatus
 }
@@ -740,7 +828,9 @@ export type SettlementCreateWithoutTrusteeAccountInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   charity: Prisma.CharityCreateNestedOneWithoutSettlementInput
+  paymentSchedule?: Prisma.PaymentScheduleCreateNestedOneWithoutSettlementsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationCreateNestedManyWithoutSettlementInput
@@ -750,6 +840,7 @@ export type SettlementUncheckedCreateWithoutTrusteeAccountInput = {
   id?: number
   tag: string
   charityId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -759,6 +850,7 @@ export type SettlementUncheckedCreateWithoutTrusteeAccountInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutSettlementInput
@@ -797,6 +889,7 @@ export type SettlementScalarWhereInput = {
   tag?: Prisma.StringFilter<"Settlement"> | string
   trusteeAccountId?: Prisma.IntFilter<"Settlement"> | number
   charityId?: Prisma.IntFilter<"Settlement"> | number
+  paymentScheduleTag?: Prisma.StringNullableFilter<"Settlement"> | string | null
   currency?: Prisma.EnumCurrencyFilter<"Settlement"> | $Enums.Currency
   amount?: Prisma.IntFilter<"Settlement"> | number
   balance?: Prisma.IntFilter<"Settlement"> | number
@@ -806,6 +899,7 @@ export type SettlementScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Settlement"> | Date | string
   releasedAt?: Prisma.DateTimeNullableFilter<"Settlement"> | Date | string | null
   status?: Prisma.EnumSettlementStatusFilter<"Settlement"> | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.StringNullableFilter<"Settlement"> | string | null
 }
 
 export type SettlementCreateWithoutDebitReconciliationsInput = {
@@ -819,8 +913,10 @@ export type SettlementCreateWithoutDebitReconciliationsInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   trusteeAccount: Prisma.BankAccountCreateNestedOneWithoutSettlementsInput
   charity: Prisma.CharityCreateNestedOneWithoutSettlementInput
+  paymentSchedule?: Prisma.PaymentScheduleCreateNestedOneWithoutSettlementsInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationCreateNestedManyWithoutSettlementInput
 }
@@ -830,6 +926,7 @@ export type SettlementUncheckedCreateWithoutDebitReconciliationsInput = {
   tag: string
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -839,6 +936,7 @@ export type SettlementUncheckedCreateWithoutDebitReconciliationsInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutSettlementInput
 }
@@ -870,8 +968,10 @@ export type SettlementUpdateWithoutDebitReconciliationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trusteeAccount?: Prisma.BankAccountUpdateOneRequiredWithoutSettlementsNestedInput
   charity?: Prisma.CharityUpdateOneRequiredWithoutSettlementNestedInput
+  paymentSchedule?: Prisma.PaymentScheduleUpdateOneWithoutSettlementsNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUpdateManyWithoutSettlementNestedInput
 }
@@ -881,6 +981,7 @@ export type SettlementUncheckedUpdateWithoutDebitReconciliationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -890,6 +991,7 @@ export type SettlementUncheckedUpdateWithoutDebitReconciliationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutSettlementNestedInput
 }
@@ -905,7 +1007,9 @@ export type SettlementCreateWithoutCharityInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   trusteeAccount: Prisma.BankAccountCreateNestedOneWithoutSettlementsInput
+  paymentSchedule?: Prisma.PaymentScheduleCreateNestedOneWithoutSettlementsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationCreateNestedManyWithoutSettlementInput
@@ -915,6 +1019,7 @@ export type SettlementUncheckedCreateWithoutCharityInput = {
   id?: number
   tag: string
   trusteeAccountId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -924,6 +1029,7 @@ export type SettlementUncheckedCreateWithoutCharityInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutSettlementInput
@@ -965,8 +1071,10 @@ export type SettlementCreateWithoutDonationsInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   trusteeAccount: Prisma.BankAccountCreateNestedOneWithoutSettlementsInput
   charity: Prisma.CharityCreateNestedOneWithoutSettlementInput
+  paymentSchedule?: Prisma.PaymentScheduleCreateNestedOneWithoutSettlementsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutSettlementInput
 }
@@ -976,6 +1084,7 @@ export type SettlementUncheckedCreateWithoutDonationsInput = {
   tag: string
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -985,6 +1094,7 @@ export type SettlementUncheckedCreateWithoutDonationsInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutSettlementInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutSettlementInput
 }
@@ -1016,8 +1126,10 @@ export type SettlementUpdateWithoutDonationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trusteeAccount?: Prisma.BankAccountUpdateOneRequiredWithoutSettlementsNestedInput
   charity?: Prisma.CharityUpdateOneRequiredWithoutSettlementNestedInput
+  paymentSchedule?: Prisma.PaymentScheduleUpdateOneWithoutSettlementsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutSettlementNestedInput
 }
@@ -1027,6 +1139,7 @@ export type SettlementUncheckedUpdateWithoutDonationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1036,6 +1149,7 @@ export type SettlementUncheckedUpdateWithoutDonationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutSettlementNestedInput
 }
@@ -1051,8 +1165,10 @@ export type SettlementCreateWithoutRemittanceSettlementsInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   trusteeAccount: Prisma.BankAccountCreateNestedOneWithoutSettlementsInput
   charity: Prisma.CharityCreateNestedOneWithoutSettlementInput
+  paymentSchedule?: Prisma.PaymentScheduleCreateNestedOneWithoutSettlementsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationCreateNestedManyWithoutSettlementInput
 }
@@ -1062,6 +1178,7 @@ export type SettlementUncheckedCreateWithoutRemittanceSettlementsInput = {
   tag: string
   trusteeAccountId: number
   charityId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -1071,6 +1188,7 @@ export type SettlementUncheckedCreateWithoutRemittanceSettlementsInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutSettlementInput
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutSettlementInput
 }
@@ -1102,8 +1220,10 @@ export type SettlementUpdateWithoutRemittanceSettlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trusteeAccount?: Prisma.BankAccountUpdateOneRequiredWithoutSettlementsNestedInput
   charity?: Prisma.CharityUpdateOneRequiredWithoutSettlementNestedInput
+  paymentSchedule?: Prisma.PaymentScheduleUpdateOneWithoutSettlementsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUpdateManyWithoutSettlementNestedInput
 }
@@ -1113,6 +1233,7 @@ export type SettlementUncheckedUpdateWithoutRemittanceSettlementsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1122,13 +1243,34 @@ export type SettlementUncheckedUpdateWithoutRemittanceSettlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutSettlementNestedInput
 }
 
-export type SettlementCreateManyTrusteeAccountInput = {
+export type SettlementCreateWithoutPaymentScheduleInput = {
+  tag: string
+  currency?: $Enums.Currency
+  amount: number
+  balance: number
+  count: number
+  createdAt?: Date | string
+  dueBy: Date | string
+  updatedAt?: Date | string
+  releasedAt?: Date | string | null
+  status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
+  trusteeAccount: Prisma.BankAccountCreateNestedOneWithoutSettlementsInput
+  charity: Prisma.CharityCreateNestedOneWithoutSettlementInput
+  debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutSettlementInput
+  remittanceSettlements?: Prisma.RemittanceSettlementCreateNestedManyWithoutSettlementInput
+  donations?: Prisma.DonationCreateNestedManyWithoutSettlementInput
+}
+
+export type SettlementUncheckedCreateWithoutPaymentScheduleInput = {
   id?: number
   tag: string
+  trusteeAccountId: number
   charityId: number
   currency?: $Enums.Currency
   amount: number
@@ -1139,6 +1281,52 @@ export type SettlementCreateManyTrusteeAccountInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
+  debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutSettlementInput
+  remittanceSettlements?: Prisma.RemittanceSettlementUncheckedCreateNestedManyWithoutSettlementInput
+  donations?: Prisma.DonationUncheckedCreateNestedManyWithoutSettlementInput
+}
+
+export type SettlementCreateOrConnectWithoutPaymentScheduleInput = {
+  where: Prisma.SettlementWhereUniqueInput
+  create: Prisma.XOR<Prisma.SettlementCreateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput>
+}
+
+export type SettlementCreateManyPaymentScheduleInputEnvelope = {
+  data: Prisma.SettlementCreateManyPaymentScheduleInput | Prisma.SettlementCreateManyPaymentScheduleInput[]
+}
+
+export type SettlementUpsertWithWhereUniqueWithoutPaymentScheduleInput = {
+  where: Prisma.SettlementWhereUniqueInput
+  update: Prisma.XOR<Prisma.SettlementUpdateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedUpdateWithoutPaymentScheduleInput>
+  create: Prisma.XOR<Prisma.SettlementCreateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedCreateWithoutPaymentScheduleInput>
+}
+
+export type SettlementUpdateWithWhereUniqueWithoutPaymentScheduleInput = {
+  where: Prisma.SettlementWhereUniqueInput
+  data: Prisma.XOR<Prisma.SettlementUpdateWithoutPaymentScheduleInput, Prisma.SettlementUncheckedUpdateWithoutPaymentScheduleInput>
+}
+
+export type SettlementUpdateManyWithWhereWithoutPaymentScheduleInput = {
+  where: Prisma.SettlementScalarWhereInput
+  data: Prisma.XOR<Prisma.SettlementUpdateManyMutationInput, Prisma.SettlementUncheckedUpdateManyWithoutPaymentScheduleInput>
+}
+
+export type SettlementCreateManyTrusteeAccountInput = {
+  id?: number
+  tag: string
+  charityId: number
+  paymentScheduleTag?: string | null
+  currency?: $Enums.Currency
+  amount: number
+  balance: number
+  count: number
+  createdAt?: Date | string
+  dueBy: Date | string
+  updatedAt?: Date | string
+  releasedAt?: Date | string | null
+  status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
 }
 
 export type SettlementUpdateWithoutTrusteeAccountInput = {
@@ -1152,7 +1340,9 @@ export type SettlementUpdateWithoutTrusteeAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   charity?: Prisma.CharityUpdateOneRequiredWithoutSettlementNestedInput
+  paymentSchedule?: Prisma.PaymentScheduleUpdateOneWithoutSettlementsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUpdateManyWithoutSettlementNestedInput
@@ -1162,6 +1352,7 @@ export type SettlementUncheckedUpdateWithoutTrusteeAccountInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1171,6 +1362,7 @@ export type SettlementUncheckedUpdateWithoutTrusteeAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutSettlementNestedInput
@@ -1180,6 +1372,7 @@ export type SettlementUncheckedUpdateManyWithoutTrusteeAccountInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1189,12 +1382,14 @@ export type SettlementUncheckedUpdateManyWithoutTrusteeAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SettlementCreateManyCharityInput = {
   id?: number
   tag: string
   trusteeAccountId: number
+  paymentScheduleTag?: string | null
   currency?: $Enums.Currency
   amount: number
   balance: number
@@ -1204,6 +1399,7 @@ export type SettlementCreateManyCharityInput = {
   updatedAt?: Date | string
   releasedAt?: Date | string | null
   status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
 }
 
 export type SettlementUpdateWithoutCharityInput = {
@@ -1217,7 +1413,9 @@ export type SettlementUpdateWithoutCharityInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trusteeAccount?: Prisma.BankAccountUpdateOneRequiredWithoutSettlementsNestedInput
+  paymentSchedule?: Prisma.PaymentScheduleUpdateOneWithoutSettlementsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUpdateManyWithoutSettlementNestedInput
@@ -1227,6 +1425,7 @@ export type SettlementUncheckedUpdateWithoutCharityInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1236,6 +1435,7 @@ export type SettlementUncheckedUpdateWithoutCharityInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutSettlementNestedInput
   remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutSettlementNestedInput
   donations?: Prisma.DonationUncheckedUpdateManyWithoutSettlementNestedInput
@@ -1245,6 +1445,7 @@ export type SettlementUncheckedUpdateManyWithoutCharityInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentScheduleTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   balance?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1254,6 +1455,80 @@ export type SettlementUncheckedUpdateManyWithoutCharityInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type SettlementCreateManyPaymentScheduleInput = {
+  id?: number
+  tag: string
+  trusteeAccountId: number
+  charityId: number
+  currency?: $Enums.Currency
+  amount: number
+  balance: number
+  count: number
+  createdAt?: Date | string
+  dueBy: Date | string
+  updatedAt?: Date | string
+  releasedAt?: Date | string | null
+  status?: $Enums.SettlementStatus
+  lastReconciliationTag?: string | null
+}
+
+export type SettlementUpdateWithoutPaymentScheduleInput = {
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balance?: Prisma.IntFieldUpdateOperationsInput | number
+  count?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trusteeAccount?: Prisma.BankAccountUpdateOneRequiredWithoutSettlementsNestedInput
+  charity?: Prisma.CharityUpdateOneRequiredWithoutSettlementNestedInput
+  debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutSettlementNestedInput
+  remittanceSettlements?: Prisma.RemittanceSettlementUpdateManyWithoutSettlementNestedInput
+  donations?: Prisma.DonationUpdateManyWithoutSettlementNestedInput
+}
+
+export type SettlementUncheckedUpdateWithoutPaymentScheduleInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
+  charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balance?: Prisma.IntFieldUpdateOperationsInput | number
+  count?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutSettlementNestedInput
+  remittanceSettlements?: Prisma.RemittanceSettlementUncheckedUpdateManyWithoutSettlementNestedInput
+  donations?: Prisma.DonationUncheckedUpdateManyWithoutSettlementNestedInput
+}
+
+export type SettlementUncheckedUpdateManyWithoutPaymentScheduleInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  trusteeAccountId?: Prisma.IntFieldUpdateOperationsInput | number
+  charityId?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  amount?: Prisma.IntFieldUpdateOperationsInput | number
+  balance?: Prisma.IntFieldUpdateOperationsInput | number
+  count?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  releasedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumSettlementStatusFieldUpdateOperationsInput | $Enums.SettlementStatus
+  lastReconciliationTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1310,6 +1585,7 @@ export type SettlementSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   tag?: boolean
   trusteeAccountId?: boolean
   charityId?: boolean
+  paymentScheduleTag?: boolean
   currency?: boolean
   amount?: boolean
   balance?: boolean
@@ -1319,8 +1595,10 @@ export type SettlementSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   updatedAt?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
   trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+  paymentSchedule?: boolean | Prisma.Settlement$paymentScheduleArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Settlement$debitReconciliationsArgs<ExtArgs>
   remittanceSettlements?: boolean | Prisma.Settlement$remittanceSettlementsArgs<ExtArgs>
   donations?: boolean | Prisma.Settlement$donationsArgs<ExtArgs>
@@ -1332,6 +1610,7 @@ export type SettlementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   tag?: boolean
   trusteeAccountId?: boolean
   charityId?: boolean
+  paymentScheduleTag?: boolean
   currency?: boolean
   amount?: boolean
   balance?: boolean
@@ -1341,8 +1620,10 @@ export type SettlementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   updatedAt?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
   trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+  paymentSchedule?: boolean | Prisma.Settlement$paymentScheduleArgs<ExtArgs>
 }, ExtArgs["result"]["settlement"]>
 
 export type SettlementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1350,6 +1631,7 @@ export type SettlementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   tag?: boolean
   trusteeAccountId?: boolean
   charityId?: boolean
+  paymentScheduleTag?: boolean
   currency?: boolean
   amount?: boolean
   balance?: boolean
@@ -1359,8 +1641,10 @@ export type SettlementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   updatedAt?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
   trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+  paymentSchedule?: boolean | Prisma.Settlement$paymentScheduleArgs<ExtArgs>
 }, ExtArgs["result"]["settlement"]>
 
 export type SettlementSelectScalar = {
@@ -1368,6 +1652,7 @@ export type SettlementSelectScalar = {
   tag?: boolean
   trusteeAccountId?: boolean
   charityId?: boolean
+  paymentScheduleTag?: boolean
   currency?: boolean
   amount?: boolean
   balance?: boolean
@@ -1377,12 +1662,14 @@ export type SettlementSelectScalar = {
   updatedAt?: boolean
   releasedAt?: boolean
   status?: boolean
+  lastReconciliationTag?: boolean
 }
 
-export type SettlementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "trusteeAccountId" | "charityId" | "currency" | "amount" | "balance" | "count" | "createdAt" | "dueBy" | "updatedAt" | "releasedAt" | "status", ExtArgs["result"]["settlement"]>
+export type SettlementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "trusteeAccountId" | "charityId" | "paymentScheduleTag" | "currency" | "amount" | "balance" | "count" | "createdAt" | "dueBy" | "updatedAt" | "releasedAt" | "status" | "lastReconciliationTag", ExtArgs["result"]["settlement"]>
 export type SettlementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+  paymentSchedule?: boolean | Prisma.Settlement$paymentScheduleArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Settlement$debitReconciliationsArgs<ExtArgs>
   remittanceSettlements?: boolean | Prisma.Settlement$remittanceSettlementsArgs<ExtArgs>
   donations?: boolean | Prisma.Settlement$donationsArgs<ExtArgs>
@@ -1391,10 +1678,12 @@ export type SettlementInclude<ExtArgs extends runtime.Types.Extensions.InternalA
 export type SettlementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+  paymentSchedule?: boolean | Prisma.Settlement$paymentScheduleArgs<ExtArgs>
 }
 export type SettlementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trusteeAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   charity?: boolean | Prisma.CharityDefaultArgs<ExtArgs>
+  paymentSchedule?: boolean | Prisma.Settlement$paymentScheduleArgs<ExtArgs>
 }
 
 export type $SettlementPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1402,6 +1691,7 @@ export type $SettlementPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     trusteeAccount: Prisma.$BankAccountPayload<ExtArgs>
     charity: Prisma.$CharityPayload<ExtArgs>
+    paymentSchedule: Prisma.$PaymentSchedulePayload<ExtArgs> | null
     debitReconciliations: Prisma.$DebitReconciliationPayload<ExtArgs>[]
     remittanceSettlements: Prisma.$RemittanceSettlementPayload<ExtArgs>[]
     donations: Prisma.$DonationPayload<ExtArgs>[]
@@ -1411,6 +1701,7 @@ export type $SettlementPayload<ExtArgs extends runtime.Types.Extensions.Internal
     tag: string
     trusteeAccountId: number
     charityId: number
+    paymentScheduleTag: string | null
     currency: $Enums.Currency
     amount: number
     balance: number
@@ -1420,6 +1711,7 @@ export type $SettlementPayload<ExtArgs extends runtime.Types.Extensions.Internal
     updatedAt: Date
     releasedAt: Date | null
     status: $Enums.SettlementStatus
+    lastReconciliationTag: string | null
   }, ExtArgs["result"]["settlement"]>
   composites: {}
 }
@@ -1816,6 +2108,7 @@ export interface Prisma__SettlementClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   trusteeAccount<T extends Prisma.BankAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BankAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__BankAccountClient<runtime.Types.Result.GetResult<Prisma.$BankAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   charity<T extends Prisma.CharityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CharityDefaultArgs<ExtArgs>>): Prisma.Prisma__CharityClient<runtime.Types.Result.GetResult<Prisma.$CharityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  paymentSchedule<T extends Prisma.Settlement$paymentScheduleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Settlement$paymentScheduleArgs<ExtArgs>>): Prisma.Prisma__PaymentScheduleClient<runtime.Types.Result.GetResult<Prisma.$PaymentSchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   debitReconciliations<T extends Prisma.Settlement$debitReconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Settlement$debitReconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   remittanceSettlements<T extends Prisma.Settlement$remittanceSettlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Settlement$remittanceSettlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RemittanceSettlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   donations<T extends Prisma.Settlement$donationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Settlement$donationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1852,6 +2145,7 @@ export interface SettlementFieldRefs {
   readonly tag: Prisma.FieldRef<"Settlement", 'String'>
   readonly trusteeAccountId: Prisma.FieldRef<"Settlement", 'Int'>
   readonly charityId: Prisma.FieldRef<"Settlement", 'Int'>
+  readonly paymentScheduleTag: Prisma.FieldRef<"Settlement", 'String'>
   readonly currency: Prisma.FieldRef<"Settlement", 'Currency'>
   readonly amount: Prisma.FieldRef<"Settlement", 'Int'>
   readonly balance: Prisma.FieldRef<"Settlement", 'Int'>
@@ -1861,6 +2155,7 @@ export interface SettlementFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Settlement", 'DateTime'>
   readonly releasedAt: Prisma.FieldRef<"Settlement", 'DateTime'>
   readonly status: Prisma.FieldRef<"Settlement", 'SettlementStatus'>
+  readonly lastReconciliationTag: Prisma.FieldRef<"Settlement", 'String'>
 }
     
 
@@ -2257,6 +2552,25 @@ export type SettlementDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Settlements to delete.
    */
   limit?: number
+}
+
+/**
+ * Settlement.paymentSchedule
+ */
+export type Settlement$paymentScheduleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentSchedule
+   */
+  select?: Prisma.PaymentScheduleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentSchedule
+   */
+  omit?: Prisma.PaymentScheduleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentScheduleInclude<ExtArgs> | null
+  where?: Prisma.PaymentScheduleWhereInput
 }
 
 /**

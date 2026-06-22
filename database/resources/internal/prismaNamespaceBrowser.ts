@@ -83,7 +83,10 @@ export const ModelName = {
   RemittanceSimulation: 'RemittanceSimulation',
   RemittanceSupersession: 'RemittanceSupersession',
   RemittanceSupplementary: 'RemittanceSupplementary',
+  ScheduledJobRun: 'ScheduledJobRun',
+  ReconciliationRun: 'ReconciliationRun',
   Service: 'Service',
+  PaymentSchedule: 'PaymentSchedule',
   Settlement: 'Settlement',
   SettlementSimulation: 'SettlementSimulation',
   Tracking: 'Tracking',
@@ -110,6 +113,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const AcknowledgementScalarFieldEnum = {
   id: 'id',
   tag: 'tag',
+  scheduledJobId: 'scheduledJobId',
   partnershipId: 'partnershipId',
   remittanceTag: 'remittanceTag',
   amount: 'amount',
@@ -179,7 +183,9 @@ export const BankAccountScalarFieldEnum = {
   settlementAdviceFrequency: 'settlementAdviceFrequency',
   tag: 'tag',
   balance: 'balance',
-  lastReconciledAt: 'lastReconciledAt'
+  lastReconciledAt: 'lastReconciledAt',
+  lastReconciliationTag: 'lastReconciliationTag',
+  lastReconciliationAt: 'lastReconciliationAt'
 } as const
 
 export type BankAccountScalarFieldEnum = (typeof BankAccountScalarFieldEnum)[keyof typeof BankAccountScalarFieldEnum]
@@ -194,7 +200,8 @@ export const CreditScalarFieldEnum = {
   detailTwo: 'detailTwo',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  note: 'note'
+  note: 'note',
+  simulationKey: 'simulationKey'
 } as const
 
 export type CreditScalarFieldEnum = (typeof CreditScalarFieldEnum)[keyof typeof CreditScalarFieldEnum]
@@ -209,7 +216,8 @@ export const DebitScalarFieldEnum = {
   detailTwo: 'detailTwo',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  note: 'note'
+  note: 'note',
+  simulationKey: 'simulationKey'
 } as const
 
 export type DebitScalarFieldEnum = (typeof DebitScalarFieldEnum)[keyof typeof DebitScalarFieldEnum]
@@ -354,7 +362,8 @@ export const DonationScalarFieldEnum = {
   remittedAt: 'remittedAt',
   dueRelease: 'dueRelease',
   releasedAt: 'releasedAt',
-  status: 'status'
+  status: 'status',
+  lastReconciliationTag: 'lastReconciliationTag'
 } as const
 
 export type DonationScalarFieldEnum = (typeof DonationScalarFieldEnum)[keyof typeof DonationScalarFieldEnum]
@@ -463,6 +472,7 @@ export type PlatformScalarFieldEnum = (typeof PlatformScalarFieldEnum)[keyof typ
 export const RemittanceScalarFieldEnum = {
   id: 'id',
   tag: 'tag',
+  scheduledJobId: 'scheduledJobId',
   merchantId: 'merchantId',
   currency: 'currency',
   amount: 'amount',
@@ -477,7 +487,8 @@ export const RemittanceScalarFieldEnum = {
   receivedAt: 'receivedAt',
   status: 'status',
   openReason: 'openReason',
-  closeReason: 'closeReason'
+  closeReason: 'closeReason',
+  lastReconciliationTag: 'lastReconciliationTag'
 } as const
 
 export type RemittanceScalarFieldEnum = (typeof RemittanceScalarFieldEnum)[keyof typeof RemittanceScalarFieldEnum]
@@ -522,6 +533,45 @@ export const RemittanceSupplementaryScalarFieldEnum = {
 export type RemittanceSupplementaryScalarFieldEnum = (typeof RemittanceSupplementaryScalarFieldEnum)[keyof typeof RemittanceSupplementaryScalarFieldEnum]
 
 
+export const ScheduledJobRunScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  entityKey: 'entityKey',
+  scheduledAt: 'scheduledAt',
+  status: 'status',
+  inputJson: 'inputJson',
+  planJson: 'planJson',
+  resultKey: 'resultKey',
+  failureCount: 'failureCount',
+  lastError: 'lastError',
+  startedAt: 'startedAt',
+  verifiedAt: 'verifiedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduledJobRunScalarFieldEnum = (typeof ScheduledJobRunScalarFieldEnum)[keyof typeof ScheduledJobRunScalarFieldEnum]
+
+
+export const ReconciliationRunScalarFieldEnum = {
+  jobId: 'jobId',
+  reconciliationTag: 'reconciliationTag',
+  status: 'status',
+  planJson: 'planJson',
+  expectedMatchedCredits: 'expectedMatchedCredits',
+  expectedUnmatchedCredits: 'expectedUnmatchedCredits',
+  expectedMatchedDebits: 'expectedMatchedDebits',
+  expectedUnmatchedDebits: 'expectedUnmatchedDebits',
+  verifiedAt: 'verifiedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReconciliationRunScalarFieldEnum = (typeof ReconciliationRunScalarFieldEnum)[keyof typeof ReconciliationRunScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   distributorId: 'distributorId',
@@ -534,11 +584,26 @@ export const ServiceScalarFieldEnum = {
 export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
 
 
+export const PaymentScheduleScalarFieldEnum = {
+  id: 'id',
+  tag: 'tag',
+  scheduledJobId: 'scheduledJobId',
+  trusteeAccountId: 'trusteeAccountId',
+  currency: 'currency',
+  amount: 'amount',
+  count: 'count',
+  createdAt: 'createdAt'
+} as const
+
+export type PaymentScheduleScalarFieldEnum = (typeof PaymentScheduleScalarFieldEnum)[keyof typeof PaymentScheduleScalarFieldEnum]
+
+
 export const SettlementScalarFieldEnum = {
   id: 'id',
   tag: 'tag',
   trusteeAccountId: 'trusteeAccountId',
   charityId: 'charityId',
+  paymentScheduleTag: 'paymentScheduleTag',
   currency: 'currency',
   amount: 'amount',
   balance: 'balance',
@@ -547,7 +612,8 @@ export const SettlementScalarFieldEnum = {
   dueBy: 'dueBy',
   updatedAt: 'updatedAt',
   releasedAt: 'releasedAt',
-  status: 'status'
+  status: 'status',
+  lastReconciliationTag: 'lastReconciliationTag'
 } as const
 
 export type SettlementScalarFieldEnum = (typeof SettlementScalarFieldEnum)[keyof typeof SettlementScalarFieldEnum]

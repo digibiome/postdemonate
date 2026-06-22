@@ -1,8 +1,11 @@
-import { RemittanceCloseReason, RemittanceOpenReason } from '@/database/resources/enums';
+import {
+  RemittanceCloseReason,
+  RemittanceOpenReason,
+  RemittanceStatus,
+} from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { verifyMerchantForRemittanceAdvice } from '@/domain/verification/merchant';
-import { prisma } from '@/libraries/prisma';
-import { getFutureDate, ID } from '@/libraries/utilities';
+import { deterministicNumericId, getFutureDate, ID } from '@/libraries/utilities';
 import { closeAcknowledgementsByRemittanceTag } from '@/repositories/acknowledgement';
 import {
   closeRemittance,
@@ -20,17 +23,25 @@ import {
 
 export async function ensureOpenRemittance(
   tx: TransactionClient,
-  { merchantId, serviceTag = 'KUL', tagVersion = 0, scheduled = true }: ScheduledRemittanceDTO,
+  {
+    merchantId,
+    serviceTag = 'KUL',
+    tagVersion = 0,
+    scheduled = true,
+    timestamp,
+    scheduledJobId,
+  }: ScheduledRemittanceDTO,
 ) {
   const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
-  const now = new Date();
+  const now = timestamp ?? new Date();
   const closedBy = getFutureDate(merchant.remittanceAdviceFrequency, now);
   const newRemittanceDetails: OpenRemittanceDetails = {
     merchantId,
     closedBy,
     dueBy: getFutureDate(merchant.remittanceDue, closedBy),
     createdAt: now,
-    tag: `REM-${serviceTag}-${merchant.tag}-${ID(merchant.remittanceAdviceCount + 1, 7)}-V${tagVersion}`,
+    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : deterministicNumericId(scheduledJobId)}-V${tagVersion}`,
+    scheduledJobId,
   };
   const latestRemittances = await findOpenRemittancesByMerchantId(tx, merchantId);
   let latestRemittance = latestRemittances[0];
@@ -46,6 +57,7 @@ export async function ensureOpenRemittance(
       tx,
       latestRemittance.tag,
       scheduled ? RemittanceCloseReason.SCHEDULED_ROTATION : RemittanceCloseReason.SYSTEM_RECOVERY,
+      now,
     );
     latestRemittance = await openRemittance(tx, {
       ...newRemittanceDetails,
@@ -59,6 +71,7 @@ export async function ensureOpenRemittance(
       tx,
       supersededRemittances.map(({ tag }) => tag),
       latestRemittance.tag,
+      now,
     );
     await Promise.all(
       supersededRemittances.map(({ tag }) =>
@@ -66,39 +79,91 @@ export async function ensureOpenRemittance(
           tx,
           tag,
           acknowledgementCloseReason.get(RemittanceCloseReason.SUPERSEDED),
+          now,
         ),
       ),
     );
   }
   return latestRemittance;
 }
-export async function issueMerchantRemittance({
-  merchantId,
-  serviceTag = 'KUL',
-  tagVersion = 0,
-  scheduled = true,
-}: ScheduledRemittanceDTO) {
-  const merchant = await verifyMerchantForRemittanceAdvice(prisma, merchantId);
-  const closedRemittances = await findClosedRemittancesByMerchantId(prisma, merchantId);
+export async function issueMerchantRemittance(
+  tx: TransactionClient,
+  {
+    merchantId,
+    serviceTag = 'KUL',
+    tagVersion = 0,
+    scheduled = true,
+    timestamp,
+    scheduledJobId,
+  }: ScheduledRemittanceDTO,
+) {
+  async function markResult<T extends { tag: string } | undefined>(remittance: T): Promise<T> {
+    if (remittance === undefined || scheduledJobId === undefined) return remittance;
+    await tx.remittance.updateMany({
+      where: { tag: remittance.tag, scheduledJobId: null },
+      data: { scheduledJobId },
+    });
+    return remittance;
+  }
+
+  const now = timestamp ?? new Date();
+  if (scheduled) {
+    await ensureOpenRemittance(tx, {
+      merchantId,
+      serviceTag,
+      tagVersion,
+      scheduled: true,
+      timestamp: now,
+    });
+  }
+  const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
+  const recoveryRemittance = await tx.remittance.findFirst({
+    where: {
+      merchantId,
+      createdAt: now,
+      openReason: RemittanceOpenReason.SYSTEM_RECOVERY,
+      status: {
+        in: [RemittanceStatus.OPEN, RemittanceStatus.CLOSED, RemittanceStatus.ISSUED],
+      },
+    },
+  });
+  const closedRemittances = await findClosedRemittancesByMerchantId(tx, merchantId);
+  if (recoveryRemittance !== null) {
+    if (recoveryRemittance.status === RemittanceStatus.ISSUED) {
+      return await markResult(recoveryRemittance);
+    }
+    if (recoveryRemittance.status === RemittanceStatus.OPEN) {
+      if (closedRemittances.length > 0) {
+        await supersedeRemittances(
+          tx,
+          closedRemittances.map(({ tag }) => tag),
+          recoveryRemittance.tag,
+          now,
+        );
+      }
+      await closeRemittance(tx, recoveryRemittance.tag, RemittanceCloseReason.SYSTEM_RECOVERY, now);
+    }
+    return await markResult(await issueRemittance(tx, recoveryRemittance.tag, now));
+  }
   if (closedRemittances.length === 0) return;
   if (closedRemittances.length === 1) {
-    await issueRemittance(prisma, closedRemittances[0].tag);
-    return;
+    return await markResult(await issueRemittance(tx, closedRemittances[0].tag, now));
   }
-  const now = new Date();
-  const supersedingRemittance = await openRemittance(prisma, {
+  const supersedingRemittance = await openRemittance(tx, {
     merchantId,
-    tag: `REM-${serviceTag}-${merchant.tag}-${ID(merchant.remittanceAdviceCount + 1, 7)}-V${tagVersion}`,
+    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : deterministicNumericId(scheduledJobId)}-V${tagVersion}`,
     createdAt: now,
     closedBy: now, // it should be closed immediately
     dueBy: getFutureDate(merchant.remittanceDue, now),
     openReason: RemittanceOpenReason.SYSTEM_RECOVERY,
+    scheduledJobId,
   });
   await supersedeRemittances(
-    prisma,
+    tx,
     closedRemittances.map((r) => r.tag),
     supersedingRemittance.tag,
+    now,
   );
-  await closeRemittance(prisma, supersedingRemittance.tag, RemittanceCloseReason.SYSTEM_RECOVERY);
-  await issueRemittance(prisma, supersedingRemittance.tag);
+  await closeRemittance(tx, supersedingRemittance.tag, RemittanceCloseReason.SYSTEM_RECOVERY, now);
+  return await markResult(await issueRemittance(tx, supersedingRemittance.tag, now));
 }

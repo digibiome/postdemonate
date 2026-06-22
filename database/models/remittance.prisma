@@ -1,6 +1,7 @@
 model Remittance {
   id Int @id @default(autoincrement())
   tag String @unique
+  scheduledJobId String? @unique
   // belongsTo
   merchantId Int
   merchant Merchant @relation(fields: [merchantId], references: [id])
@@ -26,6 +27,7 @@ model Remittance {
   status RemittanceStatus @default(OPEN)
   openReason RemittanceOpenReason @default(SCHEDULED_ROTATION)
   closeReason RemittanceCloseReason?
+  lastReconciliationTag String?
 }
 enum RemittanceOpenReason {
   BOOTSTRAP           // first remittance; no prior history exists
@@ -54,6 +56,8 @@ model RemittanceSettlement {
   remittance Remittance @relation(fields: [remittanceTag], references: [tag])
   settlementTag String
   settlement Settlement @relation(fields: [settlementTag], references: [tag])
+
+  @@unique([remittanceTag, settlementTag])
 }
 model RemittanceSimulation {
   id Int @id
@@ -62,7 +66,7 @@ model RemittanceSimulation {
 }
 model RemittanceSupersession {
   id Int @id @default(autoincrement())
-  fromRemittanceTag String
+  fromRemittanceTag String @unique
   fromRemittance Remittance @relation(name: "RemittanceSupersessionFrom", fields: [fromRemittanceTag], references: [tag])
   toRemittanceTag String 
   toRemittance Remittance @relation(name: "RemittanceSupersessionTo", fields: [toRemittanceTag], references: [tag])

@@ -1,20 +1,46 @@
 import { SettlementStatus } from '@/database/resources/enums';
-import { prisma } from '@/libraries/prisma';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
-export async function simulateTrusteeOutboundSettlement() {
-  const settlements = await prisma.settlement.findMany({
+export type TrusteeSettlementSimulationItem = {
+  simulationKey: string;
+  sourceTag: string;
+  amount: number;
+  bankAccountId: number;
+};
+
+export async function recordTrusteeOutboundSettlements(
+  tx: TransactionClient,
+  items: TrusteeSettlementSimulationItem[],
+) {
+  for (const item of items) {
+    await tx.debit.upsert({
+      where: { simulationKey: item.simulationKey },
+      create: {
+        bankAccountId: item.bankAccountId,
+        amount: item.amount,
+        detailOne: item.sourceTag,
+        simulationKey: item.simulationKey,
+      },
+      update: {},
+    });
+  }
+}
+
+export async function simulateTrusteeOutboundSettlement(tx: TransactionClient, bankAccountId = 1) {
+  const settlements = await tx.settlement.findMany({
     where: {
       status: {
         in: [SettlementStatus.SCHEDULED, SettlementStatus.PENDING, SettlementStatus.INCOMPLETE],
       },
     },
   });
-  if (settlements.length === 0) return;
-  await prisma.debit.createMany({
-    data: settlements.map((settlement) => ({
-      bankAccountId: 1,
-      amount: settlement.amount,
-      detailOne: settlement.tag,
+  await recordTrusteeOutboundSettlements(
+    tx,
+    settlements.map(({ tag, amount }) => ({
+      simulationKey: tag,
+      sourceTag: tag,
+      amount,
+      bankAccountId,
     })),
-  });
+  );
 }

@@ -15,13 +15,17 @@ export async function findOpenRemittancesByMerchantId(tx: TransactionClient, mer
   });
 }
 export async function openRemittance(tx: TransactionClient, openRemittanceDTO: OpenRemittanceDTO) {
-  const { merchant, ...remittance } = await tx.remittance.create({
-    data: { status: RemittanceStatus.OPEN, ...openRemittanceDTO },
-    include: { merchant: true },
+  const remittance = await tx.remittance.upsert({
+    where: { tag: openRemittanceDTO.tag },
+    create: { status: RemittanceStatus.OPEN, ...openRemittanceDTO },
+    update: {},
+  });
+  const remittanceAdviceCount = await tx.remittance.count({
+    where: { merchantId: openRemittanceDTO.merchantId },
   });
   await tx.merchant.update({
-    where: { id: merchant.id },
-    data: { remittanceAdviceCount: merchant.remittanceAdviceCount + 1 },
+    where: { id: openRemittanceDTO.merchantId },
+    data: { remittanceAdviceCount },
   });
   return remittance;
 }
@@ -29,8 +33,14 @@ export async function closeRemittance(
   tx: TransactionClient,
   tag: string,
   closeReason: RemittanceCloseReason = RemittanceCloseReason.SCHEDULED_ROTATION,
+  closedAt = new Date(),
 ) {
-  await closeAcknowledgementsByRemittanceTag(tx, tag, acknowledgementCloseReason.get(closeReason));
+  await closeAcknowledgementsByRemittanceTag(
+    tx,
+    tag,
+    acknowledgementCloseReason.get(closeReason),
+    closedAt,
+  );
   const { amount, count } = await aggregateDonationsByRemittance(tx, tag);
   return await tx.remittance.update({
     where: { tag },
@@ -39,26 +49,35 @@ export async function closeRemittance(
       balance: amount,
       count,
       status: RemittanceStatus.CLOSED,
-      closedAt: new Date(),
+      closedAt,
       closeReason,
     },
   });
 }
-export async function supersedeRemittances(tx: TransactionClient, tags: string[], to: string) {
+export async function supersedeRemittances(
+  tx: TransactionClient,
+  tags: string[],
+  to: string,
+  closedAt = new Date(),
+) {
+  for (const tag of tags) {
+    await tx.remittanceSupersession.upsert({
+      where: { fromRemittanceTag: tag },
+      create: {
+        fromRemittanceTag: tag,
+        toRemittanceTag: to,
+        reason: RemittanceSupersessionReason.SYSTEM_RECOVERY,
+      },
+      update: {},
+    });
+  }
   await tx.remittance.updateMany({
     where: { tag: { in: tags } },
     data: {
       status: RemittanceStatus.SUPERSEDED,
-      closedAt: new Date(),
+      closedAt,
       closeReason: RemittanceCloseReason.SUPERSEDED,
     },
-  });
-  await tx.remittanceSupersession.createMany({
-    data: tags.map((tag) => ({
-      fromRemittanceTag: tag,
-      toRemittanceTag: to,
-      reason: RemittanceSupersessionReason.SYSTEM_RECOVERY,
-    })),
   });
 }
 export async function findClosedRemittancesByMerchantId(tx: TransactionClient, merchantId: number) {
@@ -67,9 +86,9 @@ export async function findClosedRemittancesByMerchantId(tx: TransactionClient, m
     orderBy: { createdAt: 'desc' },
   });
 }
-export async function issueRemittance(tx: TransactionClient, tag: string) {
+export async function issueRemittance(tx: TransactionClient, tag: string, issuedAt = new Date()) {
   return await tx.remittance.update({
     where: { tag },
-    data: { issuedAt: new Date(), status: RemittanceStatus.ISSUED },
+    data: { issuedAt, status: RemittanceStatus.ISSUED },
   });
 }

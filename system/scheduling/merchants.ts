@@ -1,12 +1,16 @@
-import { prisma } from '@/libraries/prisma';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
-import { issueMerchantRemittance } from '@/services/collection/remittance';
-import { SystemError } from '@/system/errors';
-import { simulateMerchantInboundRemittance } from '@/system/simulation/merchant';
-import type CronJobManager from 'cron-job-manager';
+import { isTimeMatches } from '@datasert/cronjs-matcher';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { createScheduledTask, type ScheduledTask } from '@/system/scheduling/types';
 
-async function getAllSchedulableMerchants() {
-  const merchants = await prisma.merchant.findMany({
+function isDue(expression: string, scheduledAt: Date) {
+  return isTimeMatches(expression, scheduledAt.toISOString());
+}
+
+export async function selectDueMerchantTasks(
+  tx: TransactionClient,
+  scheduledAt: Date,
+): Promise<ScheduledTask[]> {
+  const merchants = await tx.merchant.findMany({
     select: {
       id: true,
       tag: true,
@@ -17,37 +21,50 @@ async function getAllSchedulableMerchants() {
           remittanceFrequency: true,
         },
       },
-      partnerships: { select: { id: true, campaign: { select: { tag: true } } } },
+      partnerships: {
+        select: {
+          id: true,
+          campaign: { select: { tag: true } },
+        },
+      },
     },
   });
-  if (merchants.length === 0) throw new SystemError('No merchants found for scheduling');
-  if (merchants.some((m) => m.remittanceSimulation === null))
-    throw new SystemError('Some merchants cannot be simulated for remittance');
-  return merchants;
-}
-export async function scheduleMerchants(scheduler: CronJobManager) {
-  const merchants = await getAllSchedulableMerchants();
+  const tasks: ScheduledTask[] = [];
+
   for (const merchant of merchants) {
-    scheduler.add(
-      `rem-${merchant.tag}`,
-      merchant.remittanceAdviceFrequency,
-      async () => await issueMerchantRemittance({ merchantId: merchant.id, scheduled: true }),
-    );
-    scheduler.add(
-      `inbound-${merchant.tag}`,
-      merchant.remittanceSimulation!.remittanceFrequency,
-      async () => await simulateMerchantInboundRemittance(merchant.id),
-    );
-    for (const partnership of merchant.partnerships) {
-      scheduler.add(
-        `ack-${merchant.tag}-${partnership.campaign.tag}`,
-        merchant.remittanceAdviceFrequency,
-        async () =>
-          await ensureOpenAcknowledgement(prisma, {
-            partnershipId: partnership.id,
-            scheduled: true,
-          }),
+    if (isDue(merchant.acknowledgementFrequency, scheduledAt)) {
+      for (const partnership of merchant.partnerships) {
+        tasks.push(
+          createScheduledTask(
+            { type: 'rotate-acknowledgement', partnershipId: partnership.id },
+            scheduledAt,
+            `ack-${merchant.tag}-${partnership.campaign.tag ?? partnership.id}`,
+          ),
+        );
+      }
+    }
+    if (isDue(merchant.remittanceAdviceFrequency, scheduledAt)) {
+      tasks.push(
+        createScheduledTask(
+          { type: 'issue-merchant-remittance', merchantId: merchant.id },
+          scheduledAt,
+          `remittance-${merchant.tag}`,
+        ),
+      );
+    }
+    if (
+      merchant.remittanceSimulation !== null &&
+      isDue(merchant.remittanceSimulation.remittanceFrequency, scheduledAt)
+    ) {
+      tasks.push(
+        createScheduledTask(
+          { type: 'simulate-merchant-remittance', merchantId: merchant.id },
+          scheduledAt,
+          `inbound-${merchant.tag}`,
+        ),
       );
     }
   }
+
+  return tasks;
 }

@@ -84,7 +84,9 @@ export function getDate(date: Date, locale = 'en-MY', timezone = 'Asia/Kuala_Lum
 // for report dues
 export function getFutureDate(frequency: string, from = new Date()) {
   const next = getFutureMatches(frequency, {
-    startAt: from.toISOString(),
+    // Cron expressions are minute-granular. Start in the following minute so a
+    // job running exactly on its boundary resolves the next occurrence.
+    startAt: new Date(from.getTime() + 60_000).toISOString(),
     matchCount: 1,
   })[0];
   return new Date(next);
@@ -93,6 +95,15 @@ export function getFutureDate(frequency: string, from = new Date()) {
 // prettify partner IDs for reports
 export function ID(id: number, maxLength = 4) {
   return `ID${id.toString().padStart(maxLength, '0')}`;
+}
+
+export function deterministicNumericId(value: string, length = 12) {
+  const modulus = 10 ** length;
+  let hash = 0;
+  for (const character of value) {
+    hash = (hash * 131 + (character.codePointAt(0) ?? 0)) % modulus;
+  }
+  return hash.toString().padStart(length, '0');
 }
 
 export function getIssuedBy(timestamp: Date, remittanceAdviceFrequency: '0 11 * * *') {

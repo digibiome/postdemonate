@@ -232,16 +232,16 @@ export type RemittanceSupersessionOrderByWithRelationInput = {
 
 export type RemittanceSupersessionWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  fromRemittanceTag?: string
   AND?: Prisma.RemittanceSupersessionWhereInput | Prisma.RemittanceSupersessionWhereInput[]
   OR?: Prisma.RemittanceSupersessionWhereInput[]
   NOT?: Prisma.RemittanceSupersessionWhereInput | Prisma.RemittanceSupersessionWhereInput[]
-  fromRemittanceTag?: Prisma.StringFilter<"RemittanceSupersession"> | string
   toRemittanceTag?: Prisma.StringFilter<"RemittanceSupersession"> | string
   reason?: Prisma.EnumRemittanceSupersessionReasonFilter<"RemittanceSupersession"> | $Enums.RemittanceSupersessionReason
   createdAt?: Prisma.DateTimeFilter<"RemittanceSupersession"> | Date | string
   fromRemittance?: Prisma.XOR<Prisma.RemittanceScalarRelationFilter, Prisma.RemittanceWhereInput>
   toRemittance?: Prisma.XOR<Prisma.RemittanceScalarRelationFilter, Prisma.RemittanceWhereInput>
-}, "id">
+}, "id" | "fromRemittanceTag">
 
 export type RemittanceSupersessionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

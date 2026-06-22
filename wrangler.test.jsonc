@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "donaid-scheduled-job-tests",
+  "main": "tests/workers/harness.ts",
+  "compatibility_date": "2026-06-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DONATION_SCHEDULER",
+        "class_name": "DonationScheduler",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DonationScheduler"],
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "donaid-scheduled-job-tests",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "database/migrations",
+    },
+  ],
+}

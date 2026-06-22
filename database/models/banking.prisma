@@ -9,6 +9,7 @@ model BankAccount {
   //hasMany
   trusteeships Trusteeship[]
   settlements Settlement[]
+  paymentSchedules PaymentSchedule[]
   // for Reconciliation
   reconciliations Reconciliation[]
   reconciliationType ReconciliationType @default(AUTO)
@@ -19,6 +20,8 @@ model BankAccount {
   tag String
   balance Int @default(0)
   lastReconciledAt DateTime @updatedAt
+  lastReconciliationTag String?
+  lastReconciliationAt DateTime?
 }
 enum ReconciliationType {
   AUTO
@@ -38,6 +41,7 @@ model Credit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   note String?
+  simulationKey String? @unique
 }
 model Debit {
   id Int @id @default(autoincrement())
@@ -54,6 +58,7 @@ model Debit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   note String?
+  simulationKey String? @unique
 }
 enum BankRecordStatus {
   UNRECONCILED
@@ -69,6 +74,7 @@ model Reconciliation {
   // hasMany
   creditReconciliations CreditReconciliation[]
   debitReconciliations DebitReconciliation[]
+  reconciliationRun ReconciliationRun?
   // details
   reconciledRecords Int
   unreconciledRecords Int
@@ -79,7 +85,7 @@ model Reconciliation {
 model CreditReconciliation {
   id Int @id @default(autoincrement())
   // belongsTo
-  creditId Int
+  creditId Int @unique
   credit Credit @relation(fields: [creditId], references: [id])
   reconciliationTag String
   reconciliation Reconciliation @relation(fields: [reconciliationTag], references: [tag])
@@ -90,7 +96,7 @@ model CreditReconciliation {
 model DebitReconciliation {
   id Int @id @default(autoincrement())
   // belongsTo
-  debitId Int
+  debitId Int @unique
   debit Debit @relation(fields: [debitId], references: [id])
   reconciliationTag String
   reconciliation Reconciliation @relation(fields: [reconciliationTag], references: [tag])
