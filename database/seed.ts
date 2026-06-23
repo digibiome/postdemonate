@@ -1,6 +1,6 @@
 import { Currency, OrgType } from '@/database/resources/client';
 import { prisma } from '@/libraries/prisma';
-import { addMonth } from '@/libraries/utilities';
+import { addMonth } from '@/libraries/temporal';
 
 async function main() {
   // SETUP
@@ -193,14 +193,14 @@ async function main() {
       merchantId: MCG.id,
     },
   });
-  await prisma.point.create({
+  const MCG_POINT = await prisma.point.create({
     data: {
       tag: 1,
       currency: Currency.MYR,
       siteId: MUTIARA.id,
     },
   });
-  await prisma.partnership.create({
+  const MCG_PARTNERSHIP = await prisma.partnership.create({
     data: {
       message:
         "Thank you for your incredible support of McGyver's School Books Project! Your generosity is directly helping provide essential educational materials to children in need, ensuring equal access to learning resources and supporting their academic growth.",
@@ -209,6 +209,21 @@ async function main() {
       serviceId: KUL.id,
       campaignId: BOOKS.id,
       merchantId: MCG.id,
+    },
+  });
+  await prisma.demoJourney.create({
+    data: {
+      key: 'mcgyver',
+      position: 1,
+      title: 'Over the counter',
+      description:
+        'A straightforward OTC donation, where everything runs smoothly, as seen from the donor’s perspective',
+      receipt:
+        'The till roll confirms the donation. But it also provides a link to donation tracking, and information about the Charity / CSR partnership.',
+      currency: Currency.MYR,
+      defaultAmount: 8,
+      partnershipId: MCG_PARTNERSHIP.id,
+      pointId: MCG_POINT.id,
     },
   });
 
@@ -289,14 +304,14 @@ The campaign operates through fundraising efforts, including online donations, c
       merchantId: VERDANT.id,
     },
   });
-  await prisma.point.create({
+  const BESCO_POINT = await prisma.point.create({
     data: {
       tag: 1,
       currency: Currency.MYR,
       siteId: BESCOALAM.id,
     },
   });
-  await prisma.partnership.create({
+  const BESCO_PARTNERSHIP = await prisma.partnership.create({
     data: {
       message:
         "From the bottom of our hearts, thank you! Every bottle of Verdant Spring mineral water you've purchased has made a real difference. Your support is directly contributing to providing clean water access to communities in need, upholding the fundamental human right to safe drinking water. We are incredibly grateful for your partnership in this vital cause. Together, we are making waves of change and bringing the life-giving gift of clean water to those who need it most. Thank you for choosing Verdant Spring and for being a part of this important journey!",
@@ -305,6 +320,21 @@ The campaign operates through fundraising efforts, including online donations, c
       serviceId: KUL.id,
       campaignId: HOPEWELL.id,
       merchantId: VERDANT.id,
+    },
+  });
+  await prisma.demoJourney.create({
+    data: {
+      key: 'besco',
+      position: 2,
+      title: 'Cause marketing',
+      description:
+        'A cause-related marketing campaign works hand-in-hand with DonAid donation tracking',
+      receipt:
+        'Now, as part of their receipt, the shopper has a unique donation receipt code. Which will be proof of Verdant’s CRM fulfilment Scan the code (or click the text string beneath it) to see the tracking page.',
+      currency: Currency.MYR,
+      defaultAmount: 100,
+      partnershipId: BESCO_PARTNERSHIP.id,
+      pointId: BESCO_POINT.id,
     },
   });
 
@@ -387,14 +417,14 @@ In essence, Melodies for Meals galas are more than just social gatherings; they 
       merchantId: MELODIES.id,
     },
   });
-  await prisma.point.create({
+  const MELODIES_POINT = await prisma.point.create({
     data: {
       tag: 1,
       currency: Currency.MYR,
       siteId: MELODIESWEB.id,
     },
   });
-  await prisma.partnership.create({
+  const MELODIES_PARTNERSHIP = await prisma.partnership.create({
     data: {
       message:
         'Thank you for supporting KL Orchestra! Your contribution helps fund world-class musical performances and educational outreach, enriching our community through the power of music.',
@@ -403,6 +433,21 @@ In essence, Melodies for Meals galas are more than just social gatherings; they 
       serviceId: KUL.id,
       campaignId: GALA.id,
       merchantId: MELODIES.id,
+    },
+  });
+  await prisma.demoJourney.create({
+    data: {
+      key: 'melodies',
+      position: 3,
+      title: 'Online campaign',
+      description:
+        'An online campaign such as a gala dinner can work with DonAid. In this example, it’s a part of the table price going to support the KL Orchestra',
+      receipt:
+        'The supporter buys the table, and the donation receipt and tracking code are part of the ticket.',
+      currency: Currency.MYR,
+      defaultAmount: 7500,
+      partnershipId: MELODIES_PARTNERSHIP.id,
+      pointId: MELODIES_POINT.id,
     },
   });
 
@@ -486,14 +531,14 @@ AirMalaysia believes in building strong, lasting relationships with its customer
       merchantId: AIRMY.id,
     },
   });
-  await prisma.point.create({
+  const AIRMY_POINT = await prisma.point.create({
     data: {
       tag: 1,
       currency: Currency.MYR,
       siteId: AIRMYAPP.id,
     },
   });
-  await prisma.partnership.create({
+  const AIRMY_PARTNERSHIP = await prisma.partnership.create({
     data: {
       message:
         'Thank you for supporting the Breakfast School Program! Your AirMalaysia rewards help provide nutritious morning meals to orphans and children in need, giving them the energy and opportunity to succeed in school. We appreciate your generosity and commitment to making a difference in their lives.',
@@ -502,6 +547,21 @@ AirMalaysia believes in building strong, lasting relationships with its customer
       serviceId: KUL.id,
       campaignId: BREAKFAST.id,
       merchantId: AIRMY.id,
+    },
+  });
+  await prisma.demoJourney.create({
+    data: {
+      key: 'airmalaysia',
+      position: 4,
+      title: 'Membership points',
+      description:
+        'Your supporters can donate more than just money. They can donate store card points, in-game currencies, and other things of value. Here we show how airmiles can be donated',
+      receipt:
+        'The airmiles donation is converted to a cash equivalent by the airline, with a commitment to forward that amount to the charity. The QR code is the start of the proof of fulfilment',
+      currency: Currency.MYR,
+      defaultAmount: 771,
+      partnershipId: AIRMY_PARTNERSHIP.id,
+      pointId: AIRMY_POINT.id,
     },
   });
 
@@ -585,14 +645,14 @@ It's nothing huge, just a few laps around the field, but every bit counts, right
       merchantId: CHRIS.id,
     },
   });
-  await prisma.point.create({
+  const CHRIS_POINT = await prisma.point.create({
     data: {
       tag: 1,
       currency: Currency.MYR,
       siteId: CHRISFORM.id,
     },
   });
-  await prisma.partnership.create({
+  const CHRIS_PARTNERSHIP = await prisma.partnership.create({
     data: {
       message:
         'Thank you so much for participating in the charity run! Your steps and contributions are making a real difference in providing vital educational support to rural communities. We deeply appreciate your commitment to helping bridge the educational gap',
@@ -601,6 +661,21 @@ It's nothing huge, just a few laps around the field, but every bit counts, right
       serviceId: KUL.id,
       campaignId: FUNRUN.id,
       merchantId: CHRIS.id,
+    },
+  });
+  await prisma.demoJourney.create({
+    data: {
+      key: 'chris',
+      position: 5,
+      title: 'Casual fundraising',
+      description:
+        'DonAid Verify allows you to partner with community and amateur fundraisers, without risking your brand reputation. Here, well-meaning Chris is organising a fun run for charity. He accepts donations, but is slow to forward them. No problem. DonAid Verify can recognise and deal with that, or any other anomaly',
+      receipt:
+        'Now scan the QR, and register to “Follow” this donation, to see a simple example of the Verify audit trail in action',
+      currency: Currency.MYR,
+      defaultAmount: 2500,
+      partnershipId: CHRIS_PARTNERSHIP.id,
+      pointId: CHRIS_POINT.id,
     },
   });
 }

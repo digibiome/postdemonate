@@ -48,6 +48,7 @@ model Point {
   site Site @relation(fields: [siteId], references: [id])
   // hasMany
   donations Donation[]
+  demoJourneys DemoJourney[]
   // for donationTag
   currency Currency @default(MYR)
   tag Int?

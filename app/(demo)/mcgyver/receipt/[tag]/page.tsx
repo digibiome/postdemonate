@@ -1,8 +1,8 @@
-'use client';
 import ReceiptPreview from '@/components/demo/receipt';
-import { sites } from '@/components/demo';
-import { useParams } from 'next/navigation';
-export default function Preview() {
-  const { tag } = useParams<{ tag: string }>();
-  return <ReceiptPreview site={sites[0]} tag={tag} />;
+import DemoUnavailable from '@/components/demo/unavailable';
+import { getDemoJourney } from '@/services/demo';
+
+export default async function Page({ params }: { params: Promise<{ tag: string }> }) {
+  const [{ tag }, journey] = await Promise.all([params, getDemoJourney('mcgyver')]);
+  return journey === null ? <DemoUnavailable /> : <ReceiptPreview site={journey} tag={tag} />;
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getAllOverviews, getFeaturedOverview } from '@/services/merchant';
-import { RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
 import Money from '@/components/graphics/money';
 import Forward from '@/components/graphics/forward';
 
@@ -51,7 +51,9 @@ export default async function Merchants() {
                 <Money className="size-6" />
                 <span className="sr-only">Donation collected</span>
               </dt>
-              <dd className="overview__featuredlistitem">{RM(progressAmount)} collected</dd>
+              <dd className="overview__featuredlistitem">
+                {withCurrency(progressAmount)} collected
+              </dd>
             </dl>
           </article>
         </div>

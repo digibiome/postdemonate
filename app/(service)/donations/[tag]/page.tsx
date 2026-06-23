@@ -5,8 +5,10 @@ import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
 import Header from '@/components/shared/header';
-import { RM } from '@/libraries/utilities';
+import { LustriaType } from '@/libraries/google-fonts';
+import { withCurrency } from '@/libraries/money';
 import { readDonation } from '@/services/reporting/donation';
+import { cn } from '@sglara/cn';
 import clsx from 'clsx';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -22,28 +24,13 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
       <main className="grid flex-1 grow grid-rows-[auto_1fr] text-sm">
         <header className="grid gap-y-2 px-5 py-2 sm:grid-rows-[auto_auto_auto_1fr]">
           <hgroup className="">
-            <h1 className="font-semibold">Tracking </h1>
+            <h1 className={cn(LustriaType.className, 'text-lg')}>Tracking </h1>
             <p className="font-medium text-stone-500">
-              {RM(donation.amount)}
+              {withCurrency(donation.amount)}
               <span className="font-mono"> → </span>
               {donation.partnership.campaign.charity.name}
             </p>
           </hgroup>
-          {donation.settlement !== null && (
-            <nav aria-label="Settlement audit reports" className="flex gap-3 text-xs">
-              <Link className="font-semibold underline" href={`/adv/${donation.settlement.tag}`}>
-                Settlement advice
-              </Link>
-              {donation.settlement.paymentSchedule !== null && (
-                <Link
-                  className="font-semibold underline"
-                  href={`/sch/${donation.settlement.paymentSchedule.tag}`}
-                >
-                  Payment schedule
-                </Link>
-              )}
-            </nav>
-          )}
           <ol
             aria-label="Progress"
             className="border-shine flex items-center gap-1.5 rounded border-[0.5px] border-transparent px-3 py-2 font-medium text-stone-500 opacity-90 sm:order-last sm:mt-auto"

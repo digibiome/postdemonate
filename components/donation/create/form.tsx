@@ -3,8 +3,7 @@ import type { DonateResponse } from '@/services/collection/types';
 import type { ReactNode } from 'react';
 
 export default function DonationForm(props: {
-  partnershipId: number;
-  pointId: number;
+  demoKey: string;
   isPending: boolean;
   status: ActionResult<DonateResponse> | undefined;
   className?: string;
@@ -13,9 +12,7 @@ export default function DonationForm(props: {
 }) {
   return (
     <form className={props.className} action={props.action}>
-      <input type="hidden" name="partnershipId" value={props.partnershipId} />
-      <input type="hidden" name="pointId" value={props.pointId} />
-      <input type="hidden" name="currency" value="MYR" />
+      <input type="hidden" name="demoKey" value={props.demoKey} />
       <input type="hidden" name="timestamp" value={new Date().toString()} />
       <input
         type="hidden"

@@ -507,28 +507,26 @@ export async function verifyReconciliationResult(
       throw new Error(`Reconciliation run ${jobId} is incomplete`);
     }
     const job = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
-    console.log(
-      JSON.stringify({
-        message: 'reconciliation result verified',
-        jobId,
-        type: job.type,
-        phase: run.status,
-        failureCount: job.failureCount,
-        expectedCounts: {
-          matchedCredits: plan.credits.matched.length,
-          unmatchedCredits: plan.credits.unmatched.length,
-          matchedDebits: plan.debits.matched.length,
-          unmatchedDebits: plan.debits.unmatched.length,
-        },
-        actualCounts: {
-          matchedCredits: plan.credits.matched.length,
-          unmatchedCredits: plan.credits.unmatched.length,
-          matchedDebits: plan.debits.matched.length,
-          unmatchedDebits: plan.debits.unmatched.length,
-        },
-        verificationErrors: [],
-      }),
-    );
+    console.dir({
+      message: 'reconciliation result verified',
+      jobId,
+      type: job.type,
+      phase: run.status,
+      failureCount: job.failureCount,
+      expectedCounts: {
+        matchedCredits: plan.credits.matched.length,
+        unmatchedCredits: plan.credits.unmatched.length,
+        matchedDebits: plan.debits.matched.length,
+        unmatchedDebits: plan.debits.unmatched.length,
+      },
+      actualCounts: {
+        matchedCredits: plan.credits.matched.length,
+        unmatchedCredits: plan.credits.unmatched.length,
+        matchedDebits: plan.debits.matched.length,
+        unmatchedDebits: plan.debits.unmatched.length,
+      },
+      verificationErrors: [],
+    });
   }
 }
 

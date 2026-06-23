@@ -1,7 +1,7 @@
 import { AcknowledgementCloseReason, AcknowledgementOpenReason } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { ID, stableID } from '@/domain/tags';
 import { verifyPartnershipForAcknowledgement } from '@/domain/verification/partnership';
-import { deterministicNumericId, getFutureDate, ID } from '@/libraries/utilities';
 import {
   closeAcknowledgement,
   closeSupersededAcknowledgements,
@@ -13,6 +13,7 @@ import type {
   OpenAcknowledgementDetails,
 } from '@/repositories/types';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
+import { getNextOccurrence } from '@/system/scheduling/cron';
 
 export async function ensureOpenAcknowledgement(
   tx: TransactionClient,
@@ -27,7 +28,7 @@ export async function ensureOpenAcknowledgement(
 ) {
   const { merchant, campaign } = await verifyPartnershipForAcknowledgement(tx, partnershipId);
   const now = timestamp ?? new Date();
-  const closedBy = getFutureDate(merchant.acknowledgementFrequency, now);
+  const closedBy = getNextOccurrence(merchant.acknowledgementFrequency, now);
   const latestRemittance = await ensureOpenRemittance(tx, {
     merchantId: merchant.id,
     scheduled,
@@ -39,7 +40,7 @@ export async function ensureOpenAcknowledgement(
     remittanceTag: latestRemittance.tag,
     closedBy,
     createdAt: now,
-    tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${scheduledJobId === undefined ? ID(merchant.acknowledgementCount + 1, 12) : deterministicNumericId(scheduledJobId)}-V${tagVersion}`,
+    tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${scheduledJobId === undefined ? ID(merchant.acknowledgementCount + 1, 12) : stableID(scheduledJobId)}-V${tagVersion}`,
     scheduledJobId,
   };
   const openAcknowledgements = await findOpenAcknowledgementsByPartnershipId(tx, partnershipId);

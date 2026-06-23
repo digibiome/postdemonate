@@ -8,7 +8,8 @@ import ReminderList from '@/components/donation/lists/reminder';
 import RemittanceList from '@/components/donation/lists/remittance';
 import DonationStatusPara from '@/components/donation/status-para';
 import Forward from '@/components/graphics/forward';
-import { RM, sentenceCase } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
+import { sentenceCase } from '@/libraries/text';
 import { type Donation } from '@/services/reporting/types';
 import { cn } from '@sglara/cn';
 import { useContext, useEffect, useRef } from 'react';
@@ -103,7 +104,7 @@ export default function DonationDialog({
             <div className="mb-3 flex items-stretch gap-2.75">
               <span className="mx-3 w-px bg-gradient-to-b from-stone-500 via-stone-500 to-transparent"></span>
               <div className="pt-1">
-                <p className="text-xs leading-[1.15] text-stone-600">{`${RM(donation.amount)} is going to support ${donation.partnership.campaign.charity.name}}`}</p>
+                <p className="text-xs leading-[1.15] text-stone-600">{`${withCurrency(donation.amount)} is going to support ${donation.partnership.campaign.charity.name}}`}</p>
                 <p className="mt-0.75 text-[0.5rem] leading-[1.15] text-stone-500">
                   {donation.tag}
                 </p>

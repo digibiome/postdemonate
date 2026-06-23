@@ -1,11 +1,14 @@
 import { ActionResult } from '@/domain/types';
+import { formatTimestamp } from '@/domain/tags';
 import { verifyPartnershipForDonationTagging } from '@/domain/verification/partnership';
+import { displayAmount } from '@/libraries/money';
 import { prisma } from '@/libraries/prisma';
-import { formatAmount, formatTimestamp, getFutureDate, retry } from '@/libraries/utilities';
 import { recordDonation } from '@/repositories/donation';
 import { DonationRequestDTO } from '@/repositories/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
 import { DonateResponse } from '@/services/collection/types';
+import { retry } from '@/system/retry';
+import { getNextOccurrence } from '@/system/scheduling/cron';
 
 export async function createDonation(
   data: DonationRequestDTO,
@@ -23,7 +26,7 @@ export async function createDonation(
     tags.site,
     tags.point,
     data.currency,
-    formatAmount(data.amount),
+    displayAmount(data.amount),
     formatTimestamp(createdAt, data.timezone),
     `V${tags.version}`,
   ].join('-');
@@ -40,8 +43,8 @@ export async function createDonation(
     ...donationDTO,
     tag,
     createdAt,
-    dueRemit: getFutureDate(dues.remittance, createdAt),
-    dueRelease: getFutureDate(dues.settlement, createdAt),
+    dueRemit: getNextOccurrence(dues.remittance, createdAt),
+    dueRelease: getNextOccurrence(dues.settlement, createdAt),
     acknowledgementTag: acknowledgement.tag,
   });
   return {

@@ -297,6 +297,7 @@ export type BankAccountOrderByWithRelationInput = {
 
 export type BankAccountWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  tag?: string
   AND?: Prisma.BankAccountWhereInput | Prisma.BankAccountWhereInput[]
   OR?: Prisma.BankAccountWhereInput[]
   NOT?: Prisma.BankAccountWhereInput | Prisma.BankAccountWhereInput[]
@@ -304,7 +305,6 @@ export type BankAccountWhereUniqueInput = Prisma.AtLeast<{
   reconciliationType?: Prisma.EnumReconciliationTypeFilter<"BankAccount"> | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFilter<"BankAccount"> | string
   settlementAdviceFrequency?: Prisma.StringFilter<"BankAccount"> | string
-  tag?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
   lastReconciliationTag?: Prisma.StringNullableFilter<"BankAccount"> | string | null
@@ -317,7 +317,7 @@ export type BankAccountWhereUniqueInput = Prisma.AtLeast<{
   paymentSchedules?: Prisma.PaymentScheduleListRelationFilter
   reconciliations?: Prisma.ReconciliationListRelationFilter
   settlementSimulation?: Prisma.XOR<Prisma.SettlementSimulationNullableScalarRelationFilter, Prisma.SettlementSimulationWhereInput> | null
-}, "id">
+}, "id" | "tag">
 
 export type BankAccountOrderByWithAggregationInput = {
   id?: Prisma.SortOrder

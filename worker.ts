@@ -49,7 +49,7 @@ async function runJobOperation<T>(
 ) {
   try {
     const result = await withPrisma(database, operation);
-    console.log(JSON.stringify({ message: 'scheduled job phase verified', jobId, phase }));
+    console.dir({ message: 'scheduled job phase verified', jobId, phase });
     return result;
   } catch (error) {
     try {
@@ -154,13 +154,11 @@ export default {
       getDonationScheduler(env)
         .ensureAlarm(controller.scheduledTime)
         .then((alarm) => {
-          console.log(
-            JSON.stringify({
-              message: 'durable scheduler watchdog completed',
-              scheduledTime: new Date(controller.scheduledTime).toISOString(),
-              alarm,
-            }),
-          );
+          console.dir({
+            message: 'durable scheduler watchdog completed',
+            scheduledTime: new Date(controller.scheduledTime).toISOString(),
+            alarm,
+          });
         }),
     );
   },

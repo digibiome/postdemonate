@@ -2,7 +2,8 @@
 import Clock from '@/components/graphics/clock';
 import Money from '@/components/graphics/money';
 import People from '@/components/graphics/people';
-import { getMonthYear, RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
+import { getMonthYear } from '@/libraries/temporal';
 import { getDetails } from '@/services/campaign';
 // import { DonationStatus } from '@prisma/client';
 import Image from 'next/image';
@@ -83,7 +84,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
           </li>
           <li className="partner__number">
             <Money className="partner__numbericon" />
-            <p className="partner__numbertext">{`${RM(campaign.progress)} collected`}</p>
+            <p className="partner__numbertext">{`${withCurrency(campaign.progress)} collected`}</p>
           </li>
           <li className="partner__number">
             <Clock className="partner__numbericon" />
@@ -139,7 +140,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
               <tr key={donation.tag}>
                 <td>
                   <p className="inline-grid">
-                    <span>{RM(donation.amount)}</span>
+                    <span>{withCurrency(donation.amount)}</span>
                     <Timid className="text-xs" text={donation.timestamp} />
                   </p>
                 </td>

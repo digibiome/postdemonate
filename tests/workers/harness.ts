@@ -16,6 +16,9 @@ import {
 } from '@/system/scheduling/jobs';
 import { getDonationScheduler } from '@/system/scheduling/scheduler';
 import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/types';
+import { resolveDemoDonationTargetWithClient } from '@/services/demo';
+import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
 
 type HarnessRequest =
   | { action: 'migrate'; migrations: Array<{ name: string; queries: string[] }> }
@@ -34,6 +37,10 @@ type HarnessRequest =
   | { action: 'schedulerEnsure'; referenceTime: number }
   | { action: 'schedulerReschedule'; referenceTime: number }
   | { action: 'schedulerInspect' }
+  | { action: 'resolveDemo'; key: string }
+  | { action: 'resolveMerchantAccount'; merchantId: number }
+  | { action: 'selectDue'; scheduledAt: string }
+  | { action: 'selectNext'; from: string }
   | {
       action: 'reconciliation';
       jobId: string;
@@ -116,6 +123,26 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
       return await getDonationScheduler(env).reschedule(input.referenceTime);
     case 'schedulerInspect':
       return await getDonationScheduler(env).inspectAlarm();
+    case 'resolveDemo':
+      return await withPrisma(
+        env,
+        async (client) => await resolveDemoDonationTargetWithClient(client, input.key),
+      );
+    case 'resolveMerchantAccount':
+      return await withPrisma(
+        env,
+        async (client) => await resolveMerchantTrusteeAccount(client, input.merchantId),
+      );
+    case 'selectDue':
+      return await withPrisma(
+        env,
+        async (client) => await selectDueScheduledTasks(client, new Date(input.scheduledAt)),
+      );
+    case 'selectNext':
+      return await withPrisma(
+        env,
+        async (client) => await selectNextScheduledAt(client, new Date(input.from)),
+      );
     case 'reconciliation':
       return await withPrisma(env, async (client) => {
         for (let attempt = 0; attempt < (input.repeat ?? 1); attempt += 1) {

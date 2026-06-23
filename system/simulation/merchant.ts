@@ -1,5 +1,6 @@
 import { RemittanceStatus } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 
 export type MerchantRemittanceSimulationItem = {
   simulationKey: string;
@@ -27,6 +28,7 @@ export async function recordMerchantInboundRemittances(
 }
 
 export async function simulateMerchantInboundRemittance(tx: TransactionClient, merchantId: number) {
+  const bankAccountId = await resolveMerchantTrusteeAccount(tx, merchantId);
   const remittances = await tx.remittance.findMany({
     where: {
       merchantId,
@@ -41,7 +43,7 @@ export async function simulateMerchantInboundRemittance(tx: TransactionClient, m
       simulationKey: tag,
       sourceTag: tag,
       amount,
-      bankAccountId: 1,
+      bankAccountId,
     })),
   );
 }

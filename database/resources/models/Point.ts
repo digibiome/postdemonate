@@ -218,6 +218,7 @@ export type PointWhereInput = {
   tag?: Prisma.IntNullableFilter<"Point"> | number | null
   site?: Prisma.XOR<Prisma.SiteScalarRelationFilter, Prisma.SiteWhereInput>
   donations?: Prisma.DonationListRelationFilter
+  demoJourneys?: Prisma.DemoJourneyListRelationFilter
 }
 
 export type PointOrderByWithRelationInput = {
@@ -227,6 +228,7 @@ export type PointOrderByWithRelationInput = {
   tag?: Prisma.SortOrderInput | Prisma.SortOrder
   site?: Prisma.SiteOrderByWithRelationInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
+  demoJourneys?: Prisma.DemoJourneyOrderByRelationAggregateInput
 }
 
 export type PointWhereUniqueInput = Prisma.AtLeast<{
@@ -239,6 +241,7 @@ export type PointWhereUniqueInput = Prisma.AtLeast<{
   tag?: Prisma.IntNullableFilter<"Point"> | number | null
   site?: Prisma.XOR<Prisma.SiteScalarRelationFilter, Prisma.SiteWhereInput>
   donations?: Prisma.DonationListRelationFilter
+  demoJourneys?: Prisma.DemoJourneyListRelationFilter
 }, "id">
 
 export type PointOrderByWithAggregationInput = {
@@ -268,6 +271,7 @@ export type PointCreateInput = {
   tag?: number | null
   site: Prisma.SiteCreateNestedOneWithoutPointsInput
   donations?: Prisma.DonationCreateNestedManyWithoutPointInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPointInput
 }
 
 export type PointUncheckedCreateInput = {
@@ -276,6 +280,7 @@ export type PointUncheckedCreateInput = {
   currency?: $Enums.Currency
   tag?: number | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPointInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPointInput
 }
 
 export type PointUpdateInput = {
@@ -283,6 +288,7 @@ export type PointUpdateInput = {
   tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   site?: Prisma.SiteUpdateOneRequiredWithoutPointsNestedInput
   donations?: Prisma.DonationUpdateManyWithoutPointNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPointNestedInput
 }
 
 export type PointUncheckedUpdateInput = {
@@ -291,6 +297,7 @@ export type PointUncheckedUpdateInput = {
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPointNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPointNestedInput
 }
 
 export type PointCreateManyInput = {
@@ -360,6 +367,20 @@ export type PointSumOrderByAggregateInput = {
   tag?: Prisma.SortOrder
 }
 
+export type PointCreateNestedOneWithoutDemoJourneysInput = {
+  create?: Prisma.XOR<Prisma.PointCreateWithoutDemoJourneysInput, Prisma.PointUncheckedCreateWithoutDemoJourneysInput>
+  connectOrCreate?: Prisma.PointCreateOrConnectWithoutDemoJourneysInput
+  connect?: Prisma.PointWhereUniqueInput
+}
+
+export type PointUpdateOneRequiredWithoutDemoJourneysNestedInput = {
+  create?: Prisma.XOR<Prisma.PointCreateWithoutDemoJourneysInput, Prisma.PointUncheckedCreateWithoutDemoJourneysInput>
+  connectOrCreate?: Prisma.PointCreateOrConnectWithoutDemoJourneysInput
+  upsert?: Prisma.PointUpsertWithoutDemoJourneysInput
+  connect?: Prisma.PointWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PointUpdateToOneWithWhereWithoutDemoJourneysInput, Prisma.PointUpdateWithoutDemoJourneysInput>, Prisma.PointUncheckedUpdateWithoutDemoJourneysInput>
+}
+
 export type PointCreateNestedOneWithoutDonationsInput = {
   create?: Prisma.XOR<Prisma.PointCreateWithoutDonationsInput, Prisma.PointUncheckedCreateWithoutDonationsInput>
   connectOrCreate?: Prisma.PointCreateOrConnectWithoutDonationsInput
@@ -416,10 +437,57 @@ export type PointUncheckedUpdateManyWithoutSiteNestedInput = {
   deleteMany?: Prisma.PointScalarWhereInput | Prisma.PointScalarWhereInput[]
 }
 
+export type PointCreateWithoutDemoJourneysInput = {
+  currency?: $Enums.Currency
+  tag?: number | null
+  site: Prisma.SiteCreateNestedOneWithoutPointsInput
+  donations?: Prisma.DonationCreateNestedManyWithoutPointInput
+}
+
+export type PointUncheckedCreateWithoutDemoJourneysInput = {
+  id?: number
+  siteId: number
+  currency?: $Enums.Currency
+  tag?: number | null
+  donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPointInput
+}
+
+export type PointCreateOrConnectWithoutDemoJourneysInput = {
+  where: Prisma.PointWhereUniqueInput
+  create: Prisma.XOR<Prisma.PointCreateWithoutDemoJourneysInput, Prisma.PointUncheckedCreateWithoutDemoJourneysInput>
+}
+
+export type PointUpsertWithoutDemoJourneysInput = {
+  update: Prisma.XOR<Prisma.PointUpdateWithoutDemoJourneysInput, Prisma.PointUncheckedUpdateWithoutDemoJourneysInput>
+  create: Prisma.XOR<Prisma.PointCreateWithoutDemoJourneysInput, Prisma.PointUncheckedCreateWithoutDemoJourneysInput>
+  where?: Prisma.PointWhereInput
+}
+
+export type PointUpdateToOneWithWhereWithoutDemoJourneysInput = {
+  where?: Prisma.PointWhereInput
+  data: Prisma.XOR<Prisma.PointUpdateWithoutDemoJourneysInput, Prisma.PointUncheckedUpdateWithoutDemoJourneysInput>
+}
+
+export type PointUpdateWithoutDemoJourneysInput = {
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  site?: Prisma.SiteUpdateOneRequiredWithoutPointsNestedInput
+  donations?: Prisma.DonationUpdateManyWithoutPointNestedInput
+}
+
+export type PointUncheckedUpdateWithoutDemoJourneysInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  siteId?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  donations?: Prisma.DonationUncheckedUpdateManyWithoutPointNestedInput
+}
+
 export type PointCreateWithoutDonationsInput = {
   currency?: $Enums.Currency
   tag?: number | null
   site: Prisma.SiteCreateNestedOneWithoutPointsInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPointInput
 }
 
 export type PointUncheckedCreateWithoutDonationsInput = {
@@ -427,6 +495,7 @@ export type PointUncheckedCreateWithoutDonationsInput = {
   siteId: number
   currency?: $Enums.Currency
   tag?: number | null
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPointInput
 }
 
 export type PointCreateOrConnectWithoutDonationsInput = {
@@ -449,6 +518,7 @@ export type PointUpdateWithoutDonationsInput = {
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   site?: Prisma.SiteUpdateOneRequiredWithoutPointsNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPointNestedInput
 }
 
 export type PointUncheckedUpdateWithoutDonationsInput = {
@@ -456,12 +526,14 @@ export type PointUncheckedUpdateWithoutDonationsInput = {
   siteId?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPointNestedInput
 }
 
 export type PointCreateWithoutSiteInput = {
   currency?: $Enums.Currency
   tag?: number | null
   donations?: Prisma.DonationCreateNestedManyWithoutPointInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPointInput
 }
 
 export type PointUncheckedCreateWithoutSiteInput = {
@@ -469,6 +541,7 @@ export type PointUncheckedCreateWithoutSiteInput = {
   currency?: $Enums.Currency
   tag?: number | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPointInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPointInput
 }
 
 export type PointCreateOrConnectWithoutSiteInput = {
@@ -516,6 +589,7 @@ export type PointUpdateWithoutSiteInput = {
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   donations?: Prisma.DonationUpdateManyWithoutPointNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPointNestedInput
 }
 
 export type PointUncheckedUpdateWithoutSiteInput = {
@@ -523,6 +597,7 @@ export type PointUncheckedUpdateWithoutSiteInput = {
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
   tag?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPointNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPointNestedInput
 }
 
 export type PointUncheckedUpdateManyWithoutSiteInput = {
@@ -538,10 +613,12 @@ export type PointUncheckedUpdateManyWithoutSiteInput = {
 
 export type PointCountOutputType = {
   donations: number
+  demoJourneys: number
 }
 
 export type PointCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donations?: boolean | PointCountOutputTypeCountDonationsArgs
+  demoJourneys?: boolean | PointCountOutputTypeCountDemoJourneysArgs
 }
 
 /**
@@ -561,6 +638,13 @@ export type PointCountOutputTypeCountDonationsArgs<ExtArgs extends runtime.Types
   where?: Prisma.DonationWhereInput
 }
 
+/**
+ * PointCountOutputType without action
+ */
+export type PointCountOutputTypeCountDemoJourneysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DemoJourneyWhereInput
+}
+
 
 export type PointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -569,6 +653,7 @@ export type PointSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   tag?: boolean
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
   donations?: boolean | Prisma.Point$donationsArgs<ExtArgs>
+  demoJourneys?: boolean | Prisma.Point$demoJourneysArgs<ExtArgs>
   _count?: boolean | Prisma.PointCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["point"]>
 
@@ -599,6 +684,7 @@ export type PointOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type PointInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   site?: boolean | Prisma.SiteDefaultArgs<ExtArgs>
   donations?: boolean | Prisma.Point$donationsArgs<ExtArgs>
+  demoJourneys?: boolean | Prisma.Point$demoJourneysArgs<ExtArgs>
   _count?: boolean | Prisma.PointCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PointIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -613,6 +699,7 @@ export type $PointPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     site: Prisma.$SitePayload<ExtArgs>
     donations: Prisma.$DonationPayload<ExtArgs>[]
+    demoJourneys: Prisma.$DemoJourneyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1015,6 +1102,7 @@ export interface Prisma__PointClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   site<T extends Prisma.SiteDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SiteDefaultArgs<ExtArgs>>): Prisma.Prisma__SiteClient<runtime.Types.Result.GetResult<Prisma.$SitePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   donations<T extends Prisma.Point$donationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Point$donationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  demoJourneys<T extends Prisma.Point$demoJourneysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Point$demoJourneysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DemoJourneyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1468,6 +1556,30 @@ export type Point$donationsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.DonationScalarFieldEnum | Prisma.DonationScalarFieldEnum[]
+}
+
+/**
+ * Point.demoJourneys
+ */
+export type Point$demoJourneysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DemoJourney
+   */
+  select?: Prisma.DemoJourneySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DemoJourney
+   */
+  omit?: Prisma.DemoJourneyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DemoJourneyInclude<ExtArgs> | null
+  where?: Prisma.DemoJourneyWhereInput
+  orderBy?: Prisma.DemoJourneyOrderByWithRelationInput | Prisma.DemoJourneyOrderByWithRelationInput[]
+  cursor?: Prisma.DemoJourneyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DemoJourneyScalarFieldEnum | Prisma.DemoJourneyScalarFieldEnum[]
 }
 
 /**

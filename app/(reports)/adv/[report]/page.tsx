@@ -1,5 +1,6 @@
 import { readSettlementAdvice } from '@/services/reporting/settlement';
-import { getDateTimeLocale, RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
+import { getDateTimeLocale } from '@/libraries/temporal';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -41,7 +42,7 @@ export default async function SettlementAdviceReport({ params }: Props) {
         </div>
         <div>
           <dt className="text-sm text-stone-500">Total</dt>
-          <dd className="mt-1 font-semibold">{RM(advice.amount)}</dd>
+          <dd className="mt-1 font-semibold">{withCurrency(advice.amount)}</dd>
         </div>
         <div>
           <dt className="text-sm text-stone-500">Issued</dt>
@@ -53,7 +54,7 @@ export default async function SettlementAdviceReport({ params }: Props) {
         </div>
         <div>
           <dt className="text-sm text-stone-500">Balance</dt>
-          <dd className="mt-1">{RM(advice.balance)}</dd>
+          <dd className="mt-1">{withCurrency(advice.balance)}</dd>
         </div>
         <div>
           <dt className="text-sm text-stone-500">PAY schedule</dt>
@@ -103,7 +104,7 @@ export default async function SettlementAdviceReport({ params }: Props) {
                   </td>
                   <td className="py-3 pr-4">{donation.partnership.merchant.name}</td>
                   <td className="py-3 pr-4">{donation.partnership.campaign.name}</td>
-                  <td className="py-3 text-right">{RM(donation.amount)}</td>
+                  <td className="py-3 text-right">{withCurrency(donation.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -119,7 +120,7 @@ export default async function SettlementAdviceReport({ params }: Props) {
               <li className="flex justify-between py-3" key={reconciliation.tag}>
                 <span>{reconciliation.tag}</span>
                 <span>
-                  {RM(debit.amount)} · {getDateTimeLocale(debit.createdAt)}
+                  {withCurrency(debit.amount)} · {getDateTimeLocale(debit.createdAt)}
                 </span>
               </li>
             ))}

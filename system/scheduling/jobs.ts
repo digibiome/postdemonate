@@ -5,6 +5,7 @@ import {
   ScheduledJobType,
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 import { prepareReconciliation } from '@/services/banking/reconciliation';
 import type { ReconciliationPlan } from '@/services/banking/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
@@ -231,6 +232,7 @@ async function preparePlan(
       };
     }
     case 'simulate-merchant-remittance': {
+      const bankAccountId = await resolveMerchantTrusteeAccount(tx, input.merchantId);
       const items = await tx.remittance.findMany({
         where: {
           merchantId: input.merchantId,
@@ -248,7 +250,7 @@ async function preparePlan(
           simulationKey: tag,
           sourceTag: tag,
           amount,
-          bankAccountId: 1,
+          bankAccountId,
         })),
       };
     }
@@ -418,18 +420,16 @@ function logJobVerification(
   expectedCounts: Record<string, number>,
   actualCounts: Record<string, number>,
 ) {
-  console.log(
-    JSON.stringify({
-      message: 'scheduled job result verified',
-      jobId: job.id,
-      type: job.type,
-      phase: job.status,
-      failureCount: job.failureCount,
-      expectedCounts,
-      actualCounts,
-      verificationErrors: [],
-    }),
-  );
+  console.dir({
+    message: 'scheduled job result verified',
+    jobId: job.id,
+    type: job.type,
+    phase: job.status,
+    failureCount: job.failureCount,
+    expectedCounts,
+    actualCounts,
+    verificationErrors: [],
+  });
 }
 
 export async function verifyScheduledJobResult(tx: TransactionClient, jobId: string) {

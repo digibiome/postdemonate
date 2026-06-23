@@ -259,17 +259,15 @@ export class DonationScheduler extends DurableObject<CloudflareEnv> {
           reason,
         );
 
-        console.log(
-          JSON.stringify({
-            message: 'durable scheduler alarm completed',
-            scheduler: SCHEDULER_NAME,
-            scheduledAt: scheduledAt.toISOString(),
-            discovered: discovered.length,
-            recoverable: jobs.length,
-            ...dispatch,
-            nextAlarm,
-          }),
-        );
+        console.dir({
+          message: 'durable scheduler alarm completed',
+          scheduler: SCHEDULER_NAME,
+          scheduledAt: scheduledAt.toISOString(),
+          discovered: discovered.length,
+          recoverable: jobs.length,
+          ...dispatch,
+          nextAlarm,
+        });
       } catch (error) {
         const retryAt = new Date(Date.now() + RECOVERY_DELAY_MS);
         try {

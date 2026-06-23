@@ -1,5 +1,7 @@
 import { prisma } from '@/libraries/prisma';
-import { formatAmount, formatTimestamp, getReleasedBy, getRemitBy } from '@/libraries/utilities';
+import { formatTimestamp } from '@/domain/tags';
+import { displayAmount } from '@/libraries/money';
+import { getReleasedBy, getRemitBy } from '@/services/collection/due-dates';
 import { register } from '@/tests/partnership.test';
 import { open } from '@/services/acknowledgment';
 import { tag } from '@/tests/partnership.test';
@@ -45,7 +47,7 @@ export async function donate({
       tag.site,
       tag.point,
       currency,
-      formatAmount(amount),
+      displayAmount(amount),
       formatTimestamp(new Date(timestamp.getTime() + i), timezone),
       `V${tag.version}`,
     ].join('-'),

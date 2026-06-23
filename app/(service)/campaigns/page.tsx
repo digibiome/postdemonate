@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getAllOverviews, getFeaturedOverview } from '@/services/campaign';
-import { RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
 import Money from '@/components/graphics/money';
 import Forward from '@/components/graphics/forward';
 
@@ -44,7 +44,9 @@ export default async function Campaigns() {
                 <Money className="size-6" />
                 <span className="sr-only">Donation collected</span>
               </dd>
-              <dt className="overview__featuredlistitem">{RM(featured.progress)} collected</dt>
+              <dt className="overview__featuredlistitem">
+                {withCurrency(featured.progress)} collected
+              </dt>
             </dl>
           </article>
         </div>
@@ -85,7 +87,7 @@ export default async function Campaigns() {
                   </dd>
                   <dt className="flex grow justify-between sm:grow-0 sm:justify-normal">
                     <p className="grid items-center rounded-xl bg-stone-700 px-3 py-0.5 font-medium text-stone-300">
-                      {RM(campaign.progress)} collected
+                      {withCurrency(campaign.progress)} collected
                     </p>
                   </dt>
                 </dl>

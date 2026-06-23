@@ -1,6 +1,7 @@
 import { DonationStatus } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { deterministicNumericId, getFutureDate } from '@/libraries/utilities';
+import { stableID } from '@/domain/tags';
+import { getNextOccurrence } from '@/system/scheduling/cron';
 import { reconcileCharitySettlementCount } from '@/services/delivery/reconcilation';
 
 export type SettlementAdvicePlanItem = {
@@ -115,13 +116,13 @@ export async function prepareCharitySettlementIssuance(
   const advices = Array.from(groups.values())
     .sort((left, right) => left.charityId - right.charityId)
     .map((group) => ({
-      tag: `ADV-${trusteeship.service.tag}-${group.charityTag}-${deterministicNumericId(`${scheduledJobId}:${group.charityId}`, 7)}-V${trusteeship.service.tagVersion}`,
+      tag: `ADV-${trusteeship.service.tag}-${group.charityTag}-${stableID(`${scheduledJobId}:${group.charityId}`, 7)}-V${trusteeship.service.tagVersion}`,
       charityId: group.charityId,
       charityTag: group.charityTag,
       currency: 'MYR' as const,
       amount: group.amount,
       count: group.donationIds.length,
-      dueBy: getFutureDate(group.settlementDue, timestamp).toISOString(),
+      dueBy: getNextOccurrence(group.settlementDue, timestamp).toISOString(),
       donationIds: group.donationIds,
       remittanceTags: Array.from(group.remittanceTags).sort(),
     }));
@@ -132,7 +133,7 @@ export async function prepareCharitySettlementIssuance(
   return {
     bankAccountId,
     paymentSchedule: {
-      tag: `PAY-${trusteeship.service.tag}-${bankAccount.tag}-${deterministicNumericId(scheduledJobId, 7)}-V${trusteeship.service.tagVersion}`,
+      tag: `PAY-${trusteeship.service.tag}-${bankAccount.tag}-${stableID(scheduledJobId, 7)}-V${trusteeship.service.tagVersion}`,
       scheduledJobId,
       currency: 'MYR',
       amount: advices.reduce((total, advice) => total + advice.amount, 0),

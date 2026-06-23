@@ -98,6 +98,11 @@ export type Contractor = Prisma.ContractorModel
  */
 export type Contract = Prisma.ContractModel
 /**
+ * Model DemoJourney
+ *
+ */
+export type DemoJourney = Prisma.DemoJourneyModel
+/**
  * Model Distributor
  *
  */

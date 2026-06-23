@@ -4,8 +4,8 @@ import {
   RemittanceStatus,
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { ID, stableID } from '@/domain/tags';
 import { verifyMerchantForRemittanceAdvice } from '@/domain/verification/merchant';
-import { deterministicNumericId, getFutureDate, ID } from '@/libraries/utilities';
 import { closeAcknowledgementsByRemittanceTag } from '@/repositories/acknowledgement';
 import {
   closeRemittance,
@@ -20,6 +20,7 @@ import {
   type ScheduledRemittanceDTO,
   type OpenRemittanceDetails,
 } from '@/repositories/types';
+import { getNextOccurrence } from '@/system/scheduling/cron';
 
 export async function ensureOpenRemittance(
   tx: TransactionClient,
@@ -34,13 +35,13 @@ export async function ensureOpenRemittance(
 ) {
   const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
   const now = timestamp ?? new Date();
-  const closedBy = getFutureDate(merchant.remittanceAdviceFrequency, now);
+  const closedBy = getNextOccurrence(merchant.remittanceAdviceFrequency, now);
   const newRemittanceDetails: OpenRemittanceDetails = {
     merchantId,
     closedBy,
-    dueBy: getFutureDate(merchant.remittanceDue, closedBy),
+    dueBy: getNextOccurrence(merchant.remittanceDue, closedBy),
     createdAt: now,
-    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : deterministicNumericId(scheduledJobId)}-V${tagVersion}`,
+    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : stableID(scheduledJobId)}-V${tagVersion}`,
     scheduledJobId,
   };
   const latestRemittances = await findOpenRemittancesByMerchantId(tx, merchantId);
@@ -151,10 +152,10 @@ export async function issueMerchantRemittance(
   }
   const supersedingRemittance = await openRemittance(tx, {
     merchantId,
-    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : deterministicNumericId(scheduledJobId)}-V${tagVersion}`,
+    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : stableID(scheduledJobId)}-V${tagVersion}`,
     createdAt: now,
     closedBy: now, // it should be closed immediately
-    dueBy: getFutureDate(merchant.remittanceDue, now),
+    dueBy: getNextOccurrence(merchant.remittanceDue, now),
     openReason: RemittanceOpenReason.SYSTEM_RECOVERY,
     scheduledJobId,
   });

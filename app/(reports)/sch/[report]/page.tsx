@@ -1,5 +1,6 @@
 import { readPaymentSchedule } from '@/services/reporting/settlement';
-import { getDateTimeLocale, RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
+import { getDateTimeLocale } from '@/libraries/temporal';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -41,7 +42,7 @@ export default async function PaymentScheduleReport({ params }: Props) {
         </div>
         <div>
           <dt className="text-sm text-stone-500">Total</dt>
-          <dd className="mt-1 font-semibold">{RM(schedule.amount)}</dd>
+          <dd className="mt-1 font-semibold">{withCurrency(schedule.amount)}</dd>
         </div>
       </dl>
 
@@ -69,7 +70,7 @@ export default async function PaymentScheduleReport({ params }: Props) {
                   <td className="py-3 pr-4">{advice.charity.name}</td>
                   <td className="py-3 pr-4">{advice.status}</td>
                   <td className="py-3 pr-4 text-right">{advice.count}</td>
-                  <td className="py-3 text-right">{RM(advice.amount)}</td>
+                  <td className="py-3 text-right">{withCurrency(advice.amount)}</td>
                 </tr>
               ))}
             </tbody>

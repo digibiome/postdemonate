@@ -400,6 +400,7 @@ export const ModelName = {
   FeaturedCharity: 'FeaturedCharity',
   Contractor: 'Contractor',
   Contract: 'Contract',
+  DemoJourney: 'DemoJourney',
   Distributor: 'Distributor',
   Donation: 'Donation',
   Headquarters: 'Headquarters',
@@ -443,7 +444,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "service" | "paymentSchedule" | "settlement" | "settlementSimulation" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
+    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "service" | "paymentSchedule" | "settlement" | "settlementSimulation" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1628,6 +1629,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ContractCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ContractCountAggregateOutputType> | number
+        }
+      }
+    }
+    DemoJourney: {
+      payload: Prisma.$DemoJourneyPayload<ExtArgs>
+      fields: Prisma.DemoJourneyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DemoJourneyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DemoJourneyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>
+        }
+        findFirst: {
+          args: Prisma.DemoJourneyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DemoJourneyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>
+        }
+        findMany: {
+          args: Prisma.DemoJourneyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>[]
+        }
+        create: {
+          args: Prisma.DemoJourneyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>
+        }
+        createMany: {
+          args: Prisma.DemoJourneyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DemoJourneyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>[]
+        }
+        delete: {
+          args: Prisma.DemoJourneyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>
+        }
+        update: {
+          args: Prisma.DemoJourneyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>
+        }
+        deleteMany: {
+          args: Prisma.DemoJourneyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DemoJourneyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DemoJourneyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>[]
+        }
+        upsert: {
+          args: Prisma.DemoJourneyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DemoJourneyPayload>
+        }
+        aggregate: {
+          args: Prisma.DemoJourneyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDemoJourney>
+        }
+        groupBy: {
+          args: Prisma.DemoJourneyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DemoJourneyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DemoJourneyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DemoJourneyCountAggregateOutputType> | number
         }
       }
     }
@@ -3968,6 +4043,21 @@ export const ContractScalarFieldEnum = {
 export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum]
 
 
+export const DemoJourneyScalarFieldEnum = {
+  key: 'key',
+  position: 'position',
+  title: 'title',
+  description: 'description',
+  receipt: 'receipt',
+  currency: 'currency',
+  defaultAmount: 'defaultAmount',
+  partnershipId: 'partnershipId',
+  pointId: 'pointId'
+} as const
+
+export type DemoJourneyScalarFieldEnum = (typeof DemoJourneyScalarFieldEnum)[keyof typeof DemoJourneyScalarFieldEnum]
+
+
 export const DistributorScalarFieldEnum = {
   id: 'id',
   headquartersId: 'headquartersId'
@@ -4642,6 +4732,7 @@ export type GlobalOmitConfig = {
   featuredCharity?: Prisma.FeaturedCharityOmit
   contractor?: Prisma.ContractorOmit
   contract?: Prisma.ContractOmit
+  demoJourney?: Prisma.DemoJourneyOmit
   distributor?: Prisma.DistributorOmit
   donation?: Prisma.DonationOmit
   headquarters?: Prisma.HeadquartersOmit

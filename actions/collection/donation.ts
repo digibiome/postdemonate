@@ -1,10 +1,10 @@
 'use server';
-import { Currency } from '@/database/resources/enums';
 import { ActionResult } from '@/domain/types';
 import { DonationRequestDTO } from '@/repositories/types';
 import { ensureSession } from '@/services/account/session/server';
 import { createDonation } from '@/services/collection/donation';
 import { DonateResponse } from '@/services/collection/types';
+import { resolveDemoDonationTarget } from '@/services/demo';
 import { redirect } from 'next/navigation';
 import z, { ZodSafeParseResult } from 'zod';
 import { zfd } from 'zod-form-data';
@@ -16,30 +16,50 @@ export async function handleDonate(
   const parsed = parseDonationForm(formData);
   if (!parsed.ok) return parsed;
 
-  const result = await createDonation(parsed.data);
+  let target;
+  try {
+    target = await resolveDemoDonationTarget(parsed.data.demoKey);
+  } catch (error) {
+    console.error('Demo donation configuration is unavailable', {
+      demoKey: parsed.data.demoKey,
+      error,
+    });
+    return {
+      ok: false,
+      errorCode: 'DEMO_UNAVAILABLE',
+      field: 'demoKey',
+      message: 'This demo is temporarily unavailable.',
+    };
+  }
+
+  const result = await createDonation({
+    ...target,
+    amount: parsed.data.amount,
+    timestamp: parsed.data.timestamp,
+    timezone: parsed.data.timezone,
+  });
   if (!result.ok) return result;
 
   await ensureSession();
 
-  const slug = result.data.slug === 'verdant' ? 'besco' : result.data.slug;
-  redirect(`/${slug}/receipt/${result.data.tag}`);
+  redirect(`/${parsed.data.demoKey}/receipt/${result.data.tag}`);
 }
 
-function parseDonationForm(formData: FormData): ActionResult<DonationRequestDTO> {
+type DemoDonationRequest = Pick<DonationRequestDTO, 'amount' | 'timestamp' | 'timezone'> & {
+  demoKey: string;
+};
+
+function parseDonationForm(formData: FormData): ActionResult<DemoDonationRequest> {
   const DonationRequestSchema = zfd.formData({
-    partnershipId: zfd.numeric(),
-    pointId: zfd.numeric(),
-    currency: zfd.text().pipe(z.enum(Currency)),
+    demoKey: zfd.text().pipe(z.string().min(1)),
     amount: zfd.numeric(),
     timestamp: zfd.text().pipe(z.coerce.date()),
     timezone: zfd.text(),
   });
 
-  const { success, error, data }: ZodSafeParseResult<DonationRequestDTO> =
+  const { success, error, data }: ZodSafeParseResult<DemoDonationRequest> =
     DonationRequestSchema.safeParse({
-      partnershipId: formData.get('partnershipId'),
-      pointId: formData.get('pointId'),
-      currency: formData.get('currency'),
+      demoKey: formData.get('demoKey'),
       amount: formData.get('amount'),
       timestamp: formData.get('timestamp'),
       timezone: formData.get('timezone'),

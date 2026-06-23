@@ -15,7 +15,7 @@ export async function selectDueScheduledTasks(tx: TransactionClient, scheduledAt
 }
 
 export async function selectNextScheduledAt(tx: TransactionClient, from: Date, includeFrom = true) {
-  const [merchants, bankAccount] = await Promise.all([
+  const [merchants, bankAccounts] = await Promise.all([
     tx.merchant.findMany({
       select: {
         acknowledgementFrequency: true,
@@ -23,8 +23,8 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
         remittanceSimulation: { select: { remittanceFrequency: true } },
       },
     }),
-    tx.bankAccount.findFirst({
-      where: { id: 1 },
+    tx.bankAccount.findMany({
+      where: { trusteeships: { some: {} } },
       select: {
         reconciliationFrequency: true,
         settlementAdviceFrequency: true,
@@ -33,7 +33,7 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
     }),
   ]);
 
-  if (bankAccount === null) throw new Error('No trustee bank account found for scheduling');
+  if (bankAccounts.length === 0) throw new Error('No trustee bank account found for scheduling');
 
   const expressions = merchants.flatMap((merchant) => [
     merchant.acknowledgementFrequency,
@@ -42,10 +42,12 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
       ? []
       : [merchant.remittanceSimulation.remittanceFrequency]),
   ]);
-  expressions.push(bankAccount.reconciliationFrequency);
-  expressions.push(bankAccount.settlementAdviceFrequency);
-  if (bankAccount.settlementSimulation !== null) {
-    expressions.push(bankAccount.settlementSimulation.settlementFrequency);
+  for (const bankAccount of bankAccounts) {
+    expressions.push(bankAccount.reconciliationFrequency);
+    expressions.push(bankAccount.settlementAdviceFrequency);
+    if (bankAccount.settlementSimulation !== null) {
+      expressions.push(bankAccount.settlementSimulation.settlementFrequency);
+    }
   }
   if (expressions.length === 0) throw new Error('No database schedules are configured');
 

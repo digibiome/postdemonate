@@ -10,6 +10,7 @@ model Partnership {
   // hasMany
   donations Donation[]
   acknowledgements Acknowledgement[]
+  demoJourneys DemoJourney[]
   // for public
   message String?
   url String?

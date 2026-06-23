@@ -1,6 +1,8 @@
 'use server';
 import { open } from '@/services/acknowledgment';
-import { formatAmount, formatTimestamp, getReleasedBy, getRemitBy } from '../libraries/utilities';
+import { formatTimestamp } from '@/domain/tags';
+import { displayAmount } from '@/libraries/money';
+import { getReleasedBy, getRemitBy } from '@/services/collection/due-dates';
 import { prisma } from '../libraries/prisma';
 
 const serviceTag = 'KUL';
@@ -47,7 +49,7 @@ export async function batchDonateMcGyver() {
         siteTag,
         pointTag,
         currency,
-        formatAmount(amount),
+        displayAmount(amount),
         formatTimestamp(timestamp),
         'V0',
       ].join('-'),
@@ -110,7 +112,7 @@ export async function batchDonateHourly() {
           merchant.siteTag,
           pointTag,
           currency,
-          formatAmount(merchant.donationValue),
+          displayAmount(merchant.donationValue),
           formatTimestamp(timestamp),
           'V0',
         ].join('-'),
@@ -174,7 +176,7 @@ export async function batchDonateHalfDaily() {
           merchant.siteTag,
           pointTag,
           currency,
-          formatAmount(merchant.donationValue),
+          displayAmount(merchant.donationValue),
           formatTimestamp(timestamp),
           'V0',
         ].join('-'),

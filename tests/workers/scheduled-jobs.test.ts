@@ -7,6 +7,15 @@ type RpcResponse<T> = { ok: true; result: T } | { ok: false; error: string };
 
 describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   let worker: WorkerHandle;
+  type DemoFixture = {
+    key: string;
+    partnershipId: number;
+    pointId: number;
+    merchantId: number;
+    charityId: number;
+  };
+  let demos: Record<'mcgyver' | 'besco' | 'melodies' | 'airmalaysia' | 'chris', DemoFixture>;
+  let trusteeAccountId: number;
 
   async function rpc<T>(input: object, allowFailure = false) {
     const response = await worker.fetch('http://scheduled-jobs.test/', {
@@ -45,10 +54,65 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       })),
     );
     await rpc({ action: 'migrate', migrations });
+    const journeyRows = await sql<DemoFixture>(
+      `SELECT d.key, d.partnershipId, d.pointId, p.merchantId, c.charityId
+       FROM DemoJourney d
+       JOIN Partnership p ON p.id = d.partnershipId
+       JOIN Campaign c ON c.id = p.campaignId
+       ORDER BY d.position`,
+    );
+    expect(journeyRows).toHaveLength(5);
+    demos = Object.fromEntries(
+      journeyRows.map((journey) => [journey.key, journey]),
+    ) as typeof demos;
+    const accounts = await sql<{ id: number }>(
+      `SELECT b.id FROM BankAccount b
+       JOIN Trusteeship t ON t.bankAccountId = b.id
+       WHERE b.tag = ?`,
+      ['KULMBB'],
+    );
+    expect(accounts).toHaveLength(1);
+    trusteeAccountId = accounts[0].id;
   });
 
   afterAll(async () => {
     await worker?.dispose();
+  });
+
+  it('resolves every demo key without exposing seed-order IDs', async () => {
+    for (const journey of Object.values(demos)) {
+      const resolved = await rpc<{
+        partnershipId: number;
+        pointId: number;
+        currency: string;
+      }>({ action: 'resolveDemo', key: journey.key });
+      if (!resolved.body.ok) throw new Error(resolved.body.error);
+      expect(resolved.body.result).toEqual({
+        partnershipId: journey.partnershipId,
+        pointId: journey.pointId,
+        currency: 'MYR',
+      });
+    }
+    const missing = await rpc({ action: 'resolveDemo', key: 'missing-demo' }, true);
+    expect(missing.response.status).toBe(500);
+    if (missing.body.ok) throw new Error('Missing demo unexpectedly resolved');
+    expect(missing.body.error).toContain('does not exist');
+
+    await run('UPDATE DemoJourney SET pointId = ? WHERE key = ?', [
+      demos.besco.pointId,
+      demos.mcgyver.key,
+    ]);
+    try {
+      const mismatched = await rpc({ action: 'resolveDemo', key: demos.mcgyver.key }, true);
+      expect(mismatched.response.status).toBe(500);
+      if (mismatched.body.ok) throw new Error('Mismatched demo unexpectedly resolved');
+      expect(mismatched.body.error).toContain('different merchants');
+    } finally {
+      await run('UPDATE DemoJourney SET pointId = ? WHERE key = ?', [
+        demos.mcgyver.pointId,
+        demos.mcgyver.key,
+      ]);
+    }
   });
 
   it('keeps one named scheduler alarm aligned with database cron changes', async () => {
@@ -102,17 +166,66 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     await run("UPDATE Merchant SET acknowledgementFrequency = '12 * * * *' WHERE tag = 'CHRIS'");
   });
 
+  it('schedules every trustee account and rejects ambiguous merchant routing', async () => {
+    await run(
+      `INSERT INTO BankAccount
+       (orgId, reconciliationType, reconciliationFrequency, settlementAdviceFrequency, tag, balance, lastReconciledAt)
+       SELECT orgId, 'AUTO', '7 * * * *', '8 * * * *', 'SECOND', 0, CURRENT_TIMESTAMP
+       FROM BankAccount WHERE id = ?`,
+      [trusteeAccountId],
+    );
+    const [secondAccount] = await sql<{ id: number }>('SELECT id FROM BankAccount WHERE tag = ?', [
+      'SECOND',
+    ]);
+    await run(
+      `INSERT INTO Trusteeship (serviceId, trusteeId, bankAccountId)
+       SELECT serviceId, trusteeId, ? FROM Trusteeship WHERE bankAccountId = ? LIMIT 1`,
+      [secondAccount.id, trusteeAccountId],
+    );
+    try {
+      const due = await rpc<Array<{ type: string; bankAccountId?: number }>>({
+        action: 'selectDue',
+        scheduledAt: '2040-01-01T00:07:00.000Z',
+      });
+      if (!due.body.ok) throw new Error(due.body.error);
+      expect(due.body.result).toContainEqual(
+        expect.objectContaining({ type: 'reconcile-trustee', bankAccountId: secondAccount.id }),
+      );
+
+      const next = await rpc<string>({
+        action: 'selectNext',
+        from: '2040-01-01T00:01:00.000Z',
+      });
+      if (!next.body.ok) throw new Error(next.body.error);
+      expect(next.body.result).toBe('2040-01-01T00:07:00.000Z');
+
+      const ambiguous = await rpc(
+        {
+          action: 'resolveMerchantAccount',
+          merchantId: demos.mcgyver.merchantId,
+        },
+        true,
+      );
+      expect(ambiguous.response.status).toBe(500);
+      if (ambiguous.body.ok) throw new Error('Ambiguous merchant account unexpectedly resolved');
+      expect(ambiguous.body.error).toContain('exactly one trustee bank account; found 2');
+    } finally {
+      await run('DELETE FROM Trusteeship WHERE bankAccountId = ?', [secondAccount.id]);
+      await run('DELETE FROM BankAccount WHERE id = ?', [secondAccount.id]);
+    }
+  });
+
   it('deduplicates duplicate dispatcher invocations by database job and child ID', async () => {
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'simulate-merchant-remittance', merchantId: 6 },
+      input: { type: 'simulate-merchant-remittance', merchantId: demos.mcgyver.merchantId },
       scheduledAt: '2027-01-01T00:00:42.000Z',
       key: 'inbound-MCG',
       repeat: 2,
       concurrent: true,
     });
     if (!body.ok) throw new Error(body.error);
-    expect(body.result.jobId).toBe('sj-v1-inbound-6-202701010000');
+    expect(body.result.jobId).toBe(`sj-v1-inbound-${demos.mcgyver.merchantId}-202701010000`);
     const [count] = await sql<{ count: number }>(
       'SELECT COUNT(*) AS count FROM ScheduledJobRun WHERE id = ?',
       [body.result.jobId],
@@ -123,7 +236,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   it('rejects invalid persisted plans without overwriting them', async () => {
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'simulate-trustee-settlement', bankAccountId: 1 },
+      input: { type: 'simulate-trustee-settlement', bankAccountId: trusteeAccountId },
       scheduledAt: '2027-01-01T00:01:00.000Z',
       key: 'outbound-KULMBB',
     });
@@ -147,7 +260,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   it('completes a zero-work job only after verifying the empty persisted plan', async () => {
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'simulate-merchant-remittance', merchantId: 14 },
+      input: { type: 'simulate-merchant-remittance', merchantId: demos.chris.merchantId },
       scheduledAt: '2027-01-01T00:02:00.000Z',
       key: 'inbound-CHRIS',
     });
@@ -170,7 +283,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   it('completes empty settlement issuance without creating an empty PAY', async () => {
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'issue-trustee-settlements', bankAccountId: 1 },
+      input: { type: 'issue-trustee-settlements', bankAccountId: trusteeAccountId },
       scheduledAt: '2027-01-01T01:00:00.000Z',
       key: 'settlement-KULMBB-empty',
     });
@@ -199,9 +312,10 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     await run(
       `INSERT INTO Remittance
        (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
-       VALUES (?, 6, 12345, 12345, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+       VALUES (?, ?, 12345, 12345, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
       [
         'REM-KUL-MCG-7000001-V0',
+        demos.mcgyver.merchantId,
         '2027-01-01T00:00:00.000Z',
         '2027-01-02T00:00:00.000Z',
         '2027-01-01T00:00:00.000Z',
@@ -211,7 +325,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     );
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'simulate-merchant-remittance', merchantId: 6 },
+      input: { type: 'simulate-merchant-remittance', merchantId: demos.mcgyver.merchantId },
       scheduledAt: '2027-01-01T00:03:00.000Z',
       key: 'inbound-MCG',
     });
@@ -230,7 +344,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   it('deduplicates acknowledgement rows and scheduled markers', async () => {
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'rotate-acknowledgement', partnershipId: 1 },
+      input: { type: 'rotate-acknowledgement', partnershipId: demos.mcgyver.partnershipId },
       scheduledAt: '2027-01-01T01:00:00.000Z',
       key: 'ack-MCG-BOOKS',
     });
@@ -248,7 +362,8 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       [body.result.jobId],
     );
     const [open] = await sql<{ count: number }>(
-      "SELECT COUNT(*) AS count FROM Acknowledgement WHERE partnershipId = 1 AND status = 'OPEN'",
+      "SELECT COUNT(*) AS count FROM Acknowledgement WHERE partnershipId = ? AND status = 'OPEN'",
+      [demos.mcgyver.partnershipId],
     );
     expect({
       acknowledgements: acknowledgements.count,
@@ -265,9 +380,10 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       await run(
         `INSERT INTO Remittance
          (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, closedAt, status, openReason)
-         VALUES (?, 8, ?, ?, 1, ?, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION')`,
+         VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION')`,
         [
           tag,
+          demos.besco.merchantId,
           5_000 + index,
           5_000 + index,
           '2027-01-01T00:00:00.000Z',
@@ -280,7 +396,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     }
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'issue-merchant-remittance', merchantId: 8 },
+      input: { type: 'issue-merchant-remittance', merchantId: demos.besco.merchantId },
       scheduledAt: '2027-01-01T11:00:00.000Z',
       key: 'remittance-VERDANT',
     });
@@ -316,18 +432,18 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
         remittance: 'REM-KUL-MCG-7300001-V0',
         acknowledgement: 'ACK-KUL-MCG-BOOKS-TLF-730000000001-V0',
         donation: 'DON-SETTLEMENT-TLF',
-        merchantId: 6,
-        partnershipId: 1,
-        pointId: 1,
+        merchantId: demos.mcgyver.merchantId,
+        partnershipId: demos.mcgyver.partnershipId,
+        pointId: demos.mcgyver.pointId,
         amount: 100,
       },
       {
         remittance: 'REM-KUL-VERDANT-7300002-V0',
         acknowledgement: 'ACK-KUL-VERDANT-HOPE-WGATE-730000000002-V0',
         donation: 'DON-SETTLEMENT-WGATE',
-        merchantId: 8,
-        partnershipId: 2,
-        pointId: 2,
+        merchantId: demos.besco.merchantId,
+        partnershipId: demos.besco.partnershipId,
+        pointId: demos.besco.pointId,
         amount: 200,
       },
     ]) {
@@ -384,7 +500,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
 
     const issuance = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'issue-trustee-settlements', bankAccountId: 1 },
+      input: { type: 'issue-trustee-settlements', bankAccountId: trusteeAccountId },
       scheduledAt: '2027-02-01T01:00:00.000Z',
       key: 'settlement-KULMBB',
     });
@@ -429,7 +545,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
 
     const simulation = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'simulate-trustee-settlement', bankAccountId: 1 },
+      input: { type: 'simulate-trustee-settlement', bankAccountId: trusteeAccountId },
       scheduledAt: '2027-02-01T02:00:00.000Z',
       key: 'outbound-KULMBB',
     });
@@ -440,7 +556,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
 
     const reconciliation = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'reconcile-trustee', bankAccountId: 1 },
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
       scheduledAt: '2027-02-01T03:00:00.000Z',
       key: 'reconciliation-KULMBB-settlement',
     });
@@ -487,28 +603,43 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     await run(
       `INSERT INTO Remittance
        (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
-       VALUES (?, 6, 20000, 20000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
-      [remittanceTag, timestamp, '2028-01-02T00:00:00.000Z', timestamp, timestamp, timestamp],
+       VALUES (?, ?, 20000, 20000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+      [
+        remittanceTag,
+        demos.mcgyver.merchantId,
+        timestamp,
+        '2028-01-02T00:00:00.000Z',
+        timestamp,
+        timestamp,
+        timestamp,
+      ],
     );
     await run(
       `INSERT INTO Settlement
        (tag, trusteeAccountId, charityId, amount, balance, count, createdAt, dueBy, updatedAt, status)
-       VALUES (?, 1, 5, 7000, 7000, 1, ?, ?, ?, 'SCHEDULED')`,
-      [settlementTag, timestamp, '2028-01-02T00:00:00.000Z', timestamp],
+       VALUES (?, ?, ?, 7000, 7000, 1, ?, ?, ?, 'SCHEDULED')`,
+      [
+        settlementTag,
+        trusteeAccountId,
+        demos.mcgyver.charityId,
+        timestamp,
+        '2028-01-02T00:00:00.000Z',
+        timestamp,
+      ],
     );
     await run(
       `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
-       VALUES (1, 20000, ?, ?, ?)`,
-      [remittanceTag, timestamp, timestamp],
+       VALUES (?, 20000, ?, ?, ?)`,
+      [trusteeAccountId, remittanceTag, timestamp, timestamp],
     );
     await run(
       `INSERT INTO Debit (bankAccountId, amount, detailOne, createdAt, updatedAt)
-       VALUES (1, 7000, ?, ?, ?)`,
-      [settlementTag, timestamp, timestamp],
+       VALUES (?, 7000, ?, ?, ?)`,
+      [trusteeAccountId, settlementTag, timestamp, timestamp],
     );
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'reconcile-trustee', bankAccountId: 1 },
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
       scheduledAt: timestamp,
       key: 'reconciliation-KULMBB',
     });
@@ -609,11 +740,12 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   it('prevents a stale reconciliation from overwriting a newer bank balance', async () => {
     await run(
       `UPDATE BankAccount SET balance = 999999, lastReconciliationTag = 'REC-NEWER',
-       lastReconciliationAt = '2030-01-01T00:00:00.000Z' WHERE id = 1`,
+       lastReconciliationAt = '2030-01-01T00:00:00.000Z' WHERE id = ?`,
+      [trusteeAccountId],
     );
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
-      input: { type: 'reconcile-trustee', bankAccountId: 1 },
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
       scheduledAt: '2029-01-01T00:00:00.000Z',
       key: 'reconciliation-KULMBB-stale',
     });
@@ -631,7 +763,10 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       balance: number;
       lastReconciliationTag: string;
       lastReconciliationAt: string;
-    }>('SELECT balance, lastReconciliationTag, lastReconciliationAt FROM BankAccount WHERE id = 1');
+    }>(
+      'SELECT balance, lastReconciliationTag, lastReconciliationAt FROM BankAccount WHERE id = ?',
+      [trusteeAccountId],
+    );
     expect(account.balance).toBe(999_999);
     expect(account.lastReconciliationTag).toBe('REC-NEWER');
     expect(account.lastReconciliationAt).toBe('2030-01-01T00:00:00.000Z');

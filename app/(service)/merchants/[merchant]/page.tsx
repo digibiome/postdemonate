@@ -1,4 +1,4 @@
-import { RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
 import { getDetails } from '@/services/merchant';
 import Image from 'next/image';
 import Money from '@/components/graphics/money';
@@ -80,7 +80,7 @@ export default async function Merchant({ params }: { params: Promise<{ merchant:
           </li>
           <li className="partner__number">
             <Money className="partner__numbericon" />
-            <p className="partner__numbertext">{`${RM(donationTotal)} collected`}</p>
+            <p className="partner__numbertext">{`${withCurrency(donationTotal)} collected`}</p>
           </li>
           <li className="partner__number">
             <Flag className="partner__numbericon" />

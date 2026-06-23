@@ -1,7 +1,7 @@
-import { splitStringStem } from '@/libraries/utilities';
+import { sliceStem } from '@/domain/tags';
 
 export default function ReportTag({ tag }: { tag: string }) {
-  const [stem, suffix] = splitStringStem(tag);
+  const [stem, suffix] = sliceStem(tag);
   return (
     <>
       <span className="font-semibold">{stem}</span>

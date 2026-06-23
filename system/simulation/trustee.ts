@@ -26,9 +26,13 @@ export async function recordTrusteeOutboundSettlements(
   }
 }
 
-export async function simulateTrusteeOutboundSettlement(tx: TransactionClient, bankAccountId = 1) {
+export async function simulateTrusteeOutboundSettlement(
+  tx: TransactionClient,
+  bankAccountId: number,
+) {
   const settlements = await tx.settlement.findMany({
     where: {
+      trusteeAccountId: bankAccountId,
       status: {
         in: [SettlementStatus.SCHEDULED, SettlementStatus.PENDING, SettlementStatus.INCOMPLETE],
       },

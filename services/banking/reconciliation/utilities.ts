@@ -1,6 +1,6 @@
 import { verifyBankAccountForReconciliation } from '@/domain/verification/banking';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { formatTimestamp } from '@/libraries/utilities';
+import { formatTimestamp } from '@/domain/tags';
 import type {
   Advice,
   MatchedEntries,

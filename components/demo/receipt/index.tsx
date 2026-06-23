@@ -1,21 +1,17 @@
+'use client';
+
 import Menu from '@/components/demo/menu';
 import SiteReceipt from '@/components/demo/receipt/site';
-import { sites } from '@/components/demo';
+import type { DemoJourneyMetadata } from '@/domain/demo';
+import { printReceipt } from '@/components/demo/receipt/print';
 import DonaidSmall from '@/components/graphics/donaidSmall';
 import Print from '@/components/graphics/print';
 import { LustriaType } from '@/libraries/google-fonts';
-import { handlePrint } from '@/libraries/utilities';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default function ReceiptPreview({
-  site,
-  tag,
-}: {
-  site: (typeof sites)[number];
-  tag: string;
-}) {
+export default function ReceiptPreview({ site, tag }: { site: DemoJourneyMetadata; tag: string }) {
   return (
     <>
       <header>
@@ -34,7 +30,7 @@ export default function ReceiptPreview({
         </h2>
         <figure className="-mx-3 -mt-8 grid grid-rows-1 pb-5 lg:contents">
           <div className="h-0 min-h-full overflow-y-auto mask-y-from-[calc(100%-4rem)] mask-y-to-100% py-8 md:text-xl lg:col-1 lg:row-[1/4] lg:grid lg:max-w-[32ch] lg:items-center-safe lg:text-[0.85rem]">
-            {<SiteReceipt site={site.slug} tag={tag} />}
+            {<SiteReceipt site={site.key} tag={tag} />}
           </div>
           <figcaption className="text-center md:text-[1.5rem] lg:pt-4 lg:pb-8 lg:text-start lg:text-[1.25rem] lg:leading-[1.4]">
             {site.receipt}
@@ -49,10 +45,10 @@ export default function ReceiptPreview({
           </Link>
           <Link
             className="inline-flex items-center rounded border border-current p-2 md:px-5"
-            href={`/${site.slug}/print/${tag}`}
+            href={`/${site.key}/print/${tag}`}
             onClick={(event) => {
               event.preventDefault();
-              handlePrint(`/${site.slug}/print/${tag}`);
+              printReceipt(`/${site.key}/print/${tag}`);
             }}
           >
             <Print />
@@ -61,7 +57,7 @@ export default function ReceiptPreview({
         </nav>
         <Image
           className="fixed inset-0 -z-10 h-full w-full object-cover opacity-25"
-          src={`/assets/donaid/${site.slug}-start.jpg`}
+          src={`/assets/donaid/${site.key}-start.jpg`}
           alt=""
           width={1080}
           height={720}

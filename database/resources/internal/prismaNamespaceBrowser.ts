@@ -67,6 +67,7 @@ export const ModelName = {
   FeaturedCharity: 'FeaturedCharity',
   Contractor: 'Contractor',
   Contract: 'Contract',
+  DemoJourney: 'DemoJourney',
   Distributor: 'Distributor',
   Donation: 'Donation',
   Headquarters: 'Headquarters',
@@ -337,6 +338,21 @@ export const ContractScalarFieldEnum = {
 } as const
 
 export type ContractScalarFieldEnum = (typeof ContractScalarFieldEnum)[keyof typeof ContractScalarFieldEnum]
+
+
+export const DemoJourneyScalarFieldEnum = {
+  key: 'key',
+  position: 'position',
+  title: 'title',
+  description: 'description',
+  receipt: 'receipt',
+  currency: 'currency',
+  defaultAmount: 'defaultAmount',
+  partnershipId: 'partnershipId',
+  pointId: 'pointId'
+} as const
+
+export type DemoJourneyScalarFieldEnum = (typeof DemoJourneyScalarFieldEnum)[keyof typeof DemoJourneyScalarFieldEnum]
 
 
 export const DistributorScalarFieldEnum = {

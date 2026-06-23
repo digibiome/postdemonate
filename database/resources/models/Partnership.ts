@@ -249,6 +249,7 @@ export type PartnershipWhereInput = {
   merchant?: Prisma.XOR<Prisma.MerchantScalarRelationFilter, Prisma.MerchantWhereInput>
   donations?: Prisma.DonationListRelationFilter
   acknowledgements?: Prisma.AcknowledgementListRelationFilter
+  demoJourneys?: Prisma.DemoJourneyListRelationFilter
 }
 
 export type PartnershipOrderByWithRelationInput = {
@@ -264,6 +265,7 @@ export type PartnershipOrderByWithRelationInput = {
   merchant?: Prisma.MerchantOrderByWithRelationInput
   donations?: Prisma.DonationOrderByRelationAggregateInput
   acknowledgements?: Prisma.AcknowledgementOrderByRelationAggregateInput
+  demoJourneys?: Prisma.DemoJourneyOrderByRelationAggregateInput
 }
 
 export type PartnershipWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +284,7 @@ export type PartnershipWhereUniqueInput = Prisma.AtLeast<{
   merchant?: Prisma.XOR<Prisma.MerchantScalarRelationFilter, Prisma.MerchantWhereInput>
   donations?: Prisma.DonationListRelationFilter
   acknowledgements?: Prisma.AcknowledgementListRelationFilter
+  demoJourneys?: Prisma.DemoJourneyListRelationFilter
 }, "id">
 
 export type PartnershipOrderByWithAggregationInput = {
@@ -321,6 +324,7 @@ export type PartnershipCreateInput = {
   merchant: Prisma.MerchantCreateNestedOneWithoutPartnershipsInput
   donations?: Prisma.DonationCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUncheckedCreateInput = {
@@ -333,6 +337,7 @@ export type PartnershipUncheckedCreateInput = {
   cta?: string | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUpdateInput = {
@@ -344,6 +349,7 @@ export type PartnershipUpdateInput = {
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPartnershipsNestedInput
   donations?: Prisma.DonationUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateInput = {
@@ -356,6 +362,7 @@ export type PartnershipUncheckedUpdateInput = {
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipCreateManyInput = {
@@ -499,6 +506,20 @@ export type PartnershipUncheckedUpdateManyWithoutCampaignNestedInput = {
   deleteMany?: Prisma.PartnershipScalarWhereInput | Prisma.PartnershipScalarWhereInput[]
 }
 
+export type PartnershipCreateNestedOneWithoutDemoJourneysInput = {
+  create?: Prisma.XOR<Prisma.PartnershipCreateWithoutDemoJourneysInput, Prisma.PartnershipUncheckedCreateWithoutDemoJourneysInput>
+  connectOrCreate?: Prisma.PartnershipCreateOrConnectWithoutDemoJourneysInput
+  connect?: Prisma.PartnershipWhereUniqueInput
+}
+
+export type PartnershipUpdateOneRequiredWithoutDemoJourneysNestedInput = {
+  create?: Prisma.XOR<Prisma.PartnershipCreateWithoutDemoJourneysInput, Prisma.PartnershipUncheckedCreateWithoutDemoJourneysInput>
+  connectOrCreate?: Prisma.PartnershipCreateOrConnectWithoutDemoJourneysInput
+  upsert?: Prisma.PartnershipUpsertWithoutDemoJourneysInput
+  connect?: Prisma.PartnershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PartnershipUpdateToOneWithWhereWithoutDemoJourneysInput, Prisma.PartnershipUpdateWithoutDemoJourneysInput>, Prisma.PartnershipUncheckedUpdateWithoutDemoJourneysInput>
+}
+
 export type PartnershipCreateNestedOneWithoutDonationsInput = {
   create?: Prisma.XOR<Prisma.PartnershipCreateWithoutDonationsInput, Prisma.PartnershipUncheckedCreateWithoutDonationsInput>
   connectOrCreate?: Prisma.PartnershipCreateOrConnectWithoutDonationsInput
@@ -605,6 +626,7 @@ export type PartnershipCreateWithoutAcknowledgementsInput = {
   campaign: Prisma.CampaignCreateNestedOneWithoutPartnershipsInput
   merchant: Prisma.MerchantCreateNestedOneWithoutPartnershipsInput
   donations?: Prisma.DonationCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUncheckedCreateWithoutAcknowledgementsInput = {
@@ -616,6 +638,7 @@ export type PartnershipUncheckedCreateWithoutAcknowledgementsInput = {
   url?: string | null
   cta?: string | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipCreateOrConnectWithoutAcknowledgementsInput = {
@@ -642,6 +665,7 @@ export type PartnershipUpdateWithoutAcknowledgementsInput = {
   campaign?: Prisma.CampaignUpdateOneRequiredWithoutPartnershipsNestedInput
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPartnershipsNestedInput
   donations?: Prisma.DonationUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateWithoutAcknowledgementsInput = {
@@ -653,6 +677,7 @@ export type PartnershipUncheckedUpdateWithoutAcknowledgementsInput = {
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipCreateWithoutCampaignInput = {
@@ -663,6 +688,7 @@ export type PartnershipCreateWithoutCampaignInput = {
   merchant: Prisma.MerchantCreateNestedOneWithoutPartnershipsInput
   donations?: Prisma.DonationCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUncheckedCreateWithoutCampaignInput = {
@@ -674,6 +700,7 @@ export type PartnershipUncheckedCreateWithoutCampaignInput = {
   cta?: string | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipCreateOrConnectWithoutCampaignInput = {
@@ -714,6 +741,68 @@ export type PartnershipScalarWhereInput = {
   cta?: Prisma.StringNullableFilter<"Partnership"> | string | null
 }
 
+export type PartnershipCreateWithoutDemoJourneysInput = {
+  message?: string | null
+  url?: string | null
+  cta?: string | null
+  service: Prisma.ServiceCreateNestedOneWithoutPartnershipsInput
+  campaign: Prisma.CampaignCreateNestedOneWithoutPartnershipsInput
+  merchant: Prisma.MerchantCreateNestedOneWithoutPartnershipsInput
+  donations?: Prisma.DonationCreateNestedManyWithoutPartnershipInput
+  acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutPartnershipInput
+}
+
+export type PartnershipUncheckedCreateWithoutDemoJourneysInput = {
+  id?: number
+  serviceId: number
+  campaignId: number
+  merchantId: number
+  message?: string | null
+  url?: string | null
+  cta?: string | null
+  donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPartnershipInput
+  acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutPartnershipInput
+}
+
+export type PartnershipCreateOrConnectWithoutDemoJourneysInput = {
+  where: Prisma.PartnershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.PartnershipCreateWithoutDemoJourneysInput, Prisma.PartnershipUncheckedCreateWithoutDemoJourneysInput>
+}
+
+export type PartnershipUpsertWithoutDemoJourneysInput = {
+  update: Prisma.XOR<Prisma.PartnershipUpdateWithoutDemoJourneysInput, Prisma.PartnershipUncheckedUpdateWithoutDemoJourneysInput>
+  create: Prisma.XOR<Prisma.PartnershipCreateWithoutDemoJourneysInput, Prisma.PartnershipUncheckedCreateWithoutDemoJourneysInput>
+  where?: Prisma.PartnershipWhereInput
+}
+
+export type PartnershipUpdateToOneWithWhereWithoutDemoJourneysInput = {
+  where?: Prisma.PartnershipWhereInput
+  data: Prisma.XOR<Prisma.PartnershipUpdateWithoutDemoJourneysInput, Prisma.PartnershipUncheckedUpdateWithoutDemoJourneysInput>
+}
+
+export type PartnershipUpdateWithoutDemoJourneysInput = {
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  service?: Prisma.ServiceUpdateOneRequiredWithoutPartnershipsNestedInput
+  campaign?: Prisma.CampaignUpdateOneRequiredWithoutPartnershipsNestedInput
+  merchant?: Prisma.MerchantUpdateOneRequiredWithoutPartnershipsNestedInput
+  donations?: Prisma.DonationUpdateManyWithoutPartnershipNestedInput
+  acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutPartnershipNestedInput
+}
+
+export type PartnershipUncheckedUpdateWithoutDemoJourneysInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  serviceId?: Prisma.IntFieldUpdateOperationsInput | number
+  campaignId?: Prisma.IntFieldUpdateOperationsInput | number
+  merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  donations?: Prisma.DonationUncheckedUpdateManyWithoutPartnershipNestedInput
+  acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutPartnershipNestedInput
+}
+
 export type PartnershipCreateWithoutDonationsInput = {
   message?: string | null
   url?: string | null
@@ -722,6 +811,7 @@ export type PartnershipCreateWithoutDonationsInput = {
   campaign: Prisma.CampaignCreateNestedOneWithoutPartnershipsInput
   merchant: Prisma.MerchantCreateNestedOneWithoutPartnershipsInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUncheckedCreateWithoutDonationsInput = {
@@ -733,6 +823,7 @@ export type PartnershipUncheckedCreateWithoutDonationsInput = {
   url?: string | null
   cta?: string | null
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipCreateOrConnectWithoutDonationsInput = {
@@ -759,6 +850,7 @@ export type PartnershipUpdateWithoutDonationsInput = {
   campaign?: Prisma.CampaignUpdateOneRequiredWithoutPartnershipsNestedInput
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPartnershipsNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateWithoutDonationsInput = {
@@ -770,6 +862,7 @@ export type PartnershipUncheckedUpdateWithoutDonationsInput = {
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipCreateWithoutMerchantInput = {
@@ -780,6 +873,7 @@ export type PartnershipCreateWithoutMerchantInput = {
   campaign: Prisma.CampaignCreateNestedOneWithoutPartnershipsInput
   donations?: Prisma.DonationCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUncheckedCreateWithoutMerchantInput = {
@@ -791,6 +885,7 @@ export type PartnershipUncheckedCreateWithoutMerchantInput = {
   cta?: string | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipCreateOrConnectWithoutMerchantInput = {
@@ -826,6 +921,7 @@ export type PartnershipCreateWithoutServiceInput = {
   merchant: Prisma.MerchantCreateNestedOneWithoutPartnershipsInput
   donations?: Prisma.DonationCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipUncheckedCreateWithoutServiceInput = {
@@ -837,6 +933,7 @@ export type PartnershipUncheckedCreateWithoutServiceInput = {
   cta?: string | null
   donations?: Prisma.DonationUncheckedCreateNestedManyWithoutPartnershipInput
   acknowledgements?: Prisma.AcknowledgementUncheckedCreateNestedManyWithoutPartnershipInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedCreateNestedManyWithoutPartnershipInput
 }
 
 export type PartnershipCreateOrConnectWithoutServiceInput = {
@@ -881,6 +978,7 @@ export type PartnershipUpdateWithoutCampaignInput = {
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPartnershipsNestedInput
   donations?: Prisma.DonationUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateWithoutCampaignInput = {
@@ -892,6 +990,7 @@ export type PartnershipUncheckedUpdateWithoutCampaignInput = {
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateManyWithoutCampaignInput = {
@@ -920,6 +1019,7 @@ export type PartnershipUpdateWithoutMerchantInput = {
   campaign?: Prisma.CampaignUpdateOneRequiredWithoutPartnershipsNestedInput
   donations?: Prisma.DonationUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateWithoutMerchantInput = {
@@ -931,6 +1031,7 @@ export type PartnershipUncheckedUpdateWithoutMerchantInput = {
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateManyWithoutMerchantInput = {
@@ -959,6 +1060,7 @@ export type PartnershipUpdateWithoutServiceInput = {
   merchant?: Prisma.MerchantUpdateOneRequiredWithoutPartnershipsNestedInput
   donations?: Prisma.DonationUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateWithoutServiceInput = {
@@ -970,6 +1072,7 @@ export type PartnershipUncheckedUpdateWithoutServiceInput = {
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   donations?: Prisma.DonationUncheckedUpdateManyWithoutPartnershipNestedInput
   acknowledgements?: Prisma.AcknowledgementUncheckedUpdateManyWithoutPartnershipNestedInput
+  demoJourneys?: Prisma.DemoJourneyUncheckedUpdateManyWithoutPartnershipNestedInput
 }
 
 export type PartnershipUncheckedUpdateManyWithoutServiceInput = {
@@ -989,11 +1092,13 @@ export type PartnershipUncheckedUpdateManyWithoutServiceInput = {
 export type PartnershipCountOutputType = {
   donations: number
   acknowledgements: number
+  demoJourneys: number
 }
 
 export type PartnershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donations?: boolean | PartnershipCountOutputTypeCountDonationsArgs
   acknowledgements?: boolean | PartnershipCountOutputTypeCountAcknowledgementsArgs
+  demoJourneys?: boolean | PartnershipCountOutputTypeCountDemoJourneysArgs
 }
 
 /**
@@ -1020,6 +1125,13 @@ export type PartnershipCountOutputTypeCountAcknowledgementsArgs<ExtArgs extends 
   where?: Prisma.AcknowledgementWhereInput
 }
 
+/**
+ * PartnershipCountOutputType without action
+ */
+export type PartnershipCountOutputTypeCountDemoJourneysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DemoJourneyWhereInput
+}
+
 
 export type PartnershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1034,6 +1146,7 @@ export type PartnershipSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
   donations?: boolean | Prisma.Partnership$donationsArgs<ExtArgs>
   acknowledgements?: boolean | Prisma.Partnership$acknowledgementsArgs<ExtArgs>
+  demoJourneys?: boolean | Prisma.Partnership$demoJourneysArgs<ExtArgs>
   _count?: boolean | Prisma.PartnershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["partnership"]>
 
@@ -1080,6 +1193,7 @@ export type PartnershipInclude<ExtArgs extends runtime.Types.Extensions.Internal
   merchant?: boolean | Prisma.MerchantDefaultArgs<ExtArgs>
   donations?: boolean | Prisma.Partnership$donationsArgs<ExtArgs>
   acknowledgements?: boolean | Prisma.Partnership$acknowledgementsArgs<ExtArgs>
+  demoJourneys?: boolean | Prisma.Partnership$demoJourneysArgs<ExtArgs>
   _count?: boolean | Prisma.PartnershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PartnershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1101,6 +1215,7 @@ export type $PartnershipPayload<ExtArgs extends runtime.Types.Extensions.Interna
     merchant: Prisma.$MerchantPayload<ExtArgs>
     donations: Prisma.$DonationPayload<ExtArgs>[]
     acknowledgements: Prisma.$AcknowledgementPayload<ExtArgs>[]
+    demoJourneys: Prisma.$DemoJourneyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1509,6 +1624,7 @@ export interface Prisma__PartnershipClient<T, Null = never, ExtArgs extends runt
   merchant<T extends Prisma.MerchantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MerchantDefaultArgs<ExtArgs>>): Prisma.Prisma__MerchantClient<runtime.Types.Result.GetResult<Prisma.$MerchantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   donations<T extends Prisma.Partnership$donationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partnership$donationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DonationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   acknowledgements<T extends Prisma.Partnership$acknowledgementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partnership$acknowledgementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AcknowledgementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  demoJourneys<T extends Prisma.Partnership$demoJourneysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Partnership$demoJourneysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DemoJourneyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1989,6 +2105,30 @@ export type Partnership$acknowledgementsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.AcknowledgementScalarFieldEnum | Prisma.AcknowledgementScalarFieldEnum[]
+}
+
+/**
+ * Partnership.demoJourneys
+ */
+export type Partnership$demoJourneysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DemoJourney
+   */
+  select?: Prisma.DemoJourneySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DemoJourney
+   */
+  omit?: Prisma.DemoJourneyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DemoJourneyInclude<ExtArgs> | null
+  where?: Prisma.DemoJourneyWhereInput
+  orderBy?: Prisma.DemoJourneyOrderByWithRelationInput | Prisma.DemoJourneyOrderByWithRelationInput[]
+  cursor?: Prisma.DemoJourneyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DemoJourneyScalarFieldEnum | Prisma.DemoJourneyScalarFieldEnum[]
 }
 
 /**

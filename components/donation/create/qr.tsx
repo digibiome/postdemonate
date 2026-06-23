@@ -1,4 +1,4 @@
-import { cn } from '@/libraries/utilities';
+import { cn } from '@sglara/cn';
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function QR({

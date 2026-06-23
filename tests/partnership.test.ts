@@ -1,5 +1,5 @@
 import { prisma } from '@/libraries/prisma';
-import { addMonth } from '@/libraries/utilities';
+import { addMonth } from '@/libraries/temporal';
 import { Currency, OrgType } from '@/database/resources/enums';
 
 const service = { id: 1 };

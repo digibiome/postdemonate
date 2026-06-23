@@ -1,0 +1,15 @@
+model DemoJourney {
+  key           String      @id
+  position      Int         @unique
+  title         String
+  description   String
+  receipt       String
+  currency      Currency    @default(MYR)
+  defaultAmount Int
+  partnershipId Int
+  partnership   Partnership @relation(fields: [partnershipId], references: [id])
+  pointId       Int
+  point         Point       @relation(fields: [pointId], references: [id])
+
+  @@unique([partnershipId, pointId])
+}

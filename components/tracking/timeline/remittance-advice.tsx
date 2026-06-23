@@ -4,7 +4,7 @@ import type { Donation } from '@/services/reporting/types';
 import Link from 'next/link';
 import Forward from '@/components/graphics/forward';
 import clsx from 'clsx';
-import { getFutureDate } from '@/libraries/utilities';
+import { getNextOccurrence } from '@/system/scheduling/cron';
 const PlainTimeDate = dynamic(() => import('@/components/tracking/plain-timedate'), { ssr: false });
 
 export default function RemittanceAdviceTimeline({
@@ -35,7 +35,7 @@ export default function RemittanceAdviceTimeline({
         <>
           <time className="timeline__time font-normal text-stone-400" dateTime="">
             <PlainTimeDate
-              date={getFutureDate(donation.partnership.merchant.remittanceAdviceFrequency)}
+              date={getNextOccurrence(donation.partnership.merchant.remittanceAdviceFrequency)}
             />
           </time>
           <p className="timeline__status text-stone-400">

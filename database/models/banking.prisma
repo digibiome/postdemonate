@@ -17,7 +17,7 @@ model BankAccount {
   settlementAdviceFrequency String @default("0 1 * * *") // Every 9AM GMT+08
   settlementSimulation SettlementSimulation?
   // detail
-  tag String
+  tag String @unique
   balance Int @default(0)
   lastReconciledAt DateTime @updatedAt
   lastReconciliationTag String?

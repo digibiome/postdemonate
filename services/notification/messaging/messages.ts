@@ -2,7 +2,8 @@ import { CharityErrorCode } from '@/domain/errors/charity';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import type { VerifiedDonationForTracking } from '@/domain/types';
 import { required } from '@/domain/utilities';
-import { getDateTimeLocale, RM } from '@/libraries/utilities';
+import { withCurrency } from '@/libraries/money';
+import { getDateTimeLocale } from '@/libraries/temporal';
 import type { WhatsappMessageTemplateInput } from '@/libraries/whatsapp/types';
 import {
   DelayedRemittanceNotifiable,
@@ -72,7 +73,7 @@ export function buildRemittanceMessage(
           {
             type: 'text',
             parameter_name: 'amount',
-            text: RM(donation.amount),
+            text: withCurrency(donation.amount),
           },
           {
             type: 'text',
@@ -110,7 +111,7 @@ export function buildDeliveryMessage(
           {
             type: 'text',
             parameter_name: 'amount',
-            text: RM(donation.amount),
+            text: withCurrency(donation.amount),
           },
           {
             type: 'text',
@@ -148,7 +149,7 @@ export function buildDelayedRemittanceMessage(
           {
             type: 'text',
             parameter_name: 'amount',
-            text: RM(donation.amount),
+            text: withCurrency(donation.amount),
           },
           {
             type: 'text',
@@ -186,7 +187,7 @@ export function buildPendingSettlementMessage(
           {
             type: 'text',
             parameter_name: 'amount',
-            text: RM(donation.amount),
+            text: withCurrency(donation.amount),
           },
           {
             type: 'text',

@@ -1,5 +1,5 @@
 import List from '@/components/donation/lists/base';
-import { getDateTimeLocale } from '@/libraries/utilities';
+import { getDateTimeLocale } from '@/libraries/temporal';
 import { Donation } from '@/services/reporting/types';
 
 export default function DelayedList({
