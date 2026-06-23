@@ -38,6 +38,26 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     await rpc({ action: 'sql', mode: 'run', query, params });
   }
 
+  async function waitForWorkflow(jobId: string) {
+    const deadline = Date.now() + 10_000;
+    while (Date.now() < deadline) {
+      const result = await rpc<{
+        status: 'queued' | 'running' | 'complete' | 'errored' | 'terminated' | 'unknown';
+        error?: { message: string };
+        output?: unknown;
+      }>({ action: 'workflowStatus', jobId });
+      if (!result.body.ok) throw new Error(result.body.error);
+      if (result.body.result.status === 'complete') return result.body.result;
+      if (['errored', 'terminated', 'unknown'].includes(result.body.result.status)) {
+        throw new Error(
+          `Workflow ${jobId} entered ${result.body.result.status}: ${result.body.result.error?.message ?? 'no error detail'}`,
+        );
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error(`Workflow ${jobId} did not complete within 10 seconds`);
+  }
+
   beforeAll(async () => {
     worker = await unstable_startWorker({
       config: 'wrangler.test.jsonc',
@@ -278,6 +298,34 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       [body.result.jobId],
     );
     expect(job).toMatchObject({ status: 'COMPLETED', resultKey: 'credits:0' });
+  });
+
+  it('executes a persisted job through the real local Workflow binding', async () => {
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'simulate-merchant-remittance', merchantId: demos.chris.merchantId },
+      scheduledAt: '2027-01-01T00:04:00.000Z',
+      key: 'workflow-inbound-CHRIS',
+    });
+    if (!body.ok) throw new Error(body.error);
+
+    const created = await rpc<{ id: string }>({
+      action: 'workflowCreate',
+      jobId: body.result.jobId,
+    });
+    if (!created.body.ok) throw new Error(created.body.error);
+    expect(created.body.result.id).toBe(body.result.jobId);
+
+    const completed = await waitForWorkflow(body.result.jobId);
+    expect(completed.output).toEqual({
+      jobId: body.result.jobId,
+      status: 'COMPLETED',
+    });
+    const [job] = await sql<{ status: string; resultKey: string }>(
+      'SELECT status, resultKey FROM ScheduledJobRun WHERE id = ?',
+      [body.result.jobId],
+    );
+    expect(job).toEqual({ status: 'COMPLETED', resultKey: 'credits:0' });
   });
 
   it('completes empty settlement issuance without creating an empty PAY', async () => {
@@ -770,5 +818,71 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(account.balance).toBe(999_999);
     expect(account.lastReconciliationTag).toBe('REC-NEWER');
     expect(account.lastReconciliationAt).toBe('2030-01-01T00:00:00.000Z');
+  });
+
+  it('runs a due job from the Durable Object alarm through its child Workflow', async () => {
+    const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
+    const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 1) % 60} * * * *`;
+    await run('UPDATE Merchant SET acknowledgementFrequency = ?, remittanceAdviceFrequency = ?', [
+      inactiveSchedule,
+      inactiveSchedule,
+    ]);
+    await run('UPDATE RemittanceSimulation SET remittanceFrequency = ?', [inactiveSchedule]);
+    await run('UPDATE BankAccount SET reconciliationFrequency = ?, settlementAdviceFrequency = ?', [
+      inactiveSchedule,
+      inactiveSchedule,
+    ]);
+    await run('UPDATE SettlementSimulation SET settlementFrequency = ?', [inactiveSchedule]);
+    await run("UPDATE RemittanceSimulation SET remittanceFrequency = '* * * * *' WHERE id = ?", [
+      demos.chris.merchantId,
+    ]);
+
+    const due = await rpc<
+      Array<{ type: string; merchantId?: number; jobId: string; scheduledAt: string }>
+    >({
+      action: 'selectDue',
+      scheduledAt: scheduledAt.toISOString(),
+    });
+    if (!due.body.ok) throw new Error(due.body.error);
+    expect(due.body.result).toEqual([
+      expect.objectContaining({
+        type: 'simulate-merchant-remittance',
+        merchantId: demos.chris.merchantId,
+        scheduledAt: scheduledAt.toISOString(),
+      }),
+    ]);
+    const [{ jobId }] = due.body.result;
+
+    const alarm = await rpc<{ logicalScheduledAt: string }>({
+      action: 'schedulerReschedule',
+      referenceTime: scheduledAt.getTime(),
+    });
+    if (!alarm.body.ok) throw new Error(alarm.body.error);
+    expect(alarm.body.result.logicalScheduledAt).toBe(scheduledAt.toISOString());
+
+    const deadline = Date.now() + 10_000;
+    let persisted: { status: string; resultKey: string | null } | undefined;
+    while (Date.now() < deadline) {
+      [persisted] = await sql<{ status: string; resultKey: string | null }>(
+        'SELECT status, resultKey FROM ScheduledJobRun WHERE id = ?',
+        [jobId],
+      );
+      if (persisted?.status === 'COMPLETED') break;
+      if (persisted?.status === 'FAILED') {
+        throw new Error(`Scheduled job ${jobId} failed during alarm dispatch`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    expect(persisted).toEqual({ status: 'COMPLETED', resultKey: 'credits:0' });
+    const workflow = await rpc<{ status: string; output?: unknown }>({
+      action: 'workflowStatus',
+      jobId,
+    });
+    if (!workflow.body.ok) throw new Error(workflow.body.error);
+    expect(workflow.body.result).toMatchObject({
+      status: 'complete',
+      output: { jobId, status: 'COMPLETED' },
+    });
   });
 });

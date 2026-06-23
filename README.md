@@ -42,7 +42,7 @@ Recent development has focused on:
 - Several donor timeline stages and follow-state components remain TODO placeholders.
 - `app/(service)/donations/page.tsx` is an empty tracking-list shell.
 - `/profile` only exposes basic session state and sign-out; the menu link to `/ledger` has no route.
-- Most legacy files under `tests/` are database-mutating scripts; scheduled jobs now have an isolated Workerd+D1 integration suite.
+- Legacy database-mutating scripts have been replaced with isolated Workerd+D1 donation, tracking, and scheduled-job suites.
 - The generated Worker is about 4.3 MiB after gzip, so it requires the Workers Paid 10 MB bundle limit rather than the Free plan's 3 MB limit.
 
 See [Resume Work](#resume-work) for the recommended repair order.
@@ -287,12 +287,23 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 | `pnpm run db:migrate:local`  | Apply schema and demo data to local D1       | Passes                                                                                |
 | `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1      | Requires remote D1 setup                                                              |
 | `pnpm run cf-typegen`        | Regenerate Cloudflare binding types          | Passes                                                                                |
+| `pnpm test`                  | Run the primary local test suite             | Passes                                                                                |
 | `pnpm run test:workers`      | Run scheduled-job tests in Workerd with D1   | Passes                                                                                |
 | `pnpm exec tsc --noEmit`     | Type-check the repository                    | Passes                                                                                |
 | `pnpm exec prisma validate`  | Validate the split Prisma schema             | Passes                                                                                |
-| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Passes                                                                                |
+| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Fails on generated `.open-next` output and existing application lint errors           |
 
-`tests/workers/scheduled-jobs.test.ts` starts a disposable Wrangler Worker, applies every D1 migration, and currently runs 11 tests covering alarm repair, deterministic dispatch, invalid plans, zero-work jobs, concurrent retries, acknowledgement and remittance deduplication, payment-schedule issuance, reconciliation, and end-to-end donation release.
+### Testing Strategy
+
+`pnpm test` is the primary local confidence check for donation collection, tracking, the scheduler, and the financial workflow. Each test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 19 tests.
+
+- `tests/workers/donation.test.ts` replaces the partnership-registration and donation scripts with assertions for all five seeded journeys, real donation creation, acknowledgement linkage, and invalid merchant-point combinations.
+- `tests/workers/tracking.test.ts` replaces the tracking placeholder with tracker upsert, status transition, and deletion coverage.
+- `tests/workers/scheduled-jobs.test.ts` replaces the acknowledgement, remittance, settlement, simulation, reconciliation, and duplicate merchant scripts with retry-safe scheduled-job and end-to-end release coverage.
+
+Two tests exercise the production orchestration boundary rather than calling job phases directly: one starts the real `DonationJobWorkflow` through its local Workflow binding, and one lets the `DonationScheduler` alarm discover a due job, dispatch its child Workflow, and persist the verified result in D1.
+
+Treat this as Worker integration and backend end-to-end coverage. Add small pure unit tests for domain rules as those rules change, and add browser end-to-end tests separately for donor checkout, receipt, tracking, and activation journeys. Browser tests should not be responsible for proving scheduler retry safety or D1 reconciliation invariants.
 
 ## Resume Work
 
@@ -301,8 +312,7 @@ Recommended order for continuing development:
 1. Restore the followed-donations page and finish the profile and session-backed follow flow; decide whether `/ledger` remains in scope.
 2. Restore the five audit report routes that still return 404 and finish the donor timeline stages against the current D1 relations.
 3. Add a dedicated type-check script.
-4. Convert the remaining database-mutating files in `tests/` into isolated tests using local D1 setup and teardown.
-5. Add CI checks for Prisma generation, local migrations, type-checking, OpenNext build, and deployment dry run.
+4. Add CI checks for Prisma generation, local migrations, type-checking, OpenNext build, and deployment dry run.
 
 ## Deployment Notes
 

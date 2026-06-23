@@ -1,4 +1,5 @@
 import { TrackingStatus } from '@/database/resources/enums';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { prisma } from '@/libraries/prisma';
 
 interface CreateTrackingDTO {
@@ -7,16 +8,26 @@ interface CreateTrackingDTO {
   status: TrackingStatus;
   timezone: string;
 }
-export async function createTracking({ userId, donationTag, status, timezone }: CreateTrackingDTO) {
-  return await prisma.tracking.upsert({
+export async function createTrackingWithClient(
+  tx: TransactionClient,
+  { userId, donationTag, status, timezone }: CreateTrackingDTO,
+) {
+  return await tx.tracking.upsert({
     where: { tracker: { userId, donationTag } },
     update: { status, timezone },
     create: { userId, donationTag, status, timezone },
   });
 }
-export async function updateTrackingStatus(ids: number[], status: TrackingStatus) {
+export async function createTracking(input: CreateTrackingDTO) {
+  return await createTrackingWithClient(prisma, input);
+}
+export async function updateTrackingStatusWithClient(
+  tx: TransactionClient,
+  ids: number[],
+  status: TrackingStatus,
+) {
   if (ids.length === 0) return;
-  await prisma.tracking.updateMany({
+  await tx.tracking.updateMany({
     where: {
       id: {
         in: ids,
@@ -27,12 +38,18 @@ export async function updateTrackingStatus(ids: number[], status: TrackingStatus
     },
   });
 }
+export async function updateTrackingStatus(ids: number[], status: TrackingStatus) {
+  return await updateTrackingStatusWithClient(prisma, ids, status);
+}
 interface DeleteTrackingDTO {
   userId: string;
   donationTag: string;
 }
-export async function deleteTracking({ userId, donationTag }: DeleteTrackingDTO) {
-  const tracking = await prisma.tracking.delete({
+export async function deleteTrackingWithClient(
+  tx: TransactionClient,
+  { userId, donationTag }: DeleteTrackingDTO,
+) {
+  return await tx.tracking.delete({
     where: {
       tracker: {
         userId: userId,
@@ -43,4 +60,7 @@ export async function deleteTracking({ userId, donationTag }: DeleteTrackingDTO)
       id: true,
     },
   });
+}
+export async function deleteTracking(input: DeleteTrackingDTO) {
+  return await deleteTrackingWithClient(prisma, input);
 }

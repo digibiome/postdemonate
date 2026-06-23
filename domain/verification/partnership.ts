@@ -54,8 +54,12 @@ export async function verifyPartnershipForAcknowledgement(
     campaign: { tag: campaign.tag, charity: { tag: campaign.charity.tag } },
   };
 }
-export async function verifyPartnershipForDonationTagging(partnershipId: number, pointId: number) {
-  const partnership = await prisma.partnership.findFirst({
+export async function verifyPartnershipForDonationTaggingWithClient(
+  tx: TransactionClient,
+  partnershipId: number,
+  pointId: number,
+) {
+  const partnership = await tx.partnership.findFirst({
     where: {
       id: partnershipId,
       merchant: { sites: { some: { points: { some: { id: pointId } } } } },
@@ -107,6 +111,10 @@ export async function verifyPartnershipForDonationTagging(partnershipId: number,
     },
     slug: required(merchant.slug, PartnershipErrorCode.MERCHANT_SLUG_MISSING),
   };
+}
+
+export async function verifyPartnershipForDonationTagging(partnershipId: number, pointId: number) {
+  return await verifyPartnershipForDonationTaggingWithClient(prisma, partnershipId, pointId);
 }
 export function verifySchedulablePartnership(partnership: PartnershipToSchedule) {
   if (!partnership.service?.tag) {

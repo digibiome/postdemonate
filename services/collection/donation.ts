@@ -1,6 +1,7 @@
 import { ActionResult } from '@/domain/types';
 import { formatTimestamp } from '@/domain/tags';
-import { verifyPartnershipForDonationTagging } from '@/domain/verification/partnership';
+import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { displayAmount } from '@/libraries/money';
 import { prisma } from '@/libraries/prisma';
 import { recordDonation } from '@/repositories/donation';
@@ -10,10 +11,12 @@ import { DonateResponse } from '@/services/collection/types';
 import { retry } from '@/system/retry';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 
-export async function createDonation(
+export async function createDonationWithClient(
+  tx: TransactionClient,
   data: DonationRequestDTO,
 ): Promise<ActionResult<DonateResponse>> {
-  const { dues, tags, slug } = await verifyPartnershipForDonationTagging(
+  const { dues, tags, slug } = await verifyPartnershipForDonationTaggingWithClient(
+    tx,
     data.partnershipId,
     data.pointId,
   );
@@ -32,15 +35,17 @@ export async function createDonation(
   ].join('-');
   const acknowledgement = await retry(
     () =>
-      ensureOpenAcknowledgement(prisma, {
+      ensureOpenAcknowledgement(tx, {
         partnershipId: data.partnershipId,
         scheduled: false,
       }),
     3,
   );
-  const { timezone, timestamp, ...donationDTO } = data;
-  const donation = await recordDonation(prisma, {
-    ...donationDTO,
+  const donation = await recordDonation(tx, {
+    partnershipId: data.partnershipId,
+    pointId: data.pointId,
+    currency: data.currency,
+    amount: data.amount,
     tag,
     createdAt,
     dueRemit: getNextOccurrence(dues.remittance, createdAt),
@@ -52,4 +57,10 @@ export async function createDonation(
     data: { tag: donation.tag, slug },
     message: `Donation created: ${donation.tag}`,
   };
+}
+
+export async function createDonation(
+  data: DonationRequestDTO,
+): Promise<ActionResult<DonateResponse>> {
+  return await createDonationWithClient(prisma, data);
 }

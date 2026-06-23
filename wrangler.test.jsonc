@@ -18,6 +18,13 @@
       "new_sqlite_classes": ["DonationScheduler"],
     },
   ],
+  "workflows": [
+    {
+      "binding": "DONATION_JOB_WORKFLOW",
+      "name": "donaid-scheduled-job-tests",
+      "class_name": "DonationJobWorkflow",
+    },
+  ],
   "d1_databases": [
     {
       "binding": "DB",

@@ -19,6 +19,13 @@ import { createScheduledTask, type ScheduledTaskInput } from '@/system/schedulin
 import { resolveDemoDonationTargetWithClient } from '@/services/demo';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
+import { createDonationWithClient } from '@/services/collection/donation';
+import {
+  createTrackingWithClient,
+  deleteTrackingWithClient,
+  updateTrackingStatusWithClient,
+} from '@/repositories/tracking';
+import type { Currency, TrackingStatus } from '@/database/resources/enums';
 
 type HarnessRequest =
   | { action: 'migrate'; migrations: Array<{ name: string; queries: string[] }> }
@@ -34,10 +41,32 @@ type HarnessRequest =
   | { action: 'prepare'; jobId: string }
   | { action: 'execute'; jobId: string; repeat?: number; concurrent?: boolean }
   | { action: 'complete'; jobId: string; repeat?: number }
+  | { action: 'workflowCreate'; jobId: string }
+  | { action: 'workflowStatus'; jobId: string }
   | { action: 'schedulerEnsure'; referenceTime: number }
   | { action: 'schedulerReschedule'; referenceTime: number }
   | { action: 'schedulerInspect' }
   | { action: 'resolveDemo'; key: string }
+  | {
+      action: 'createDonation';
+      data: {
+        partnershipId: number;
+        pointId: number;
+        currency?: Currency;
+        amount: number;
+        timezone?: string;
+        timestamp?: string;
+      };
+    }
+  | {
+      action: 'trackingCreate';
+      userId: string;
+      donationTag: string;
+      status: TrackingStatus;
+      timezone: string;
+    }
+  | { action: 'trackingUpdate'; ids: number[]; status: TrackingStatus }
+  | { action: 'trackingDelete'; userId: string; donationTag: string }
   | { action: 'resolveMerchantAccount'; merchantId: number }
   | { action: 'selectDue'; scheduledAt: string }
   | { action: 'selectNext'; from: string }
@@ -117,6 +146,17 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
         }
         return { jobId: input.jobId };
       });
+    case 'workflowCreate': {
+      const instance = await env.DONATION_JOB_WORKFLOW.create({
+        id: input.jobId,
+        params: { jobId: input.jobId },
+      });
+      return { id: instance.id };
+    }
+    case 'workflowStatus': {
+      const instance = await env.DONATION_JOB_WORKFLOW.get(input.jobId);
+      return await instance.status();
+    }
     case 'schedulerEnsure':
       return await getDonationScheduler(env).ensureAlarm(input.referenceTime);
     case 'schedulerReschedule':
@@ -127,6 +167,41 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
       return await withPrisma(
         env,
         async (client) => await resolveDemoDonationTargetWithClient(client, input.key),
+      );
+    case 'createDonation':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await createDonationWithClient(client, {
+            ...input.data,
+            timestamp:
+              input.data.timestamp === undefined ? undefined : new Date(input.data.timestamp),
+          }),
+      );
+    case 'trackingCreate':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await createTrackingWithClient(client, {
+            userId: input.userId,
+            donationTag: input.donationTag,
+            status: input.status,
+            timezone: input.timezone,
+          }),
+      );
+    case 'trackingUpdate':
+      return await withPrisma(
+        env,
+        async (client) => await updateTrackingStatusWithClient(client, input.ids, input.status),
+      );
+    case 'trackingDelete':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await deleteTrackingWithClient(client, {
+            userId: input.userId,
+            donationTag: input.donationTag,
+          }),
       );
     case 'resolveMerchantAccount':
       return await withPrisma(
@@ -175,6 +250,7 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
 }
 
 export { DonationScheduler } from '@/system/scheduling/scheduler';
+export { DonationJobWorkflow } from '@/system/scheduling/workflow';
 
 export default {
   async fetch(request: Request, env: CloudflareEnv) {
