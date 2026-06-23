@@ -1,12 +1,12 @@
-# DonAid Verify Demo
+# DonAid Play
 
-DonAid Verify is a prototype for showing a donor what happens after a donation is made. It creates a traceable donation record at a merchant, groups donations into acknowledgements and remittances, models trustee reconciliation and settlement, and exposes donor-facing tracking and audit reports.
+DonAid Play is the new implementation of the DonAid Verify prototype. It shows a donor what happens after a donation is made, creates a traceable donation record at a merchant, groups donations into acknowledgements and remittances, models trustee reconciliation and settlement, and exposes donor-facing tracking and audit reports.
 
-This repository is a work in progress on the `refactor` branch. The application runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and one Workflow per scheduled job. The core donation-to-settlement path is implemented and tested, but donor tracking, several audit reports, and older service modules are still being migrated.
+This repository is under active development on `main` and is independent from the [existing live demo](https://github.com/donaidsystem/demo). The application runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and one Workflow per scheduled job. The core donation-to-settlement path is implemented and tested, but donor tracking, several audit reports, and older service modules are still being migrated.
 
 ## Current State
 
-The current refactor has focused on:
+Recent development has focused on:
 
 - rebuilding the demo landing page and five merchant journeys;
 - creating merchant-specific receipt and print views;
@@ -296,7 +296,7 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 
 ## Resume Work
 
-Recommended order for continuing the refactor:
+Recommended order for continuing development:
 
 1. Restore the followed-donations page and finish the profile and session-backed follow flow; decide whether `/ledger` remains in scope.
 2. Restore the five audit report routes that still return 404 and finish the donor timeline stages against the current D1 relations.
