@@ -9,7 +9,10 @@ export type ActionError = {
 export type ActionRedirect = {
   redirectTo: string;
 };
-export type ActionState = ActionError | ActionRedirect | void;
+export type ActionOTPResent = {
+  resendAvailableAt: string;
+};
+export type ActionState = ActionError | ActionRedirect | ActionOTPResent | void;
 
 export type ActionResult<T> =
   | { ok: true; data: T; message?: string }

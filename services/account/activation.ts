@@ -3,6 +3,10 @@ import { DomainError } from '@/domain/errors';
 import { ActivationErrorCode } from '@/domain/errors/activation';
 import { prisma } from '@/libraries/prisma';
 import { isAPIError } from 'better-auth/api';
+import {
+  activationOTPResendAvailableAt,
+  ACTIVATION_OTP_COOLDOWN_MS,
+} from '@/domain/activation/cooldown';
 
 type ActivationPhoneInput = {
   userId: string;
@@ -15,6 +19,8 @@ type ActivationOTPInput = {
   otp: string;
   requestHeaders: Headers;
 };
+
+export { ACTIVATION_OTP_COOLDOWN_MS };
 
 function translateOTPVerificationError(err: unknown) {
   if (!isAPIError(err)) return undefined;
@@ -76,13 +82,41 @@ export async function setActivationPhoneNumber({
 export async function requestActivationOTP(input: ActivationPhoneInput) {
   const phoneNumber = await setActivationPhoneNumber(input);
 
+  return await sendActivationOTP(phoneNumber);
+}
+
+export async function getActivationOTPResendAvailableAt(phoneNumber: string) {
+  const verification = await prisma.verification.findFirst({
+    where: { identifier: phoneNumber },
+    orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
+    select: { createdAt: true, updatedAt: true },
+  });
+  const requestedAt = verification?.updatedAt ?? verification?.createdAt;
+  if (!requestedAt) return undefined;
+  return activationOTPResendAvailableAt(requestedAt);
+}
+
+async function sendActivationOTP(phoneNumber: string) {
+  const existingDeadline = await getActivationOTPResendAvailableAt(phoneNumber);
+  if (existingDeadline && existingDeadline.getTime() > Date.now()) {
+    return { phoneNumber, resendAvailableAt: existingDeadline, sent: false };
+  }
+
   await auth.api.sendPhoneNumberOTP({
     body: {
       phoneNumber,
     },
   });
 
-  return phoneNumber;
+  return {
+    phoneNumber,
+    resendAvailableAt: new Date(Date.now() + ACTIVATION_OTP_COOLDOWN_MS),
+    sent: true,
+  };
+}
+
+export async function resendActivationOTP(phoneNumber: string) {
+  return await sendActivationOTP(phoneNumber);
 }
 
 export async function verifyActivationOTP({
@@ -91,7 +125,7 @@ export async function verifyActivationOTP({
   requestHeaders,
 }: ActivationOTPInput) {
   try {
-    await auth.api.verifyPhoneNumber({
+    return await auth.api.verifyPhoneNumber({
       body: {
         phoneNumber,
         code: otp,

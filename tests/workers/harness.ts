@@ -26,6 +26,9 @@ import {
   updateTrackingStatusWithClient,
 } from '@/repositories/tracking';
 import type { Currency, TrackingStatus } from '@/database/resources/enums';
+import { followDonationWithClient, unfollowDonationWithClient } from '@/services/tracking/follow';
+import { readTrackingDonationWithClient } from '@/services/tracking/donation';
+import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
 
 type HarnessRequest =
   | { action: 'migrate'; migrations: Array<{ name: string; queries: string[] }> }
@@ -67,6 +70,10 @@ type HarnessRequest =
     }
   | { action: 'trackingUpdate'; ids: number[]; status: TrackingStatus }
   | { action: 'trackingDelete'; userId: string; donationTag: string }
+  | { action: 'trackingFollow'; userId: string; donationTag: string; timezone: string }
+  | { action: 'trackingUnfollow'; userId: string; donationTag: string }
+  | { action: 'trackingRead'; userId: string; donationTag: string }
+  | { action: 'reconciliationRead'; tag: string }
   | { action: 'resolveMerchantAccount'; merchantId: number }
   | { action: 'selectDue'; scheduledAt: string }
   | { action: 'selectNext'; from: string }
@@ -202,6 +209,37 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
             userId: input.userId,
             donationTag: input.donationTag,
           }),
+      );
+    case 'trackingFollow':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await followDonationWithClient(client, {
+            userId: input.userId,
+            donationTag: input.donationTag,
+            timezone: input.timezone,
+            notify: false,
+          }),
+      );
+    case 'trackingUnfollow':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await unfollowDonationWithClient(client, {
+            userId: input.userId,
+            donationTag: input.donationTag,
+          }),
+      );
+    case 'trackingRead':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await readTrackingDonationWithClient(client, input.donationTag, input.userId),
+      );
+    case 'reconciliationRead':
+      return await withPrisma(
+        env,
+        async (client) => await readReconciliationReportWithClient(client, input.tag),
       );
     case 'resolveMerchantAccount':
       return await withPrisma(

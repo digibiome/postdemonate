@@ -1,26 +1,16 @@
-'use client';
-import PhoneActivationForm from '@/components/activate';
-import { useModalDialog } from '@/components/shared/dialog';
-import { useDialogNavigation } from '@/components/shared/dialog/handler';
-import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import ActivationModal from '@/components/activate/modal';
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect?: string | string[]; followTag?: string | string[] }>;
+}) {
+  const query = await searchParams;
   return (
-    <Suspense fallback={null}>
-      <ActivationModal />
-    </Suspense>
-  );
-}
-
-function ActivationModal() {
-  const dialogRef = useModalDialog();
-  const { handleBackdropClick, handleCancel } = useDialogNavigation();
-  const redirect = useSearchParams().get('redirect') || undefined;
-
-  return (
-    <dialog onCancel={handleCancel} onClick={handleBackdropClick} ref={dialogRef}>
-      <PhoneActivationForm redirect={redirect} intercepted />
-    </dialog>
+    <ActivationModal
+      step="activate"
+      redirect={Array.isArray(query.redirect) ? query.redirect[0] : query.redirect}
+      followTag={Array.isArray(query.followTag) ? query.followTag[0] : query.followTag}
+    />
   );
 }

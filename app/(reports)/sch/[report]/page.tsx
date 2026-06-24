@@ -5,7 +5,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-type Props = { params: Promise<{ report: string }> };
+type Props = {
+  params: Promise<{ report: string }>;
+  searchParams: Promise<{ tag?: string | string[] }>;
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +17,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${report} | Trustee payment schedule` };
 }
 
-export default async function PaymentScheduleReport({ params }: Props) {
+export default async function PaymentScheduleReport({ params, searchParams }: Props) {
   const { report } = await params;
+  const queryTag = (await searchParams).tag;
+  const highlightTag = Array.isArray(queryTag) ? queryTag[0] : queryTag;
   const schedule = await readPaymentSchedule(report);
   if (schedule === null) notFound();
 
@@ -61,9 +66,15 @@ export default async function PaymentScheduleReport({ params }: Props) {
             </thead>
             <tbody>
               {schedule.settlements.map((advice) => (
-                <tr className="border-b border-stone-200" key={advice.tag}>
+                <tr
+                  className={`border-b border-stone-200 ${highlightTag && advice.donations.some((donation) => donation.tag === highlightTag) ? 'bg-brand-50 ring-brand-200 ring-1 ring-inset' : ''}`}
+                  key={advice.tag}
+                >
                   <td className="py-3 pr-4">
-                    <Link className="underline" href={`/adv/${advice.tag}`}>
+                    <Link
+                      className="underline"
+                      href={`/adv/${advice.tag}${highlightTag ? `?tag=${encodeURIComponent(highlightTag)}` : ''}`}
+                    >
                       {advice.tag}
                     </Link>
                   </td>

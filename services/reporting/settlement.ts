@@ -68,6 +68,7 @@ export async function readPaymentSchedule(tag: string) {
           dueBy: true,
           releasedAt: true,
           charity: { select: { name: true } },
+          donations: { select: { tag: true } },
         },
       },
     },

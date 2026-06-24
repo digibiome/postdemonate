@@ -5,7 +5,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-type Props = { params: Promise<{ report: string }> };
+type Props = {
+  params: Promise<{ report: string }>;
+  searchParams: Promise<{ tag?: string | string[] }>;
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -14,8 +17,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${report} | Settlement advice` };
 }
 
-export default async function SettlementAdviceReport({ params }: Props) {
+export default async function SettlementAdviceReport({ params, searchParams }: Props) {
   const { report } = await params;
+  const queryTag = (await searchParams).tag;
+  const highlightTag = Array.isArray(queryTag) ? queryTag[0] : queryTag;
   const advice = await readSettlementAdvice(report);
   if (advice === null) notFound();
 
@@ -62,7 +67,10 @@ export default async function SettlementAdviceReport({ params }: Props) {
             {advice.paymentSchedule === null ? (
               'Legacy advice'
             ) : (
-              <Link className="underline" href={`/sch/${advice.paymentSchedule.tag}`}>
+              <Link
+                className="underline"
+                href={`/sch/${advice.paymentSchedule.tag}${highlightTag ? `?tag=${encodeURIComponent(highlightTag)}` : ''}`}
+              >
                 {advice.paymentSchedule.tag}
               </Link>
             )}
@@ -96,7 +104,10 @@ export default async function SettlementAdviceReport({ params }: Props) {
             </thead>
             <tbody>
               {advice.donations.map((donation) => (
-                <tr className="border-b border-stone-200" key={donation.tag}>
+                <tr
+                  className={`border-b border-stone-200 ${donation.tag === highlightTag ? 'bg-brand-50 ring-brand-200 ring-1 ring-inset' : ''}`}
+                  key={donation.tag}
+                >
                   <td className="py-3 pr-4">
                     <Link className="underline" href={`/donations/${donation.tag}`}>
                       {donation.tag}
@@ -118,7 +129,12 @@ export default async function SettlementAdviceReport({ params }: Props) {
           <ul className="divide-y divide-stone-200 border-y border-stone-200">
             {advice.debitReconciliations.map(({ reconciliation, debit }) => (
               <li className="flex justify-between py-3" key={reconciliation.tag}>
-                <span>{reconciliation.tag}</span>
+                <Link
+                  className="underline"
+                  href={`/rec/${reconciliation.tag}${highlightTag ? `?tag=${encodeURIComponent(highlightTag)}` : ''}`}
+                >
+                  {reconciliation.tag}
+                </Link>
                 <span>
                   {withCurrency(debit.amount)} · {getDateTimeLocale(debit.createdAt)}
                 </span>

@@ -24,6 +24,28 @@ const RedirectSchema = zfd.text(
     .catch(''),
 );
 
+const FollowTagSchema = zfd.text(
+  z
+    .string()
+    .trim()
+    .max(256)
+    .refine((tag) => !tag.includes('/') && !/[\u0000-\u001f\u007f]/.test(tag))
+    .optional()
+    .transform((tag) => tag ?? '')
+    .catch(''),
+);
+
+const TimezoneSchema = zfd.text(
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .optional()
+    .default('Asia/Kuala_Lumpur')
+    .catch('Asia/Kuala_Lumpur'),
+);
+
 const CallingCodeSchema = zfd.text(
   z
     .string({ error: 'Select a calling code.' })
@@ -44,6 +66,7 @@ export const PhoneRequestSchema = zfd.formData(
   z
     .object({
       redirect: RedirectSchema,
+      followTag: FollowTagSchema,
       code: CallingCodeSchema,
       phone: PhoneSchema,
     })
@@ -61,10 +84,17 @@ export const PhoneRequestSchema = zfd.formData(
 
 export const OTPRequestSchema = zfd.formData({
   redirect: RedirectSchema,
+  followTag: FollowTagSchema,
+  timezone: TimezoneSchema,
   otp: zfd.text(
     z
       .string({ error: 'Enter the OTP.' })
       .trim()
       .regex(/^\d{6}$/, 'Enter the 6-digit OTP.'),
   ),
+});
+
+export const ActivationContextSchema = zfd.formData({
+  redirect: RedirectSchema,
+  followTag: FollowTagSchema,
 });

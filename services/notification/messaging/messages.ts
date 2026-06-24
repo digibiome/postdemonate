@@ -17,7 +17,7 @@ export function buildFollowingMessage({
   names,
 }: VerifiedDonationForTracking): WhatsappMessageTemplateInput {
   return {
-    name: 'following',
+    name: 'followed',
     components: [
       {
         type: 'body',

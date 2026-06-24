@@ -2,24 +2,32 @@ import { DonationStatus, TrackingStatus } from '@/database/resources/enums';
 import { DomainError } from '@/domain/errors';
 import { DonationErrorCode } from '@/domain/errors/donation';
 import { TrackingErrorCode } from '@/domain/errors/tracking';
-import { required } from '@/domain/utilities';
 import { prisma } from '@/libraries/prisma';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
-export async function verifyTracker(userId: string) {
-  const user = await prisma.user.findFirst({
+export async function verifyTrackerWithClient(client: TransactionClient, userId: string) {
+  const user = await client.user.findFirst({
     where: {
       id: userId,
     },
     select: {
       id: true,
       phoneNumber: true,
+      phoneNumberVerified: true,
+      isAnonymous: true,
     },
   });
   if (user === null) throw new DomainError(TrackingErrorCode.TRACKER_NOT_FOUND);
   return user;
 }
-export async function verifyDonationForTracking(donationTag: string) {
-  const donation = await prisma.donation.findFirst({
+export async function verifyTracker(userId: string) {
+  return await verifyTrackerWithClient(prisma, userId);
+}
+export async function verifyDonationForTrackingWithClient(
+  client: TransactionClient,
+  donationTag: string,
+) {
+  const donation = await client.donation.findFirst({
     where: {
       tag: donationTag,
     },
@@ -71,14 +79,20 @@ export async function verifyDonationForTracking(donationTag: string) {
     },
   };
 }
-export async function verifyTracking({
-  userId,
-  donationTag,
-}: {
-  userId: string;
-  donationTag: string;
-}) {
-  const tracking = await prisma.tracking.findUnique({
+export async function verifyDonationForTracking(donationTag: string) {
+  return await verifyDonationForTrackingWithClient(prisma, donationTag);
+}
+export async function verifyTrackingWithClient(
+  client: TransactionClient,
+  {
+    userId,
+    donationTag,
+  }: {
+    userId: string;
+    donationTag: string;
+  },
+) {
+  const tracking = await client.tracking.findUnique({
     where: {
       tracker: {
         userId: userId,
@@ -91,6 +105,9 @@ export async function verifyTracking({
   });
   if (tracking === null) throw new DomainError(TrackingErrorCode.TRACKING_NOT_FOUND);
   return tracking;
+}
+export async function verifyTracking(input: { userId: string; donationTag: string }) {
+  return await verifyTrackingWithClient(prisma, input);
 }
 export function getTrackingStatus(donationStatus: DonationStatus) {
   switch (donationStatus) {

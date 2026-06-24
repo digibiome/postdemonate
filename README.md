@@ -2,50 +2,64 @@
 
 DonAid Play is the new implementation of the DonAid Verify prototype. It shows a donor what happens after a donation is made, creates a traceable donation record at a merchant, groups donations into acknowledgements and remittances, models trustee reconciliation and settlement, and exposes donor-facing tracking and audit reports.
 
-This repository is under active development on `main` and is independent from the [existing live demo](https://github.com/donaidsystem/demo). The application runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and one Workflow per scheduled job. The core donation-to-settlement path is implemented and tested, but donor tracking, several audit reports, and older service modules are still being migrated.
+This repository is under active development on `main` and is independent from the [existing live demo](https://github.com/donaidsystem/demo). The application runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and one Workflow per scheduled job. The core donation-to-settlement path, donor tracking vertical slice, activation flow, and current-schema audit reports are implemented and tested; older service modules are still being consolidated.
 
-## Current State
+## Implemented Features
 
-Recent development has focused on:
+### Donation Experience
 
-- rebuilding the demo landing page and five merchant journeys;
-- creating merchant-specific receipt and print views;
-- moving donation creation into the newer collection service layer;
-- adding phone-number and WhatsApp OTP activation screens;
-- moving the Prisma schema from PostgreSQL to SQLite-compatible Cloudflare D1;
-- introducing repeatable D1 schema and demo-data migrations;
-- adding OpenNext, Wrangler, and request-scoped D1 bindings;
-- replacing timer-driven in-process jobs with a D1-backed Durable Object and Cloudflare Workflows;
-- making scheduled acknowledgement, remittance, simulation, reconciliation, and settlement operations retry-safe;
-- issuing one payment schedule (`PAY`) with per-charity settlement advices (`ADV`); and
-- splitting shared tag, money, date, text, cron, due-date, retry, and receipt-printing utilities by responsibility.
+- Five interactive merchant journeys: over-the-counter, cause marketing, online campaign, membership points, and casual fundraising.
+- D1-backed demo journey metadata with stable keys instead of application code depending on seed-order IDs.
+- Donation creation through a validated server action and Prisma transaction.
+- Structured donation tags containing service, charity, campaign, merchant, point, amount, timestamp, and schema-version information.
+- Merchant-specific receipt previews, printable receipts, QR tracking links, and direct "skip to QR code" demos.
+- Merchant, campaign, and charity index and profile pages.
 
-### Implemented
+### Donor Tracking and Accounts
 
-- Five interactive donation scenarios.
-- Donation creation through a server action and Prisma transaction.
-- Structured donation tags containing service, charity, campaign, merchant, point, amount, timestamp, and schema version information.
-- Merchant receipt previews and printable receipts.
-- Individual donation tracking pages with the current donation summary and partial timeline UI.
-- Merchant, campaign, and charity overview/profile pages.
-- Better Auth integration with email/password and phone-number OTP support.
-- Domain models for acknowledgements, remittances, settlements, bank reconciliation, and donor tracking.
-- Scheduled Cloudflare Workflow orchestration with deterministic job IDs, persisted plans, result verification, and retry-safe writes.
-- End-to-end settlement issuance, including one `PAY` record, per-charity `ADV` records, simulated trustee debits, reconciliation, and donation release.
-- Working settlement-advice and payment-schedule audit pages.
-- Local D1 migrations and demo data through Wrangler.
-- Cloudflare Worker builds through OpenNext.
+- Responsive tracking pages with partner and charity identities, all seven donation lifecycle statuses, role progress, and four audit stages.
+- Expandable audit timelines linking each donation to its acknowledgement, remittance, reminder, settlement, and reconciliation evidence when available.
+- Donation summary and tracking-guide overlays for mobile and desktop.
+- Anonymous sessions plus secure follow and unfollow actions.
+- Better Auth email/password and phone-number OTP support.
+- Phone activation with validated return/follow intent, server-enforced resend cooldown, phone-number change, and automatic donation following after verification.
+- WhatsApp notification message generation for donation lifecycle updates.
 
-### Incomplete or Broken
+### Financial Workflow and Audit
 
-- Acknowledgement, remittance, reminder, remittance-receipt, and payment-receipt report routes currently return 404 while their queries and layouts are migrated to the D1 schema.
-- Several donor timeline stages and follow-state components remain TODO placeholders.
-- `app/(service)/donations/page.tsx` is an empty tracking-list shell.
-- `/profile` only exposes basic session state and sign-out; the menu link to `/ledger` has no route.
-- Legacy database-mutating scripts have been replaced with isolated Workerd+D1 donation, tracking, and scheduled-job suites.
-- The generated Worker is about 4.3 MiB after gzip, so it requires the Workers Paid 10 MB bundle limit rather than the Free plan's 3 MB limit.
+- Domain and D1 models for acknowledgements, remittances, settlement advices, payment schedules, bank records, reconciliation, and donor tracking.
+- Retry-safe scheduled acknowledgement rotation, remittance advice and reminder issuance, merchant credit simulation, incoming reconciliation, settlement issuance, trustee debit simulation, outgoing reconciliation, and donation release.
+- One aggregate trustee payment schedule (`PAY`) with one settlement advice (`ADV`) per charity, preserving links back to source remittances.
+- Public ACK, REM, RMD, ADV, PAY/SCH, and combined credit/debit REC audit reports with donation highlighting.
+- Permanent redirects from legacy RRC and PRC reconciliation receipt URLs to the combined REC report.
 
-See [Resume Work](#resume-work) for the recommended repair order.
+### Runtime and Verification
+
+- SQLite-compatible Prisma schema running on Cloudflare D1.
+- Repeatable schema and demo-data migrations, including stable demo journey configuration.
+- OpenNext Cloudflare Worker output with D1, Durable Object, Workflow, service, static asset, and hourly Cron bindings.
+- D1-backed scheduling with one named Durable Object alarm and one Cloudflare Workflow per due job.
+- Deterministic scheduled-job IDs, persisted immutable plans, retry-safe writes, and stored-result verification.
+- Disposable Workerd+D1 integration suites covering donation creation, tracking, activation intent, scheduled jobs, and the complete donation-to-release workflow.
+
+## Work in Progress and Known Gaps
+
+### Product Work
+
+- **Followed donations:** follow/unfollow works, but `/donations` is still an empty list shell and does not show the current user's followed donations.
+- **Profile:** `/profile` currently shows only a phone number and sign-out control. Account details, settings, notification preferences, and useful navigation are not implemented.
+- **Trustee ledger:** the ledger remains in the product plan. The menu already links to `/ledger`, but the route and public accounting view have not been built.
+- **Browser coverage:** backend and Worker behavior is tested, but checkout, receipt, tracking, report navigation, and activation still need automated browser end-to-end coverage.
+
+### Technical Work
+
+- **Linting:** `pnpm lint` scans generated `.next` and `.open-next` output and does not complete in a reasonable time. Linting application paths directly currently reports 8 errors and 37 warnings, including internal `<a>` navigation, two React hook/ref violations, and two explicit `any` uses.
+- **Legacy cleanup:** disabled compatibility entry points remain in `services/acknowledgment.ts`, `services/remittance.ts`, `services/settlement.ts`, and older placeholder tracking/report components. Current routes use the newer collection, delivery, banking, reporting, and tracking modules.
+- **CI:** there is no checked-in CI workflow for migrations, Prisma generation, type-checking, tests, lint, the OpenNext build, or a Wrangler deployment dry run.
+- **Deployment bundle:** the current Wrangler dry run reports 4,542.08 KiB after gzip. That exceeds the [Workers Free 3 MB limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size) and fits the Workers Paid 10 MB limit; bundle reduction remains desirable.
+- **Bundle warnings:** Wrangler's dry run succeeds but reports duplicate `popupElement` keys in generated OpenNext output. The source dependency or bundling path still needs to be identified.
+
+See [Resume Work](#resume-work) for the recommended order.
 
 ## Product Flow
 
@@ -57,28 +71,26 @@ The main donor journey is:
 4. Ensure that the partnership has an open acknowledgement.
 5. Create the donation and its audit tag through the donation write path.
 6. Redirect to a merchant-specific receipt containing the tracking tag.
-7. Open `/donations/[tag]` to view the donation summary and the currently migrated tracking stages.
-8. Optionally register a phone number and follow the donation through WhatsApp notifications.
+7. Open `/donations/[tag]` to view the donation summary, current owner/status, timeline, and linked audit reports.
+8. Optionally activate a phone number and follow the donation through WhatsApp notifications.
 
 Amounts are stored as integer minor units. For example, `100` represents RM1.00.
 
 ## Demo Journeys
 
-The demo configuration is defined in `components/demo/index.ts`.
+Demo metadata and topology are stored in the `DemoJourney` table, seeded by `database/migrations/0006_demo_journeys.sql`, and read through `services/demo.ts`.
 
-| Route          | Scenario                                  | Seeded merchant    |            Donation amount |
-| -------------- | ----------------------------------------- | ------------------ | -------------------------: |
-| `/mcgyver`     | Over-the-counter checkout donation        | Mcgyver            |  RM0.08, RM1.00, or RM5.00 |
-| `/besco`       | Cause-marketing purchase                  | Verdant Water      | RM0.08 currently submitted |
-| `/melodies`    | Online charity gala                       | Melodies For Meals |                    RM75.00 |
-| `/airmalaysia` | Membership-points donation                | AirMalaysia        |                     RM7.71 |
-| `/chris`       | Casual fundraiser with delayed remittance | Chris              |                    RM25.00 |
+| Route          | Scenario                                  | Seeded merchant    |           Donation amount |
+| -------------- | ----------------------------------------- | ------------------ | ------------------------: |
+| `/mcgyver`     | Over-the-counter checkout donation        | Mcgyver            | RM0.08, RM1.00, or RM5.00 |
+| `/besco`       | Cause-marketing purchase                  | Verdant Water      |                    RM1.00 |
+| `/melodies`    | Online charity gala                       | Melodies For Meals |                   RM75.00 |
+| `/airmalaysia` | Membership-points donation                | AirMalaysia        |                    RM7.71 |
+| `/chris`       | Casual fundraiser with delayed remittance | Chris              |                   RM25.00 |
 
 Each journey redirects to `/<demo>/receipt/[tag]` after donation creation and provides a print view at `/<demo>/print/[tag]`.
 
-The demo array hardcodes partnership and point IDs `1` through `5`. The seed must therefore run against an empty database in its current form.
-
-The Besco demo configuration declares `100` (RM1.00), but its checkout button currently submits `8` (RM0.08). Resolve that mismatch when resuming the demo refactor.
+Each journey resolves its partnership and point through stable merchant, campaign, service, site, and point identifiers during migration. The checkout UIs submit the journey's stored `defaultAmount`.
 
 ## Routes
 
@@ -102,15 +114,15 @@ The Besco demo configuration declares `100` (RM1.00), but its checkout button cu
 
 ### Audit Report Routes
 
-| Route           | Report                     | Current state |
-| --------------- | -------------------------- | ------------- |
-| `/ack/[report]` | Acknowledgement            | Not migrated  |
-| `/rem/[report]` | Remittance advice          | Not migrated  |
-| `/rmd/[report]` | Remittance reminder        | Not migrated  |
-| `/rrc/[report]` | Remittance receipt         | Not migrated  |
-| `/adv/[report]` | Charity settlement advice  | Working       |
-| `/prc/[report]` | Settlement payment receipt | Not migrated  |
-| `/sch/[report]` | Trustee payment schedule   | Working       |
+| Route                            | Report                                | Current state       |
+| -------------------------------- | ------------------------------------- | ------------------- |
+| `/ack/[report]`                  | Acknowledgement                       | Working             |
+| `/rem/[report]`                  | Remittance advice                     | Working             |
+| `/rmd/[report]`                  | Remittance reminder                   | Working             |
+| `/adv/[report]`                  | Charity payment advice                | Working             |
+| `/sch/[report]`                  | Trustee payment schedule              | Working             |
+| `/rec/[report]`                  | Combined credit/debit reconciliation  | Working             |
+| `/rrc/[report]`, `/prc/[report]` | Legacy reconciliation receipt aliases | Permanent redirects |
 
 ## Architecture
 
@@ -147,8 +159,8 @@ Scheduler
 | `database/models/`    | Split Prisma schema                                                                 |
 | `database/resources/` | Generated Prisma client committed to the repository                                 |
 | `database/seed.ts`    | Demo organizations, campaigns, merchants, points, and partnerships                  |
-| `simulation/`         | Older manual donation-generation scripts                                            |
-| `tests/`              | Workerd+D1 scheduled-job suite plus older database-mutating scripts                 |
+| `simulation/`         | Shared deterministic donation and bank-record generation helpers                    |
+| `tests/`              | Isolated Workerd+D1 integration suites                                              |
 
 ### Service Layers
 
@@ -251,7 +263,7 @@ pnpm run db:migrate:local
 Important:
 
 - `0001_initial.sql` creates the schema.
-- `0002_demo_seed.sql` installs the five demo journeys.
+- `0002_demo_seed.sql` installs the organizations, campaigns, merchants, points, and partnerships used by the five demos.
 - `0003_workflow_idempotency.sql` adds retry-safe simulation and reconciliation keys.
 - `0004_scheduled_job_state.sql` adds durable scheduled-job state machines.
 - `0005_settlement_adv_pay.sql` adds trustee payment schedules, links settlement advices to them, and enforces unique remittance-to-settlement links.
@@ -288,17 +300,19 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 | `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1      | Requires remote D1 setup                                                              |
 | `pnpm run cf-typegen`        | Regenerate Cloudflare binding types          | Passes                                                                                |
 | `pnpm test`                  | Run the primary local test suite             | Passes                                                                                |
-| `pnpm run test:workers`      | Run scheduled-job tests in Workerd with D1   | Passes                                                                                |
-| `pnpm exec tsc --noEmit`     | Type-check the repository                    | Passes                                                                                |
+| `pnpm run test:workers`      | Run all Worker integration tests with D1     | Passes                                                                                |
+| `pnpm typecheck`             | Type-check the repository                    | Passes                                                                                |
 | `pnpm exec prisma validate`  | Validate the split Prisma schema             | Passes                                                                                |
-| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Fails on generated `.open-next` output and existing application lint errors           |
+| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Needs generated-output ignores; application paths have 8 errors and 37 warnings       |
 
 ### Testing Strategy
 
-`pnpm test` is the primary local confidence check for donation collection, tracking, the scheduler, and the financial workflow. Each test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 19 tests.
+`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Each integration test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 34 tests.
 
 - `tests/workers/donation.test.ts` replaces the partnership-registration and donation scripts with assertions for all five seeded journeys, real donation creation, acknowledgement linkage, and invalid merchant-point combinations.
-- `tests/workers/tracking.test.ts` replaces the tracking placeholder with tracker upsert, status transition, and deletion coverage.
+- `tests/workers/tracking.test.ts` covers secure follow/unfollow, tracking reads, tracker upsert, status transition, and deletion.
+- `tests/workers/tracking-presentation.test.ts` covers all seven status mappings and DON/DLY/REM/DLV transitions, report links, optional relations, and default expansion.
+- `tests/workers/activation-intent.test.ts` covers redirect/follow intent validation and exact OTP cooldown boundaries without sending messages.
 - `tests/workers/scheduled-jobs.test.ts` replaces the acknowledgement, remittance, settlement, simulation, reconciliation, and duplicate merchant scripts with retry-safe scheduled-job and end-to-end release coverage.
 
 Two tests exercise the production orchestration boundary rather than calling job phases directly: one starts the real `DonationJobWorkflow` through its local Workflow binding, and one lets the `DonationScheduler` alarm discover a due job, dispatch its child Workflow, and persist the verified result in D1.
@@ -309,10 +323,11 @@ Treat this as Worker integration and backend end-to-end coverage. Add small pure
 
 Recommended order for continuing development:
 
-1. Restore the followed-donations page and finish the profile and session-backed follow flow; decide whether `/ledger` remains in scope.
-2. Restore the five audit report routes that still return 404 and finish the donor timeline stages against the current D1 relations.
-3. Add a dedicated type-check script.
-4. Add CI checks for Prisma generation, local migrations, type-checking, OpenNext build, and deployment dry run.
+1. Build the followed-donations list on top of the working follow/unfollow services, then finish the profile and notification-settings experience.
+2. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
+3. Make `pnpm lint` bounded and green by ignoring generated output, fixing the eight application errors, and removing obsolete placeholder and compatibility code.
+4. Consolidate the older lifecycle service entry points into the current collection, delivery, banking, reporting, and tracking modules.
+5. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
 
 ## Deployment Notes
 
@@ -334,5 +349,6 @@ Before production use:
 - monitor Durable Object alarm failures, increasing scheduled-job failure counts, and child Workflow execution history;
 - use managed secrets for database, Better Auth, and WhatsApp credentials;
 - prevent simulation jobs from running in production unless explicitly enabled;
-- add structured logging and monitoring around scheduled financial workflows; and
-- expand automated coverage for donation tagging and the remaining settlement transitions.
+- add structured logging and monitoring around scheduled financial workflows;
+- reduce or formally accept the Paid-plan Worker bundle requirement and resolve the generated duplicate-key warnings; and
+- add browser end-to-end coverage for the donor-facing journeys.

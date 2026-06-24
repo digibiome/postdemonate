@@ -1,26 +1,23 @@
-'use client';
-import PhoneOTPForm from '@/components/activate/otp';
-import { useModalDialog } from '@/components/shared/dialog';
-import { useDialogNavigation } from '@/components/shared/dialog/handler';
-import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import ActivationModal from '@/components/activate/modal';
+import { getActivationOTPResendAvailableAt } from '@/services/account/activation';
+import { ensureSession } from '@/services/account/session/server';
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect?: string | string[]; followTag?: string | string[] }>;
+}) {
+  const query = await searchParams;
+  const { user } = await ensureSession();
+  const resendAvailableAt = user.phoneNumber
+    ? (await getActivationOTPResendAvailableAt(user.phoneNumber))?.toISOString()
+    : undefined;
   return (
-    <Suspense fallback={null}>
-      <OTPModal />
-    </Suspense>
-  );
-}
-
-function OTPModal() {
-  const dialogRef = useModalDialog();
-  const { handleBackdropClick, handleCancel } = useDialogNavigation();
-  const redirect = useSearchParams().get('redirect') || undefined;
-
-  return (
-    <dialog onCancel={handleCancel} onClick={handleBackdropClick} ref={dialogRef}>
-      <PhoneOTPForm redirect={redirect} intercepted />
-    </dialog>
+    <ActivationModal
+      step="otp"
+      redirect={Array.isArray(query.redirect) ? query.redirect[0] : query.redirect}
+      followTag={Array.isArray(query.followTag) ? query.followTag[0] : query.followTag}
+      resendAvailableAt={resendAvailableAt}
+    />
   );
 }

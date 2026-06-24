@@ -16,10 +16,12 @@
     "db:migrate:remote": "wrangler d1 migrations apply donaid-demo --remote",
     "test": "pnpm test:workers",
     "test:workers": "vitest run",
+    "typecheck": "tsc --noEmit",
     "start": "next start",
     "lint": "eslint ."
   },
   "dependencies": {
+    "@base-ui/react": "1.6.0",
     "@datasert/cronjs-matcher": "^1.4.0",
     "@floating-ui/react": "^0.27.19",
     "@opennextjs/cloudflare": "^1.19.11",

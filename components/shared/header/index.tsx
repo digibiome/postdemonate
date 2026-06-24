@@ -1,18 +1,28 @@
 import Menu from '@/components/shared/header/menu';
 import DonaidSmall from '@/components/graphics/donaidSmall';
+import { cn } from '@sglara/cn';
+import Link from 'next/link';
 
-export default function Header() {
+export default function Header({
+  suffix = 'Verify',
+  className,
+}: {
+  suffix?: string;
+  className?: string;
+}) {
   return (
-    <header className="flex items-center justify-between rounded-tr-xl bg-stone-200 p-5">
+    <header
+      className={cn('flex items-center justify-between rounded-tr-xl bg-stone-200 p-5', className)}
+    >
       <h2 className="flex rounded-t bg-stone-200">
-        <a
+        <Link
           className="text-brand-500 flex items-baseline gap-x-[0.2em] text-[1.25rem] font-bold xl:text-[2rem]"
           href="/"
         >
           DonAid
           <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
-          Verify
-        </a>
+          {suffix}
+        </Link>
       </h2>
       <Menu />
     </header>

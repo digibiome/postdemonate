@@ -35,8 +35,8 @@ describe.sequential('isolated donation tracking in workerd', () => {
     donationTag = donation.body.result.data.tag;
     await fixture.run(
       `INSERT INTO User
-       (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
-       VALUES (?, 'Tracking Test', ?, 1, ?, ?, 0)`,
+       (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous, phoneCallingCode, phoneNumber, phoneNumberVerified)
+       VALUES (?, 'Tracking Test', ?, 1, ?, ?, 0, '+60', '+60123456789', 1)`,
       [userId, 'tracking@example.test', '2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
     );
   });
@@ -78,5 +78,49 @@ describe.sequential('isolated donation tracking in workerd', () => {
       [tracking.id],
     );
     expect(remaining.count).toBe(0);
+  });
+
+  it('rejects anonymous followers and securely follows, reads, and unfollows an activated user', async () => {
+    await fixture.run(
+      `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
+       VALUES ('anonymous-tracker', 'Anonymous', 'anonymous@example.test', 0, ?, ?, 1)`,
+      ['2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
+    );
+    const denied = await fixture.rpc(
+      { action: 'trackingFollow', userId: 'anonymous-tracker', donationTag, timezone: 'UTC' },
+      true,
+    );
+    expect(denied.response.status).toBe(500);
+
+    await fixture.rpc({
+      action: 'trackingFollow',
+      userId,
+      donationTag,
+      timezone: 'Asia/Kuala_Lumpur',
+    });
+    await fixture.rpc({ action: 'trackingFollow', userId, donationTag, timezone: 'UTC' });
+    const followed = await fixture.rpc<{ tracking: Array<{ timezone: string }> }>({
+      action: 'trackingRead',
+      userId,
+      donationTag,
+    });
+    if (!followed.body.ok) throw new Error(followed.body.error);
+    expect(followed.body.result.tracking).toEqual([
+      {
+        id: expect.any(Number),
+        status: 'TRACKING',
+        timezone: 'UTC',
+        createdAt: expect.any(String),
+      },
+    ]);
+
+    await fixture.rpc({ action: 'trackingUnfollow', userId, donationTag });
+    const unfollowed = await fixture.rpc<{ tracking: unknown[] }>({
+      action: 'trackingRead',
+      userId,
+      donationTag,
+    });
+    if (!unfollowed.body.ok) throw new Error(unfollowed.body.error);
+    expect(unfollowed.body.result.tracking).toEqual([]);
   });
 });

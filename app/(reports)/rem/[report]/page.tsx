@@ -1,10 +1,41 @@
+import { DonationRows, Facts, ReportPage, reportDate } from '@/components/reports/tracking-report';
+import { withCurrency } from '@/libraries/money';
+import { readRemittanceReport } from '@/services/reporting/tracking';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-export function generateMetadata() {
-  notFound();
+type Props = {
+  params: Promise<{ report: string }>;
+  searchParams: Promise<{ tag?: string | string[] }>;
+};
+export const dynamic = 'force-dynamic';
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: `${(await params).report} | Remittance advice` };
 }
 
-// TODO: Restore the remittance report after migrating it to the current Prisma schema.
-export default function RemittanceReport() {
-  notFound();
+export default async function Page({ params, searchParams }: Props) {
+  const report = await readRemittanceReport((await params).report);
+  if (!report) notFound();
+  const queryTag = (await searchParams).tag;
+  const donations = report.acknowledgements.flatMap((ack) => ack.donations);
+  return (
+    <ReportPage code="REM" title="Remittance advice" tag={report.tag}>
+      <Facts
+        items={[
+          { label: 'Partner', value: report.merchant.name },
+          { label: 'Status', value: report.status },
+          { label: 'Donations', value: report.count },
+          { label: 'Total', value: withCurrency(report.amount) },
+          { label: 'Issued', value: reportDate(report.issuedAt) },
+          { label: 'Due', value: reportDate(report.dueBy) },
+          { label: 'Received', value: reportDate(report.receivedAt) },
+          { label: 'Balance', value: withCurrency(report.balance) },
+        ]}
+      />
+      <DonationRows
+        donations={donations}
+        highlightTag={Array.isArray(queryTag) ? queryTag[0] : queryTag}
+      />
+    </ReportPage>
+  );
 }

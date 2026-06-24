@@ -783,6 +783,13 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       credits: 1,
       debits: 1,
     });
+    const combined = await rpc<{
+      creditReconciliations: unknown[];
+      debitReconciliations: unknown[];
+    }>({ action: 'reconciliationRead', tag: plan.reconciliation.tag });
+    if (!combined.body.ok) throw new Error(combined.body.error);
+    expect(combined.body.result.creditReconciliations).toHaveLength(1);
+    expect(combined.body.result.debitReconciliations).toHaveLength(1);
   });
 
   it('prevents a stale reconciliation from overwriting a newer bank balance', async () => {
