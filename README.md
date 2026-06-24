@@ -46,7 +46,7 @@ This repository is under active development on `main` and is independent from th
 
 ### Product Work
 
-- **Followed donations:** follow/unfollow works, but `/donations` is still an empty list shell and does not show the current user's followed donations.
+- **Followed-donations list (not implemented):** the follow/unfollow actions work, but `/donations` currently renders only the page header. It does not query or display the current user's followed donations.
 - **Profile:** `/profile` currently shows only a phone number and sign-out control. Account details, settings, notification preferences, and useful navigation are not implemented.
 - **Trustee ledger:** the ledger remains in the product plan. The menu already links to `/ledger`, but the route and public accounting view have not been built.
 - **Browser coverage:** backend and Worker behavior is tested, but checkout, receipt, tracking, report navigation, and activation still need automated browser end-to-end coverage.
