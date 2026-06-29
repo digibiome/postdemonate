@@ -323,7 +323,7 @@ Treat this as Worker integration and backend end-to-end coverage. Add small pure
 
 Recommended order for continuing development:
 
-1. Build the followed-donations list on top of the working follow/unfollow services, then finish the profile and notification-settings experience.
+1. Finish the profile and notification-settings experience.
 2. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
 3. Make `pnpm lint` bounded and green by ignoring generated output, fixing the eight application errors, and removing obsolete placeholder and compatibility code.
 4. Consolidate the older lifecycle service entry points into the current collection, delivery, banking, reporting, and tracking modules.

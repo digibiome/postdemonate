@@ -113,6 +113,12 @@ describe.sequential('isolated donation tracking in workerd', () => {
         createdAt: expect.any(String),
       },
     ]);
+    const listed = await fixture.rpc<Array<{ tag: string }>>({
+      action: 'trackingList',
+      userId,
+    });
+    if (!listed.body.ok) throw new Error(listed.body.error);
+    expect(listed.body.result).toEqual([{ tag: donationTag }]);
 
     await fixture.rpc({ action: 'trackingUnfollow', userId, donationTag });
     const unfollowed = await fixture.rpc<{ tracking: unknown[] }>({
@@ -122,5 +128,11 @@ describe.sequential('isolated donation tracking in workerd', () => {
     });
     if (!unfollowed.body.ok) throw new Error(unfollowed.body.error);
     expect(unfollowed.body.result.tracking).toEqual([]);
+    const emptyList = await fixture.rpc<Array<{ tag: string }>>({
+      action: 'trackingList',
+      userId,
+    });
+    if (!emptyList.body.ok) throw new Error(emptyList.body.error);
+    expect(emptyList.body.result).toEqual([]);
   });
 });

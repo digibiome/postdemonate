@@ -28,6 +28,7 @@ import {
 import type { Currency, TrackingStatus } from '@/database/resources/enums';
 import { followDonationWithClient, unfollowDonationWithClient } from '@/services/tracking/follow';
 import { readTrackingDonationWithClient } from '@/services/tracking/donation';
+import { getFollowingDonationsWithClient } from '@/services/tracking';
 import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
 
 type HarnessRequest =
@@ -73,6 +74,7 @@ type HarnessRequest =
   | { action: 'trackingFollow'; userId: string; donationTag: string; timezone: string }
   | { action: 'trackingUnfollow'; userId: string; donationTag: string }
   | { action: 'trackingRead'; userId: string; donationTag: string }
+  | { action: 'trackingList'; userId: string }
   | { action: 'reconciliationRead'; tag: string }
   | { action: 'resolveMerchantAccount'; merchantId: number }
   | { action: 'selectDue'; scheduledAt: string }
@@ -235,6 +237,11 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
         env,
         async (client) =>
           await readTrackingDonationWithClient(client, input.donationTag, input.userId),
+      );
+    case 'trackingList':
+      return await withPrisma(
+        env,
+        async (client) => await getFollowingDonationsWithClient(client, input.userId),
       );
     case 'reconciliationRead':
       return await withPrisma(

@@ -1,12 +1,31 @@
+import UnfollowForm from '@/components/donations/unfollow-form';
 import Header from '@/components/shared/header';
-import { auth } from '@/libraries/better-auth/server';
-import { headers } from 'next/headers';
+import { ensureSession } from '@/services/account/session/server';
+import { getFollowingDonations } from '@/services/tracking';
+import Link from 'next/link';
 
-export default async function Track() {
-  const session = await auth.api.getSession({ headers: await headers() });
+export default async function Donations() {
+  const { user } = await ensureSession();
+  const donations = await getFollowingDonations(user.id);
+
   return (
-    <main className="grid grid-rows-[auto_auto_1fr]">
+    <>
       <Header />
-    </main>
+      <main>
+        <h1>Followed donations</h1>
+        {donations.length === 0 ? (
+          <p>No followed donations.</p>
+        ) : (
+          <ul>
+            {donations.map(({ tag }) => (
+              <li key={tag}>
+                <Link href={`/donations/${encodeURIComponent(tag)}`}>{tag}</Link>
+                <UnfollowForm donationTag={tag} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+    </>
   );
 }
