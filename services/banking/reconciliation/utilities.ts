@@ -52,7 +52,7 @@ export function matchEntriesToAdvices(
 }
 export async function prepareBankingContext(
   tx: TransactionClient,
-  bankAccountId?: number,
+  bankAccountId: number,
   timestamp = new Date(),
 ): Promise<BankingContext> {
   const { tags, account } = await verifyBankAccountForReconciliation(tx, bankAccountId);

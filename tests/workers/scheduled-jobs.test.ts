@@ -792,6 +792,166 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(combined.body.result.debitReconciliations).toHaveLength(1);
   });
 
+  it('scopes reconciliation to the trustee bank account', async () => {
+    const timestamp = '2031-06-01T03:00:00.000Z';
+    const remittanceTag = 'REM-KUL-MCG-7310001-V0';
+    const settlementTag = 'ADV-KUL-TLF-7310001-V0';
+
+    await run(
+      `INSERT INTO BankAccount
+       (orgId, reconciliationType, reconciliationFrequency, settlementAdviceFrequency, tag, balance, lastReconciledAt)
+       SELECT orgId, 'AUTO', '0 0 * * *', '0 1 * * *', 'ISOLATED', 50000, CURRENT_TIMESTAMP
+       FROM BankAccount WHERE id = ?`,
+      [trusteeAccountId],
+    );
+    const [isolatedAccount] = await sql<{ id: number }>('SELECT id FROM BankAccount WHERE tag = ?', [
+      'ISOLATED',
+    ]);
+    await run(
+      `INSERT INTO Service (distributorId, vendorId, currency, tag, tagVersion)
+       SELECT distributorId, vendorId, currency, 'ISO', 0 FROM Service WHERE id = 1`,
+    );
+    await run(
+      `INSERT INTO Trusteeship (serviceId, trusteeId, bankAccountId)
+       SELECT s.id, t.trusteeId, ?
+       FROM Service s, Trusteeship t
+       WHERE s.tag = 'ISO' AND t.bankAccountId = ?`,
+      [isolatedAccount.id, trusteeAccountId],
+    );
+
+    await run(
+      `INSERT INTO Remittance
+       (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+       VALUES (?, ?, 20000, 20000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+      [
+        remittanceTag,
+        demos.mcgyver.merchantId,
+        timestamp,
+        '2031-06-02T00:00:00.000Z',
+        timestamp,
+        timestamp,
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Settlement
+       (tag, trusteeAccountId, charityId, amount, balance, count, createdAt, dueBy, updatedAt, status)
+       VALUES (?, ?, ?, 7000, 7000, 1, ?, ?, ?, 'SCHEDULED')`,
+      [
+        settlementTag,
+        trusteeAccountId,
+        demos.mcgyver.charityId,
+        timestamp,
+        '2031-06-02T00:00:00.000Z',
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 20000, ?, ?, ?), (?, 20000, ?, ?, ?)`,
+      [
+        trusteeAccountId,
+        remittanceTag,
+        timestamp,
+        timestamp,
+        isolatedAccount.id,
+        remittanceTag,
+        timestamp,
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Debit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 7000, ?, ?, ?), (?, 7000, ?, ?, ?)`,
+      [
+        trusteeAccountId,
+        settlementTag,
+        timestamp,
+        timestamp,
+        isolatedAccount.id,
+        settlementTag,
+        timestamp,
+        timestamp,
+      ],
+    );
+
+    const [primaryOpening] = await sql<{ balance: number }>(
+      'SELECT balance FROM BankAccount WHERE id = ?',
+      [trusteeAccountId],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: timestamp,
+      key: 'reconciliation-KULMBB-scoped',
+    });
+    if (!body.ok) throw new Error(body.error);
+    await rpc({ action: 'prepare', jobId: body.result.jobId });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
+
+    const credits = await sql<{ bankAccountId: number; status: string }>(
+      `SELECT bankAccountId, status FROM Credit WHERE detailOne = ? ORDER BY bankAccountId`,
+      [remittanceTag],
+    );
+    expect(credits).toEqual([
+      expect.objectContaining({ bankAccountId: trusteeAccountId, status: 'RECONCILED' }),
+      expect.objectContaining({ bankAccountId: isolatedAccount.id, status: 'UNRECONCILED' }),
+    ]);
+
+    const debits = await sql<{ bankAccountId: number; status: string }>(
+      `SELECT bankAccountId, status FROM Debit WHERE detailOne = ? ORDER BY bankAccountId`,
+      [settlementTag],
+    );
+    expect(debits).toEqual([
+      expect.objectContaining({ bankAccountId: trusteeAccountId, status: 'RECONCILED' }),
+      expect.objectContaining({ bankAccountId: isolatedAccount.id, status: 'UNRECONCILED' }),
+    ]);
+
+    const [primaryClosing] = await sql<{ balance: number }>(
+      'SELECT balance FROM BankAccount WHERE id = ?',
+      [trusteeAccountId],
+    );
+    const [isolatedBalance] = await sql<{ balance: number }>(
+      'SELECT balance FROM BankAccount WHERE id = ?',
+      [isolatedAccount.id],
+    );
+    expect(primaryClosing.balance).toBe(primaryOpening.balance + 13_000);
+    expect(isolatedBalance.balance).toBe(50_000);
+
+    const [remittance] = await sql<{ status: string }>(
+      'SELECT status FROM Remittance WHERE tag = ?',
+      [remittanceTag],
+    );
+    expect(remittance.status).toBe('RECEIVED');
+
+    const isolatedRun = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: isolatedAccount.id },
+      scheduledAt: '2031-06-01T04:00:00.000Z',
+      key: 'reconciliation-ISOLATED-scoped',
+    });
+    if (!isolatedRun.body.ok) throw new Error(isolatedRun.body.error);
+    const isolatedPrepared = await rpc<{
+      type: string;
+      reconciliation: {
+        credits: { advices: unknown[]; matched: unknown[]; unmatched: number[] };
+        debits: { advices: unknown[]; matched: unknown[]; unmatched: number[] };
+      };
+    }>({ action: 'prepare', jobId: isolatedRun.body.result.jobId });
+    if (!isolatedPrepared.body.ok) throw new Error(isolatedPrepared.body.error);
+    expect(isolatedPrepared.body.result.reconciliation.credits.advices).toHaveLength(0);
+    expect(isolatedPrepared.body.result.reconciliation.debits.advices).toHaveLength(0);
+    expect(isolatedPrepared.body.result.reconciliation.credits.matched).toHaveLength(0);
+    expect(isolatedPrepared.body.result.reconciliation.debits.matched).toHaveLength(0);
+    expect(isolatedPrepared.body.result.reconciliation.credits.unmatched).toHaveLength(1);
+    expect(isolatedPrepared.body.result.reconciliation.debits.unmatched).toHaveLength(1);
+  });
+
   it('prevents a stale reconciliation from overwriting a newer bank balance', async () => {
     await run(
       `UPDATE BankAccount SET balance = 999999, lastReconciliationTag = 'REC-NEWER',

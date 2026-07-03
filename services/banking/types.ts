@@ -36,8 +36,8 @@ export type UnmatchedEntries = Set<number>;
 
 export type ReconciliationConfig = {
   regex: RegExp;
-  getEntries: (tx: TransactionClient) => Promise<Entry[]>;
-  getAdvices: (tx: TransactionClient) => Promise<Advice[]>;
+  getEntries: (tx: TransactionClient, bankAccountId: number) => Promise<Entry[]>;
+  getAdvices: (tx: TransactionClient, bankAccountId: number) => Promise<Advice[]>;
   saveReconciledEntries: (
     matchedEntries: MatchedEntries,
     unmatchedEntries: UnmatchedEntries,

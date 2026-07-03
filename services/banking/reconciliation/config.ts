@@ -4,13 +4,15 @@ import {
   RemittanceStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
+import { remittancesForTrusteeBankAccount } from '@/domain/verification/banking';
 import type { ReconciliationConfig } from '@/services/banking/types';
 
 export const creditConfig: ReconciliationConfig = {
   regex: /REM-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V0/,
-  getEntries: async (tx) =>
+  getEntries: async (tx, bankAccountId) =>
     await tx.credit.findMany({
       where: {
+        bankAccountId,
         status: BankRecordStatus.UNRECONCILED,
         creditReconciliations: { none: {} },
       },
@@ -25,10 +27,11 @@ export const creditConfig: ReconciliationConfig = {
         createdAt: 'asc',
       },
     }),
-  getAdvices: async (tx) =>
+  getAdvices: async (tx, bankAccountId) =>
     await tx.remittance.findMany({
       where: {
         balance: { gt: 0 },
+        ...remittancesForTrusteeBankAccount(bankAccountId),
       },
       select: {
         tag: true,
@@ -103,9 +106,10 @@ export const creditConfig: ReconciliationConfig = {
 };
 export const debitConfig: ReconciliationConfig = {
   regex: /ADV-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V\d+/,
-  getEntries: (tx) =>
+  getEntries: (tx, bankAccountId) =>
     tx.debit.findMany({
       where: {
+        bankAccountId,
         status: BankRecordStatus.UNRECONCILED,
         debitReconciliations: { none: {} },
       },
@@ -120,9 +124,10 @@ export const debitConfig: ReconciliationConfig = {
         createdAt: 'asc',
       },
     }),
-  getAdvices: (tx) =>
+  getAdvices: (tx, bankAccountId) =>
     tx.settlement.findMany({
       where: {
+        trusteeAccountId: bankAccountId,
         balance: { gt: 0 },
       },
       select: {

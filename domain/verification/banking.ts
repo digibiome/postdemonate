@@ -35,12 +35,28 @@ export async function resolveMerchantTrusteeAccount(tx: TransactionClient, merch
   return accountIds.values().next().value as number;
 }
 
+export function remittancesForTrusteeBankAccount(bankAccountId: number) {
+  return {
+    merchant: {
+      partnerships: {
+        some: {
+          service: {
+            trusteeships: {
+              some: { bankAccountId },
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
 export async function verifyBankAccountForReconciliation(
   tx: TransactionClient,
-  bankAccountId?: number,
+  bankAccountId: number,
 ) {
   const bankAccount = await tx.bankAccount.findFirst({
-    where: bankAccountId === undefined ? undefined : { id: bankAccountId },
+    where: { id: bankAccountId },
     select: {
       id: true,
       balance: true,

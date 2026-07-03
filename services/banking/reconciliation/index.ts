@@ -85,7 +85,7 @@ function assertCount(actual: number, expected: number, subject: string) {
 
 export async function prepareReconciliation(
   tx: TransactionClient,
-  bankAccountId?: number,
+  bankAccountId: number,
   timestamp = new Date(),
 ): Promise<ReconciliationPlan> {
   const { bankAccount, reconciliation } = await prepareBankingContext(tx, bankAccountId, timestamp);
@@ -95,10 +95,10 @@ export async function prepareReconciliation(
     unreconciledDebits,
     unreconciledSettlements,
   ] = await Promise.all([
-    creditConfig.getEntries(tx),
-    creditConfig.getAdvices(tx),
-    debitConfig.getEntries(tx),
-    debitConfig.getAdvices(tx),
+    creditConfig.getEntries(tx, bankAccount.id),
+    creditConfig.getAdvices(tx, bankAccount.id),
+    debitConfig.getEntries(tx, bankAccount.id),
+    debitConfig.getAdvices(tx, bankAccount.id),
   ]);
   const [matchedCredits, unmatchedCredits, remittances, totalCredited] = matchEntriesToAdvices(
     unreconciledCredits,
@@ -572,7 +572,7 @@ export async function completeReconciliationJob(
 
 export async function reconcile(
   tx: TransactionClient = prisma,
-  bankAccountId?: number,
+  bankAccountId: number,
   timestamp = new Date(),
 ) {
   const plan = await prepareReconciliation(tx, bankAccountId, timestamp);
