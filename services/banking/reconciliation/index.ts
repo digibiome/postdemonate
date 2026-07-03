@@ -117,6 +117,15 @@ function entryColumnTotal(entries: { amount: number }[]) {
   return entries.reduce((sum, entry) => sum + entry.amount, 0);
 }
 
+function uniqueSortedAdviceTags(matched: Array<[number, string]>) {
+  return [...new Set(matched.map(([, tag]) => tag))].sort((left, right) => left.localeCompare(right));
+}
+
+function advicesForTags(advices: ScheduledMatchingAdvice[], tags: string[]) {
+  const tagSet = new Set(tags);
+  return advices.filter((advice) => tagSet.has(advice.tag));
+}
+
 export async function prepareReconciliation(
   tx: TransactionClient,
   bankAccountId: number,
@@ -158,11 +167,23 @@ export async function prepareReconciliation(
   const [terminalUnmatchedDebits, retriedDebits] = splitFailedEntries(unmatchedDebits, debitsById);
   const creditAdvices = serializeAdvices(remittances);
   const debitAdvices = serializeAdvices(settlements);
+  const touchedCreditAdviceTags = uniqueSortedAdviceTags(Array.from(matchedCredits));
+  const touchedDebitAdviceTags = uniqueSortedAdviceTags(Array.from(matchedDebits));
+  const touchedCreditTagSet = new Set(touchedCreditAdviceTags);
+  const touchedDebitTagSet = new Set(touchedDebitAdviceTags);
   const remittanceDonationTags = creditAdvices
-    .filter((advice) => remittanceTarget(advice, timestamp).status !== RemittanceStatus.INCOMPLETE)
+    .filter(
+      (advice) =>
+        touchedCreditTagSet.has(advice.tag) &&
+        remittanceTarget(advice, timestamp).status !== RemittanceStatus.INCOMPLETE,
+    )
     .map(({ tag }) => tag);
   const settlementDonationTags = debitAdvices
-    .filter((advice) => settlementTarget(advice, timestamp).status !== SettlementStatus.INCOMPLETE)
+    .filter(
+      (advice) =>
+        touchedDebitTagSet.has(advice.tag) &&
+        settlementTarget(advice, timestamp).status !== SettlementStatus.INCOMPLETE,
+    )
     .map(({ tag }) => tag);
   const [remittanceDonations, settlementDonations] = await Promise.all([
     tx.donation.findMany({
@@ -193,6 +214,7 @@ export async function prepareReconciliation(
       terminalUnmatched: Array.from(terminalUnmatchedCredits).sort((left, right) => left - right),
       retried: retriedCredits.sort(([left], [right]) => left[0] - right[0]),
       advices: creditAdvices,
+      touchedAdviceTags: touchedCreditAdviceTags,
       donationIds: remittanceDonations.map(({ id }) => id),
     },
     debits: {
@@ -201,6 +223,7 @@ export async function prepareReconciliation(
       terminalUnmatched: Array.from(terminalUnmatchedDebits).sort((left, right) => left - right),
       retried: retriedDebits.sort(([left], [right]) => left[0] - right[0]),
       advices: debitAdvices,
+      touchedAdviceTags: touchedDebitAdviceTags,
       donationIds: settlementDonations.map(({ id }) => id),
     },
   };
@@ -414,7 +437,9 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
   const timestamp = new Date(plan.reconciliation.timestamp);
   const tag = plan.reconciliation.tag;
   assertPlanAdviceInvariants(plan);
-  for (const advice of plan.credits.advices) {
+  const touchedCreditAdvices = advicesForTags(plan.credits.advices, plan.credits.touchedAdviceTags);
+  const touchedDebitAdvices = advicesForTags(plan.debits.advices, plan.debits.touchedAdviceTags);
+  for (const advice of touchedCreditAdvices) {
     const expected = remittanceTarget(advice, timestamp);
     const actual = await tx.remittance.findUnique({ where: { tag: advice.tag } });
     if (
@@ -427,7 +452,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
       throw new Error(`Remittance ${advice.tag} does not match reconciliation ${tag}`);
     }
   }
-  for (const advice of plan.debits.advices) {
+  for (const advice of touchedDebitAdvices) {
     const expected = settlementTarget(advice, timestamp);
     const actual = await tx.settlement.findUnique({ where: { tag: advice.tag } });
     if (
@@ -444,14 +469,14 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     tx.remittance.count({ where: { lastReconciliationTag: tag } }),
     tx.settlement.count({ where: { lastReconciliationTag: tag } }),
   ]);
-  assertCount(markedRemittances, plan.credits.advices.length, 'marked remittances');
-  assertCount(markedSettlements, plan.debits.advices.length, 'marked settlements');
+  assertCount(markedRemittances, plan.credits.touchedAdviceTags.length, 'marked remittances');
+  assertCount(markedSettlements, plan.debits.touchedAdviceTags.length, 'marked settlements');
   const creditDonations = await tx.donation.findMany({
     where: { id: { in: plan.credits.donationIds } },
     include: { acknowledgement: { select: { remittanceTag: true } } },
   });
   assertCount(creditDonations.length, plan.credits.donationIds.length, 'credit-side donations');
-  const creditAdviceByTag = new Map(plan.credits.advices.map((advice) => [advice.tag, advice]));
+  const creditAdviceByTag = new Map(touchedCreditAdvices.map((advice) => [advice.tag, advice]));
   for (const donation of creditDonations) {
     const advice = creditAdviceByTag.get(donation.acknowledgement.remittanceTag);
     if (advice === undefined) throw new Error(`Donation ${donation.id} has no planned remittance`);
@@ -472,7 +497,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     where: { id: { in: plan.debits.donationIds } },
   });
   assertCount(debitDonations.length, plan.debits.donationIds.length, 'debit-side donations');
-  const debitAdviceByTag = new Map(plan.debits.advices.map((advice) => [advice.tag, advice]));
+  const debitAdviceByTag = new Map(touchedDebitAdvices.map((advice) => [advice.tag, advice]));
   for (const donation of debitDonations) {
     if (donation.settlementTag === null)
       throw new Error(`Donation ${donation.id} has no settlement`);
@@ -527,14 +552,14 @@ export async function updateReconciledAdvices(
   const timestamp = new Date(plan.reconciliation.timestamp);
   const tag = plan.reconciliation.tag;
   await creditConfig.updateAdvicesAndDonations(
-    deserializeAdvices(plan.credits.advices),
+    deserializeAdvices(advicesForTags(plan.credits.advices, plan.credits.touchedAdviceTags)),
     plan.credits.donationIds,
     timestamp,
     tag,
     tx,
   );
   await debitConfig.updateAdvicesAndDonations(
-    deserializeAdvices(plan.debits.advices),
+    deserializeAdvices(advicesForTags(plan.debits.advices, plan.debits.touchedAdviceTags)),
     plan.debits.donationIds,
     timestamp,
     tag,

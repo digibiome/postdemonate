@@ -14,7 +14,7 @@ flowchart LR
   PR1 --> PR5[PR5 Reconciliation serialization]
   PR1 --> PR6[PR6 Pipeline ordering]
   PR6 --> PR7[PR7 Terminal job failure]
-  PR4 -.optional.-> PR8[PR8 Overdue job split]
+  PR4 --> PR8[PR8 Overdue advice job]
 ```
 
 | PR | Priority | Risk if deferred |
@@ -23,6 +23,7 @@ flowchart LR
 | PR2 | P0 — Critical | Silent overpayment / wrong donation status |
 | PR3 | P1 — High | Premature dead letters; no MANUAL account path |
 | PR4 | P1 — High | False DELAYED/PENDING without bank events |
+| PR8 | P1 — High | Overdue advices never transition without dedicated job |
 | PR5 | P2 — Medium | Same-account double-plan edge cases |
 | PR6 | P2 — Medium | Same-minute sim/rec ordering gaps |
 | PR7 | P3 — Lower | Stuck pipeline on permanent failures |
@@ -216,8 +217,22 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 3. **Adjust verify**
    - `markedRemittances` count = `touchedAdviceTags.length`, not all open advices.
 
-4. **Overdue without payment (product decision)**
-   - Document: DELAYED/PENDING from overdue alone moves to PR8 (separate job).
+4. **Overdue without payment (decoupled from reconciliation)**
+   - Reconciliation must **not** mark advices `DELAYED` / `PENDING` solely because `dueBy` has passed.
+   - Calendar-driven overdue transitions move to **PR8** (required follow-up).
+
+### Status model (reconciliation vs overdue job)
+
+| Side | Open (before due) | Overdue (past due, balance > 0) | Fully paid |
+|------|-------------------|----------------------------------|------------|
+| Remittance / credit | `INCOMPLETE` | `DELAYED` | `RECEIVED` |
+| Settlement / debit | `INCOMPLETE` | `PENDING` | `RELEASED` |
+| Donation (credit path) | `ACKNOWLEDGED` / `ISSUED` | `DELAYED` | `REMITTED` |
+| Donation (debit path) | `SCHEDULED` | `PENDING` | `RELEASED` |
+
+**PR4 (this PR):** only rows in the right-hand columns that received a matched bank entry in **this** reconciliation run get updated.
+
+**PR8 (next):** a separate scheduled job scans open advices where `dueBy < now` and `balance > 0`, and applies the overdue column **without** requiring bank activity. Donor timelines then show overdue independent of REC runs.
 
 ### Files
 
@@ -239,7 +254,77 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 
 ### Risks / notes
 
-- After this, **nothing** auto-marks overdue advices until PR8 (if desired). Call out in PR description for product sign-off.
+- After this PR, overdue advices **will not** auto-transition until **PR8** ships. Coordinate merge order: PR4 then PR8 in the same release window if donor-facing overdue signals are required.
+
+---
+
+## PR8 — Overdue advice marking job
+
+**Branch:** `cursor/scheduling-overdue-advice-marking-a3e9`  
+**Depends on:** PR4
+
+### Problem
+
+PR4 correctly stops reconciliation from stamping `DELAYED` / `PENDING` on every open advice each cron tick. Without a replacement path, overdue remittances and settlements would stay `INCOMPLETE` / `ISSUED` / `SCHEDULED` forever even when `dueBy` has passed and no payment arrived.
+
+The product still needs a reliable **overdue signal** decoupled from bank matching:
+
+- **Partners / ops** must see which remittances are late inbound.
+- **Trustees / charities** must see which settlements are late outbound.
+- **Donor tracking** must show `DELAYED` / `PENDING` on the timeline when calendar due dates pass, not only when a REC run happens to scan open advices.
+
+### Concepts
+
+| Term | Meaning | Set by |
+|------|---------|--------|
+| **Incomplete / scheduled** | Advice is open, balance outstanding, still within `dueBy` | Issuance jobs; reconciliation may update balance on partial pay |
+| **Delayed / pending (overdue)** | Advice is open, balance outstanding, `dueBy` has passed | **PR8 overdue job** (calendar only); reconciliation may also set these when a **matched partial payment** leaves balance > 0 past due |
+| **Received / released** | Advice fully paid (`balance === 0`) | Reconciliation after matched bank entries |
+
+Reconciliation answers: *"What bank money moved, and which advices did it satisfy?"*  
+The overdue job answers: *"Which open advices are now past due regardless of bank activity?"*
+
+### Plan
+
+1. **New scheduled task:** `mark-overdue-advices` (per trustee `bankAccountId`, or global scan with PR1 scoping).
+2. **Remittance transitions** (scoped to trustee account via merchant partnerships):
+   - `where: { balance: { gt: 0 }, dueBy: { lt: now }, status: { in: [ISSUED, INCOMPLETE] } }`
+   - `update: { status: DELAYED }`
+   - Linked donations (`ACKNOWLEDGED`, `ISSUED`) → `DELAYED`
+3. **Settlement transitions** (scoped to `trusteeAccountId`):
+   - `where: { balance: { gt: 0 }, dueBy: { lt: now }, status: { in: [SCHEDULED, INCOMPLETE] } }`
+   - `update: { status: PENDING }`
+   - Linked donations (`SCHEDULED`) → `PENDING`
+4. **Idempotent:** re-running the job on already-overdue rows is a no-op.
+5. **No `lastReconciliationTag`:** overdue marking is not a reconciliation event; use job tag or `updatedAt` for audit if needed.
+6. **Cron alignment:** schedule daily (or same frequency as remittance reminders); runs independently of `reconcile-trustee`.
+7. **Donor timeline:** tracking views already map `DELAYED` / `PENDING`; no reconciliation coupling required once PR8 runs.
+
+### Files
+
+- `system/scheduling/types.ts` — new task type
+- `system/scheduling/trustees.ts` — discover overdue job per account
+- `system/scheduling/jobs.ts` — prepare/execute handler
+- `services/banking/overdue.ts` (new) — scoped transition logic
+- `database/models/scheduling.prisma` — `ScheduledJobType` enum value if needed
+
+### Tests
+
+- Open remittance past `dueBy`, no credits → overdue job sets `DELAYED`; donations `DELAYED`.
+- Open settlement past `dueBy`, no debits → `PENDING`; donations `PENDING`.
+- Reconciliation run on same data does **not** change untouched overdue rows' `lastReconciliationTag`.
+- Partial payment via reconciliation still sets `DELAYED`/`PENDING` when balance > 0 and past due (touched path from PR4).
+- Second overdue job run → no duplicate updates.
+
+### Acceptance criteria
+
+- [ ] Overdue open advices transition on schedule without bank activity.
+- [ ] Reconciliation (PR4) and overdue job (PR8) responsibilities do not overlap on untouched advices.
+- [ ] Donor timelines show overdue states independent of REC runs.
+
+### Risks / notes
+
+- Ship **after PR4** in the same release train when overdue UX is required; PR4 alone intentionally pauses calendar-driven overdue until this job exists.
 
 ---
 
@@ -370,28 +455,7 @@ Jobs never reach `FAILED`; stuck `RUNNING` jobs block newer reconciliations fore
 - [ ] Permanently broken jobs don't block the pipeline indefinitely.
 - [ ] `failureCount` and `lastError` visible on `ScheduledJobRun`.
 
----
-
-## PR8 (optional follow-up) — Separate overdue advice job
-
-**Branch:** `cursor/scheduling-overdue-advice-marking-bed3`  
-**Depends on:** PR4
-
-### Problem
-
-After PR4, overdue remittances/settlements won't auto-transition to DELAYED/PENDING without bank activity. Product may still want that signal.
-
-### Plan
-
-1. New scheduled task: `mark-overdue-advices` (or piggyback on remittance reminder job).
-2. Transition based on `dueBy < now` only — no bank matching.
-3. Donor timeline shows overdue independent of REC runs.
-
-Ship only if product confirms they want cron-driven overdue status back, decoupled from bank reconciliation.
-
----
-
-## Suggested merge sequence
+## PR5 — Serialize reconciliation per bank account
 
 | Phase | PR | Effort |
 |-------|-----|--------|
@@ -399,12 +463,12 @@ Ship only if product confirms they want cron-driven overdue status back, decoupl
 | 1 | PR2 Overpayment guards | Small — matching logic + tests |
 | 2 | PR3 Match retry + MANUAL stub | Small |
 | 2 | PR4 Touched-advice updates | Medium — plan shape + verify changes |
+| 2 | PR8 Overdue advice job | Medium — new scheduled task + tests |
 | 3 | PR5 Serialization | Small–medium |
 | 3 | PR6 Pipeline ordering | Medium — scheduling guards |
 | 4 | PR7 Terminal failure | Medium — schema migration |
-| Later | PR8 Overdue job | Product-dependent |
 
-PR1 + PR2 can ship as first release (critical correctness). PR3 + PR4 as second. PR5–PR7 as operational hardening.
+PR1 + PR2 can ship as first release (critical correctness). PR3 + PR4 + PR8 as second (matching hardening + correct overdue semantics). PR5–PR7 as operational hardening.
 
 ---
 

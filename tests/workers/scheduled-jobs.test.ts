@@ -1072,7 +1072,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     );
 
     expect(overpayCredit).toEqual({ status: 'UNRECONCILED', matchAttemptCount: 1 });
-    expect(overpayRemittanceRow).toEqual({ balance: 10_000, status: 'INCOMPLETE' });
+    expect(overpayRemittanceRow).toEqual({ balance: 10_000, status: 'ISSUED' });
     expect(overpayDonation.status).toBe('ACKNOWLEDGED');
     expect(partialCredits.count).toBe(2);
     expect(partialRemittanceRow).toEqual({ balance: 0, status: 'RECEIVED' });
@@ -1228,12 +1228,246 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     );
 
     expect(overpayDebit).toEqual({ status: 'UNRECONCILED', matchAttemptCount: 1 });
-    expect(overpaySettlementRow).toEqual({ balance: 7_000, status: 'INCOMPLETE' });
+    expect(overpaySettlementRow).toEqual({ balance: 7_000, status: 'SCHEDULED' });
     expect(overpayDonation.status).toBe('SCHEDULED');
     expect(partialDebits.count).toBe(2);
     expect(partialSettlementRow).toEqual({ balance: 0, status: 'RELEASED' });
     expect(partialDonation.status).toBe('RELEASED');
     expect(partialDonation.releasedAt).toMatch(/^2032-02-01T03:01:00\.000/);
+  });
+
+  it('only updates advices touched by matched bank entries in this run', async () => {
+    const timestamp = '2032-02-15T03:00:00.000Z';
+    const dueBy = '2032-02-01T00:00:00.000Z';
+    const untouchedRemittance = 'REM-KUL-MCG-7330001-V0';
+    const touchedRemittance = 'REM-KUL-MCG-7330002-V0';
+    const untouchedSettlement = 'ADV-KUL-TLF-7330001-V0';
+    const touchedSettlement = 'ADV-KUL-TLF-7330002-V0';
+
+    for (const [remittanceTag, acknowledgementTag, donationTag] of [
+      [
+        untouchedRemittance,
+        'ACK-KUL-MCG-UNTOUCHED-CREDIT-733000000001-V0',
+        'DON-UNTOUCHED-CREDIT',
+      ],
+      [touchedRemittance, 'ACK-KUL-MCG-TOUCHED-CREDIT-733000000002-V0', 'DON-TOUCHED-CREDIT'],
+    ] as const) {
+      await run(
+        `INSERT INTO Remittance
+         (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+         VALUES (?, ?, 5000, 5000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+        [
+          remittanceTag,
+          demos.mcgyver.merchantId,
+          timestamp,
+          dueBy,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Acknowledgement
+         (tag, partnershipId, remittanceTag, amount, count, closedBy, createdAt, updatedAt, closedAt, status, openReason, closeReason)
+         VALUES (?, ?, ?, 5000, 1, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+        [
+          acknowledgementTag,
+          demos.mcgyver.partnershipId,
+          remittanceTag,
+          timestamp,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Donation
+         (tag, partnershipId, pointId, acknowledgementTag, currency, amount, createdAt, issuedAt, dueRemit, dueRelease, status)
+         VALUES (?, ?, ?, ?, 'MYR', 5000, ?, ?, ?, ?, 'ACKNOWLEDGED')`,
+        [
+          donationTag,
+          demos.mcgyver.partnershipId,
+          demos.mcgyver.pointId,
+          acknowledgementTag,
+          timestamp,
+          timestamp,
+          timestamp,
+          dueBy,
+        ],
+      );
+    }
+
+    for (const [settlementTag, remittanceTag, acknowledgementTag, donationTag] of [
+      [
+        untouchedSettlement,
+        'REM-KUL-MCG-UNTOUCHED-DEBIT-7330001-V0',
+        'ACK-KUL-MCG-UNTOUCHED-DEBIT-733000000001-V0',
+        'DON-UNTOUCHED-DEBIT',
+      ],
+      [
+        touchedSettlement,
+        'REM-KUL-MCG-TOUCHED-DEBIT-7330002-V0',
+        'ACK-KUL-MCG-TOUCHED-DEBIT-733000000002-V0',
+        'DON-TOUCHED-DEBIT',
+      ],
+    ] as const) {
+      await run(
+        `INSERT INTO Remittance
+         (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, receivedAt, status, openReason, closeReason)
+         VALUES (?, ?, 5000, 0, 1, ?, ?, ?, ?, ?, ?, 'RECEIVED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+        [
+          remittanceTag,
+          demos.mcgyver.merchantId,
+          timestamp,
+          dueBy,
+          timestamp,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Acknowledgement
+         (tag, partnershipId, remittanceTag, amount, count, closedBy, createdAt, updatedAt, closedAt, status, openReason, closeReason)
+         VALUES (?, ?, ?, 5000, 1, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+        [
+          acknowledgementTag,
+          demos.mcgyver.partnershipId,
+          remittanceTag,
+          timestamp,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Settlement
+         (tag, trusteeAccountId, charityId, amount, balance, count, createdAt, dueBy, updatedAt, status)
+         VALUES (?, ?, ?, 5000, 5000, 1, ?, ?, ?, 'SCHEDULED')`,
+        [
+          settlementTag,
+          trusteeAccountId,
+          demos.mcgyver.charityId,
+          timestamp,
+          dueBy,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Donation
+         (tag, partnershipId, pointId, acknowledgementTag, currency, amount, createdAt, issuedAt, dueRemit, dueRelease, settlementTag, status)
+         VALUES (?, ?, ?, ?, 'MYR', 5000, ?, ?, ?, ?, ?, 'SCHEDULED')`,
+        [
+          donationTag,
+          demos.mcgyver.partnershipId,
+          demos.mcgyver.pointId,
+          acknowledgementTag,
+          timestamp,
+          timestamp,
+          timestamp,
+          dueBy,
+          settlementTag,
+        ],
+      );
+    }
+
+    await run(
+      `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 5000, ?, ?, ?)`,
+      [trusteeAccountId, touchedRemittance, timestamp, timestamp],
+    );
+    await run(
+      `INSERT INTO Debit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 5000, ?, ?, ?)`,
+      [trusteeAccountId, touchedSettlement, timestamp, timestamp],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: timestamp,
+      key: 'reconciliation-KULMBB-touched-advices',
+    });
+    if (!body.ok) throw new Error(body.error);
+    const prepared = await rpc<{
+      reconciliation: {
+        credits: { touchedAdviceTags: string[]; advices: Array<{ tag: string }> };
+        debits: { touchedAdviceTags: string[]; advices: Array<{ tag: string }> };
+      };
+    }>({ action: 'prepare', jobId: body.result.jobId });
+    if (!prepared.body.ok) throw new Error(prepared.body.error);
+    expect(prepared.body.result.reconciliation.credits.touchedAdviceTags).toEqual([
+      touchedRemittance,
+    ]);
+    expect(prepared.body.result.reconciliation.debits.touchedAdviceTags).toEqual([touchedSettlement]);
+    expect(prepared.body.result.reconciliation.credits.advices.map(({ tag }) => tag)).toEqual(
+      expect.arrayContaining([untouchedRemittance, touchedRemittance]),
+    );
+    expect(prepared.body.result.reconciliation.debits.advices.map(({ tag }) => tag)).toEqual(
+      expect.arrayContaining([untouchedSettlement, touchedSettlement]),
+    );
+
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
+
+    const [untouchedRemittanceRow] = await sql<{
+      status: string;
+      lastReconciliationTag: string | null;
+    }>(
+      'SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?',
+      [untouchedRemittance],
+    );
+    const [untouchedCreditDonation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-UNTOUCHED-CREDIT'],
+    );
+    const [untouchedSettlementRow] = await sql<{
+      status: string;
+      lastReconciliationTag: string | null;
+    }>(
+      'SELECT status, lastReconciliationTag FROM Settlement WHERE tag = ?',
+      [untouchedSettlement],
+    );
+    const [untouchedDebitDonation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-UNTOUCHED-DEBIT'],
+    );
+    const [touchedRemittanceRow] = await sql<{
+      status: string;
+      lastReconciliationTag: string | null;
+    }>(
+      'SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?',
+      [touchedRemittance],
+    );
+    const [touchedCreditDonation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-TOUCHED-CREDIT'],
+    );
+    const [touchedSettlementRow] = await sql<{
+      status: string;
+      lastReconciliationTag: string | null;
+    }>(
+      'SELECT status, lastReconciliationTag FROM Settlement WHERE tag = ?',
+      [touchedSettlement],
+    );
+    const [touchedDebitDonation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-TOUCHED-DEBIT'],
+    );
+
+    expect(untouchedRemittanceRow).toEqual({ status: 'ISSUED', lastReconciliationTag: null });
+    expect(untouchedCreditDonation.status).toBe('ACKNOWLEDGED');
+    expect(untouchedSettlementRow).toEqual({ status: 'SCHEDULED', lastReconciliationTag: null });
+    expect(untouchedDebitDonation.status).toBe('SCHEDULED');
+    expect(touchedRemittanceRow.status).toBe('RECEIVED');
+    expect(touchedRemittanceRow.lastReconciliationTag).toMatch(/^REC-/);
+    expect(touchedCreditDonation.status).toBe('REMITTED');
+    expect(touchedSettlementRow.status).toBe('RELEASED');
+    expect(touchedSettlementRow.lastReconciliationTag).toMatch(/^REC-/);
+    expect(touchedDebitDonation.status).toBe('RELEASED');
   });
 
   it('marks failed auto-match UNMATCHED after five reconciliation attempts', async () => {

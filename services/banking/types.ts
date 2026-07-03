@@ -80,6 +80,7 @@ export type ReconciliationPlan = {
     terminalUnmatched: number[];
     retried: Array<[number, number]>;
     advices: ScheduledMatchingAdvice[];
+    touchedAdviceTags: string[];
     donationIds: number[];
   };
   debits: {
@@ -88,6 +89,7 @@ export type ReconciliationPlan = {
     terminalUnmatched: number[];
     retried: Array<[number, number]>;
     advices: ScheduledMatchingAdvice[];
+    touchedAdviceTags: string[];
     donationIds: number[];
   };
 };
