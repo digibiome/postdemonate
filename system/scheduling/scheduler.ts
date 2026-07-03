@@ -1,6 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createPrismaClient } from '@/libraries/prisma';
-import { discoverScheduledJobs, loadRecoverableScheduledJobs } from '@/system/scheduling/jobs';
+import {
+  discoverScheduledJobs,
+  filterRecoverableJobsForDispatch,
+  loadRecoverableScheduledJobs,
+} from '@/system/scheduling/jobs';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
 
 const SCHEDULER_NAME = 'donation-scheduler';
@@ -63,7 +67,10 @@ async function dispatchScheduledJobs(
   let resumed = 0;
   let restarted = 0;
 
-  for (const job of jobs) {
+  const dispatchableJobs = filterRecoverableJobsForDispatch(jobs);
+  const skipped = jobs.length - dispatchableJobs.length;
+
+  for (const job of dispatchableJobs) {
     const { status } = await readWorkflowStatus(workflow, job.id);
     switch (status) {
       case 'queued':
@@ -127,7 +134,7 @@ async function dispatchScheduledJobs(
     }
   }
 
-  return { active, resumed, restarted, created: create.length };
+  return { active, resumed, restarted, created: create.length, skipped };
 }
 
 export class DonationScheduler extends DurableObject<CloudflareEnv> {

@@ -1613,6 +1613,96 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(account.lastReconciliationAt).toBe('2030-01-01T00:00:00.000Z');
   });
 
+  it('serializes reconciliation per bank account at prepare and dispatch', async () => {
+    const newerAt = '2035-01-01T05:00:00.000Z';
+    const olderAt = '2035-01-01T04:00:00.000Z';
+
+    await run(
+      `UPDATE ScheduledJobRun SET status = 'COMPLETED'
+       WHERE type = 'RECONCILIATION' AND entityKey = ? AND status IN ('RUNNING', 'VERIFYING')`,
+      [String(trusteeAccountId)],
+    );
+
+    await run(
+      `INSERT INTO BankAccount
+       (orgId, reconciliationType, reconciliationFrequency, settlementAdviceFrequency, tag, balance, lastReconciledAt)
+       SELECT orgId, 'AUTO', '0 0 * * *', '0 1 * * *', 'SECOND', 0, CURRENT_TIMESTAMP
+       FROM BankAccount WHERE id = ?`,
+      [trusteeAccountId],
+    );
+    const [secondAccount] = await sql<{ id: number }>('SELECT id FROM BankAccount WHERE tag = ?', [
+      'SECOND',
+    ]);
+    await run(
+      `INSERT INTO Trusteeship (serviceId, trusteeId, bankAccountId)
+       SELECT serviceId, trusteeId, ? FROM Trusteeship WHERE bankAccountId = ? LIMIT 1`,
+      [secondAccount.id, trusteeAccountId],
+    );
+
+    try {
+      const newer = await rpc<{ jobId: string }>({
+        action: 'discover',
+        input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+        scheduledAt: newerAt,
+        key: 'reconciliation-KULMBB-serial-newer',
+      });
+      if (!newer.body.ok) throw new Error(newer.body.error);
+      await rpc({ action: 'prepare', jobId: newer.body.result.jobId });
+      await rpc({ action: 'reconciliation', jobId: newer.body.result.jobId, phase: 'header' });
+
+      const [running] = await sql<{ status: string }>(
+        'SELECT status FROM ScheduledJobRun WHERE id = ?',
+        [newer.body.result.jobId],
+      );
+      expect(running.status).toBe('RUNNING');
+
+      const older = await rpc<{ jobId: string }>({
+        action: 'discover',
+        input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+        scheduledAt: olderAt,
+        key: 'reconciliation-KULMBB-serial-older',
+      });
+      if (!older.body.ok) throw new Error(older.body.error);
+      const blocked = await rpc({ action: 'prepare', jobId: older.body.result.jobId }, true);
+      expect(blocked.response.status).toBe(500);
+      if (blocked.body.ok) throw new Error('Older reconciliation unexpectedly prepared');
+      expect(blocked.body.error).toContain('Active reconciliation job');
+      expect(blocked.body.error).toContain(newer.body.result.jobId);
+
+      const dispatchable = await rpc<
+        Array<{ id: string; type: string; entityKey: string; status: string }>
+      >({ action: 'recoverableForDispatch' });
+      if (!dispatchable.body.ok) throw new Error(dispatchable.body.error);
+      expect(dispatchable.body.result).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: newer.body.result.jobId,
+            type: 'RECONCILIATION',
+            entityKey: String(trusteeAccountId),
+            status: 'RUNNING',
+          }),
+        ]),
+      );
+      expect(dispatchable.body.result.map(({ id }) => id)).not.toContain(older.body.result.jobId);
+
+      const parallel = await rpc<{ jobId: string }>({
+        action: 'discover',
+        input: { type: 'reconcile-trustee', bankAccountId: secondAccount.id },
+        scheduledAt: newerAt,
+        key: 'reconciliation-SECOND-serial',
+      });
+      if (!parallel.body.ok) throw new Error(parallel.body.error);
+      const parallelPrepared = await rpc({
+        action: 'prepare',
+        jobId: parallel.body.result.jobId,
+      });
+      if (!parallelPrepared.body.ok) throw new Error(parallelPrepared.body.error);
+    } finally {
+      await run('DELETE FROM Trusteeship WHERE bankAccountId = ?', [secondAccount.id]);
+      await run('DELETE FROM BankAccount WHERE id = ?', [secondAccount.id]);
+    }
+  });
+
   it('runs a due job from the Durable Object alarm through its child Workflow', async () => {
     const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
     const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 1) % 60} * * * *`;

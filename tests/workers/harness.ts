@@ -10,6 +10,8 @@ import {
   completeScheduledJob,
   discoverScheduledJobs,
   executeNonReconciliationJob,
+  filterRecoverableJobsForDispatch,
+  loadRecoverableScheduledJobs,
   loadScheduledJob,
   parseScheduledJobPlan,
   prepareScheduledJob,
@@ -50,6 +52,7 @@ type HarnessRequest =
   | { action: 'schedulerEnsure'; referenceTime: number }
   | { action: 'schedulerReschedule'; referenceTime: number }
   | { action: 'schedulerInspect' }
+  | { action: 'recoverableForDispatch' }
   | { action: 'resolveDemo'; key: string }
   | {
       action: 'createDonation';
@@ -172,6 +175,16 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
       return await getDonationScheduler(env).reschedule(input.referenceTime);
     case 'schedulerInspect':
       return await getDonationScheduler(env).inspectAlarm();
+    case 'recoverableForDispatch':
+      return await withPrisma(env, async (client) => {
+        const jobs = await loadRecoverableScheduledJobs(client, 100);
+        return filterRecoverableJobsForDispatch(jobs).map(({ id, type, entityKey, status }) => ({
+          id,
+          type,
+          entityKey,
+          status,
+        }));
+      });
     case 'resolveDemo':
       return await withPrisma(
         env,

@@ -167,12 +167,40 @@ export async function discoverScheduledJobs(tx: TransactionClient, tasks: Schedu
   }
 }
 
+const ACTIVE_RECONCILIATION_STATUSES = [
+  ScheduledJobStatus.RUNNING,
+  ScheduledJobStatus.VERIFYING,
+] as const;
+
 export async function loadRecoverableScheduledJobs(tx: TransactionClient, take = 100) {
   return await tx.scheduledJobRun.findMany({
     where: { status: { not: ScheduledJobStatus.COMPLETED } },
     orderBy: [{ updatedAt: 'asc' }, { scheduledAt: 'asc' }],
     take: Math.min(take, 100),
-    select: { id: true, status: true, failureCount: true },
+    select: { id: true, status: true, failureCount: true, type: true, entityKey: true },
+  });
+}
+
+export function filterRecoverableJobsForDispatch(
+  jobs: Awaited<ReturnType<typeof loadRecoverableScheduledJobs>>,
+) {
+  const activeReconciliationByEntity = new Map<string, string>();
+  for (const job of jobs) {
+    if (
+      job.type === ScheduledJobType.RECONCILIATION &&
+      ACTIVE_RECONCILIATION_STATUSES.includes(
+        job.status as (typeof ACTIVE_RECONCILIATION_STATUSES)[number],
+      ) &&
+      !activeReconciliationByEntity.has(job.entityKey)
+    ) {
+      activeReconciliationByEntity.set(job.entityKey, job.id);
+    }
+  }
+
+  return jobs.filter((job) => {
+    if (job.type !== ScheduledJobType.RECONCILIATION) return true;
+    const activeJobId = activeReconciliationByEntity.get(job.entityKey);
+    return activeJobId === undefined || activeJobId === job.id;
   });
 }
 
@@ -255,12 +283,24 @@ async function preparePlan(
       };
     }
     case 'reconcile-trustee': {
+      const activeJob = await tx.scheduledJobRun.findFirst({
+        where: {
+          id: { not: input.jobId },
+          type: ScheduledJobType.RECONCILIATION,
+          entityKey: String(input.bankAccountId),
+          status: { in: [...ACTIVE_RECONCILIATION_STATUSES] },
+        },
+        select: { id: true },
+      });
+      if (activeJob !== null) {
+        throw new Error(`Active reconciliation job ${activeJob.id} must complete first`);
+      }
       const olderJob = await tx.scheduledJobRun.findFirst({
         where: {
           id: { not: input.jobId },
           type: ScheduledJobType.RECONCILIATION,
           entityKey: String(input.bankAccountId),
-          status: { not: 'COMPLETED' },
+          status: { not: ScheduledJobStatus.COMPLETED },
           scheduledAt: { lt: scheduledAt },
         },
         select: { id: true },
