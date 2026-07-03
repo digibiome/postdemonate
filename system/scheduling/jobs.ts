@@ -198,10 +198,21 @@ export async function discoverScheduledJobs(tx: TransactionClient, tasks: Schedu
   }
 }
 
+export const MAX_SCHEDULED_JOB_FAILURES = 5;
+
+const TERMINAL_SCHEDULED_JOB_STATUSES = [
+  ScheduledJobStatus.COMPLETED,
+  ScheduledJobStatus.FAILED,
+] as const;
+
 const ACTIVE_RECONCILIATION_STATUSES = [
   ScheduledJobStatus.RUNNING,
   ScheduledJobStatus.VERIFYING,
 ] as const;
+
+function incompleteScheduledJobStatusFilter() {
+  return { notIn: [...TERMINAL_SCHEDULED_JOB_STATUSES] };
+}
 
 const PIPELINE_SIMULATION_TYPES = [
   ScheduledJobType.REMITTANCE_SIMULATION,
@@ -246,7 +257,7 @@ function compareRecoverableJobsForDispatch(
 
 export async function loadRecoverableScheduledJobs(tx: TransactionClient, take = 100) {
   return await tx.scheduledJobRun.findMany({
-    where: { status: { not: ScheduledJobStatus.COMPLETED } },
+    where: { status: incompleteScheduledJobStatusFilter() },
     orderBy: [{ updatedAt: 'asc' }, { scheduledAt: 'asc' }],
     take: Math.min(take, 100),
     select: {
@@ -295,7 +306,7 @@ async function assertPipelineReadyForSettlementSimulation(
     where: {
       type: ScheduledJobType.SETTLEMENT_SIMULATION,
       entityKey: String(bankAccountId),
-      status: { not: ScheduledJobStatus.COMPLETED },
+      status: incompleteScheduledJobStatusFilter(),
       scheduledAt: { lte: scheduledAt },
     },
     select: { id: true },
@@ -317,7 +328,7 @@ async function assertPipelineReadyForRemittanceSimulation(
     where: {
       type: ScheduledJobType.REMITTANCE_SIMULATION,
       entityKey: String(merchantId),
-      status: { not: ScheduledJobStatus.COMPLETED },
+      status: incompleteScheduledJobStatusFilter(),
       scheduledAt: { lte: scheduledAt },
     },
     select: { id: true },
@@ -450,7 +461,7 @@ async function preparePlan(
           id: { not: input.jobId },
           type: ScheduledJobType.RECONCILIATION,
           entityKey: String(input.bankAccountId),
-          status: { not: ScheduledJobStatus.COMPLETED },
+          status: incompleteScheduledJobStatusFilter(),
           scheduledAt: { lt: scheduledAt },
         },
         select: { id: true },
@@ -508,7 +519,7 @@ async function preparePlan(
           id: { not: input.jobId },
           type: ScheduledJobType.SETTLEMENT_ISSUANCE,
           entityKey: String(input.bankAccountId),
-          status: { not: ScheduledJobStatus.COMPLETED },
+          status: incompleteScheduledJobStatusFilter(),
           scheduledAt: { lt: scheduledAt },
         },
         select: { id: true },
@@ -828,6 +839,19 @@ export async function recordScheduledJobFailure(
     data: { failureCount: { increment: 1 }, lastError: message.slice(0, 4_000) },
     select: { type: true, status: true, failureCount: true },
   });
+  if (
+    result.failureCount >= MAX_SCHEDULED_JOB_FAILURES &&
+    result.status !== ScheduledJobStatus.COMPLETED &&
+    result.status !== ScheduledJobStatus.FAILED
+  ) {
+    await tx.scheduledJobRun.updateMany({
+      where: {
+        id: jobId,
+        status: { notIn: [...TERMINAL_SCHEDULED_JOB_STATUSES] },
+      },
+      data: { status: ScheduledJobStatus.FAILED },
+    });
+  }
   console.error(
     JSON.stringify({
       message: 'scheduled job step failed',
@@ -835,6 +859,7 @@ export async function recordScheduledJobFailure(
       type: result.type,
       phase: result.status,
       failureCount: result.failureCount,
+      terminalFailure: result.failureCount >= MAX_SCHEDULED_JOB_FAILURES,
       verificationError: message,
       expectedCounts: null,
       actualCounts: null,
