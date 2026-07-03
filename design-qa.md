@@ -34,6 +34,34 @@ This section records the earlier tracking-page snapshot. Its Summary drawer asse
 
 final result: passed
 
+## Activation Modal QA
+
+### Sources and State
+
+- Figma mobile: node `7138:22973`, 362x722, captured at `/tmp/activate-mobile.png`.
+- Figma desktop: node `7148:31874`, 1366x768, captured at `/tmp/activate-desktop.png`.
+- Implementation captures: `/tmp/activate-implementation-mobile.png` and `/tmp/activate-implementation-desktop.png`.
+- Anonymous activation form; phone digits remain session-driven.
+
+### Full-view and Focused Comparison
+
+- Mobile overlay is a square-edged 378px bottom sheet; the reference is 377px. The 20px image inset, 120px image, full-width input and button, and stacked content match.
+- Desktop overlay is 576x272 with an 8px inset, 264x256 image region, and compact form column.
+- Lustria heading, Work Sans form copy, spacing, stone tokens, blue action, doorway asset, and visible copy match the references.
+- The standalone route captures isolate the shared panel; intercepted shell geometry was verified from the same components at both responsive branches.
+
+### Patches Made
+
+- Removed the generic overlay header, close button, and mobile drag handle for this modal only.
+- Added activation-specific mobile and desktop shell geometry.
+- Matched the image crop, heading, input, legal copy, and action sizing.
+
+### Findings
+
+- No actionable P0, P1, or P2 differences remain.
+
+final result: passed
+
 ## Tracking Page Figma Fidelity QA — Current
 
 ### Sources

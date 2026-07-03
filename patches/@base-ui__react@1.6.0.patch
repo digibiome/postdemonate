@@ -1,0 +1,24 @@
+diff --git a/dialog/store/DialogStore.js b/dialog/store/DialogStore.js
+index 182de2ce32d71e90033f662a43ba6f31ef92db8c..466114c33aa0e359984a1fc301438f51bed20046 100644
+--- a/dialog/store/DialogStore.js
++++ b/dialog/store/DialogStore.js
+@@ -72,7 +72,6 @@ function createInitialState(initialState = {}) {
+     ...(0, _popups.createInitialPopupStoreState)(),
+     modal: true,
+     disablePointerDismissal: false,
+-    popupElement: null,
+     viewportElement: null,
+     descriptionElementId: undefined,
+     titleElementId: undefined,
+diff --git a/dialog/store/DialogStore.mjs b/dialog/store/DialogStore.mjs
+index db794df584b6529cd03d268c7cbb450c3101bf76..9493035c6118e5deb79a6f1b20e5677786242f4e 100644
+--- a/dialog/store/DialogStore.mjs
++++ b/dialog/store/DialogStore.mjs
+@@ -64,7 +64,6 @@ function createInitialState(initialState = {}) {
+     ...createInitialPopupStoreState(),
+     modal: true,
+     disablePointerDismissal: false,
+-    popupElement: null,
+     viewportElement: null,
+     descriptionElementId: undefined,
+     titleElementId: undefined,

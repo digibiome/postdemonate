@@ -26,7 +26,10 @@ export default function ActivationModal({
         if (!open) router.back();
       }}
       title={step === 'activate' ? 'Activate account' : 'Verify OTP'}
-      className="sm:max-h-[42rem]"
+      className="overflow-hidden"
+      hideHeader
+      desktopClassName="sm:w-[36rem] sm:rounded-lg"
+      mobileClassName="rounded-none shadow-none"
     >
       <ActivationPanel step={step}>
         {step === 'activate' ? (

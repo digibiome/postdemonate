@@ -20,7 +20,7 @@ This repository is under active development on `main` and is independent from th
 - Responsive tracking pages with partner and charity identities, all seven donation lifecycle statuses, role progress, and four audit stages.
 - Expandable audit timelines linking each donation to its acknowledgement, remittance, reminder, settlement, and reconciliation evidence when available.
 - Donation summary and tracking-guide overlays for mobile and desktop.
-- Anonymous sessions plus secure follow and unfollow actions.
+- Anonymous sessions plus secure follow and unfollow actions, with a followed-donations list for activated users.
 - Better Auth email/password and phone-number OTP support.
 - Phone activation with validated return/follow intent, server-enforced resend cooldown, phone-number change, and automatic donation following after verification.
 - WhatsApp notification message generation for donation lifecycle updates.
@@ -46,18 +46,15 @@ This repository is under active development on `main` and is independent from th
 
 ### Product Work
 
-- **Followed-donations list (not implemented):** the follow/unfollow actions work, but `/donations` currently renders only the page header. It does not query or display the current user's followed donations.
 - **Profile:** `/profile` currently shows only a phone number and sign-out control. Account details, settings, notification preferences, and useful navigation are not implemented.
 - **Trustee ledger:** the ledger remains in the product plan. The menu already links to `/ledger`, but the route and public accounting view have not been built.
 - **Browser coverage:** backend and Worker behavior is tested, but checkout, receipt, tracking, report navigation, and activation still need automated browser end-to-end coverage.
 
 ### Technical Work
 
-- **Linting:** `pnpm lint` scans generated `.next` and `.open-next` output and does not complete in a reasonable time. Linting application paths directly currently reports 8 errors and 37 warnings, including internal `<a>` navigation, two React hook/ref violations, and two explicit `any` uses.
-- **Legacy cleanup:** disabled compatibility entry points remain in `services/acknowledgment.ts`, `services/remittance.ts`, `services/settlement.ts`, and older placeholder tracking/report components. Current routes use the newer collection, delivery, banking, reporting, and tracking modules.
+- **Linting:** `pnpm lint` scans generated `.next` and `.open-next` output and does not complete in a reasonable time. Linting application paths directly currently reports 9 errors and 40 warnings, including internal `<a>` navigation, React hook/ref violations, explicit `any` uses, and an obsolete `@ts-ignore`.
+- **Legacy cleanup:** disabled compatibility entry points remain in `services/acknowledgment.ts`, `services/donation.ts`, `services/remittance.ts`, `services/settlement.ts`, and older placeholder tracking/report components. Current routes use the newer collection, delivery, banking, reporting, and tracking modules.
 - **CI:** there is no checked-in CI workflow for migrations, Prisma generation, type-checking, tests, lint, the OpenNext build, or a Wrangler deployment dry run.
-- **Deployment bundle:** the current Wrangler dry run reports 4,542.08 KiB after gzip. That exceeds the [Workers Free 3 MB limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size) and fits the Workers Paid 10 MB limit; bundle reduction remains desirable.
-- **Bundle warnings:** Wrangler's dry run succeeds but reports duplicate `popupElement` keys in generated OpenNext output. The source dependency or bundling path still needs to be identified.
 
 See [Resume Work](#resume-work) for the recommended order.
 
@@ -102,6 +99,7 @@ Each journey resolves its partnership and point through stable merchant, campaig
 | `/<demo>`                                | Simulated merchant checkout                            |
 | `/<demo>/receipt/[tag]`                  | Merchant-specific donation receipt preview             |
 | `/<demo>/print/[tag]`                    | Printable receipt                                      |
+| `/donations`                             | Current user's followed donations                      |
 | `/donations/[tag]`                       | Donor-facing tracking page                             |
 | `/track/[id]`                            | Redirect a numeric tracking record to its donation tag |
 | `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                         |
@@ -164,12 +162,12 @@ Scheduler
 
 ### Service Layers
 
-The repository currently contains two generations of service code:
+The repository currently contains an active service layer and disabled legacy compatibility entry points:
 
-- Newer workflow modules live under `services/collection`, `services/delivery`, `services/banking`, `services/notification`, and `system/`.
-- Older report and lifecycle implementations remain in files such as `services/acknowledgment.ts`, `services/remittance.ts`, and `services/settlement.ts`.
+- Active workflow modules live under `services/collection`, `services/delivery`, `services/banking`, `services/notification`, and `system/`.
+- Legacy entry points remain in `services/acknowledgment.ts`, `services/donation.ts`, `services/remittance.ts`, and `services/settlement.ts`; their exported operations throw migration TODO errors instead of implementing the current workflow.
 
-These layers overlap. Consolidating them is part of the unfinished refactor.
+Removing or migrating those compatibility entry points is part of the unfinished refactor.
 
 ## Data Model
 
@@ -290,20 +288,20 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 
 ## Commands
 
-| Command                      | Purpose                                      | Current status                                                                        |
-| ---------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `pnpm dev`                   | Start Next.js with local Cloudflare bindings | Passes after local migrations are applied                                             |
-| `pnpm build`                 | Create the production Next.js build          | Passes                                                                                |
-| `pnpm preview`               | Build and run locally in the Workers runtime | Passes                                                                                |
-| `pnpm deploy`                | Build and deploy through OpenNext            | Requires Cloudflare login, a real D1 database ID, remote migrations, and Workers Paid |
-| `pnpm run db:migrate:local`  | Apply schema and demo data to local D1       | Passes                                                                                |
-| `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1      | Requires remote D1 setup                                                              |
-| `pnpm run cf-typegen`        | Regenerate Cloudflare binding types          | Passes                                                                                |
-| `pnpm test`                  | Run the primary local test suite             | Passes                                                                                |
-| `pnpm run test:workers`      | Run all Worker integration tests with D1     | Passes                                                                                |
-| `pnpm typecheck`             | Type-check the repository                    | Passes                                                                                |
-| `pnpm exec prisma validate`  | Validate the split Prisma schema             | Passes                                                                                |
-| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Needs generated-output ignores; application paths have 8 errors and 37 warnings       |
+| Command                      | Purpose                                      | Current status                                                                  |
+| ---------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm dev`                   | Start Next.js with local Cloudflare bindings | Passes after local migrations are applied                                       |
+| `pnpm build`                 | Create the production Next.js build          | Passes                                                                          |
+| `pnpm preview`               | Build and run locally in the Workers runtime | Passes                                                                          |
+| `pnpm deploy`                | Build and deploy through OpenNext            | Requires Cloudflare login, a real D1 database ID, and remote migrations         |
+| `pnpm run db:migrate:local`  | Apply schema and demo data to local D1       | Passes                                                                          |
+| `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1      | Requires remote D1 setup                                                        |
+| `pnpm run cf-typegen`        | Regenerate Cloudflare binding types          | Passes                                                                          |
+| `pnpm test`                  | Run the primary local test suite             | Passes                                                                          |
+| `pnpm run test:workers`      | Run all Worker integration tests with D1     | Passes                                                                          |
+| `pnpm typecheck`             | Type-check the repository                    | Passes                                                                          |
+| `pnpm exec prisma validate`  | Validate the split Prisma schema             | Passes                                                                          |
+| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Needs generated-output ignores; application paths have 9 errors and 40 warnings |
 
 ### Testing Strategy
 
@@ -325,13 +323,15 @@ Recommended order for continuing development:
 
 1. Finish the profile and notification-settings experience.
 2. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
-3. Make `pnpm lint` bounded and green by ignoring generated output, fixing the eight application errors, and removing obsolete placeholder and compatibility code.
-4. Consolidate the older lifecycle service entry points into the current collection, delivery, banking, reporting, and tracking modules.
+3. Make `pnpm lint` bounded and green by ignoring generated output, fixing the nine application errors, and removing obsolete placeholder and compatibility code.
+4. Remove or migrate the disabled legacy service entry points after confirming that no external consumer still depends on them.
 5. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
 
 ## Deployment Notes
 
 Cloudflare Workers, Workflows, Durable Objects, and D1 are configured in `wrangler.jsonc`. Treat the checked-in database identifiers as environment-specific and verify the target account and database before applying remote migrations or deploying.
+
+The current Wrangler dry run reports approximately 4.54 MiB after gzip. This exceeds the [Workers Free 3 MB limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size) but is supported by the subscribed Workers Paid plan's 10 MB limit. The Base UI dependency is patched through `pnpm-workspace.yaml` to remove a redundant dialog-state property that previously caused a duplicate-key bundle warning.
 
 To provision and deploy:
 
@@ -350,5 +350,5 @@ Before production use:
 - use managed secrets for database, Better Auth, and WhatsApp credentials;
 - prevent simulation jobs from running in production unless explicitly enabled;
 - add structured logging and monitoring around scheduled financial workflows;
-- reduce or formally accept the Paid-plan Worker bundle requirement and resolve the generated duplicate-key warnings; and
+- monitor compressed bundle growth against the Workers Paid 10 MB limit; and
 - add browser end-to-end coverage for the donor-facing journeys.

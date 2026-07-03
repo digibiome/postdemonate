@@ -15,8 +15,8 @@ export default function PhoneInput({ status }: { status?: ActionState }) {
   const phoneStatus = selectFieldMessage(status, 'phone');
 
   return (
-    <div className="relative inline-grid appearance-none grid-cols-[auto_minmax(0,1fr)] rounded border border-black focus-within:outline-2 focus-within:-outline-offset-4 focus-within:outline-current/75">
-      <p className="pointer-events-none col-1 row-1 flex items-center gap-x-2 py-2 ps-3">
+    <div className="relative grid h-10 w-full appearance-none grid-cols-[auto_minmax(0,1fr)] rounded border border-stone-300 bg-stone-50 tracking-normal focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-current/75">
+      <p className="pointer-events-none col-1 row-1 flex items-center gap-x-1.5 py-2 ps-3">
         <Image alt="" width={24} height={16} src={`/assets/flags/${region}.svg`} /> {code}
       </p>
       <select
@@ -38,7 +38,7 @@ export default function PhoneInput({ status }: { status?: ActionState }) {
         ))}
       </select>
       <input
-        className="col-2 row-1 text-[size:inherit] focus:outline-none"
+        className="col-2 row-1 min-w-0 bg-transparent pe-3 text-[size:inherit] focus:outline-none"
         type="tel"
         inputMode="numeric"
         pattern="[0-9]{4,14}"
