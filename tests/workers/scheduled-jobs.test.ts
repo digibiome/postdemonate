@@ -952,6 +952,290 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(isolatedPrepared.body.result.reconciliation.debits.unmatched).toHaveLength(1);
   });
 
+  it('rejects overpayment and accepts partial remittance credits', async () => {
+    const timestamp = '2032-01-01T03:00:00.000Z';
+    const dueBy = '2032-01-02T00:00:00.000Z';
+    const overpayRemittance = 'REM-KUL-MCG-7320001-V0';
+    const partialRemittance = 'REM-KUL-MCG-7320002-V0';
+
+    for (const [remittanceTag, acknowledgementTag, donationTag, amount] of [
+      [overpayRemittance, 'ACK-KUL-MCG-OVERPAY-732000000001-V0', 'DON-OVERPAY-CREDIT', 10_000],
+      [partialRemittance, 'ACK-KUL-MCG-PARTIAL-732000000002-V0', 'DON-PARTIAL-CREDIT', 10_000],
+    ] as const) {
+      await run(
+        `INSERT INTO Remittance
+         (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+         VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+        [
+          remittanceTag,
+          demos.mcgyver.merchantId,
+          amount,
+          amount,
+          timestamp,
+          dueBy,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Acknowledgement
+         (tag, partnershipId, remittanceTag, amount, count, closedBy, createdAt, updatedAt, closedAt, status, openReason, closeReason)
+         VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+        [
+          acknowledgementTag,
+          demos.mcgyver.partnershipId,
+          remittanceTag,
+          amount,
+          timestamp,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Donation
+         (tag, partnershipId, pointId, acknowledgementTag, currency, amount, createdAt, issuedAt, dueRemit, dueRelease, status)
+         VALUES (?, ?, ?, ?, 'MYR', ?, ?, ?, ?, ?, 'ACKNOWLEDGED')`,
+        [
+          donationTag,
+          demos.mcgyver.partnershipId,
+          demos.mcgyver.pointId,
+          acknowledgementTag,
+          amount,
+          timestamp,
+          timestamp,
+          timestamp,
+          dueBy,
+        ],
+      );
+    }
+
+    await run(
+      `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 15000, ?, ?, ?)`,
+      [trusteeAccountId, overpayRemittance, timestamp, timestamp],
+    );
+    await run(
+      `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 6000, ?, ?, ?), (?, 4000, ?, ?, ?)`,
+      [
+        trusteeAccountId,
+        partialRemittance,
+        timestamp,
+        timestamp,
+        trusteeAccountId,
+        partialRemittance,
+        '2032-01-01T03:01:00.000Z',
+        '2032-01-01T03:01:00.000Z',
+      ],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: timestamp,
+      key: 'reconciliation-KULMBB-overpay-credit',
+    });
+    if (!body.ok) throw new Error(body.error);
+    await rpc({ action: 'prepare', jobId: body.result.jobId });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
+
+    const [overpayCredit] = await sql<{ status: string }>(
+      `SELECT status FROM Credit WHERE detailOne = ?`,
+      [overpayRemittance],
+    );
+    const [overpayRemittanceRow] = await sql<{ balance: number; status: string }>(
+      'SELECT balance, status FROM Remittance WHERE tag = ?',
+      [overpayRemittance],
+    );
+    const [overpayDonation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-OVERPAY-CREDIT'],
+    );
+    const [partialRemittanceRow] = await sql<{ balance: number; status: string }>(
+      'SELECT balance, status FROM Remittance WHERE tag = ?',
+      [partialRemittance],
+    );
+    const [partialDonation] = await sql<{ status: string; remittedAt: string | null }>(
+      'SELECT status, remittedAt FROM Donation WHERE tag = ?',
+      ['DON-PARTIAL-CREDIT'],
+    );
+    const [partialCredits] = await sql<{ count: number }>(
+      `SELECT COUNT(*) AS count FROM Credit
+       WHERE detailOne = ? AND status = 'RECONCILED'`,
+      [partialRemittance],
+    );
+
+    expect(overpayCredit.status).toBe('UNMATCHED');
+    expect(overpayRemittanceRow).toEqual({ balance: 10_000, status: 'INCOMPLETE' });
+    expect(overpayDonation.status).toBe('ACKNOWLEDGED');
+    expect(partialCredits.count).toBe(2);
+    expect(partialRemittanceRow).toEqual({ balance: 0, status: 'RECEIVED' });
+    expect(partialDonation.status).toBe('REMITTED');
+    expect(partialDonation.remittedAt).toMatch(/^2032-01-01T03:01:00\.000/);
+  });
+
+  it('rejects overpayment and accepts partial settlement debits', async () => {
+    const timestamp = '2032-02-01T03:00:00.000Z';
+    const dueBy = '2032-02-02T00:00:00.000Z';
+    const overpaySettlement = 'ADV-KUL-TLF-7321001-V0';
+    const partialSettlement = 'ADV-KUL-TLF-7321002-V0';
+
+    for (const [settlementTag, remittanceTag, acknowledgementTag, donationTag, amount] of [
+      [
+        overpaySettlement,
+        'REM-KUL-MCG-OVERPAY-DEBIT-7321001-V0',
+        'ACK-KUL-MCG-OVERPAY-DEBIT-732100000001-V0',
+        'DON-OVERPAY-DEBIT',
+        7_000,
+      ],
+      [
+        partialSettlement,
+        'REM-KUL-MCG-PARTIAL-DEBIT-7321002-V0',
+        'ACK-KUL-MCG-PARTIAL-DEBIT-732100000002-V0',
+        'DON-PARTIAL-DEBIT',
+        7_000,
+      ],
+    ] as const) {
+      await run(
+        `INSERT INTO Remittance
+         (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, receivedAt, status, openReason, closeReason)
+         VALUES (?, ?, ?, 0, 1, ?, ?, ?, ?, ?, ?, 'RECEIVED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+        [
+          remittanceTag,
+          demos.mcgyver.merchantId,
+          amount,
+          timestamp,
+          dueBy,
+          timestamp,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Acknowledgement
+         (tag, partnershipId, remittanceTag, amount, count, closedBy, createdAt, updatedAt, closedAt, status, openReason, closeReason)
+         VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+        [
+          acknowledgementTag,
+          demos.mcgyver.partnershipId,
+          remittanceTag,
+          amount,
+          timestamp,
+          timestamp,
+          timestamp,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Settlement
+         (tag, trusteeAccountId, charityId, amount, balance, count, createdAt, dueBy, updatedAt, status)
+         VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, 'SCHEDULED')`,
+        [
+          settlementTag,
+          trusteeAccountId,
+          demos.mcgyver.charityId,
+          amount,
+          amount,
+          timestamp,
+          dueBy,
+          timestamp,
+        ],
+      );
+      await run(
+        `INSERT INTO Donation
+         (tag, partnershipId, pointId, acknowledgementTag, currency, amount, createdAt, issuedAt, dueRemit, dueRelease, settlementTag, status)
+         VALUES (?, ?, ?, ?, 'MYR', ?, ?, ?, ?, ?, ?, 'SCHEDULED')`,
+        [
+          donationTag,
+          demos.mcgyver.partnershipId,
+          demos.mcgyver.pointId,
+          acknowledgementTag,
+          amount,
+          timestamp,
+          timestamp,
+          timestamp,
+          dueBy,
+          settlementTag,
+        ],
+      );
+    }
+
+    await run(
+      `INSERT INTO Debit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 10000, ?, ?, ?)`,
+      [trusteeAccountId, overpaySettlement, timestamp, timestamp],
+    );
+    await run(
+      `INSERT INTO Debit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 4000, ?, ?, ?), (?, 3000, ?, ?, ?)`,
+      [
+        trusteeAccountId,
+        partialSettlement,
+        timestamp,
+        timestamp,
+        trusteeAccountId,
+        partialSettlement,
+        '2032-02-01T03:01:00.000Z',
+        '2032-02-01T03:01:00.000Z',
+      ],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: timestamp,
+      key: 'reconciliation-KULMBB-overpay-debit',
+    });
+    if (!body.ok) throw new Error(body.error);
+    await rpc({ action: 'prepare', jobId: body.result.jobId });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
+
+    const [overpayDebit] = await sql<{ status: string }>(
+      `SELECT status FROM Debit WHERE detailOne = ?`,
+      [overpaySettlement],
+    );
+    const [overpaySettlementRow] = await sql<{ balance: number; status: string }>(
+      'SELECT balance, status FROM Settlement WHERE tag = ?',
+      [overpaySettlement],
+    );
+    const [overpayDonation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-OVERPAY-DEBIT'],
+    );
+    const [partialSettlementRow] = await sql<{ balance: number; status: string }>(
+      'SELECT balance, status FROM Settlement WHERE tag = ?',
+      [partialSettlement],
+    );
+    const [partialDonation] = await sql<{ status: string; releasedAt: string | null }>(
+      'SELECT status, releasedAt FROM Donation WHERE tag = ?',
+      ['DON-PARTIAL-DEBIT'],
+    );
+    const [partialDebits] = await sql<{ count: number }>(
+      `SELECT COUNT(*) AS count FROM Debit
+       WHERE detailOne = ? AND status = 'RECONCILED'`,
+      [partialSettlement],
+    );
+
+    expect(overpayDebit.status).toBe('UNMATCHED');
+    expect(overpaySettlementRow).toEqual({ balance: 7_000, status: 'INCOMPLETE' });
+    expect(overpayDonation.status).toBe('SCHEDULED');
+    expect(partialDebits.count).toBe(2);
+    expect(partialSettlementRow).toEqual({ balance: 0, status: 'RELEASED' });
+    expect(partialDonation.status).toBe('RELEASED');
+    expect(partialDonation.releasedAt).toMatch(/^2032-02-01T03:01:00\.000/);
+  });
+
   it('prevents a stale reconciliation from overwriting a newer bank balance', async () => {
     await run(
       `UPDATE BankAccount SET balance = 999999, lastReconciliationTag = 'REC-NEWER',

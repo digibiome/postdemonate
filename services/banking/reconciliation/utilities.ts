@@ -43,6 +43,10 @@ export function matchEntriesToAdvices(
       unmatchedEntries.add(entry.id);
       continue;
     }
+    if (entry.amount > adviceMatch.balance) {
+      unmatchedEntries.add(entry.id);
+      continue;
+    }
     matchedEntries.set(entry.id, adviceTag);
     adviceMatch.balance -= entry.amount;
     adviceMatch.latestTransactionAt = entry.createdAt;

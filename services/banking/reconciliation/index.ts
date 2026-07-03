@@ -83,6 +83,26 @@ function assertCount(actual: number, expected: number, subject: string) {
   if (actual !== expected) throw new Error(`${subject}: expected ${expected}, found ${actual}`);
 }
 
+function assertPlanAdviceInvariants(plan: ReconciliationPlan) {
+  const timestamp = new Date(plan.reconciliation.timestamp);
+  for (const advice of plan.credits.advices) {
+    if (advice.balance < 0) {
+      throw new Error(`Remittance ${advice.tag} has negative balance ${advice.balance}`);
+    }
+    if (remittanceTarget(advice, timestamp).status === RemittanceStatus.RECEIVED && advice.balance !== 0) {
+      throw new Error(`Remittance ${advice.tag} is RECEIVED but balance is ${advice.balance}`);
+    }
+  }
+  for (const advice of plan.debits.advices) {
+    if (advice.balance < 0) {
+      throw new Error(`Settlement ${advice.tag} has negative balance ${advice.balance}`);
+    }
+    if (settlementTarget(advice, timestamp).status === SettlementStatus.RELEASED && advice.balance !== 0) {
+      throw new Error(`Settlement ${advice.tag} is RELEASED but balance is ${advice.balance}`);
+    }
+  }
+}
+
 export async function prepareReconciliation(
   tx: TransactionClient,
   bankAccountId: number,
@@ -131,7 +151,7 @@ export async function prepareReconciliation(
     }),
   ]);
 
-  return {
+  const plan = {
     bankAccount: {
       id: bankAccount.id,
       openingBalance: bankAccount.balance,
@@ -154,6 +174,8 @@ export async function prepareReconciliation(
       donationIds: settlementDonations.map(({ id }) => id),
     },
   };
+  assertPlanAdviceInvariants(plan);
+  return plan;
 }
 
 export async function verifyReconciliationHeader(tx: TransactionClient, plan: ReconciliationPlan) {
@@ -339,6 +361,7 @@ export async function recordReconciledDebits(
 export async function verifyReconciledAdvices(tx: TransactionClient, plan: ReconciliationPlan) {
   const timestamp = new Date(plan.reconciliation.timestamp);
   const tag = plan.reconciliation.tag;
+  assertPlanAdviceInvariants(plan);
   for (const advice of plan.credits.advices) {
     const expected = remittanceTarget(advice, timestamp);
     const actual = await tx.remittance.findUnique({ where: { tag: advice.tag } });
