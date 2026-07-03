@@ -1,6 +1,8 @@
 # Split-to-PRs: Bank Reconciliation Hardening
 
-Seven PRs in dependency order. Each is independently reviewable; later PRs assume earlier ones are merged unless noted.
+Eight PRs in dependency order. Each is independently reviewable; later PRs assume earlier ones are merged unless noted.
+
+**Progress:** PR1–PR6 and PR8 are merged on `main`. **PR7** (terminal job failure) is the only remaining item.
 
 ---
 
@@ -28,10 +30,24 @@ flowchart LR
 | PR6 | P2 — Medium | Same-minute sim/rec ordering gaps |
 | PR7 | P3 — Lower | Stuck pipeline on permanent failures |
 
+### Merge status
+
+| PR | GitHub | Status |
+|----|--------|--------|
+| PR1 | #2 | Merged |
+| PR2 | #3 | Merged |
+| PR3 | #4 | Merged |
+| PR4 | #5 | Merged |
+| PR5 | #7 | Merged |
+| PR6 | #8 | Merged (includes PR8) |
+| PR8 | #8 | Merged (shipped with PR6) |
+| PR7 | — | **Remaining** |
+
 ---
 
 ## PR1 — Scope reconciliation to trustee bank account
 
+**Status:** Merged ([#2](https://github.com/donaidsystem/play/pull/2))  
 **Branch:** `cursor/reconciliation-bank-account-scoping-bed3`  
 **Fixes:** Global `getEntries` / `getAdvices`, cross-account balance corruption, most of concurrent credit fights
 
@@ -84,19 +100,19 @@ flowchart LR
 
 ### Acceptance criteria
 
-- [ ] `getEntries` / `getAdvices` never return rows for another `bankAccountId`.
-- [ ] Closing balance uses only scoped entries.
-- [ ] No open remittance/settlement outside scope gets `lastReconciliationTag` from this run.
+- [x] `getEntries` / `getAdvices` never return rows for another `bankAccountId`.
+- [x] Closing balance uses only scoped entries.
+- [x] No open remittance/settlement outside scope gets `lastReconciliationTag` from this run.
 
 ### Risks / notes
 
 - Merchants mapped to multiple trustee accounts remain ambiguous (`resolveMerchantTrusteeAccount` already throws). Document that remittance scoping follows the same single-account rule.
-- **Blocks:** PR2, PR3, PR4, PR5, PR6 benefit from this landing first.
 
 ---
 
 ## PR2 — Reject overpayment and under-allocation at match time
 
+**Status:** Merged ([#3](https://github.com/donaidsystem/play/pull/3))  
 **Branch:** `cursor/reconciliation-overpayment-guards-bed3`  
 **Depends on:** PR1 (scoped advices)
 
@@ -135,8 +151,8 @@ flowchart LR
 
 ### Acceptance criteria
 
-- [ ] No persisted remittance/settlement has `balance < 0`.
-- [ ] Overpayment never marks donations `REMITTED` / `RELEASED`.
+- [x] No persisted remittance/settlement has `balance < 0`.
+- [x] Overpayment never marks donations `REMITTED` / `RELEASED`.
 
 ### Risks / notes
 
@@ -146,6 +162,7 @@ flowchart LR
 
 ## PR3 — Match retry limit and MANUAL reconciliation stub
 
+**Status:** Merged ([#4](https://github.com/donaidsystem/play/pull/4))  
 **Branch:** `cursor/reconciliation-unmatched-retry-e0e1`  
 **Depends on:** PR1
 
@@ -188,15 +205,16 @@ Failed auto-match currently marks a bank record `UNMATCHED` on the first reconci
 
 ### Acceptance criteria
 
-- [ ] `UNMATCHED` records are **not** included in scheduled `getEntries`.
-- [ ] Auto-match failures retry up to 5 reconciliation runs before `UNMATCHED`.
-- [ ] `MANUAL` accounts skip auto-match; entries remain `UNRECONCILED`.
-- [ ] Once `RECONCILED`, never reprocessed.
+- [x] `UNMATCHED` records are **not** included in scheduled `getEntries`.
+- [x] Auto-match failures retry up to 5 reconciliation runs before `UNMATCHED`.
+- [x] `MANUAL` accounts skip auto-match; entries remain `UNRECONCILED`.
+- [x] Once `RECONCILED`, never reprocessed.
 
 ---
 
 ## PR4 — Only update advices touched in this reconciliation run
 
+**Status:** Merged ([#5](https://github.com/donaidsystem/play/pull/5))  
 **Branch:** `cursor/reconciliation-touched-advices-only-bed3`  
 **Depends on:** PR1
 
@@ -232,7 +250,7 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 
 **PR4 (this PR):** only rows in the right-hand columns that received a matched bank entry in **this** reconciliation run get updated.
 
-**PR8 (next):** a separate scheduled job scans open advices where `dueBy < now` and `balance > 0`, and applies the overdue column **without** requiring bank activity. Donor timelines then show overdue independent of REC runs.
+**PR8:** a separate scheduled job scans open advices where `dueBy < now` and `balance > 0`, and applies the overdue column **without** requiring bank activity. Donor timelines then show overdue independent of REC runs. *(Merged with PR6 — see PR8 section.)*
 
 ### Files
 
@@ -249,17 +267,14 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 
 ### Acceptance criteria
 
-- [ ] Untouched advices are identical before/after reconciliation.
-- [ ] Donation statuses only change when their advice was touched.
-
-### Risks / notes
-
-- After this PR, overdue advices **will not** auto-transition until **PR8** ships. Coordinate merge order: PR4 then PR8 in the same release window if donor-facing overdue signals are required.
+- [x] Untouched advices are identical before/after reconciliation.
+- [x] Donation statuses only change when their advice was touched.
 
 ---
 
 ## PR8 — Overdue pipelines with preliminary reconciliation
 
+**Status:** Merged ([#8](https://github.com/donaidsystem/play/pull/8), shipped with PR6)  
 **Branch:** `cursor/scheduling-overdue-advice-marking-a3e9`  
 **Depends on:** PR4
 
@@ -336,21 +351,21 @@ Demo day order (UTC):
 
 ### Acceptance criteria
 
-- [ ] Reconciliation never sets calendar overdue statuses.
-- [ ] Overdue pipelines run preliminary REC then marking in one workflow.
-- [ ] Supplementary created on delay transition only.
-- [ ] Donation statuses remain `ISSUED`/`ACKNOWLEDGED`/`SCHEDULED` until delay or full pay.
-- [ ] At most one active bank reconciliation pipeline per trustee account.
+- [x] Reconciliation never sets calendar overdue statuses.
+- [x] Overdue pipelines run preliminary REC then marking in one workflow.
+- [x] Supplementary created on delay transition only.
+- [x] Donation statuses remain `ISSUED`/`ACKNOWLEDGED`/`SCHEDULED` until delay or full pay.
+- [x] At most one active bank reconciliation pipeline per trustee account.
 
 ### Risks / notes
 
-- Ship with PR4 in the same release train.
 - Donor timeline partiality is inferred from supplementary + credit reconciliations, not donation status.
 
 ---
 
 ## PR5 — Serialize reconciliation per bank account
 
+**Status:** Merged ([#7](https://github.com/donaidsystem/play/pull/7))  
 **Branch:** `cursor/reconciliation-per-account-serialization-bed3`  
 **Depends on:** PR1 (reduces urgency; still useful as defense in depth)
 
@@ -382,13 +397,14 @@ Two workflow instances for the same account at different minutes could overlap i
 
 ### Acceptance criteria
 
-- [ ] At most one active reconciliation workflow per `bankAccountId`.
-- [ ] No double-link attempt on same `creditId` under concurrent load.
+- [x] At most one active reconciliation workflow per `bankAccountId`.
+- [x] No double-link attempt on same `creditId` under concurrent load.
 
 ---
 
 ## PR6 — Enforce simulation-before-reconciliation ordering
 
+**Status:** Merged ([#8](https://github.com/donaidsystem/play/pull/8))  
 **Branch:** `cursor/scheduling-pipeline-ordering-daa4`  
 **Depends on:** PR1, PR8
 
@@ -432,13 +448,14 @@ Simulation jobs and reconciliation can be discovered for the same minute with un
 
 ### Acceptance criteria
 
-- [ ] Preliminary and standalone reconciliation plans include credits/debits created by same-minute simulation jobs.
-- [ ] No silent "wait until next cron" when simulation was due same minute.
+- [x] Preliminary and standalone reconciliation plans include credits/debits created by same-minute simulation jobs.
+- [x] No silent "wait until next cron" when simulation was due same minute.
 
 ---
 
 ## PR7 — Terminal failure state for stuck scheduled jobs
 
+**Status:** **Remaining** — only open item in this plan  
 **Branch:** `cursor/scheduling-job-failure-terminal-bed3`  
 **Depends on:** PR5, PR6 (optional; can ship independently)
 
@@ -482,20 +499,20 @@ Jobs never reach `FAILED`; stuck `RUNNING` jobs block newer reconciliations fore
 - [ ] Permanently broken jobs don't block the pipeline indefinitely.
 - [ ] `failureCount` and `lastError` visible on `ScheduledJobRun`.
 
-## PR5 — Serialize reconciliation per bank account
+## Suggested merge order
 
-| Phase | PR | Effort |
-|-------|-----|--------|
-| 1 | PR1 Account scoping | Medium — query changes + multi-account tests |
-| 1 | PR2 Overpayment guards | Small — matching logic + tests |
-| 2 | PR3 Match retry + MANUAL stub | Small |
-| 2 | PR4 Touched-advice updates | Medium — plan shape + verify changes |
-| 2 | PR8 Overdue pipelines | Medium — preliminary REC subjobs + supplementary |
-| 3 | PR5 Serialization | Small–medium |
-| 3 | PR6 Pipeline ordering | Medium — scheduling guards |
-| 4 | PR7 Terminal failure | Medium — schema migration |
+| Phase | PR | Effort | Status |
+|-------|-----|--------|--------|
+| 1 | PR1 Account scoping | Medium — query changes + multi-account tests | Merged |
+| 1 | PR2 Overpayment guards | Small — matching logic + tests | Merged |
+| 2 | PR3 Match retry + MANUAL stub | Small | Merged |
+| 2 | PR4 Touched-advice updates | Medium — plan shape + verify changes | Merged |
+| 2 | PR8 Overdue pipelines | Medium — preliminary REC subjobs + supplementary | Merged (with PR6) |
+| 3 | PR5 Serialization | Small–medium | Merged |
+| 3 | PR6 Pipeline ordering | Medium — scheduling guards | Merged |
+| 4 | PR7 Terminal failure | Medium — schema migration | **Remaining** |
 
-PR1 + PR2 can ship as first release (critical correctness). PR3 + PR4 + PR8 as second (matching hardening + correct overdue semantics). PR5–PR7 as operational hardening.
+Phases 1–3 are complete. PR7 closes operational hardening for permanently broken scheduled jobs.
 
 ---
 
