@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Forward from '@/components/graphics/forward';
 import clsx from 'clsx';
 import { getNextOccurrence } from '@/system/scheduling/cron';
-const PlainTimeDate = dynamic(() => import('@/components/tracking/plain-timedate'), { ssr: false });
+const PlainTimeDate = dynamic(() => import('@/components/tracking-stub/plain-timedate'), { ssr: false });
 
 export default function RemittanceAdviceTimeline({
   className,

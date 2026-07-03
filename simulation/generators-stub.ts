@@ -1,5 +1,5 @@
 'use server';
-import { open } from '@/services/acknowledgment';
+import { open } from '@/services/acknowledgment-stub';
 import { formatTimestamp } from '@/domain/tags';
 import { displayAmount } from '@/libraries/money';
 import { getReleasedBy, getRemitBy } from '@/services/collection/due-dates';

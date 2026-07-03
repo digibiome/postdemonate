@@ -1,4 +1,4 @@
-// import Timid from '@/components/tracking/timid';
+// import Timid from '@/components/tracking-stub/timid';
 import Clock from '@/components/graphics/clock';
 import Money from '@/components/graphics/money';
 import People from '@/components/graphics/people';

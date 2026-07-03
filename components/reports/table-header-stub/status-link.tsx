@@ -1,5 +1,5 @@
 import Forward from '@/components/graphics/forward';
-import ReportTag from '@/components/reports/tag';
+import ReportTag from '@/components/reports/tag-stub';
 import Link from 'next/link';
 
 export default function StatusLink({
