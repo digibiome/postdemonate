@@ -1,7 +1,7 @@
 'use client';
 import { useContext } from 'react';
 import { DonationContext } from '@/components/reports/context';
-import { DonationDialogStateContext } from '@/components/donation/context';
+import { DonationDialogStateContext } from '@/components/donation/context-stub';
 
 export default function DonationDialogTrigger({
   className,

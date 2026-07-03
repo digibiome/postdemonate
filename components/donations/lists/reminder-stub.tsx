@@ -1,8 +1,8 @@
-import List from '@/components/donation/lists/base';
+import List from '@/components/donation/lists/base-stub';
 import { getDateTimeLocale } from '@/libraries/temporal';
 import { Donation } from '@/services/reporting/types';
 
-export default function DelayedList({
+export default function ReminderList({
   className,
   donation,
   current,
@@ -22,8 +22,12 @@ export default function DelayedList({
         current={current}
         details={{
           datestamp: getDateTimeLocale(donation.dueRemit),
-          title: 'Remittance delayed',
-          description: `Expected remittance to the Trustees was absent by the due date`,
+          title: 'Remittance reminder issued',
+          description: `${donation.partnership.merchant.name} has been reminded to remit donations`,
+        }}
+        primaryLink={{
+          href: `/rmd/${donation.acknowledgement.remittance?.remittanceSupplementaries?.[0]?.tag}?tag=${donation.acknowledgement.tag}`,
+          text: 'Remittance Reminder',
         }}
       />
     </li>

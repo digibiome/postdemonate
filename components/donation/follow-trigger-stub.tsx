@@ -1,4 +1,4 @@
-import { DonationDialogStateContext } from '@/components/donation/context';
+import { DonationDialogStateContext } from '@/components/donation/context-stub';
 import { authClient } from '@/libraries/better-auth/client';
 import { handleFollow as handleFollowAction } from '@/services/tracking/actions/following';
 import { useRouter } from 'next/navigation';

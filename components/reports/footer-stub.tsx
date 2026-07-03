@@ -3,7 +3,7 @@ import Para from '@/components/graphics/para';
 import Print from '@/components/graphics/print';
 import Share from '@/components/graphics/share';
 import { SummaryContext } from '@/components/reports/context';
-import Start from '@/components/reports/start';
+import Start from '@/components/reports/start-stub';
 import { useContext, useEffect, useState } from 'react';
 
 export default function SummaryFooter({

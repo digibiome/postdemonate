@@ -4,7 +4,7 @@ import Forward from '@/components/graphics/forward';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import clsx from 'clsx';
-const PlainTimeDate = dynamic(() => import('@/components/tracking/plain-timedate'), { ssr: false });
+const PlainTimeDate = dynamic(() => import('@/components/tracking-stub/plain-timedate'), { ssr: false });
 
 export default function RemittanceSupplementaryTimeline({
   className,

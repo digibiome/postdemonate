@@ -1,5 +1,5 @@
 import DemoLink from '@/components/header/demo-link';
-import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover';
+import { Popover, PopoverReference, PopoverRoot } from '@/components/reports/popover-stub';
 import { JSX } from 'react';
 
 export default function ReportNav({
