@@ -30,12 +30,14 @@ export type CreditAvgAggregateOutputType = {
   id: number | null
   bankAccountId: number | null
   amount: number | null
+  matchAttemptCount: number | null
 }
 
 export type CreditSumAggregateOutputType = {
   id: number | null
   bankAccountId: number | null
   amount: number | null
+  matchAttemptCount: number | null
 }
 
 export type CreditMinAggregateOutputType = {
@@ -43,6 +45,7 @@ export type CreditMinAggregateOutputType = {
   bankAccountId: number | null
   amount: number | null
   status: $Enums.BankRecordStatus | null
+  matchAttemptCount: number | null
   detailOne: string | null
   detailTwo: string | null
   createdAt: Date | null
@@ -56,6 +59,7 @@ export type CreditMaxAggregateOutputType = {
   bankAccountId: number | null
   amount: number | null
   status: $Enums.BankRecordStatus | null
+  matchAttemptCount: number | null
   detailOne: string | null
   detailTwo: string | null
   createdAt: Date | null
@@ -69,6 +73,7 @@ export type CreditCountAggregateOutputType = {
   bankAccountId: number
   amount: number
   status: number
+  matchAttemptCount: number
   detailOne: number
   detailTwo: number
   createdAt: number
@@ -83,12 +88,14 @@ export type CreditAvgAggregateInputType = {
   id?: true
   bankAccountId?: true
   amount?: true
+  matchAttemptCount?: true
 }
 
 export type CreditSumAggregateInputType = {
   id?: true
   bankAccountId?: true
   amount?: true
+  matchAttemptCount?: true
 }
 
 export type CreditMinAggregateInputType = {
@@ -96,6 +103,7 @@ export type CreditMinAggregateInputType = {
   bankAccountId?: true
   amount?: true
   status?: true
+  matchAttemptCount?: true
   detailOne?: true
   detailTwo?: true
   createdAt?: true
@@ -109,6 +117,7 @@ export type CreditMaxAggregateInputType = {
   bankAccountId?: true
   amount?: true
   status?: true
+  matchAttemptCount?: true
   detailOne?: true
   detailTwo?: true
   createdAt?: true
@@ -122,6 +131,7 @@ export type CreditCountAggregateInputType = {
   bankAccountId?: true
   amount?: true
   status?: true
+  matchAttemptCount?: true
   detailOne?: true
   detailTwo?: true
   createdAt?: true
@@ -222,6 +232,7 @@ export type CreditGroupByOutputType = {
   bankAccountId: number
   amount: number
   status: $Enums.BankRecordStatus
+  matchAttemptCount: number
   detailOne: string | null
   detailTwo: string | null
   createdAt: Date
@@ -258,6 +269,7 @@ export type CreditWhereInput = {
   bankAccountId?: Prisma.IntFilter<"Credit"> | number
   amount?: Prisma.IntFilter<"Credit"> | number
   status?: Prisma.EnumBankRecordStatusFilter<"Credit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFilter<"Credit"> | number
   detailOne?: Prisma.StringNullableFilter<"Credit"> | string | null
   detailTwo?: Prisma.StringNullableFilter<"Credit"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
@@ -273,6 +285,7 @@ export type CreditOrderByWithRelationInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrderInput | Prisma.SortOrder
   detailTwo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -292,6 +305,7 @@ export type CreditWhereUniqueInput = Prisma.AtLeast<{
   bankAccountId?: Prisma.IntFilter<"Credit"> | number
   amount?: Prisma.IntFilter<"Credit"> | number
   status?: Prisma.EnumBankRecordStatusFilter<"Credit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFilter<"Credit"> | number
   detailOne?: Prisma.StringNullableFilter<"Credit"> | string | null
   detailTwo?: Prisma.StringNullableFilter<"Credit"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
@@ -306,6 +320,7 @@ export type CreditOrderByWithAggregationInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrderInput | Prisma.SortOrder
   detailTwo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -327,6 +342,7 @@ export type CreditScalarWhereWithAggregatesInput = {
   bankAccountId?: Prisma.IntWithAggregatesFilter<"Credit"> | number
   amount?: Prisma.IntWithAggregatesFilter<"Credit"> | number
   status?: Prisma.EnumBankRecordStatusWithAggregatesFilter<"Credit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntWithAggregatesFilter<"Credit"> | number
   detailOne?: Prisma.StringNullableWithAggregatesFilter<"Credit"> | string | null
   detailTwo?: Prisma.StringNullableWithAggregatesFilter<"Credit"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Credit"> | Date | string
@@ -338,6 +354,7 @@ export type CreditScalarWhereWithAggregatesInput = {
 export type CreditCreateInput = {
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -353,6 +370,7 @@ export type CreditUncheckedCreateInput = {
   bankAccountId: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -365,6 +383,7 @@ export type CreditUncheckedCreateInput = {
 export type CreditUpdateInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +399,7 @@ export type CreditUncheckedUpdateInput = {
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -394,6 +414,7 @@ export type CreditCreateManyInput = {
   bankAccountId: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -405,6 +426,7 @@ export type CreditCreateManyInput = {
 export type CreditUpdateManyMutationInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +440,7 @@ export type CreditUncheckedUpdateManyInput = {
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -441,6 +464,7 @@ export type CreditCountOrderByAggregateInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrder
   detailTwo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -453,6 +477,7 @@ export type CreditAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
 }
 
 export type CreditMaxOrderByAggregateInput = {
@@ -460,6 +485,7 @@ export type CreditMaxOrderByAggregateInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrder
   detailTwo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -473,6 +499,7 @@ export type CreditMinOrderByAggregateInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrder
   detailTwo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -485,6 +512,7 @@ export type CreditSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
 }
 
 export type CreditScalarRelationFilter = {
@@ -555,6 +583,7 @@ export type CreditUpdateOneRequiredWithoutCreditReconciliationsNestedInput = {
 export type CreditCreateWithoutBankAccountInput = {
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -568,6 +597,7 @@ export type CreditUncheckedCreateWithoutBankAccountInput = {
   id?: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -610,6 +640,7 @@ export type CreditScalarWhereInput = {
   bankAccountId?: Prisma.IntFilter<"Credit"> | number
   amount?: Prisma.IntFilter<"Credit"> | number
   status?: Prisma.EnumBankRecordStatusFilter<"Credit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFilter<"Credit"> | number
   detailOne?: Prisma.StringNullableFilter<"Credit"> | string | null
   detailTwo?: Prisma.StringNullableFilter<"Credit"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Credit"> | Date | string
@@ -621,6 +652,7 @@ export type CreditScalarWhereInput = {
 export type CreditCreateWithoutCreditReconciliationsInput = {
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -635,6 +667,7 @@ export type CreditUncheckedCreateWithoutCreditReconciliationsInput = {
   bankAccountId: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -662,6 +695,7 @@ export type CreditUpdateToOneWithWhereWithoutCreditReconciliationsInput = {
 export type CreditUpdateWithoutCreditReconciliationsInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -676,6 +710,7 @@ export type CreditUncheckedUpdateWithoutCreditReconciliationsInput = {
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -688,6 +723,7 @@ export type CreditCreateManyBankAccountInput = {
   id?: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -699,6 +735,7 @@ export type CreditCreateManyBankAccountInput = {
 export type CreditUpdateWithoutBankAccountInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -712,6 +749,7 @@ export type CreditUncheckedUpdateWithoutBankAccountInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -725,6 +763,7 @@ export type CreditUncheckedUpdateManyWithoutBankAccountInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -769,6 +808,7 @@ export type CreditSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -785,6 +825,7 @@ export type CreditSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -799,6 +840,7 @@ export type CreditSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -813,6 +855,7 @@ export type CreditSelectScalar = {
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -821,7 +864,7 @@ export type CreditSelectScalar = {
   simulationKey?: boolean
 }
 
-export type CreditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note" | "simulationKey", ExtArgs["result"]["credit"]>
+export type CreditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "matchAttemptCount" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note" | "simulationKey", ExtArgs["result"]["credit"]>
 export type CreditInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   creditReconciliations?: boolean | Prisma.Credit$creditReconciliationsArgs<ExtArgs>
@@ -845,6 +888,7 @@ export type $CreditPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     bankAccountId: number
     amount: number
     status: $Enums.BankRecordStatus
+    matchAttemptCount: number
     detailOne: string | null
     detailTwo: string | null
     createdAt: Date
@@ -1280,6 +1324,7 @@ export interface CreditFieldRefs {
   readonly bankAccountId: Prisma.FieldRef<"Credit", 'Int'>
   readonly amount: Prisma.FieldRef<"Credit", 'Int'>
   readonly status: Prisma.FieldRef<"Credit", 'BankRecordStatus'>
+  readonly matchAttemptCount: Prisma.FieldRef<"Credit", 'Int'>
   readonly detailOne: Prisma.FieldRef<"Credit", 'String'>
   readonly detailTwo: Prisma.FieldRef<"Credit", 'String'>
   readonly createdAt: Prisma.FieldRef<"Credit", 'DateTime'>

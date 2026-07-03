@@ -2,13 +2,14 @@ import {
   BankRecordStatus,
   DonationStatus,
   ReconciliationRunStatus,
+  ReconciliationType,
   RemittanceStatus,
   ScheduledJobStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { prisma } from '@/libraries/prisma';
-import { creditConfig, debitConfig } from '@/services/banking/reconciliation/config';
+import { creditConfig, debitConfig, splitFailedEntries } from '@/services/banking/reconciliation/config';
 import {
   matchEntriesToAdvices,
   prepareBankingContext,
@@ -103,6 +104,19 @@ function assertPlanAdviceInvariants(plan: ReconciliationPlan) {
   }
 }
 
+function adviceMap(advices: { tag: string; amount: number; balance: number; dueBy: Date }[]) {
+  return new Map(
+    advices.map(({ tag, ...advice }) => [
+      tag,
+      { latestTransactionAt: undefined, ...advice } as MatchingAdvice,
+    ]),
+  );
+}
+
+function entryColumnTotal(entries: { amount: number }[]) {
+  return entries.reduce((sum, entry) => sum + entry.amount, 0);
+}
+
 export async function prepareReconciliation(
   tx: TransactionClient,
   bankAccountId: number,
@@ -120,16 +134,28 @@ export async function prepareReconciliation(
     debitConfig.getEntries(tx, bankAccount.id),
     debitConfig.getAdvices(tx, bankAccount.id),
   ]);
-  const [matchedCredits, unmatchedCredits, remittances, totalCredited] = matchEntriesToAdvices(
-    unreconciledCredits,
-    unreconciledRemittances,
-    creditConfig.regex,
-  );
-  const [matchedDebits, unmatchedDebits, settlements, totalDebited] = matchEntriesToAdvices(
-    unreconciledDebits,
-    unreconciledSettlements,
-    debitConfig.regex,
-  );
+  const [matchedCredits, unmatchedCredits, remittances, totalCredited] =
+    bankAccount.reconciliationType === ReconciliationType.MANUAL
+      ? [
+          new Map<number, string>(),
+          new Set<number>(),
+          adviceMap(unreconciledRemittances),
+          entryColumnTotal(unreconciledCredits),
+        ] as const
+      : matchEntriesToAdvices(unreconciledCredits, unreconciledRemittances, creditConfig.regex);
+  const [matchedDebits, unmatchedDebits, settlements, totalDebited] =
+    bankAccount.reconciliationType === ReconciliationType.MANUAL
+      ? [
+          new Map<number, string>(),
+          new Set<number>(),
+          adviceMap(unreconciledSettlements),
+          entryColumnTotal(unreconciledDebits),
+        ] as const
+      : matchEntriesToAdvices(unreconciledDebits, unreconciledSettlements, debitConfig.regex);
+  const creditsById = new Map(unreconciledCredits.map((entry) => [entry.id, entry]));
+  const debitsById = new Map(unreconciledDebits.map((entry) => [entry.id, entry]));
+  const [terminalUnmatchedCredits, retriedCredits] = splitFailedEntries(unmatchedCredits, creditsById);
+  const [terminalUnmatchedDebits, retriedDebits] = splitFailedEntries(unmatchedDebits, debitsById);
   const creditAdvices = serializeAdvices(remittances);
   const debitAdvices = serializeAdvices(settlements);
   const remittanceDonationTags = creditAdvices
@@ -164,12 +190,16 @@ export async function prepareReconciliation(
     credits: {
       matched: Array.from(matchedCredits).sort(([left], [right]) => left - right),
       unmatched: Array.from(unmatchedCredits).sort((left, right) => left - right),
+      terminalUnmatched: Array.from(terminalUnmatchedCredits).sort((left, right) => left - right),
+      retried: retriedCredits.sort(([left], [right]) => left[0] - right[0]),
       advices: creditAdvices,
       donationIds: remittanceDonations.map(({ id }) => id),
     },
     debits: {
       matched: Array.from(matchedDebits).sort(([left], [right]) => left - right),
       unmatched: Array.from(unmatchedDebits).sort((left, right) => left - right),
+      terminalUnmatched: Array.from(terminalUnmatchedDebits).sort((left, right) => left - right),
+      retried: retriedDebits.sort(([left], [right]) => left[0] - right[0]),
       advices: debitAdvices,
       donationIds: settlementDonations.map(({ id }) => id),
     },
@@ -279,11 +309,21 @@ export async function verifyReconciledCredits(tx: TransactionClient, plan: Recon
       status: BankRecordStatus.RECONCILED,
     },
   });
-  const unmatched = await tx.credit.count({
-    where: { id: { in: plan.credits.unmatched }, status: BankRecordStatus.UNMATCHED },
-  });
   assertCount(matched, plan.credits.matched.length, 'reconciled credits');
-  assertCount(unmatched, plan.credits.unmatched.length, 'unmatched credits');
+  const terminalUnmatched = await tx.credit.count({
+    where: { id: { in: plan.credits.terminalUnmatched }, status: BankRecordStatus.UNMATCHED },
+  });
+  assertCount(terminalUnmatched, plan.credits.terminalUnmatched.length, 'unmatched credits');
+  for (const [id, matchAttemptCount] of plan.credits.retried) {
+    const credit = await tx.credit.findUnique({ where: { id } });
+    if (
+      credit === null ||
+      credit.status !== BankRecordStatus.UNRECONCILED ||
+      credit.matchAttemptCount !== matchAttemptCount
+    ) {
+      throw new Error(`Retried credit ${id} does not match its plan`);
+    }
+  }
 }
 
 export async function recordReconciledCredits(
@@ -299,7 +339,8 @@ export async function recordReconciledCredits(
   }
   await creditConfig.saveReconciledEntries(
     new Map(plan.credits.matched),
-    new Set(plan.credits.unmatched),
+    new Set(plan.credits.terminalUnmatched),
+    plan.credits.retried,
     { tag: plan.reconciliation.tag, timestamp: new Date(plan.reconciliation.timestamp) },
     tx,
   );
@@ -331,11 +372,21 @@ export async function verifyReconciledDebits(tx: TransactionClient, plan: Reconc
       status: BankRecordStatus.RECONCILED,
     },
   });
-  const unmatched = await tx.debit.count({
-    where: { id: { in: plan.debits.unmatched }, status: BankRecordStatus.UNMATCHED },
+  const terminalUnmatched = await tx.debit.count({
+    where: { id: { in: plan.debits.terminalUnmatched }, status: BankRecordStatus.UNMATCHED },
   });
   assertCount(matched, plan.debits.matched.length, 'reconciled debits');
-  assertCount(unmatched, plan.debits.unmatched.length, 'unmatched debits');
+  assertCount(terminalUnmatched, plan.debits.terminalUnmatched.length, 'unmatched debits');
+  for (const [id, matchAttemptCount] of plan.debits.retried) {
+    const debit = await tx.debit.findUnique({ where: { id } });
+    if (
+      debit === null ||
+      debit.status !== BankRecordStatus.UNRECONCILED ||
+      debit.matchAttemptCount !== matchAttemptCount
+    ) {
+      throw new Error(`Retried debit ${id} does not match its plan`);
+    }
+  }
 }
 
 export async function recordReconciledDebits(
@@ -345,7 +396,8 @@ export async function recordReconciledDebits(
 ) {
   await debitConfig.saveReconciledEntries(
     new Map(plan.debits.matched),
-    new Set(plan.debits.unmatched),
+    new Set(plan.debits.terminalUnmatched),
+    plan.debits.retried,
     { tag: plan.reconciliation.tag, timestamp: new Date(plan.reconciliation.timestamp) },
     tx,
   );

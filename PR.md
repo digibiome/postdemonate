@@ -9,7 +9,7 @@ Seven PRs in dependency order. Each is independently reviewable; later PRs assum
 ```mermaid
 flowchart LR
   PR1[PR1 Account scoping] --> PR2[PR2 Overpayment guards]
-  PR1 --> PR3[PR3 UNMATCHED retry]
+  PR1 --> PR3[PR3 Match retry + MANUAL stub]
   PR1 --> PR4[PR4 Touched-advice updates]
   PR1 --> PR5[PR5 Reconciliation serialization]
   PR1 --> PR6[PR6 Pipeline ordering]
@@ -21,7 +21,7 @@ flowchart LR
 |----|----------|------------------|
 | PR1 | P0 — Critical | Multi-account data corruption |
 | PR2 | P0 — Critical | Silent overpayment / wrong donation status |
-| PR3 | P1 — High | Permanent dead letters on typos |
+| PR3 | P1 — High | Premature dead letters; no MANUAL account path |
 | PR4 | P1 — High | False DELAYED/PENDING without bank events |
 | PR5 | P2 — Medium | Same-account double-plan edge cases |
 | PR6 | P2 — Medium | Same-minute sim/rec ordering gaps |
@@ -143,46 +143,53 @@ flowchart LR
 
 ---
 
-## PR3 — Retry path for UNMATCHED bank records
+## PR3 — Match retry limit and MANUAL reconciliation stub
 
-**Branch:** `cursor/reconciliation-unmatched-retry-bed3`  
+**Branch:** `cursor/reconciliation-unmatched-retry-e0e1`  
 **Depends on:** PR1
 
 ### Problem
 
-`UNMATCHED` records are excluded from `getEntries` (`status: UNRECONCILED` only). Corrected bank details or newly issued advices never get a second chance.
+Failed auto-match currently marks a bank record `UNMATCHED` on the first reconciliation run. That is too aggressive for transient issues (late advice issuance, bank detail typos). Conversely, `UNMATCHED` rows are resolved manually by ops — re-including them in scheduled reconciliation would repeat the same failure with no benefit.
 
 ### Plan
 
-1. **Expand entry query**
-   ```typescript
-   status: { in: [UNRECONCILED, UNMATCHED] }
-   ```
-   Still require `creditReconciliations: { none: {} }`.
+1. **Keep `getEntries` scoped to `UNRECONCILED` only**
+   - Do **not** expand the query to `{ in: [UNRECONCILED, UNMATCHED] }`.
+   - Document in code: `UNMATCHED` records are excluded from scheduled reconciliation because they are resolved manually; re-running auto-match would produce the same result.
 
-2. **Reset on successful match**
-   - When a previously `UNMATCHED` credit matches, persist as `RECONCILED` (already happens).
+2. **Retry failed matches up to 5 times**
+   - Add `matchAttemptCount` on `Credit` / `Debit` (default `0`).
+   - When auto-match fails, increment the counter and leave the record `UNRECONCILED` until the count reaches **5**.
+   - On the 5th failed attempt, persist `UNMATCHED` for manual resolution.
+   - Successful match resets `matchAttemptCount` to `0` and sets `RECONCILED` (existing path).
 
-3. **Optional: age-based retry limit**
-   - After N reconciliation runs or N days, stop retrying and surface in REC report (defer if YAGNI).
-
-4. **Manual path stub (optional)**
-   - If `BankAccount.reconciliationType === MANUAL`, skip auto-match — defer full manual UI to a follow-up; only add enum branch if product wants it now.
+3. **MANUAL reconciliation stub**
+   - Load `BankAccount.reconciliationType` in reconciliation prep.
+   - When `reconciliationType === MANUAL`, skip `matchEntriesToAdvices` — entries stay `UNRECONCILED`, closing balance still reflects their amounts.
+   - Full manual match UI remains a follow-up.
 
 ### Files
 
-- `services/banking/reconciliation/config.ts`
-- `database/models/banking.prisma` — only if adding `OVERPAYMENT` or retry metadata (prefer not in v1)
+- `services/banking/reconciliation/config.ts` — retry persistence, exclusion comment
+- `services/banking/reconciliation/index.ts` — plan split (`terminalUnmatched` / `retried`), MANUAL branch
+- `services/banking/reconciliation/utilities.ts` — `reconciliationType` on banking context
+- `domain/verification/banking.ts` — return `reconciliationType`
+- `database/models/banking.prisma` — `matchAttemptCount`
+- `database/migrations/0007_match_attempt_count.sql`
 
 ### Tests
 
-- Insert credit with bad detail → `UNMATCHED`.
-- Fix `detailOne` to valid `REM-…` tag → next reconciliation `RECONCILED`.
-- Ensure still `UNMATCHED` when no matching advice exists.
+- Failed match on runs 1–4 → `UNRECONCILED`, `matchAttemptCount` incremented.
+- Failed match on run 5 → `UNMATCHED`.
+- Successful match after retries → `RECONCILED`, `matchAttemptCount` reset.
+- `MANUAL` account → no auto-match, entries stay `UNRECONCILED`.
 
 ### Acceptance criteria
 
-- [ ] `UNMATCHED` records re-enter matching on subsequent runs.
+- [ ] `UNMATCHED` records are **not** included in scheduled `getEntries`.
+- [ ] Auto-match failures retry up to 5 reconciliation runs before `UNMATCHED`.
+- [ ] `MANUAL` accounts skip auto-match; entries remain `UNRECONCILED`.
 - [ ] Once `RECONCILED`, never reprocessed.
 
 ---
@@ -390,7 +397,7 @@ Ship only if product confirms they want cron-driven overdue status back, decoupl
 |-------|-----|--------|
 | 1 | PR1 Account scoping | Medium — query changes + multi-account tests |
 | 1 | PR2 Overpayment guards | Small — matching logic + tests |
-| 2 | PR3 UNMATCHED retry | Small |
+| 2 | PR3 Match retry + MANUAL stub | Small |
 | 2 | PR4 Touched-advice updates | Medium — plan shape + verify changes |
 | 3 | PR5 Serialization | Small–medium |
 | 3 | PR6 Pipeline ordering | Medium — scheduling guards |

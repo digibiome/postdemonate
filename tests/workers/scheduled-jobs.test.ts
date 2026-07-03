@@ -1045,8 +1045,8 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
     await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
 
-    const [overpayCredit] = await sql<{ status: string }>(
-      `SELECT status FROM Credit WHERE detailOne = ?`,
+    const [overpayCredit] = await sql<{ status: string; matchAttemptCount: number }>(
+      `SELECT status, matchAttemptCount FROM Credit WHERE detailOne = ?`,
       [overpayRemittance],
     );
     const [overpayRemittanceRow] = await sql<{ balance: number; status: string }>(
@@ -1071,7 +1071,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       [partialRemittance],
     );
 
-    expect(overpayCredit.status).toBe('UNMATCHED');
+    expect(overpayCredit).toEqual({ status: 'UNRECONCILED', matchAttemptCount: 1 });
     expect(overpayRemittanceRow).toEqual({ balance: 10_000, status: 'INCOMPLETE' });
     expect(overpayDonation.status).toBe('ACKNOWLEDGED');
     expect(partialCredits.count).toBe(2);
@@ -1201,8 +1201,8 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
     await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
 
-    const [overpayDebit] = await sql<{ status: string }>(
-      `SELECT status FROM Debit WHERE detailOne = ?`,
+    const [overpayDebit] = await sql<{ status: string; matchAttemptCount: number }>(
+      `SELECT status, matchAttemptCount FROM Debit WHERE detailOne = ?`,
       [overpaySettlement],
     );
     const [overpaySettlementRow] = await sql<{ balance: number; status: string }>(
@@ -1227,13 +1227,121 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       [partialSettlement],
     );
 
-    expect(overpayDebit.status).toBe('UNMATCHED');
+    expect(overpayDebit).toEqual({ status: 'UNRECONCILED', matchAttemptCount: 1 });
     expect(overpaySettlementRow).toEqual({ balance: 7_000, status: 'INCOMPLETE' });
     expect(overpayDonation.status).toBe('SCHEDULED');
     expect(partialDebits.count).toBe(2);
     expect(partialSettlementRow).toEqual({ balance: 0, status: 'RELEASED' });
     expect(partialDonation.status).toBe('RELEASED');
     expect(partialDonation.releasedAt).toMatch(/^2032-02-01T03:01:00\.000/);
+  });
+
+  it('marks failed auto-match UNMATCHED after five reconciliation attempts', async () => {
+    const timestamp = '2032-03-01T03:00:00.000Z';
+    const dueBy = '2032-03-02T00:00:00.000Z';
+    const overpayRemittance = 'REM-KUL-MCG-7322001-V0';
+
+    await run(
+      `INSERT INTO Remittance
+       (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+       VALUES (?, ?, 10000, 10000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+      [
+        overpayRemittance,
+        demos.mcgyver.merchantId,
+        timestamp,
+        dueBy,
+        timestamp,
+        timestamp,
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Credit (bankAccountId, amount, detailOne, matchAttemptCount, createdAt, updatedAt)
+       VALUES (?, 15000, ?, 4, ?, ?)`,
+      [trusteeAccountId, overpayRemittance, timestamp, timestamp],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: timestamp,
+      key: 'reconciliation-KULMBB-overpay-terminal',
+    });
+    if (!body.ok) throw new Error(body.error);
+    await rpc({ action: 'prepare', jobId: body.result.jobId });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
+
+    const [overpayCredit] = await sql<{ status: string; matchAttemptCount: number }>(
+      `SELECT status, matchAttemptCount FROM Credit WHERE detailOne = ?`,
+      [overpayRemittance],
+    );
+    expect(overpayCredit).toEqual({ status: 'UNMATCHED', matchAttemptCount: 5 });
+  });
+
+  it('skips auto-match for MANUAL reconciliation accounts', async () => {
+    const timestamp = '2032-04-01T03:00:00.000Z';
+    const dueBy = '2032-04-02T00:00:00.000Z';
+    const remittanceTag = 'REM-KUL-MCG-7323001-V0';
+
+    await run(`UPDATE BankAccount SET reconciliationType = 'MANUAL' WHERE id = ?`, [
+      trusteeAccountId,
+    ]);
+    await run(
+      `INSERT INTO Remittance
+       (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+       VALUES (?, ?, 10000, 10000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+      [
+        remittanceTag,
+        demos.mcgyver.merchantId,
+        timestamp,
+        dueBy,
+        timestamp,
+        timestamp,
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
+       VALUES (?, 10000, ?, ?, ?)`,
+      [trusteeAccountId, remittanceTag, timestamp, timestamp],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: timestamp,
+      key: 'reconciliation-KULMBB-manual',
+    });
+    if (!body.ok) throw new Error(body.error);
+    const prepared = await rpc<{
+      reconciliation: {
+        credits: { matched: unknown[]; unmatched: number[]; terminalUnmatched: number[] };
+      };
+    }>({ action: 'prepare', jobId: body.result.jobId });
+    if (!prepared.body.ok) throw new Error(prepared.body.error);
+    expect(prepared.body.result.reconciliation.credits.matched).toHaveLength(0);
+    expect(prepared.body.result.reconciliation.credits.unmatched).toHaveLength(0);
+    expect(prepared.body.result.reconciliation.credits.terminalUnmatched).toHaveLength(0);
+
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'reconciliation', jobId: body.result.jobId, phase: 'complete' });
+
+    const [credit] = await sql<{ status: string; matchAttemptCount: number }>(
+      `SELECT status, matchAttemptCount FROM Credit WHERE detailOne = ?`,
+      [remittanceTag],
+    );
+    expect(credit).toEqual({ status: 'UNRECONCILED', matchAttemptCount: 0 });
+
+    await run(`UPDATE BankAccount SET reconciliationType = 'AUTO' WHERE id = ?`, [
+      trusteeAccountId,
+    ]);
   });
 
   it('prevents a stale reconciliation from overwriting a newer bank balance', async () => {

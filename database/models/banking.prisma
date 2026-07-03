@@ -35,6 +35,7 @@ model Credit {
   // details
   amount Int
   status BankRecordStatus @default(UNRECONCILED)
+  matchAttemptCount Int @default(0)
   detailOne String?
   detailTwo String?
   creditReconciliations CreditReconciliation[]
@@ -53,6 +54,7 @@ model Debit {
   // details
   amount Int
   status BankRecordStatus @default(UNRECONCILED)
+  matchAttemptCount Int @default(0)
   detailOne String?
   detailTwo String?
   createdAt DateTime @default(now())
@@ -63,7 +65,7 @@ model Debit {
 enum BankRecordStatus {
   UNRECONCILED
   RECONCILED
-  UNMATCHED
+  UNMATCHED // terminal for scheduled auto-match; ops resolves manually (excluded from getEntries)
 }
 model Reconciliation {
   id Int @id @default(autoincrement())

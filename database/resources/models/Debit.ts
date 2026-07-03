@@ -30,12 +30,14 @@ export type DebitAvgAggregateOutputType = {
   id: number | null
   bankAccountId: number | null
   amount: number | null
+  matchAttemptCount: number | null
 }
 
 export type DebitSumAggregateOutputType = {
   id: number | null
   bankAccountId: number | null
   amount: number | null
+  matchAttemptCount: number | null
 }
 
 export type DebitMinAggregateOutputType = {
@@ -43,6 +45,7 @@ export type DebitMinAggregateOutputType = {
   bankAccountId: number | null
   amount: number | null
   status: $Enums.BankRecordStatus | null
+  matchAttemptCount: number | null
   detailOne: string | null
   detailTwo: string | null
   createdAt: Date | null
@@ -56,6 +59,7 @@ export type DebitMaxAggregateOutputType = {
   bankAccountId: number | null
   amount: number | null
   status: $Enums.BankRecordStatus | null
+  matchAttemptCount: number | null
   detailOne: string | null
   detailTwo: string | null
   createdAt: Date | null
@@ -69,6 +73,7 @@ export type DebitCountAggregateOutputType = {
   bankAccountId: number
   amount: number
   status: number
+  matchAttemptCount: number
   detailOne: number
   detailTwo: number
   createdAt: number
@@ -83,12 +88,14 @@ export type DebitAvgAggregateInputType = {
   id?: true
   bankAccountId?: true
   amount?: true
+  matchAttemptCount?: true
 }
 
 export type DebitSumAggregateInputType = {
   id?: true
   bankAccountId?: true
   amount?: true
+  matchAttemptCount?: true
 }
 
 export type DebitMinAggregateInputType = {
@@ -96,6 +103,7 @@ export type DebitMinAggregateInputType = {
   bankAccountId?: true
   amount?: true
   status?: true
+  matchAttemptCount?: true
   detailOne?: true
   detailTwo?: true
   createdAt?: true
@@ -109,6 +117,7 @@ export type DebitMaxAggregateInputType = {
   bankAccountId?: true
   amount?: true
   status?: true
+  matchAttemptCount?: true
   detailOne?: true
   detailTwo?: true
   createdAt?: true
@@ -122,6 +131,7 @@ export type DebitCountAggregateInputType = {
   bankAccountId?: true
   amount?: true
   status?: true
+  matchAttemptCount?: true
   detailOne?: true
   detailTwo?: true
   createdAt?: true
@@ -222,6 +232,7 @@ export type DebitGroupByOutputType = {
   bankAccountId: number
   amount: number
   status: $Enums.BankRecordStatus
+  matchAttemptCount: number
   detailOne: string | null
   detailTwo: string | null
   createdAt: Date
@@ -258,6 +269,7 @@ export type DebitWhereInput = {
   bankAccountId?: Prisma.IntFilter<"Debit"> | number
   amount?: Prisma.IntFilter<"Debit"> | number
   status?: Prisma.EnumBankRecordStatusFilter<"Debit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFilter<"Debit"> | number
   detailOne?: Prisma.StringNullableFilter<"Debit"> | string | null
   detailTwo?: Prisma.StringNullableFilter<"Debit"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
@@ -273,6 +285,7 @@ export type DebitOrderByWithRelationInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrderInput | Prisma.SortOrder
   detailTwo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -292,6 +305,7 @@ export type DebitWhereUniqueInput = Prisma.AtLeast<{
   bankAccountId?: Prisma.IntFilter<"Debit"> | number
   amount?: Prisma.IntFilter<"Debit"> | number
   status?: Prisma.EnumBankRecordStatusFilter<"Debit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFilter<"Debit"> | number
   detailOne?: Prisma.StringNullableFilter<"Debit"> | string | null
   detailTwo?: Prisma.StringNullableFilter<"Debit"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
@@ -306,6 +320,7 @@ export type DebitOrderByWithAggregationInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrderInput | Prisma.SortOrder
   detailTwo?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -327,6 +342,7 @@ export type DebitScalarWhereWithAggregatesInput = {
   bankAccountId?: Prisma.IntWithAggregatesFilter<"Debit"> | number
   amount?: Prisma.IntWithAggregatesFilter<"Debit"> | number
   status?: Prisma.EnumBankRecordStatusWithAggregatesFilter<"Debit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntWithAggregatesFilter<"Debit"> | number
   detailOne?: Prisma.StringNullableWithAggregatesFilter<"Debit"> | string | null
   detailTwo?: Prisma.StringNullableWithAggregatesFilter<"Debit"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Debit"> | Date | string
@@ -338,6 +354,7 @@ export type DebitScalarWhereWithAggregatesInput = {
 export type DebitCreateInput = {
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -353,6 +370,7 @@ export type DebitUncheckedCreateInput = {
   bankAccountId: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -365,6 +383,7 @@ export type DebitUncheckedCreateInput = {
 export type DebitUpdateInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +399,7 @@ export type DebitUncheckedUpdateInput = {
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -394,6 +414,7 @@ export type DebitCreateManyInput = {
   bankAccountId: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -405,6 +426,7 @@ export type DebitCreateManyInput = {
 export type DebitUpdateManyMutationInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +440,7 @@ export type DebitUncheckedUpdateManyInput = {
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -441,6 +464,7 @@ export type DebitCountOrderByAggregateInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrder
   detailTwo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -453,6 +477,7 @@ export type DebitAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
 }
 
 export type DebitMaxOrderByAggregateInput = {
@@ -460,6 +485,7 @@ export type DebitMaxOrderByAggregateInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrder
   detailTwo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -473,6 +499,7 @@ export type DebitMinOrderByAggregateInput = {
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
   detailOne?: Prisma.SortOrder
   detailTwo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -485,6 +512,7 @@ export type DebitSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bankAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  matchAttemptCount?: Prisma.SortOrder
 }
 
 export type DebitScalarRelationFilter = {
@@ -551,6 +579,7 @@ export type DebitUpdateOneRequiredWithoutDebitReconciliationsNestedInput = {
 export type DebitCreateWithoutBankAccountInput = {
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -564,6 +593,7 @@ export type DebitUncheckedCreateWithoutBankAccountInput = {
   id?: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -606,6 +636,7 @@ export type DebitScalarWhereInput = {
   bankAccountId?: Prisma.IntFilter<"Debit"> | number
   amount?: Prisma.IntFilter<"Debit"> | number
   status?: Prisma.EnumBankRecordStatusFilter<"Debit"> | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFilter<"Debit"> | number
   detailOne?: Prisma.StringNullableFilter<"Debit"> | string | null
   detailTwo?: Prisma.StringNullableFilter<"Debit"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Debit"> | Date | string
@@ -617,6 +648,7 @@ export type DebitScalarWhereInput = {
 export type DebitCreateWithoutDebitReconciliationsInput = {
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -631,6 +663,7 @@ export type DebitUncheckedCreateWithoutDebitReconciliationsInput = {
   bankAccountId: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -658,6 +691,7 @@ export type DebitUpdateToOneWithWhereWithoutDebitReconciliationsInput = {
 export type DebitUpdateWithoutDebitReconciliationsInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -672,6 +706,7 @@ export type DebitUncheckedUpdateWithoutDebitReconciliationsInput = {
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -684,6 +719,7 @@ export type DebitCreateManyBankAccountInput = {
   id?: number
   amount: number
   status?: $Enums.BankRecordStatus
+  matchAttemptCount?: number
   detailOne?: string | null
   detailTwo?: string | null
   createdAt?: Date | string
@@ -695,6 +731,7 @@ export type DebitCreateManyBankAccountInput = {
 export type DebitUpdateWithoutBankAccountInput = {
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -708,6 +745,7 @@ export type DebitUncheckedUpdateWithoutBankAccountInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -721,6 +759,7 @@ export type DebitUncheckedUpdateManyWithoutBankAccountInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumBankRecordStatusFieldUpdateOperationsInput | $Enums.BankRecordStatus
+  matchAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   detailOne?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detailTwo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,6 +804,7 @@ export type DebitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -781,6 +821,7 @@ export type DebitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -795,6 +836,7 @@ export type DebitSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -809,6 +851,7 @@ export type DebitSelectScalar = {
   bankAccountId?: boolean
   amount?: boolean
   status?: boolean
+  matchAttemptCount?: boolean
   detailOne?: boolean
   detailTwo?: boolean
   createdAt?: boolean
@@ -817,7 +860,7 @@ export type DebitSelectScalar = {
   simulationKey?: boolean
 }
 
-export type DebitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note" | "simulationKey", ExtArgs["result"]["debit"]>
+export type DebitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bankAccountId" | "amount" | "status" | "matchAttemptCount" | "detailOne" | "detailTwo" | "createdAt" | "updatedAt" | "note" | "simulationKey", ExtArgs["result"]["debit"]>
 export type DebitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bankAccount?: boolean | Prisma.BankAccountDefaultArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Debit$debitReconciliationsArgs<ExtArgs>
@@ -841,6 +884,7 @@ export type $DebitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     bankAccountId: number
     amount: number
     status: $Enums.BankRecordStatus
+    matchAttemptCount: number
     detailOne: string | null
     detailTwo: string | null
     createdAt: Date
@@ -1276,6 +1320,7 @@ export interface DebitFieldRefs {
   readonly bankAccountId: Prisma.FieldRef<"Debit", 'Int'>
   readonly amount: Prisma.FieldRef<"Debit", 'Int'>
   readonly status: Prisma.FieldRef<"Debit", 'BankRecordStatus'>
+  readonly matchAttemptCount: Prisma.FieldRef<"Debit", 'Int'>
   readonly detailOne: Prisma.FieldRef<"Debit", 'String'>
   readonly detailTwo: Prisma.FieldRef<"Debit", 'String'>
   readonly createdAt: Prisma.FieldRef<"Debit", 'DateTime'>

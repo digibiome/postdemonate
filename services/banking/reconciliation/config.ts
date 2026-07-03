@@ -5,7 +5,35 @@ import {
   SettlementStatus,
 } from '@/database/resources/enums';
 import { remittancesForTrusteeBankAccount } from '@/domain/verification/banking';
-import type { ReconciliationConfig } from '@/services/banking/types';
+import type { Entry, ReconciliationConfig } from '@/services/banking/types';
+
+/**
+ * Scheduled reconciliation only loads UNRECONCILED bank records (see getEntries).
+ *
+ * UNMATCHED records are excluded: ops resolves them manually, and re-running
+ * auto-match on the next scheduled reconciliation would produce the same result.
+ * Failed auto-match retries up to MAX_MATCH_ATTEMPTS while still UNRECONCILED;
+ * the final failure transitions the record to UNMATCHED for the manual queue.
+ */
+/** Failed auto-match attempts before a bank record is marked UNMATCHED for manual resolution. */
+export const MAX_MATCH_ATTEMPTS = 5;
+
+export function splitFailedEntries(
+  failedEntryIds: Iterable<number>,
+  entriesById: Map<number, Pick<Entry, 'matchAttemptCount'>>,
+): [Set<number>, Array<[number, number]>] {
+  const terminalUnmatched = new Set<number>();
+  const retried: Array<[number, number]> = [];
+  for (const id of failedEntryIds) {
+    const attempts = entriesById.get(id)?.matchAttemptCount ?? 0;
+    if (attempts + 1 >= MAX_MATCH_ATTEMPTS) {
+      terminalUnmatched.add(id);
+    } else {
+      retried.push([id, attempts + 1]);
+    }
+  }
+  return [terminalUnmatched, retried];
+}
 
 export const creditConfig: ReconciliationConfig = {
   regex: /REM-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V0/,
@@ -22,6 +50,7 @@ export const creditConfig: ReconciliationConfig = {
         detailOne: true,
         detailTwo: true,
         createdAt: true,
+        matchAttemptCount: true,
       },
       orderBy: {
         createdAt: 'asc',
@@ -40,7 +69,7 @@ export const creditConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedCredits, unmatchedCredits, reconciliation, tx) => {
+  saveReconciledEntries: async (matchedCredits, terminalUnmatchedCredits, retriedCredits, reconciliation, tx) => {
     for (const [id, tag] of matchedCredits) {
       await tx.creditReconciliation.upsert({
         where: { creditId: id },
@@ -54,12 +83,26 @@ export const creditConfig: ReconciliationConfig = {
     }
     await tx.credit.updateMany({
       where: { id: { in: Array.from(matchedCredits.keys()) } },
-      data: { status: BankRecordStatus.RECONCILED, updatedAt: reconciliation.timestamp },
+      data: {
+        status: BankRecordStatus.RECONCILED,
+        matchAttemptCount: 0,
+        updatedAt: reconciliation.timestamp,
+      },
     });
     await tx.credit.updateMany({
-      where: { id: { in: Array.from(unmatchedCredits) } },
-      data: { status: BankRecordStatus.UNMATCHED, updatedAt: reconciliation.timestamp },
+      where: { id: { in: Array.from(terminalUnmatchedCredits) } },
+      data: {
+        status: BankRecordStatus.UNMATCHED,
+        matchAttemptCount: MAX_MATCH_ATTEMPTS,
+        updatedAt: reconciliation.timestamp,
+      },
     });
+    for (const [id, matchAttemptCount] of retriedCredits) {
+      await tx.credit.update({
+        where: { id },
+        data: { matchAttemptCount, updatedAt: reconciliation.timestamp },
+      });
+    }
   },
   updateAdvicesAndDonations: async (
     matchedRemittances,
@@ -119,6 +162,7 @@ export const debitConfig: ReconciliationConfig = {
         detailOne: true,
         detailTwo: true,
         createdAt: true,
+        matchAttemptCount: true,
       },
       orderBy: {
         createdAt: 'asc',
@@ -137,7 +181,7 @@ export const debitConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedDebits, unmatchedDebits, reconciliation, tx) => {
+  saveReconciledEntries: async (matchedDebits, terminalUnmatchedDebits, retriedDebits, reconciliation, tx) => {
     for (const [id, tag] of matchedDebits) {
       await tx.debitReconciliation.upsert({
         where: { debitId: id },
@@ -151,12 +195,26 @@ export const debitConfig: ReconciliationConfig = {
     }
     await tx.debit.updateMany({
       where: { id: { in: Array.from(matchedDebits.keys()) } },
-      data: { status: BankRecordStatus.RECONCILED, updatedAt: reconciliation.timestamp },
+      data: {
+        status: BankRecordStatus.RECONCILED,
+        matchAttemptCount: 0,
+        updatedAt: reconciliation.timestamp,
+      },
     });
     await tx.debit.updateMany({
-      where: { id: { in: Array.from(unmatchedDebits) } },
-      data: { status: BankRecordStatus.UNMATCHED, updatedAt: reconciliation.timestamp },
+      where: { id: { in: Array.from(terminalUnmatchedDebits) } },
+      data: {
+        status: BankRecordStatus.UNMATCHED,
+        matchAttemptCount: MAX_MATCH_ATTEMPTS,
+        updatedAt: reconciliation.timestamp,
+      },
     });
+    for (const [id, matchAttemptCount] of retriedDebits) {
+      await tx.debit.update({
+        where: { id },
+        data: { matchAttemptCount, updatedAt: reconciliation.timestamp },
+      });
+    }
   },
   updateAdvicesAndDonations: async (
     matchedSettlements,

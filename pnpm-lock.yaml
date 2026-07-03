@@ -5,7 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@base-ui/react@1.6.0': 70388f1b8f588eac5e629b4067b82b8a93cd31aba9ffdebebd3e7a2feb5104b5
+  '@base-ui/react@1.6.0':
+    hash: 70388f1b8f588eac5e629b4067b82b8a93cd31aba9ffdebebd3e7a2feb5104b5
+    path: patches/@base-ui__react@1.6.0.patch
 
 importers:
 

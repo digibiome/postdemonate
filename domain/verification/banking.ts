@@ -61,6 +61,7 @@ export async function verifyBankAccountForReconciliation(
       id: true,
       balance: true,
       tag: true,
+      reconciliationType: true,
       trusteeships: {
         select: {
           service: {
@@ -79,6 +80,7 @@ export async function verifyBankAccountForReconciliation(
     account: {
       id: bankAccount.id,
       balance: bankAccount.balance,
+      reconciliationType: bankAccount.reconciliationType,
     },
     tags: {
       account: bankAccount.tag,

@@ -4,6 +4,7 @@ export type BankingContext = {
   bankAccount: {
     id: number;
     balance: number;
+    reconciliationType: 'AUTO' | 'MANUAL';
   };
   reconciliation: {
     timestamp: Date;
@@ -17,6 +18,7 @@ export type Entry = {
   detailOne: string | null;
   detailTwo: string | null;
   createdAt: Date;
+  matchAttemptCount: number;
 };
 
 export interface AdviceDetail {
@@ -40,7 +42,8 @@ export type ReconciliationConfig = {
   getAdvices: (tx: TransactionClient, bankAccountId: number) => Promise<Advice[]>;
   saveReconciledEntries: (
     matchedEntries: MatchedEntries,
-    unmatchedEntries: UnmatchedEntries,
+    terminalUnmatchedEntries: UnmatchedEntries,
+    retriedEntries: UnmatchedEntries,
     reconciliation: BankingContext['reconciliation'],
     tx: TransactionClient,
   ) => Promise<void>;
@@ -74,12 +77,16 @@ export type ReconciliationPlan = {
   credits: {
     matched: Array<[number, string]>;
     unmatched: number[];
+    terminalUnmatched: number[];
+    retried: Array<[number, number]>;
     advices: ScheduledMatchingAdvice[];
     donationIds: number[];
   };
   debits: {
     matched: Array<[number, string]>;
     unmatched: number[];
+    terminalUnmatched: number[];
+    retried: Array<[number, number]>;
     advices: ScheduledMatchingAdvice[];
     donationIds: number[];
   };
