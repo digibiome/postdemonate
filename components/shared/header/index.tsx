@@ -6,9 +6,11 @@ import Link from 'next/link';
 export default function Header({
   suffix = 'Verify',
   className,
+  menuClassName,
 }: {
   suffix?: string;
   className?: string;
+  menuClassName?: string;
 }) {
   return (
     <header
@@ -24,7 +26,7 @@ export default function Header({
           {suffix}
         </Link>
       </h2>
-      <Menu />
+      <Menu className={menuClassName} />
     </header>
   );
 }

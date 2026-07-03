@@ -1,6 +1,6 @@
 import { DonationStatus } from '@/database/resources/enums';
 import type { TrackingDonation } from '@/services/tracking/donation';
-import { buildDonationTrackingView } from '@/services/tracking/presentation';
+import { buildDonationTrackingView } from '@/components/donation';
 import { describe, expect, it } from 'vitest';
 
 function donation(
@@ -97,10 +97,10 @@ function donation(
 describe('donation tracking presentation', () => {
   const cases: Array<[DonationStatus, string, string, string]> = [
     [DonationStatus.ACKNOWLEDGED, 'Acknowledged', 'partner', 'DON'],
-    [DonationStatus.ISSUED, 'Issued', 'partner', 'REM'],
-    [DonationStatus.DELAYED, 'Notified', 'partner', 'DLY'],
+    [DonationStatus.ISSUED, 'Issued', 'partner', 'DON'],
+    [DonationStatus.DELAYED, 'Notified', 'partner', 'DON'],
     [DonationStatus.REMITTED, 'Remitted', 'trustee', 'REM'],
-    [DonationStatus.SCHEDULED, 'Scheduled', 'trustee', 'DLV'],
+    [DonationStatus.SCHEDULED, 'Scheduled', 'trustee', 'REM'],
     [DonationStatus.PENDING, 'Notified', 'trustee', 'DLV'],
     [DonationStatus.RELEASED, 'Released', 'charity', 'DLV'],
   ];
@@ -119,30 +119,35 @@ describe('donation tracking presentation', () => {
     },
   );
 
-  it('moves REM from expected to completed and adds issued/reconciled reports', () => {
+  it('keeps issued advice in the donation stage and moves REM after reconciliation', () => {
+    const issued = buildDonationTrackingView(donation(DonationStatus.ISSUED)).timeline.find(
+      (node) => node.code === 'DON',
+    )!;
+    expect(issued.details.map((detail) => detail.link?.label)).toEqual([
+      'Acknowledgment report',
+      'Remittance advice',
+    ]);
     const expected = buildDonationTrackingView(donation(DonationStatus.ISSUED)).timeline.find(
       (node) => node.code === 'REM',
     )!;
-    expect(expected.description).toBe('Expected remittance to the Trustees');
-    expect(expected.links.map((link) => link.label)).toEqual(['Remittance Advice']);
+    expect(expected.title).toBe('Expected remittance');
+    expect(expected.details).toEqual([]);
     const completed = buildDonationTrackingView(
       donation(DonationStatus.REMITTED, { reconciled: true }),
     ).timeline.find((node) => node.code === 'REM')!;
-    expect(completed.description).toBe('Received into the Trustee account');
-    expect(completed.links.map((link) => link.label)).toEqual([
-      'Remittance Advice',
-      'Reconciliation Report',
-    ]);
-    expect(completed.links[1].href).toBe('/rec/REC-ONE?tag=DON-ONE');
+    expect(completed.details[0].description).toBe('Funds forwarded to Trustee clearing account');
+    expect(completed.details[0].link).toEqual({
+      label: 'Bank reconciliation report',
+      href: '/rec/REC-ONE?tag=DON-ONE',
+    });
   });
 
-  it('uses the latest delayed history and produces the reminder URL', () => {
+  it('keeps the latest delayed notice in the donation stage', () => {
     const node = buildDonationTrackingView(
       donation(DonationStatus.DELAYED, { delayed: true }),
-    ).timeline.find((item) => item.code === 'DLY')!;
-    expect(node.date).toEqual(new Date('2027-01-04T00:00:00Z'));
-    expect(node.links[0]).toEqual({
-      label: 'Remittance Reminder',
+    ).timeline.find((item) => item.code === 'DON')!;
+    expect(node.details.at(-1)?.link).toEqual({
+      label: 'Supplementary notice',
       href: '/rmd/RMD-NEW?tag=DON-ONE',
     });
   });
@@ -151,23 +156,25 @@ describe('donation tracking presentation', () => {
     const scheduled = buildDonationTrackingView(donation(DonationStatus.SCHEDULED)).timeline.find(
       (node) => node.code === 'DLV',
     )!;
-    expect(scheduled.description).toContain('Expected delivery');
-    expect(scheduled.links[0]).toEqual({
-      label: 'Payment Advice',
+    expect(scheduled.title).toBe('Expected delivery');
+    expect(scheduled.details).toEqual([]);
+    const scheduledRemittance = buildDonationTrackingView(
+      donation(DonationStatus.SCHEDULED),
+    ).timeline.find((node) => node.code === 'REM')!;
+    expect(scheduledRemittance.details.at(-1)?.link).toEqual({
+      label: 'Payment advice',
       href: '/adv/ADV-ONE?tag=DON-ONE',
     });
     const pending = buildDonationTrackingView(donation(DonationStatus.PENDING)).timeline.find(
       (node) => node.code === 'DLV',
     )!;
-    expect(pending.title).toBe('Delivery delayed');
+    expect(pending.title).toBe('Expected delivery');
     const released = buildDonationTrackingView(
       donation(DonationStatus.RELEASED, { reconciled: true }),
     ).timeline.find((node) => node.code === 'DLV')!;
-    expect(released.description).toContain('confirmed');
-    expect(released.links.map((link) => link.label)).toEqual([
-      'Payment Advice',
-      'Reconciliation Report',
-    ]);
+    expect(released.title).toBe('Donation delivered');
+    expect(released.details[0].description).toContain('Teach A Child');
+    expect(released.details[0].link?.label).toBe('Bank reconciliation report');
   });
 
   it('handles optional relations without inventing report links', () => {
@@ -176,6 +183,6 @@ describe('donation tracking presentation', () => {
     value.settlement = null;
     const view = buildDonationTrackingView(value);
     expect(view.timeline.map((node) => node.code)).toEqual(['DON', 'REM', 'DLV']);
-    expect(view.timeline.find((node) => node.code === 'REM')?.links).toEqual([]);
+    expect(view.timeline.find((node) => node.code === 'REM')?.details).toEqual([]);
   });
 });

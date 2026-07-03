@@ -240,7 +240,41 @@
     @apply h-auto w-full max-w-96 rounded-xl;
   }
 }
+
+@supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+  .demo-journey-details {
+    interpolate-size: allow-keywords;
+  }
+
+  .demo-journey-details::details-content {
+    display: grid;
+    block-size: 0;
+    min-block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 280ms ease,
+      opacity 200ms ease,
+      content-visibility 280ms allow-discrete;
+  }
+
+  .demo-journey-details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-journey-details::details-content {
+      transition: none;
+    }
+  }
+}
+
 @layer utilities {
+  .donation-summary-next {
+    background-image: radial-gradient(ellipse at top, #ebeaf3 0%, rgb(235 234 243 / 0%) 72%);
+  }
+
   .border-shine {
     background-image:
       linear-gradient(

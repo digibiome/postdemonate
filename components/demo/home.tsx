@@ -138,18 +138,18 @@ function Item({
     <li className={cn('grid', isActive ? 'flex-1' : '')}>
       <details
         className={cn(
-          'group grid grid-rows-[auto_1fr] border-t border-t-stone-300 transition-discrete details-content:hidden open:details-content:contents',
+          'demo-journey-details group grid grid-rows-[auto_1fr] border-t border-t-stone-300',
           'hover:bg-linear-180 hover:from-stone-300/25',
           'px-5 py-3 md:px-10 md:py-5 lg:px-7 xl:px-9 xl:py-6',
           !isActive && 'cursor-pointer',
         )}
         open={isActive}
-        onClick={(e) => {
-          if (e.target === e.currentTarget.firstElementChild) e.preventDefault();
-          onActivate();
-        }}
       >
         <summary
+          onClick={(event) => {
+            event.preventDefault();
+            onActivate();
+          }}
           className={cn(
             'flex list-none items-center justify-between text-lg md:text-[1.25rem] xl:text-[1.45rem]',
             isActive ? 'font-medium' : 'text-stone-500',
@@ -166,13 +166,13 @@ function Item({
           <p className="grid pb-3 leading-snug text-stone-500 md:pb-5 xl:pt-0 xl:pb-5 xl:text-lg">
             {site.description}
           </p>
-          <picture className="relative self-stretch lg:hidden">
+          <picture className="grid min-h-0 self-stretch overflow-hidden lg:hidden">
             <Image
               src={`/assets/donaid/${site.key}-start.jpg`}
               alt=""
               width={1080}
               height={1080}
-              className="absolute inset-0 h-full w-full rounded object-cover"
+              className="h-full min-h-0 w-full rounded object-cover"
             />
           </picture>
           <nav className="flex items-baseline gap-4 py-2 md:pt-5 lg:pt-0 xl:self-start xl:text-lg">
