@@ -193,6 +193,11 @@ export type ScheduledJobRun = Prisma.ScheduledJobRunModel
  */
 export type ReconciliationRun = Prisma.ReconciliationRunModel
 /**
+ * Model OverdueRun
+ * 
+ */
+export type OverdueRun = Prisma.OverdueRunModel
+/**
  * Model Service
  * 
  */
@@ -207,6 +212,11 @@ export type PaymentSchedule = Prisma.PaymentScheduleModel
  * 
  */
 export type Settlement = Prisma.SettlementModel
+/**
+ * Model SettlementSupplementary
+ * 
+ */
+export type SettlementSupplementary = Prisma.SettlementSupplementaryModel
 /**
  * Model SettlementSimulation
  * 

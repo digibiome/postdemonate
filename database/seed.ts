@@ -82,8 +82,9 @@ async function main() {
               id: TRU.id,
             },
           },
-          reconciliationFrequency: '0 0,3,12 * * *',
+          reconciliationFrequency: '0 0 * * *',
           settlementAdviceFrequency: '0 1 * * *',
+          overdueSettlementFrequency: '0 3 * * *',
           settlementSimulation: {
             create: {
               settlementFrequency: '0 2 * * *',

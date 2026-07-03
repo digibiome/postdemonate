@@ -113,11 +113,7 @@ export const creditConfig: ReconciliationConfig = {
   ) => {
     for (const [tag, remittance] of matchedRemittances) {
       const status =
-        remittance.balance > 0
-          ? reconciliationTimestamp >= remittance.dueBy
-            ? RemittanceStatus.DELAYED
-            : RemittanceStatus.INCOMPLETE
-          : RemittanceStatus.RECEIVED;
+        remittance.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
       await tx.remittance.update({
         where: { tag },
         data: {
@@ -127,19 +123,15 @@ export const creditConfig: ReconciliationConfig = {
           receivedAt: status === RemittanceStatus.RECEIVED ? remittance.latestTransactionAt : null,
         },
       });
-      if (status !== RemittanceStatus.INCOMPLETE) {
+      if (status === RemittanceStatus.RECEIVED) {
         await tx.donation.updateMany({
           where: {
             id: { in: donationIds },
             acknowledgement: { remittanceTag: tag },
           },
           data: {
-            status:
-              status === RemittanceStatus.RECEIVED
-                ? DonationStatus.REMITTED
-                : DonationStatus.DELAYED,
-            remittedAt:
-              status === RemittanceStatus.RECEIVED ? remittance.latestTransactionAt : null,
+            status: DonationStatus.REMITTED,
+            remittedAt: remittance.latestTransactionAt ?? null,
             lastReconciliationTag: reconciliationTag,
           },
         });
@@ -225,11 +217,7 @@ export const debitConfig: ReconciliationConfig = {
   ) => {
     for (const [tag, settlement] of matchedSettlements) {
       const status =
-        settlement.balance > 0
-          ? reconciliationTimestamp >= settlement.dueBy
-            ? SettlementStatus.PENDING
-            : SettlementStatus.INCOMPLETE
-          : SettlementStatus.RELEASED;
+        settlement.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
       await tx.settlement.update({
         where: { tag },
         data: {
@@ -238,27 +226,21 @@ export const debitConfig: ReconciliationConfig = {
           lastReconciliationTag: reconciliationTag,
           releasedAt: status === SettlementStatus.RELEASED ? settlement.latestTransactionAt : null,
           donations:
-            status === SettlementStatus.INCOMPLETE
-              ? undefined
-              : {
+            status === SettlementStatus.RELEASED
+              ? {
                   updateMany: {
                     where: {
                       id: { in: donationIds },
                       settlementTag: tag,
                     },
                     data: {
-                      status:
-                        status === SettlementStatus.RELEASED
-                          ? DonationStatus.RELEASED
-                          : DonationStatus.PENDING,
-                      releasedAt:
-                        status === SettlementStatus.RELEASED
-                          ? settlement.latestTransactionAt
-                          : null,
+                      status: DonationStatus.RELEASED,
+                      releasedAt: settlement.latestTransactionAt ?? null,
                       lastReconciliationTag: reconciliationTag,
                     },
                   },
-                },
+                }
+              : undefined,
         },
       });
     }

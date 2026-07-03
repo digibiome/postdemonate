@@ -1,11 +1,14 @@
 import { createPrismaClient } from '@/libraries/prisma';
 import {
-  completeReconciliationJob,
-  recordReconciledCredits,
-  recordReconciledDebits,
-  recordReconciliation,
-  updateReconciledAdvices,
-} from '@/services/banking/reconciliation';
+  completeOverduePipelineJob,
+  markOverdueRemittances,
+  markOverdueSettlements,
+  recordOverdueRun,
+} from '@/services/banking/overdue';
+import {
+  executeReconciliationPhase,
+  finalizePreliminaryReconciliation,
+} from '@/services/banking/reconciliation/run';
 import {
   completeScheduledJob,
   discoverScheduledJobs,
@@ -16,6 +19,7 @@ import {
   parseScheduledJobPlan,
   prepareScheduledJob,
 } from '@/system/scheduling/jobs';
+import { isPhasedPipelineJob } from '@/system/scheduling/types';
 import { getDonationScheduler } from '@/system/scheduling/scheduler';
 import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/types';
 import { resolveDemoDonationTargetWithClient } from '@/services/demo';
@@ -86,6 +90,20 @@ type HarnessRequest =
       action: 'reconciliation';
       jobId: string;
       phase: 'header' | 'credits' | 'debits' | 'advices' | 'complete';
+      repeat?: number;
+    }
+  | {
+      action: 'pipeline';
+      jobId: string;
+      phase:
+        | 'header'
+        | 'credits'
+        | 'debits'
+        | 'advices'
+        | 'complete'
+        | 'preliminary-finalize'
+        | 'mark-overdue'
+        | 'complete-pipeline';
       repeat?: number;
     };
 
@@ -283,22 +301,70 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
           if (job.planJson === null) throw new Error('Missing reconciliation plan');
           const persisted = parseScheduledJobPlan(job.planJson);
           if (persisted.type !== 'reconcile-trustee') throw new Error('Not a reconciliation job');
-          const plan = persisted.reconciliation;
+          await executeReconciliationPhase(
+            client,
+            persisted.reconciliation,
+            input.phase,
+            input.jobId,
+            input.phase === 'header' ? job.planJson : undefined,
+          );
+        }
+        return { jobId: input.jobId, phase: input.phase };
+      });
+    case 'pipeline':
+      return await withPrisma(env, async (client) => {
+        for (let attempt = 0; attempt < (input.repeat ?? 1); attempt += 1) {
+          const { job } = await loadScheduledJob(client, input.jobId);
+          if (job.planJson === null) throw new Error('Missing pipeline plan');
+          const persisted = parseScheduledJobPlan(job.planJson);
+          if (!isPhasedPipelineJob(persisted.type)) throw new Error('Not a pipeline job');
+          const reconciliationPlan =
+            persisted.type === 'reconcile-trustee'
+              ? persisted.reconciliation
+              : persisted.preliminaryReconciliation;
           switch (input.phase) {
             case 'header':
-              await recordReconciliation(client, plan, input.jobId, job.planJson);
-              break;
             case 'credits':
-              await recordReconciledCredits(client, plan, input.jobId);
-              break;
             case 'debits':
-              await recordReconciledDebits(client, plan, input.jobId);
-              break;
             case 'advices':
-              await updateReconciledAdvices(client, plan, input.jobId);
-              break;
             case 'complete':
-              await completeReconciliationJob(client, plan, input.jobId);
+              await executeReconciliationPhase(
+                client,
+                reconciliationPlan,
+                input.phase,
+                input.jobId,
+                input.phase === 'header' ? job.planJson : undefined,
+              );
+              break;
+            case 'preliminary-finalize':
+              if (persisted.type === 'reconcile-trustee') {
+                throw new Error('Standalone reconciliation has no preliminary finalize phase');
+              }
+              await finalizePreliminaryReconciliation(client, reconciliationPlan, input.jobId);
+              await recordOverdueRun(
+                client,
+                input.jobId,
+                job.planJson,
+                reconciliationPlan.reconciliation.tag,
+                persisted.type === 'collect-overdue-remittances'
+                  ? persisted.overdueRemittanceTags.length
+                  : persisted.overdueSettlementTags.length,
+              );
+              break;
+            case 'mark-overdue':
+              if (persisted.type === 'collect-overdue-remittances') {
+                await markOverdueRemittances(client, persisted, input.jobId);
+              } else if (persisted.type === 'settle-overdue-settlements') {
+                await markOverdueSettlements(client, persisted, input.jobId);
+              } else {
+                throw new Error('Standalone reconciliation has no overdue phase');
+              }
+              break;
+            case 'complete-pipeline':
+              if (persisted.type === 'reconcile-trustee') {
+                throw new Error('Use reconciliation complete for standalone reconciliation');
+              }
+              await completeOverduePipelineJob(client, persisted, input.jobId);
               break;
           }
         }

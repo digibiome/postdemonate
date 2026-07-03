@@ -14,7 +14,7 @@ flowchart LR
   PR1 --> PR5[PR5 Reconciliation serialization]
   PR1 --> PR6[PR6 Pipeline ordering]
   PR6 --> PR7[PR7 Terminal job failure]
-  PR4 --> PR8[PR8 Overdue advice job]
+  PR4 --> PR8[PR8 Overdue pipelines]
 ```
 
 | PR | Priority | Risk if deferred |
@@ -258,73 +258,94 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 
 ---
 
-## PR8 — Overdue advice marking job
+## PR8 — Overdue pipelines with preliminary reconciliation
 
 **Branch:** `cursor/scheduling-overdue-advice-marking-a3e9`  
 **Depends on:** PR4
 
 ### Problem
 
-PR4 correctly stops reconciliation from stamping `DELAYED` / `PENDING` on every open advice each cron tick. Without a replacement path, overdue remittances and settlements would stay `INCOMPLETE` / `ISSUED` / `SCHEDULED` forever even when `dueBy` has passed and no payment arrived.
+PR4 stops reconciliation from stamping `DELAYED` / `PENDING` on untouched advices. Without replacement jobs, overdue signals would never appear. Running overdue marking concurrently with reconciliation also races on advice rows.
 
-The product still needs a reliable **overdue signal** decoupled from bank matching:
+### Status model (after PR4 + PR8)
 
-- **Partners / ops** must see which remittances are late inbound.
-- **Trustees / charities** must see which settlements are late outbound.
-- **Donor tracking** must show `DELAYED` / `PENDING` on the timeline when calendar due dates pass, not only when a REC run happens to scan open advices.
+| Layer | Open (before due) | Bank partial pay | Calendar overdue | Fully paid |
+|-------|-------------------|------------------|------------------|------------|
+| Remittance | `ISSUED` | `PARTIAL` | `DELAYED` + supplementary | `RECEIVED` |
+| Settlement | `SCHEDULED` | `PARTIAL` | `PENDING` + supplementary | `RELEASED` |
+| Donation (credit) | `ACKNOWLEDGED` / `ISSUED` | unchanged | `DELAYED` | `REMITTED` |
+| Donation (debit) | `SCHEDULED` | unchanged | `PENDING` | `RELEASED` |
 
-### Concepts
+**Reconciliation** (standalone or preliminary): match bank rows → update balance → `PARTIAL` or terminal status. Never sets `DELAYED`/`PENDING`.
 
-| Term | Meaning | Set by |
-|------|---------|--------|
-| **Incomplete / scheduled** | Advice is open, balance outstanding, still within `dueBy` | Issuance jobs; reconciliation may update balance on partial pay |
-| **Delayed / pending (overdue)** | Advice is open, balance outstanding, `dueBy` has passed | **PR8 overdue job** (calendar only); reconciliation may also set these when a **matched partial payment** leaves balance > 0 past due |
-| **Received / released** | Advice fully paid (`balance === 0`) | Reconciliation after matched bank entries |
+**Overdue pipelines**: preliminary reconciliation first, then calendar marking. Supplementary notices created **on delay only** (`RemittanceSupplementary`, `SettlementSupplementary`).
 
-Reconciliation answers: *"What bank money moved, and which advices did it satisfy?"*  
-The overdue job answers: *"Which open advices are now past due regardless of bank activity?"*
+### Pipeline architecture
+
+Two phased workflow subjobs, each embedding preliminary reconciliation:
+
+| Job | Entity | Cron (demo UTC) | Phases |
+|-----|--------|-----------------|--------|
+| `collect-overdue-remittances` | `merchantId` | `0 12 * * *` (`overdueRemittanceFrequency`) | preliminary REC → mark overdue remittances |
+| `settle-overdue-settlements` | `bankAccountId` | `0 3 * * *` (`overdueSettlementFrequency`) | preliminary REC → mark overdue settlements |
+| `reconcile-trustee` (standalone) | `bankAccountId` | `0 0 * * *` only | full REC before settlement advice at 01:00 |
+
+Demo day order (UTC):
+
+```
+00:00  reconcile-trustee (standalone — only REC before settlement advice hour)
+01:00  issue-trustee-settlements
+02:00  simulate-trustee-settlement
+03:00  settle-overdue-settlements (preliminary REC + overdue settlements)
+11:00  issue-merchant-remittance
+11:30  simulate-merchant-remittance
+12:00  collect-overdue-remittances (preliminary REC + overdue remittances)
+```
+
+### Mutex
+
+`assertBankAccountReconciliationAvailable` blocks prepare when any incomplete `ReconciliationRun` or `OverdueRun` exists for the same trustee `bankAccountId`. Sequential subjobs inside one workflow eliminate collector/settler vs preliminary REC races.
 
 ### Plan
 
-1. **New scheduled task:** `mark-overdue-advices` (per trustee `bankAccountId`, or global scan with PR1 scoping).
-2. **Remittance transitions** (scoped to trustee account via merchant partnerships):
-   - `where: { balance: { gt: 0 }, dueBy: { lt: now }, status: { in: [ISSUED, INCOMPLETE] } }`
-   - `update: { status: DELAYED }`
-   - Linked donations (`ACKNOWLEDGED`, `ISSUED`) → `DELAYED`
-3. **Settlement transitions** (scoped to `trusteeAccountId`):
-   - `where: { balance: { gt: 0 }, dueBy: { lt: now }, status: { in: [SCHEDULED, INCOMPLETE] } }`
-   - `update: { status: PENDING }`
-   - Linked donations (`SCHEDULED`) → `PENDING`
-4. **Idempotent:** re-running the job on already-overdue rows is a no-op.
-5. **No `lastReconciliationTag`:** overdue marking is not a reconciliation event; use job tag or `updatedAt` for audit if needed.
-6. **Cron alignment:** schedule daily (or same frequency as remittance reminders); runs independently of `reconcile-trustee`.
-7. **Donor timeline:** tracking views already map `DELAYED` / `PENDING`; no reconciliation coupling required once PR8 runs.
+1. Add `PARTIAL` to `RemittanceStatus` / `SettlementStatus`.
+2. Add `SettlementSupplementary` (mirror `RemittanceSupplementary`).
+3. Add `OverdueRun` tracking + job types `REMITTANCE_OVERDUE_COLLECTION`, `SETTLEMENT_OVERDUE_SETTLEMENT`.
+4. Encapsulate reconciliation phases in `services/banking/reconciliation/run.ts` for standalone and preliminary use.
+5. Implement `services/banking/overdue.ts` — collector (merchant) and settler (trustee).
+6. Extend `DonationJobWorkflow` phased branches for both pipeline types.
+7. Schema/seed: `reconciliationFrequency` → `0 0 * * *`; add overdue frequency columns.
 
 ### Files
 
-- `system/scheduling/types.ts` — new task type
-- `system/scheduling/trustees.ts` — discover overdue job per account
-- `system/scheduling/jobs.ts` — prepare/execute handler
-- `services/banking/overdue.ts` (new) — scoped transition logic
-- `database/models/scheduling.prisma` — `ScheduledJobType` enum value if needed
+- `database/models/{remittance,settlement,merchant,banking,scheduling}.prisma`
+- `database/migrations/0008_overdue_pipeline.sql`
+- `services/banking/reconciliation/run.ts`, `config.ts`, `index.ts`
+- `services/banking/overdue.ts`
+- `system/scheduling/{types,jobs,workflow,merchants,trustees,index}.ts`
+- `tests/workers/harness.ts`, `scheduled-jobs.test.ts`
+- `database/seed.ts`
 
 ### Tests
 
-- Open remittance past `dueBy`, no credits → overdue job sets `DELAYED`; donations `DELAYED`.
-- Open settlement past `dueBy`, no debits → `PENDING`; donations `PENDING`.
-- Reconciliation run on same data does **not** change untouched overdue rows' `lastReconciliationTag`.
-- Partial payment via reconciliation still sets `DELAYED`/`PENDING` when balance > 0 and past due (touched path from PR4).
-- Second overdue job run → no duplicate updates.
+- Overdue remittance: preliminary REC → `DELAYED` + supplementary + donation `DELAYED`; no `lastReconciliationTag` on overdue transition.
+- Partial pay via REC → advice `PARTIAL`; collector later → `DELAYED` + supplementary.
+- Settler mirror for settlements.
+- Mutex: second pipeline blocked while first incomplete.
+- Standalone REC only at 00:00 in seed.
 
 ### Acceptance criteria
 
-- [ ] Overdue open advices transition on schedule without bank activity.
-- [ ] Reconciliation (PR4) and overdue job (PR8) responsibilities do not overlap on untouched advices.
-- [ ] Donor timelines show overdue states independent of REC runs.
+- [ ] Reconciliation never sets calendar overdue statuses.
+- [ ] Overdue pipelines run preliminary REC then marking in one workflow.
+- [ ] Supplementary created on delay transition only.
+- [ ] Donation statuses remain `ISSUED`/`ACKNOWLEDGED`/`SCHEDULED` until delay or full pay.
+- [ ] At most one active bank reconciliation pipeline per trustee account.
 
 ### Risks / notes
 
-- Ship **after PR4** in the same release train when overdue UX is required; PR4 alone intentionally pauses calendar-driven overdue until this job exists.
+- Ship with PR4 in the same release train.
+- Donor timeline partiality is inferred from supplementary + credit reconciliations, not donation status.
 
 ---
 
@@ -368,29 +389,34 @@ Two workflow instances for the same account at different minutes could overlap i
 
 ## PR6 — Enforce simulation-before-reconciliation ordering
 
-**Branch:** `cursor/scheduling-pipeline-ordering-bed3`  
-**Depends on:** PR1
+**Branch:** `cursor/scheduling-pipeline-ordering-daa4`  
+**Depends on:** PR1, PR8
 
 ### Problem
 
-`simulate-trustee-settlement` and `reconcile-trustee` can run same minute with undefined order; reconciliation may plan before debits exist.
+Simulation jobs and reconciliation can be discovered for the same minute with undefined order. After PR8, reconciliation also runs as a **preliminary** step inside collector due (`collect-overdue-remittances`) and settler due (`settle-overdue-settlements`), not only as standalone `reconcile-trustee` at 00:00. All three paths call `prepareReconciliation` at prepare time and need bank records to exist first.
 
 ### Plan
 
 1. **Define pipeline precedence per entity**
    ```
-   simulate-merchant-remittance  →  reconcile-trustee
-   issue-trustee-settlements     →  simulate-trustee-settlement  →  reconcile-trustee
+   simulate-merchant-remittance     →  collect-overdue-remittances (collector due)
+   simulate-merchant-remittance     →  reconcile-trustee (standalone 00:00)
+   simulate-trustee-settlement      →  settle-overdue-settlements (settler due)
+   simulate-trustee-settlement      →  reconcile-trustee (standalone 00:00)
+   issue-trustee-settlements        →  simulate-trustee-settlement  →  reconcile-trustee
    ```
 
-2. **Extend `preparePlan` guards** (mirror existing reconciliation older-job check)
-   - Before `reconcile-trustee` prepare: assert no incomplete `SETTLEMENT_SIMULATION` / `REMITTANCE_SIMULATION` for same `entityKey` with `scheduledAt <= this run`.
+2. **Extend `preparePlan` guards**
+   - `reconcile-trustee`: block while incomplete settlement or remittance simulation for the trustee account is due at or before this run.
+   - `collect-overdue-remittances`: block while incomplete remittance simulation for that merchant is due at or before this run.
+   - `settle-overdue-settlements`: block while incomplete settlement simulation for that bank account is due at or before this run.
 
 3. **Dispatch ordering**
-   - Sort recoverable jobs: simulation types before reconciliation for same `entityKey` + `scheduledAt`.
+   - Sort recoverable jobs: simulation types before phased reconciliation jobs (`RECONCILIATION`, `REMITTANCE_OVERDUE_COLLECTION`, `SETTLEMENT_OVERDUE_SETTLEMENT`) for same `entityKey` + `scheduledAt`.
 
 4. **Document cron alignment**
-   - README note: simulation cron should fire before reconciliation cron (or same minute with ordering guard).
+   - README note: simulation cron should fire before reconciliation/collector/settler cron (or same minute with ordering guard).
 
 ### Files
 
@@ -400,12 +426,13 @@ Two workflow instances for the same account at different minutes could overlap i
 
 ### Tests
 
-- Same-minute discover: simulation + reconciliation → simulation completes first, reconciliation sees debits.
-- Reconciliation prepare fails if simulation job same entity still `RUNNING`.
+- Same-minute discover: settlement simulation + settler due → simulation completes first, preliminary REC sees debits.
+- Collector due prepare fails if remittance simulation same merchant still incomplete.
+- Settler due prepare fails if settlement simulation same account still incomplete.
 
 ### Acceptance criteria
 
-- [ ] Reconciliation plan includes credits/debits created by same-minute simulation jobs.
+- [ ] Preliminary and standalone reconciliation plans include credits/debits created by same-minute simulation jobs.
 - [ ] No silent "wait until next cron" when simulation was due same minute.
 
 ---
@@ -463,7 +490,7 @@ Jobs never reach `FAILED`; stuck `RUNNING` jobs block newer reconciliations fore
 | 1 | PR2 Overpayment guards | Small — matching logic + tests |
 | 2 | PR3 Match retry + MANUAL stub | Small |
 | 2 | PR4 Touched-advice updates | Medium — plan shape + verify changes |
-| 2 | PR8 Overdue advice job | Medium — new scheduled task + tests |
+| 2 | PR8 Overdue pipelines | Medium — preliminary REC subjobs + supplementary |
 | 3 | PR5 Serialization | Small–medium |
 | 3 | PR6 Pipeline ordering | Medium — scheduling guards |
 | 4 | PR7 Terminal failure | Medium — schema migration |

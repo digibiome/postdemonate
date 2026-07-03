@@ -136,11 +136,13 @@ Scheduler
     -> acknowledgement rotation
     -> remittance advice
     -> simulated merchant bank credit
-    -> bank reconciliation
+    -> standalone bank reconciliation (00:00)
     -> trustee payment schedule + charity settlement advices
     -> simulated trustee bank debit
-    -> settlement reconciliation
+    -> collector due / settler due (preliminary reconciliation, then overdue marking)
     -> tracking updates and notifications
+
+Same-minute simulation jobs run before any job that plans reconciliation: standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances` (collector due), and `settle-overdue-settlements` (settler due). Prepare is blocked while an incomplete simulation for that entity is still due at or before the pipeline minute.
 ```
 
 ### Main Directories

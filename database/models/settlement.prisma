@@ -36,12 +36,22 @@ model Settlement {
   releasedAt DateTime?
   status SettlementStatus @default(SCHEDULED)
   lastReconciliationTag String?
+  settlementSupplementaries SettlementSupplementary[]
 }
 enum SettlementStatus {
   SCHEDULED
   INCOMPLETE
+  PARTIAL
   PENDING
   RELEASED
+}
+model SettlementSupplementary {
+  id Int @id @default(autoincrement())
+  tag String @unique
+  settlementTag String
+  settlement Settlement @relation(fields: [settlementTag], references: [tag])
+  balance Int
+  createdAt DateTime @default(now())
 }
 model SettlementSimulation {
   id Int @id

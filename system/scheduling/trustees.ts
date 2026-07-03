@@ -18,6 +18,7 @@ export async function selectDueTrusteeTasks(
       tag: true,
       reconciliationFrequency: true,
       settlementAdviceFrequency: true,
+      overdueSettlementFrequency: true,
       settlementSimulation: { select: { settlementFrequency: true } },
     },
   });
@@ -52,6 +53,15 @@ export async function selectDueTrusteeTasks(
           { type: 'simulate-trustee-settlement', bankAccountId: bankAccount.id },
           scheduledAt,
           `outbound-${bankAccount.tag}`,
+        ),
+      );
+    }
+    if (isDue(bankAccount.overdueSettlementFrequency, scheduledAt)) {
+      tasks.push(
+        createScheduledTask(
+          { type: 'settle-overdue-settlements', bankAccountId: bankAccount.id },
+          scheduledAt,
+          `settler-${bankAccount.tag}`,
         ),
       );
     }

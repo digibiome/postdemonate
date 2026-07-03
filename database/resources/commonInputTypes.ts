@@ -491,6 +491,23 @@ export type EnumReconciliationRunStatusWithAggregatesFilter<$PrismaModel = never
   _max?: Prisma.NestedEnumReconciliationRunStatusFilter<$PrismaModel>
 }
 
+export type EnumOverdueRunStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.OverdueRunStatus | Prisma.EnumOverdueRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OverdueRunStatus[]
+  notIn?: $Enums.OverdueRunStatus[]
+  not?: Prisma.NestedEnumOverdueRunStatusFilter<$PrismaModel> | $Enums.OverdueRunStatus
+}
+
+export type EnumOverdueRunStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OverdueRunStatus | Prisma.EnumOverdueRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OverdueRunStatus[]
+  notIn?: $Enums.OverdueRunStatus[]
+  not?: Prisma.NestedEnumOverdueRunStatusWithAggregatesFilter<$PrismaModel> | $Enums.OverdueRunStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOverdueRunStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOverdueRunStatusFilter<$PrismaModel>
+}
+
 export type EnumSettlementStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.SettlementStatus | Prisma.EnumSettlementStatusFieldRefInput<$PrismaModel>
   in?: $Enums.SettlementStatus[]
@@ -1043,6 +1060,23 @@ export type NestedEnumReconciliationRunStatusWithAggregatesFilter<$PrismaModel =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumReconciliationRunStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumReconciliationRunStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumOverdueRunStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.OverdueRunStatus | Prisma.EnumOverdueRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OverdueRunStatus[]
+  notIn?: $Enums.OverdueRunStatus[]
+  not?: Prisma.NestedEnumOverdueRunStatusFilter<$PrismaModel> | $Enums.OverdueRunStatus
+}
+
+export type NestedEnumOverdueRunStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OverdueRunStatus | Prisma.EnumOverdueRunStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OverdueRunStatus[]
+  notIn?: $Enums.OverdueRunStatus[]
+  not?: Prisma.NestedEnumOverdueRunStatusWithAggregatesFilter<$PrismaModel> | $Enums.OverdueRunStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOverdueRunStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOverdueRunStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumSettlementStatusFilter<$PrismaModel = never> = {

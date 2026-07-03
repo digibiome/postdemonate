@@ -16,6 +16,7 @@ export async function selectDueMerchantTasks(
       tag: true,
       acknowledgementFrequency: true,
       remittanceAdviceFrequency: true,
+      overdueRemittanceFrequency: true,
       remittanceSimulation: {
         select: {
           remittanceFrequency: true,
@@ -61,6 +62,15 @@ export async function selectDueMerchantTasks(
           { type: 'simulate-merchant-remittance', merchantId: merchant.id },
           scheduledAt,
           `inbound-${merchant.tag}`,
+        ),
+      );
+    }
+    if (isDue(merchant.overdueRemittanceFrequency, scheduledAt)) {
+      tasks.push(
+        createScheduledTask(
+          { type: 'collect-overdue-remittances', merchantId: merchant.id },
+          scheduledAt,
+          `collect-${merchant.tag}`,
         ),
       );
     }

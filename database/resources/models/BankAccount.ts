@@ -44,6 +44,7 @@ export type BankAccountMinAggregateOutputType = {
   reconciliationType: $Enums.ReconciliationType | null
   reconciliationFrequency: string | null
   settlementAdviceFrequency: string | null
+  overdueSettlementFrequency: string | null
   tag: string | null
   balance: number | null
   lastReconciledAt: Date | null
@@ -57,6 +58,7 @@ export type BankAccountMaxAggregateOutputType = {
   reconciliationType: $Enums.ReconciliationType | null
   reconciliationFrequency: string | null
   settlementAdviceFrequency: string | null
+  overdueSettlementFrequency: string | null
   tag: string | null
   balance: number | null
   lastReconciledAt: Date | null
@@ -70,6 +72,7 @@ export type BankAccountCountAggregateOutputType = {
   reconciliationType: number
   reconciliationFrequency: number
   settlementAdviceFrequency: number
+  overdueSettlementFrequency: number
   tag: number
   balance: number
   lastReconciledAt: number
@@ -97,6 +100,7 @@ export type BankAccountMinAggregateInputType = {
   reconciliationType?: true
   reconciliationFrequency?: true
   settlementAdviceFrequency?: true
+  overdueSettlementFrequency?: true
   tag?: true
   balance?: true
   lastReconciledAt?: true
@@ -110,6 +114,7 @@ export type BankAccountMaxAggregateInputType = {
   reconciliationType?: true
   reconciliationFrequency?: true
   settlementAdviceFrequency?: true
+  overdueSettlementFrequency?: true
   tag?: true
   balance?: true
   lastReconciledAt?: true
@@ -123,6 +128,7 @@ export type BankAccountCountAggregateInputType = {
   reconciliationType?: true
   reconciliationFrequency?: true
   settlementAdviceFrequency?: true
+  overdueSettlementFrequency?: true
   tag?: true
   balance?: true
   lastReconciledAt?: true
@@ -223,6 +229,7 @@ export type BankAccountGroupByOutputType = {
   reconciliationType: $Enums.ReconciliationType
   reconciliationFrequency: string
   settlementAdviceFrequency: string
+  overdueSettlementFrequency: string
   tag: string
   balance: number
   lastReconciledAt: Date
@@ -259,6 +266,7 @@ export type BankAccountWhereInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFilter<"BankAccount"> | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFilter<"BankAccount"> | string
   settlementAdviceFrequency?: Prisma.StringFilter<"BankAccount"> | string
+  overdueSettlementFrequency?: Prisma.StringFilter<"BankAccount"> | string
   tag?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
@@ -280,6 +288,7 @@ export type BankAccountOrderByWithRelationInput = {
   reconciliationType?: Prisma.SortOrder
   reconciliationFrequency?: Prisma.SortOrder
   settlementAdviceFrequency?: Prisma.SortOrder
+  overdueSettlementFrequency?: Prisma.SortOrder
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
@@ -305,6 +314,7 @@ export type BankAccountWhereUniqueInput = Prisma.AtLeast<{
   reconciliationType?: Prisma.EnumReconciliationTypeFilter<"BankAccount"> | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFilter<"BankAccount"> | string
   settlementAdviceFrequency?: Prisma.StringFilter<"BankAccount"> | string
+  overdueSettlementFrequency?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
   lastReconciliationTag?: Prisma.StringNullableFilter<"BankAccount"> | string | null
@@ -325,6 +335,7 @@ export type BankAccountOrderByWithAggregationInput = {
   reconciliationType?: Prisma.SortOrder
   reconciliationFrequency?: Prisma.SortOrder
   settlementAdviceFrequency?: Prisma.SortOrder
+  overdueSettlementFrequency?: Prisma.SortOrder
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
@@ -346,6 +357,7 @@ export type BankAccountScalarWhereWithAggregatesInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeWithAggregatesFilter<"BankAccount"> | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringWithAggregatesFilter<"BankAccount"> | string
   settlementAdviceFrequency?: Prisma.StringWithAggregatesFilter<"BankAccount"> | string
+  overdueSettlementFrequency?: Prisma.StringWithAggregatesFilter<"BankAccount"> | string
   tag?: Prisma.StringWithAggregatesFilter<"BankAccount"> | string
   balance?: Prisma.IntWithAggregatesFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeWithAggregatesFilter<"BankAccount"> | Date | string
@@ -357,6 +369,7 @@ export type BankAccountCreateInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -378,6 +391,7 @@ export type BankAccountUncheckedCreateInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -396,6 +410,7 @@ export type BankAccountUpdateInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -417,6 +432,7 @@ export type BankAccountUncheckedUpdateInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -437,6 +453,7 @@ export type BankAccountCreateManyInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -448,6 +465,7 @@ export type BankAccountUpdateManyMutationInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -461,6 +479,7 @@ export type BankAccountUncheckedUpdateManyInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -474,6 +493,7 @@ export type BankAccountCountOrderByAggregateInput = {
   reconciliationType?: Prisma.SortOrder
   reconciliationFrequency?: Prisma.SortOrder
   settlementAdviceFrequency?: Prisma.SortOrder
+  overdueSettlementFrequency?: Prisma.SortOrder
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
@@ -493,6 +513,7 @@ export type BankAccountMaxOrderByAggregateInput = {
   reconciliationType?: Prisma.SortOrder
   reconciliationFrequency?: Prisma.SortOrder
   settlementAdviceFrequency?: Prisma.SortOrder
+  overdueSettlementFrequency?: Prisma.SortOrder
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
@@ -506,6 +527,7 @@ export type BankAccountMinOrderByAggregateInput = {
   reconciliationType?: Prisma.SortOrder
   reconciliationFrequency?: Prisma.SortOrder
   settlementAdviceFrequency?: Prisma.SortOrder
+  overdueSettlementFrequency?: Prisma.SortOrder
   tag?: Prisma.SortOrder
   balance?: Prisma.SortOrder
   lastReconciledAt?: Prisma.SortOrder
@@ -689,6 +711,7 @@ export type BankAccountCreateWithoutCreditsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -709,6 +732,7 @@ export type BankAccountUncheckedCreateWithoutCreditsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -742,6 +766,7 @@ export type BankAccountUpdateWithoutCreditsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -762,6 +787,7 @@ export type BankAccountUncheckedUpdateWithoutCreditsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -779,6 +805,7 @@ export type BankAccountCreateWithoutDebitsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -799,6 +826,7 @@ export type BankAccountUncheckedCreateWithoutDebitsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -832,6 +860,7 @@ export type BankAccountUpdateWithoutDebitsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -852,6 +881,7 @@ export type BankAccountUncheckedUpdateWithoutDebitsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -869,6 +899,7 @@ export type BankAccountCreateWithoutReconciliationsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -889,6 +920,7 @@ export type BankAccountUncheckedCreateWithoutReconciliationsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -922,6 +954,7 @@ export type BankAccountUpdateWithoutReconciliationsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -942,6 +975,7 @@ export type BankAccountUncheckedUpdateWithoutReconciliationsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -959,6 +993,7 @@ export type BankAccountCreateWithoutOrgInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -978,6 +1013,7 @@ export type BankAccountUncheckedCreateWithoutOrgInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1026,6 +1062,7 @@ export type BankAccountScalarWhereInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFilter<"BankAccount"> | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFilter<"BankAccount"> | string
   settlementAdviceFrequency?: Prisma.StringFilter<"BankAccount"> | string
+  overdueSettlementFrequency?: Prisma.StringFilter<"BankAccount"> | string
   tag?: Prisma.StringFilter<"BankAccount"> | string
   balance?: Prisma.IntFilter<"BankAccount"> | number
   lastReconciledAt?: Prisma.DateTimeFilter<"BankAccount"> | Date | string
@@ -1037,6 +1074,7 @@ export type BankAccountCreateWithoutPaymentSchedulesInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1057,6 +1095,7 @@ export type BankAccountUncheckedCreateWithoutPaymentSchedulesInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1090,6 +1129,7 @@ export type BankAccountUpdateWithoutPaymentSchedulesInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1110,6 +1150,7 @@ export type BankAccountUncheckedUpdateWithoutPaymentSchedulesInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1127,6 +1168,7 @@ export type BankAccountCreateWithoutSettlementsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1147,6 +1189,7 @@ export type BankAccountUncheckedCreateWithoutSettlementsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1180,6 +1223,7 @@ export type BankAccountUpdateWithoutSettlementsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1200,6 +1244,7 @@ export type BankAccountUncheckedUpdateWithoutSettlementsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1217,6 +1262,7 @@ export type BankAccountCreateWithoutSettlementSimulationInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1237,6 +1283,7 @@ export type BankAccountUncheckedCreateWithoutSettlementSimulationInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1270,6 +1317,7 @@ export type BankAccountUpdateWithoutSettlementSimulationInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1290,6 +1338,7 @@ export type BankAccountUncheckedUpdateWithoutSettlementSimulationInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1307,6 +1356,7 @@ export type BankAccountCreateWithoutTrusteeshipsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1327,6 +1377,7 @@ export type BankAccountUncheckedCreateWithoutTrusteeshipsInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1360,6 +1411,7 @@ export type BankAccountUpdateWithoutTrusteeshipsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1380,6 +1432,7 @@ export type BankAccountUncheckedUpdateWithoutTrusteeshipsInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1398,6 +1451,7 @@ export type BankAccountCreateManyOrgInput = {
   reconciliationType?: $Enums.ReconciliationType
   reconciliationFrequency?: string
   settlementAdviceFrequency?: string
+  overdueSettlementFrequency?: string
   tag: string
   balance?: number
   lastReconciledAt?: Date | string
@@ -1409,6 +1463,7 @@ export type BankAccountUpdateWithoutOrgInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1428,6 +1483,7 @@ export type BankAccountUncheckedUpdateWithoutOrgInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1447,6 +1503,7 @@ export type BankAccountUncheckedUpdateManyWithoutOrgInput = {
   reconciliationType?: Prisma.EnumReconciliationTypeFieldUpdateOperationsInput | $Enums.ReconciliationType
   reconciliationFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   settlementAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueSettlementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.IntFieldUpdateOperationsInput | number
   lastReconciledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1536,6 +1593,7 @@ export type BankAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   reconciliationType?: boolean
   reconciliationFrequency?: boolean
   settlementAdviceFrequency?: boolean
+  overdueSettlementFrequency?: boolean
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
@@ -1558,6 +1616,7 @@ export type BankAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   reconciliationType?: boolean
   reconciliationFrequency?: boolean
   settlementAdviceFrequency?: boolean
+  overdueSettlementFrequency?: boolean
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
@@ -1572,6 +1631,7 @@ export type BankAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   reconciliationType?: boolean
   reconciliationFrequency?: boolean
   settlementAdviceFrequency?: boolean
+  overdueSettlementFrequency?: boolean
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
@@ -1586,6 +1646,7 @@ export type BankAccountSelectScalar = {
   reconciliationType?: boolean
   reconciliationFrequency?: boolean
   settlementAdviceFrequency?: boolean
+  overdueSettlementFrequency?: boolean
   tag?: boolean
   balance?: boolean
   lastReconciledAt?: boolean
@@ -1593,7 +1654,7 @@ export type BankAccountSelectScalar = {
   lastReconciliationAt?: boolean
 }
 
-export type BankAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orgId" | "reconciliationType" | "reconciliationFrequency" | "settlementAdviceFrequency" | "tag" | "balance" | "lastReconciledAt" | "lastReconciliationTag" | "lastReconciliationAt", ExtArgs["result"]["bankAccount"]>
+export type BankAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orgId" | "reconciliationType" | "reconciliationFrequency" | "settlementAdviceFrequency" | "overdueSettlementFrequency" | "tag" | "balance" | "lastReconciledAt" | "lastReconciliationTag" | "lastReconciliationAt", ExtArgs["result"]["bankAccount"]>
 export type BankAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   credits?: boolean | Prisma.BankAccount$creditsArgs<ExtArgs>
@@ -1630,6 +1691,7 @@ export type $BankAccountPayload<ExtArgs extends runtime.Types.Extensions.Interna
     reconciliationType: $Enums.ReconciliationType
     reconciliationFrequency: string
     settlementAdviceFrequency: string
+    overdueSettlementFrequency: string
     tag: string
     balance: number
     lastReconciledAt: Date
@@ -2071,6 +2133,7 @@ export interface BankAccountFieldRefs {
   readonly reconciliationType: Prisma.FieldRef<"BankAccount", 'ReconciliationType'>
   readonly reconciliationFrequency: Prisma.FieldRef<"BankAccount", 'String'>
   readonly settlementAdviceFrequency: Prisma.FieldRef<"BankAccount", 'String'>
+  readonly overdueSettlementFrequency: Prisma.FieldRef<"BankAccount", 'String'>
   readonly tag: Prisma.FieldRef<"BankAccount", 'String'>
   readonly balance: Prisma.FieldRef<"BankAccount", 'Int'>
   readonly lastReconciledAt: Prisma.FieldRef<"BankAccount", 'DateTime'>

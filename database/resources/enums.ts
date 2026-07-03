@@ -141,6 +141,7 @@ export const RemittanceStatus = {
   SUPERSEDED: 'SUPERSEDED',
   ISSUED: 'ISSUED',
   INCOMPLETE: 'INCOMPLETE',
+  PARTIAL: 'PARTIAL',
   DELAYED: 'DELAYED',
   RECEIVED: 'RECEIVED'
 } as const
@@ -167,8 +168,10 @@ export const ScheduledJobType = {
   REMITTANCE_ISSUANCE: 'REMITTANCE_ISSUANCE',
   REMITTANCE_SIMULATION: 'REMITTANCE_SIMULATION',
   RECONCILIATION: 'RECONCILIATION',
+  REMITTANCE_OVERDUE_COLLECTION: 'REMITTANCE_OVERDUE_COLLECTION',
   SETTLEMENT_ISSUANCE: 'SETTLEMENT_ISSUANCE',
-  SETTLEMENT_SIMULATION: 'SETTLEMENT_SIMULATION'
+  SETTLEMENT_SIMULATION: 'SETTLEMENT_SIMULATION',
+  SETTLEMENT_OVERDUE_SETTLEMENT: 'SETTLEMENT_OVERDUE_SETTLEMENT'
 } as const
 
 export type ScheduledJobType = (typeof ScheduledJobType)[keyof typeof ScheduledJobType]
@@ -197,9 +200,21 @@ export const ReconciliationRunStatus = {
 export type ReconciliationRunStatus = (typeof ReconciliationRunStatus)[keyof typeof ReconciliationRunStatus]
 
 
+export const OverdueRunStatus = {
+  PREPARED: 'PREPARED',
+  PRELIMINARY_RECONCILIATION: 'PRELIMINARY_RECONCILIATION',
+  MARKING_OVERDUE: 'MARKING_OVERDUE',
+  VERIFYING: 'VERIFYING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type OverdueRunStatus = (typeof OverdueRunStatus)[keyof typeof OverdueRunStatus]
+
+
 export const SettlementStatus = {
   SCHEDULED: 'SCHEDULED',
   INCOMPLETE: 'INCOMPLETE',
+  PARTIAL: 'PARTIAL',
   PENDING: 'PENDING',
   RELEASED: 'RELEASED'
 } as const

@@ -86,9 +86,11 @@ export const ModelName = {
   RemittanceSupplementary: 'RemittanceSupplementary',
   ScheduledJobRun: 'ScheduledJobRun',
   ReconciliationRun: 'ReconciliationRun',
+  OverdueRun: 'OverdueRun',
   Service: 'Service',
   PaymentSchedule: 'PaymentSchedule',
   Settlement: 'Settlement',
+  SettlementSupplementary: 'SettlementSupplementary',
   SettlementSimulation: 'SettlementSimulation',
   Tracking: 'Tracking',
   Trustee: 'Trustee',
@@ -182,6 +184,7 @@ export const BankAccountScalarFieldEnum = {
   reconciliationType: 'reconciliationType',
   reconciliationFrequency: 'reconciliationFrequency',
   settlementAdviceFrequency: 'settlementAdviceFrequency',
+  overdueSettlementFrequency: 'overdueSettlementFrequency',
   tag: 'tag',
   balance: 'balance',
   lastReconciledAt: 'lastReconciledAt',
@@ -410,6 +413,7 @@ export const MerchantScalarFieldEnum = {
   tag: 'tag',
   acknowledgementFrequency: 'acknowledgementFrequency',
   remittanceAdviceFrequency: 'remittanceAdviceFrequency',
+  overdueRemittanceFrequency: 'overdueRemittanceFrequency',
   remittanceDue: 'remittanceDue',
   name: 'name',
   slug: 'slug',
@@ -590,6 +594,21 @@ export const ReconciliationRunScalarFieldEnum = {
 export type ReconciliationRunScalarFieldEnum = (typeof ReconciliationRunScalarFieldEnum)[keyof typeof ReconciliationRunScalarFieldEnum]
 
 
+export const OverdueRunScalarFieldEnum = {
+  jobId: 'jobId',
+  preliminaryReconciliationTag: 'preliminaryReconciliationTag',
+  status: 'status',
+  planJson: 'planJson',
+  expectedOverdueCount: 'expectedOverdueCount',
+  verifiedAt: 'verifiedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OverdueRunScalarFieldEnum = (typeof OverdueRunScalarFieldEnum)[keyof typeof OverdueRunScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   distributorId: 'distributorId',
@@ -635,6 +654,17 @@ export const SettlementScalarFieldEnum = {
 } as const
 
 export type SettlementScalarFieldEnum = (typeof SettlementScalarFieldEnum)[keyof typeof SettlementScalarFieldEnum]
+
+
+export const SettlementSupplementaryScalarFieldEnum = {
+  id: 'id',
+  tag: 'tag',
+  settlementTag: 'settlementTag',
+  balance: 'balance',
+  createdAt: 'createdAt'
+} as const
+
+export type SettlementSupplementaryScalarFieldEnum = (typeof SettlementSupplementaryScalarFieldEnum)[keyof typeof SettlementSupplementaryScalarFieldEnum]
 
 
 export const SettlementSimulationScalarFieldEnum = {

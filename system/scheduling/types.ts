@@ -12,35 +12,43 @@ export type ScheduledTask = ScheduledTaskBase &
     | { type: 'rotate-acknowledgement'; partnershipId: number }
     | { type: 'issue-merchant-remittance'; merchantId: number }
     | { type: 'simulate-merchant-remittance'; merchantId: number }
+    | { type: 'collect-overdue-remittances'; merchantId: number }
     | { type: 'reconcile-trustee'; bankAccountId: number }
     | { type: 'issue-trustee-settlements'; bankAccountId: number }
     | { type: 'simulate-trustee-settlement'; bankAccountId: number }
+    | { type: 'settle-overdue-settlements'; bankAccountId: number }
   );
 
 export type ScheduledTaskInput =
   | { type: 'rotate-acknowledgement'; partnershipId: number }
   | { type: 'issue-merchant-remittance'; merchantId: number }
   | { type: 'simulate-merchant-remittance'; merchantId: number }
+  | { type: 'collect-overdue-remittances'; merchantId: number }
   | { type: 'reconcile-trustee'; bankAccountId: number }
   | { type: 'issue-trustee-settlements'; bankAccountId: number }
-  | { type: 'simulate-trustee-settlement'; bankAccountId: number };
+  | { type: 'simulate-trustee-settlement'; bankAccountId: number }
+  | { type: 'settle-overdue-settlements'; bankAccountId: number };
 
 const jobTypeByTask = {
   'rotate-acknowledgement': ScheduledJobType.ACKNOWLEDGEMENT_ROTATION,
   'issue-merchant-remittance': ScheduledJobType.REMITTANCE_ISSUANCE,
   'simulate-merchant-remittance': ScheduledJobType.REMITTANCE_SIMULATION,
+  'collect-overdue-remittances': ScheduledJobType.REMITTANCE_OVERDUE_COLLECTION,
   'reconcile-trustee': ScheduledJobType.RECONCILIATION,
   'issue-trustee-settlements': ScheduledJobType.SETTLEMENT_ISSUANCE,
   'simulate-trustee-settlement': ScheduledJobType.SETTLEMENT_SIMULATION,
+  'settle-overdue-settlements': ScheduledJobType.SETTLEMENT_OVERDUE_SETTLEMENT,
 } as const;
 
 const jobCodeByTask = {
   'rotate-acknowledgement': 'ack',
   'issue-merchant-remittance': 'rem',
   'simulate-merchant-remittance': 'inbound',
+  'collect-overdue-remittances': 'collect',
   'reconcile-trustee': 'rec',
   'issue-trustee-settlements': 'settlement',
   'simulate-trustee-settlement': 'outbound',
+  'settle-overdue-settlements': 'settler',
 } as const;
 
 export function getTaskEntityId(task: ScheduledTaskInput | ScheduledTask) {
@@ -49,16 +57,26 @@ export function getTaskEntityId(task: ScheduledTaskInput | ScheduledTask) {
       return task.partnershipId;
     case 'issue-merchant-remittance':
     case 'simulate-merchant-remittance':
+    case 'collect-overdue-remittances':
       return task.merchantId;
     case 'reconcile-trustee':
     case 'issue-trustee-settlements':
     case 'simulate-trustee-settlement':
+    case 'settle-overdue-settlements':
       return task.bankAccountId;
   }
 }
 
 export function getScheduledJobType(task: ScheduledTaskInput | ScheduledTask) {
   return jobTypeByTask[task.type];
+}
+
+export function isPhasedPipelineJob(type: ScheduledTaskInput['type']) {
+  return (
+    type === 'reconcile-trustee' ||
+    type === 'collect-overdue-remittances' ||
+    type === 'settle-overdue-settlements'
+  );
 }
 
 export function formatUtcMinute(timestamp: Date) {

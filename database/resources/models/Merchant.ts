@@ -52,6 +52,7 @@ export type MerchantMinAggregateOutputType = {
   tag: string | null
   acknowledgementFrequency: string | null
   remittanceAdviceFrequency: string | null
+  overdueRemittanceFrequency: string | null
   remittanceDue: string | null
   name: string | null
   slug: string | null
@@ -71,6 +72,7 @@ export type MerchantMaxAggregateOutputType = {
   tag: string | null
   acknowledgementFrequency: string | null
   remittanceAdviceFrequency: string | null
+  overdueRemittanceFrequency: string | null
   remittanceDue: string | null
   name: string | null
   slug: string | null
@@ -90,6 +92,7 @@ export type MerchantCountAggregateOutputType = {
   tag: number
   acknowledgementFrequency: number
   remittanceAdviceFrequency: number
+  overdueRemittanceFrequency: number
   remittanceDue: number
   name: number
   slug: number
@@ -131,6 +134,7 @@ export type MerchantMinAggregateInputType = {
   tag?: true
   acknowledgementFrequency?: true
   remittanceAdviceFrequency?: true
+  overdueRemittanceFrequency?: true
   remittanceDue?: true
   name?: true
   slug?: true
@@ -150,6 +154,7 @@ export type MerchantMaxAggregateInputType = {
   tag?: true
   acknowledgementFrequency?: true
   remittanceAdviceFrequency?: true
+  overdueRemittanceFrequency?: true
   remittanceDue?: true
   name?: true
   slug?: true
@@ -169,6 +174,7 @@ export type MerchantCountAggregateInputType = {
   tag?: true
   acknowledgementFrequency?: true
   remittanceAdviceFrequency?: true
+  overdueRemittanceFrequency?: true
   remittanceDue?: true
   name?: true
   slug?: true
@@ -275,6 +281,7 @@ export type MerchantGroupByOutputType = {
   tag: string
   acknowledgementFrequency: string
   remittanceAdviceFrequency: string
+  overdueRemittanceFrequency: string
   remittanceDue: string
   name: string | null
   slug: string | null
@@ -317,6 +324,7 @@ export type MerchantWhereInput = {
   tag?: Prisma.StringFilter<"Merchant"> | string
   acknowledgementFrequency?: Prisma.StringFilter<"Merchant"> | string
   remittanceAdviceFrequency?: Prisma.StringFilter<"Merchant"> | string
+  overdueRemittanceFrequency?: Prisma.StringFilter<"Merchant"> | string
   remittanceDue?: Prisma.StringFilter<"Merchant"> | string
   name?: Prisma.StringNullableFilter<"Merchant"> | string | null
   slug?: Prisma.StringNullableFilter<"Merchant"> | string | null
@@ -344,6 +352,7 @@ export type MerchantOrderByWithRelationInput = {
   tag?: Prisma.SortOrder
   acknowledgementFrequency?: Prisma.SortOrder
   remittanceAdviceFrequency?: Prisma.SortOrder
+  overdueRemittanceFrequency?: Prisma.SortOrder
   remittanceDue?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   slug?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -375,6 +384,7 @@ export type MerchantWhereUniqueInput = Prisma.AtLeast<{
   tag?: Prisma.StringFilter<"Merchant"> | string
   acknowledgementFrequency?: Prisma.StringFilter<"Merchant"> | string
   remittanceAdviceFrequency?: Prisma.StringFilter<"Merchant"> | string
+  overdueRemittanceFrequency?: Prisma.StringFilter<"Merchant"> | string
   remittanceDue?: Prisma.StringFilter<"Merchant"> | string
   name?: Prisma.StringNullableFilter<"Merchant"> | string | null
   summary?: Prisma.StringNullableFilter<"Merchant"> | string | null
@@ -401,6 +411,7 @@ export type MerchantOrderByWithAggregationInput = {
   tag?: Prisma.SortOrder
   acknowledgementFrequency?: Prisma.SortOrder
   remittanceAdviceFrequency?: Prisma.SortOrder
+  overdueRemittanceFrequency?: Prisma.SortOrder
   remittanceDue?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   slug?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -428,6 +439,7 @@ export type MerchantScalarWhereWithAggregatesInput = {
   tag?: Prisma.StringWithAggregatesFilter<"Merchant"> | string
   acknowledgementFrequency?: Prisma.StringWithAggregatesFilter<"Merchant"> | string
   remittanceAdviceFrequency?: Prisma.StringWithAggregatesFilter<"Merchant"> | string
+  overdueRemittanceFrequency?: Prisma.StringWithAggregatesFilter<"Merchant"> | string
   remittanceDue?: Prisma.StringWithAggregatesFilter<"Merchant"> | string
   name?: Prisma.StringNullableWithAggregatesFilter<"Merchant"> | string | null
   slug?: Prisma.StringNullableWithAggregatesFilter<"Merchant"> | string | null
@@ -445,6 +457,7 @@ export type MerchantCreateInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -472,6 +485,7 @@ export type MerchantUncheckedCreateInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -495,6 +509,7 @@ export type MerchantUpdateInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -522,6 +537,7 @@ export type MerchantUncheckedUpdateInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -547,6 +563,7 @@ export type MerchantCreateManyInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -564,6 +581,7 @@ export type MerchantUpdateManyMutationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -583,6 +601,7 @@ export type MerchantUncheckedUpdateManyInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -617,6 +636,7 @@ export type MerchantCountOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   acknowledgementFrequency?: Prisma.SortOrder
   remittanceAdviceFrequency?: Prisma.SortOrder
+  overdueRemittanceFrequency?: Prisma.SortOrder
   remittanceDue?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
@@ -646,6 +666,7 @@ export type MerchantMaxOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   acknowledgementFrequency?: Prisma.SortOrder
   remittanceAdviceFrequency?: Prisma.SortOrder
+  overdueRemittanceFrequency?: Prisma.SortOrder
   remittanceDue?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
@@ -665,6 +686,7 @@ export type MerchantMinOrderByAggregateInput = {
   tag?: Prisma.SortOrder
   acknowledgementFrequency?: Prisma.SortOrder
   remittanceAdviceFrequency?: Prisma.SortOrder
+  overdueRemittanceFrequency?: Prisma.SortOrder
   remittanceDue?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
@@ -855,6 +877,7 @@ export type MerchantCreateWithoutDistributorInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -880,6 +903,7 @@ export type MerchantUncheckedCreateWithoutDistributorInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -933,6 +957,7 @@ export type MerchantScalarWhereInput = {
   tag?: Prisma.StringFilter<"Merchant"> | string
   acknowledgementFrequency?: Prisma.StringFilter<"Merchant"> | string
   remittanceAdviceFrequency?: Prisma.StringFilter<"Merchant"> | string
+  overdueRemittanceFrequency?: Prisma.StringFilter<"Merchant"> | string
   remittanceDue?: Prisma.StringFilter<"Merchant"> | string
   name?: Prisma.StringNullableFilter<"Merchant"> | string | null
   slug?: Prisma.StringNullableFilter<"Merchant"> | string | null
@@ -950,6 +975,7 @@ export type MerchantCreateWithoutIntegrationsInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -976,6 +1002,7 @@ export type MerchantUncheckedCreateWithoutIntegrationsInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1014,6 +1041,7 @@ export type MerchantUpdateWithoutIntegrationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1040,6 +1068,7 @@ export type MerchantUncheckedUpdateWithoutIntegrationsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1062,6 +1091,7 @@ export type MerchantCreateWithoutSitesInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1088,6 +1118,7 @@ export type MerchantUncheckedCreateWithoutSitesInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1126,6 +1157,7 @@ export type MerchantUpdateWithoutSitesInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1152,6 +1184,7 @@ export type MerchantUncheckedUpdateWithoutSitesInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1174,6 +1207,7 @@ export type MerchantCreateWithoutFeaturedInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1200,6 +1234,7 @@ export type MerchantUncheckedCreateWithoutFeaturedInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1238,6 +1273,7 @@ export type MerchantUpdateWithoutFeaturedInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1264,6 +1300,7 @@ export type MerchantUncheckedUpdateWithoutFeaturedInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1286,6 +1323,7 @@ export type MerchantCreateWithoutOrgInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1311,6 +1349,7 @@ export type MerchantUncheckedCreateWithoutOrgInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1350,6 +1389,7 @@ export type MerchantUpdateWithoutOrgInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1375,6 +1415,7 @@ export type MerchantUncheckedUpdateWithoutOrgInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1398,6 +1439,7 @@ export type MerchantCreateWithoutPartnershipsInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1424,6 +1466,7 @@ export type MerchantUncheckedCreateWithoutPartnershipsInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1462,6 +1505,7 @@ export type MerchantUpdateWithoutPartnershipsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1488,6 +1532,7 @@ export type MerchantUncheckedUpdateWithoutPartnershipsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1510,6 +1555,7 @@ export type MerchantCreateWithoutRemittancesInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1536,6 +1582,7 @@ export type MerchantUncheckedCreateWithoutRemittancesInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1574,6 +1621,7 @@ export type MerchantUpdateWithoutRemittancesInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1600,6 +1648,7 @@ export type MerchantUncheckedUpdateWithoutRemittancesInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1622,6 +1671,7 @@ export type MerchantCreateWithoutRemittanceSimulationInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1648,6 +1698,7 @@ export type MerchantUncheckedCreateWithoutRemittanceSimulationInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1686,6 +1737,7 @@ export type MerchantUpdateWithoutRemittanceSimulationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1712,6 +1764,7 @@ export type MerchantUncheckedUpdateWithoutRemittanceSimulationInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1735,6 +1788,7 @@ export type MerchantCreateManyDistributorInput = {
   tag: string
   acknowledgementFrequency?: string
   remittanceAdviceFrequency?: string
+  overdueRemittanceFrequency?: string
   remittanceDue?: string
   name?: string | null
   slug?: string | null
@@ -1752,6 +1806,7 @@ export type MerchantUpdateWithoutDistributorInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1777,6 +1832,7 @@ export type MerchantUncheckedUpdateWithoutDistributorInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1801,6 +1857,7 @@ export type MerchantUncheckedUpdateManyWithoutDistributorInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   acknowledgementFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceAdviceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
+  overdueRemittanceFrequency?: Prisma.StringFieldUpdateOperationsInput | string
   remittanceDue?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1887,6 +1944,7 @@ export type MerchantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   tag?: boolean
   acknowledgementFrequency?: boolean
   remittanceAdviceFrequency?: boolean
+  overdueRemittanceFrequency?: boolean
   remittanceDue?: boolean
   name?: boolean
   slug?: boolean
@@ -1915,6 +1973,7 @@ export type MerchantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   tag?: boolean
   acknowledgementFrequency?: boolean
   remittanceAdviceFrequency?: boolean
+  overdueRemittanceFrequency?: boolean
   remittanceDue?: boolean
   name?: boolean
   slug?: boolean
@@ -1936,6 +1995,7 @@ export type MerchantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   tag?: boolean
   acknowledgementFrequency?: boolean
   remittanceAdviceFrequency?: boolean
+  overdueRemittanceFrequency?: boolean
   remittanceDue?: boolean
   name?: boolean
   slug?: boolean
@@ -1957,6 +2017,7 @@ export type MerchantSelectScalar = {
   tag?: boolean
   acknowledgementFrequency?: boolean
   remittanceAdviceFrequency?: boolean
+  overdueRemittanceFrequency?: boolean
   remittanceDue?: boolean
   name?: boolean
   slug?: boolean
@@ -1970,7 +2031,7 @@ export type MerchantSelectScalar = {
   remittanceAdviceCount?: boolean
 }
 
-export type MerchantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "distributorId" | "tag" | "acknowledgementFrequency" | "remittanceAdviceFrequency" | "remittanceDue" | "name" | "slug" | "summary" | "about" | "url" | "donationCollected" | "donationCount" | "acknowledgementCount" | "remittanceBalance" | "remittanceAdviceCount", ExtArgs["result"]["merchant"]>
+export type MerchantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "distributorId" | "tag" | "acknowledgementFrequency" | "remittanceAdviceFrequency" | "overdueRemittanceFrequency" | "remittanceDue" | "name" | "slug" | "summary" | "about" | "url" | "donationCollected" | "donationCount" | "acknowledgementCount" | "remittanceBalance" | "remittanceAdviceCount", ExtArgs["result"]["merchant"]>
 export type MerchantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   org?: boolean | Prisma.OrgDefaultArgs<ExtArgs>
   distributor?: boolean | Prisma.DistributorDefaultArgs<ExtArgs>
@@ -2009,6 +2070,7 @@ export type $MerchantPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     tag: string
     acknowledgementFrequency: string
     remittanceAdviceFrequency: string
+    overdueRemittanceFrequency: string
     remittanceDue: string
     name: string | null
     slug: string | null
@@ -2456,6 +2518,7 @@ export interface MerchantFieldRefs {
   readonly tag: Prisma.FieldRef<"Merchant", 'String'>
   readonly acknowledgementFrequency: Prisma.FieldRef<"Merchant", 'String'>
   readonly remittanceAdviceFrequency: Prisma.FieldRef<"Merchant", 'String'>
+  readonly overdueRemittanceFrequency: Prisma.FieldRef<"Merchant", 'String'>
   readonly remittanceDue: Prisma.FieldRef<"Merchant", 'String'>
   readonly name: Prisma.FieldRef<"Merchant", 'String'>
   readonly slug: Prisma.FieldRef<"Merchant", 'String'>

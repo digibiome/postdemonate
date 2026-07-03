@@ -20,6 +20,7 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
       select: {
         acknowledgementFrequency: true,
         remittanceAdviceFrequency: true,
+        overdueRemittanceFrequency: true,
         remittanceSimulation: { select: { remittanceFrequency: true } },
       },
     }),
@@ -28,6 +29,7 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
       select: {
         reconciliationFrequency: true,
         settlementAdviceFrequency: true,
+        overdueSettlementFrequency: true,
         settlementSimulation: { select: { settlementFrequency: true } },
       },
     }),
@@ -38,6 +40,7 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
   const expressions = merchants.flatMap((merchant) => [
     merchant.acknowledgementFrequency,
     merchant.remittanceAdviceFrequency,
+    merchant.overdueRemittanceFrequency,
     ...(merchant.remittanceSimulation === null
       ? []
       : [merchant.remittanceSimulation.remittanceFrequency]),
@@ -45,6 +48,7 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
   for (const bankAccount of bankAccounts) {
     expressions.push(bankAccount.reconciliationFrequency);
     expressions.push(bankAccount.settlementAdviceFrequency);
+    expressions.push(bankAccount.overdueSettlementFrequency);
     if (bankAccount.settlementSimulation !== null) {
       expressions.push(bankAccount.settlementSimulation.settlementFrequency);
     }

@@ -46,11 +46,7 @@ function deserializeAdvices(advices: ScheduledMatchingAdvice[]): Map<string, Mat
 
 function remittanceTarget(advice: ScheduledMatchingAdvice, timestamp: Date) {
   const status =
-    advice.balance > 0
-      ? timestamp >= new Date(advice.dueBy)
-        ? RemittanceStatus.DELAYED
-        : RemittanceStatus.INCOMPLETE
-      : RemittanceStatus.RECEIVED;
+    advice.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
   return {
     status,
     receivedAt:
@@ -62,11 +58,7 @@ function remittanceTarget(advice: ScheduledMatchingAdvice, timestamp: Date) {
 
 function settlementTarget(advice: ScheduledMatchingAdvice, timestamp: Date) {
   const status =
-    advice.balance > 0
-      ? timestamp >= new Date(advice.dueBy)
-        ? SettlementStatus.PENDING
-        : SettlementStatus.INCOMPLETE
-      : SettlementStatus.RELEASED;
+    advice.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
   return {
     status,
     releasedAt:
@@ -175,14 +167,14 @@ export async function prepareReconciliation(
     .filter(
       (advice) =>
         touchedCreditTagSet.has(advice.tag) &&
-        remittanceTarget(advice, timestamp).status !== RemittanceStatus.INCOMPLETE,
+        remittanceTarget(advice, timestamp).status === RemittanceStatus.RECEIVED,
     )
     .map(({ tag }) => tag);
   const settlementDonationTags = debitAdvices
     .filter(
       (advice) =>
         touchedDebitTagSet.has(advice.tag) &&
-        settlementTarget(advice, timestamp).status !== SettlementStatus.INCOMPLETE,
+        settlementTarget(advice, timestamp).status === SettlementStatus.RELEASED,
     )
     .map(({ tag }) => tag);
   const [remittanceDonations, settlementDonations] = await Promise.all([
@@ -481,13 +473,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     const advice = creditAdviceByTag.get(donation.acknowledgement.remittanceTag);
     if (advice === undefined) throw new Error(`Donation ${donation.id} has no planned remittance`);
     const expected = remittanceTarget(advice, timestamp);
-    const status =
-      expected.status === RemittanceStatus.RECEIVED
-        ? DonationStatus.REMITTED
-        : DonationStatus.DELAYED;
-    if (
-      donation.status !== status ||
-      donation.lastReconciliationTag !== tag ||
+    if (donation.status !== DonationStatus.REMITTED || donation.lastReconciliationTag !== tag ||
       !sameDate(donation.remittedAt, expected.receivedAt)
     ) {
       throw new Error(`Donation ${donation.id} does not match remittance reconciliation ${tag}`);
@@ -504,12 +490,8 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     const advice = debitAdviceByTag.get(donation.settlementTag);
     if (advice === undefined) throw new Error(`Donation ${donation.id} has no planned settlement`);
     const expected = settlementTarget(advice, timestamp);
-    const status =
-      expected.status === SettlementStatus.RELEASED
-        ? DonationStatus.RELEASED
-        : DonationStatus.PENDING;
     if (
-      donation.status !== status ||
+      donation.status !== DonationStatus.RELEASED ||
       donation.lastReconciliationTag !== tag ||
       !sameDate(donation.releasedAt, expected.releasedAt)
     ) {

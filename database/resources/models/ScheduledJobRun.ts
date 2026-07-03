@@ -297,6 +297,7 @@ export type ScheduledJobRunWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ScheduledJobRun"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ScheduledJobRun"> | Date | string
   reconciliationRun?: Prisma.XOR<Prisma.ReconciliationRunNullableScalarRelationFilter, Prisma.ReconciliationRunWhereInput> | null
+  overdueRun?: Prisma.XOR<Prisma.OverdueRunNullableScalarRelationFilter, Prisma.OverdueRunWhereInput> | null
 }
 
 export type ScheduledJobRunOrderByWithRelationInput = {
@@ -316,6 +317,7 @@ export type ScheduledJobRunOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   reconciliationRun?: Prisma.ReconciliationRunOrderByWithRelationInput
+  overdueRun?: Prisma.OverdueRunOrderByWithRelationInput
 }
 
 export type ScheduledJobRunWhereUniqueInput = Prisma.AtLeast<{
@@ -339,6 +341,7 @@ export type ScheduledJobRunWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"ScheduledJobRun"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ScheduledJobRun"> | Date | string
   reconciliationRun?: Prisma.XOR<Prisma.ReconciliationRunNullableScalarRelationFilter, Prisma.ReconciliationRunWhereInput> | null
+  overdueRun?: Prisma.XOR<Prisma.OverdueRunNullableScalarRelationFilter, Prisma.OverdueRunWhereInput> | null
 }, "id" | "type_entityKey_scheduledAt">
 
 export type ScheduledJobRunOrderByWithAggregationInput = {
@@ -402,6 +405,7 @@ export type ScheduledJobRunCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutJobInput
+  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutJobInput
 }
 
 export type ScheduledJobRunUncheckedCreateInput = {
@@ -421,6 +425,7 @@ export type ScheduledJobRunUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutJobInput
+  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutJobInput
 }
 
 export type ScheduledJobRunUpdateInput = {
@@ -440,6 +445,7 @@ export type ScheduledJobRunUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutJobNestedInput
+  overdueRun?: Prisma.OverdueRunUpdateOneWithoutJobNestedInput
 }
 
 export type ScheduledJobRunUncheckedUpdateInput = {
@@ -459,6 +465,7 @@ export type ScheduledJobRunUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutJobNestedInput
+  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutJobNestedInput
 }
 
 export type ScheduledJobRunCreateManyInput = {
@@ -610,6 +617,20 @@ export type ScheduledJobRunUpdateOneRequiredWithoutReconciliationRunNestedInput 
   update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduledJobRunUpdateToOneWithWhereWithoutReconciliationRunInput, Prisma.ScheduledJobRunUpdateWithoutReconciliationRunInput>, Prisma.ScheduledJobRunUncheckedUpdateWithoutReconciliationRunInput>
 }
 
+export type ScheduledJobRunCreateNestedOneWithoutOverdueRunInput = {
+  create?: Prisma.XOR<Prisma.ScheduledJobRunCreateWithoutOverdueRunInput, Prisma.ScheduledJobRunUncheckedCreateWithoutOverdueRunInput>
+  connectOrCreate?: Prisma.ScheduledJobRunCreateOrConnectWithoutOverdueRunInput
+  connect?: Prisma.ScheduledJobRunWhereUniqueInput
+}
+
+export type ScheduledJobRunUpdateOneRequiredWithoutOverdueRunNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduledJobRunCreateWithoutOverdueRunInput, Prisma.ScheduledJobRunUncheckedCreateWithoutOverdueRunInput>
+  connectOrCreate?: Prisma.ScheduledJobRunCreateOrConnectWithoutOverdueRunInput
+  upsert?: Prisma.ScheduledJobRunUpsertWithoutOverdueRunInput
+  connect?: Prisma.ScheduledJobRunWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduledJobRunUpdateToOneWithWhereWithoutOverdueRunInput, Prisma.ScheduledJobRunUpdateWithoutOverdueRunInput>, Prisma.ScheduledJobRunUncheckedUpdateWithoutOverdueRunInput>
+}
+
 export type ScheduledJobRunCreateWithoutReconciliationRunInput = {
   id: string
   type: $Enums.ScheduledJobType
@@ -626,6 +647,7 @@ export type ScheduledJobRunCreateWithoutReconciliationRunInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutJobInput
 }
 
 export type ScheduledJobRunUncheckedCreateWithoutReconciliationRunInput = {
@@ -644,6 +666,7 @@ export type ScheduledJobRunUncheckedCreateWithoutReconciliationRunInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutJobInput
 }
 
 export type ScheduledJobRunCreateOrConnectWithoutReconciliationRunInput = {
@@ -678,6 +701,7 @@ export type ScheduledJobRunUpdateWithoutReconciliationRunInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  overdueRun?: Prisma.OverdueRunUpdateOneWithoutJobNestedInput
 }
 
 export type ScheduledJobRunUncheckedUpdateWithoutReconciliationRunInput = {
@@ -696,6 +720,99 @@ export type ScheduledJobRunUncheckedUpdateWithoutReconciliationRunInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutJobNestedInput
+}
+
+export type ScheduledJobRunCreateWithoutOverdueRunInput = {
+  id: string
+  type: $Enums.ScheduledJobType
+  entityKey: string
+  scheduledAt: Date | string
+  status?: $Enums.ScheduledJobStatus
+  inputJson: string
+  planJson?: string | null
+  resultKey?: string | null
+  failureCount?: number
+  lastError?: string | null
+  startedAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutJobInput
+}
+
+export type ScheduledJobRunUncheckedCreateWithoutOverdueRunInput = {
+  id: string
+  type: $Enums.ScheduledJobType
+  entityKey: string
+  scheduledAt: Date | string
+  status?: $Enums.ScheduledJobStatus
+  inputJson: string
+  planJson?: string | null
+  resultKey?: string | null
+  failureCount?: number
+  lastError?: string | null
+  startedAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutJobInput
+}
+
+export type ScheduledJobRunCreateOrConnectWithoutOverdueRunInput = {
+  where: Prisma.ScheduledJobRunWhereUniqueInput
+  create: Prisma.XOR<Prisma.ScheduledJobRunCreateWithoutOverdueRunInput, Prisma.ScheduledJobRunUncheckedCreateWithoutOverdueRunInput>
+}
+
+export type ScheduledJobRunUpsertWithoutOverdueRunInput = {
+  update: Prisma.XOR<Prisma.ScheduledJobRunUpdateWithoutOverdueRunInput, Prisma.ScheduledJobRunUncheckedUpdateWithoutOverdueRunInput>
+  create: Prisma.XOR<Prisma.ScheduledJobRunCreateWithoutOverdueRunInput, Prisma.ScheduledJobRunUncheckedCreateWithoutOverdueRunInput>
+  where?: Prisma.ScheduledJobRunWhereInput
+}
+
+export type ScheduledJobRunUpdateToOneWithWhereWithoutOverdueRunInput = {
+  where?: Prisma.ScheduledJobRunWhereInput
+  data: Prisma.XOR<Prisma.ScheduledJobRunUpdateWithoutOverdueRunInput, Prisma.ScheduledJobRunUncheckedUpdateWithoutOverdueRunInput>
+}
+
+export type ScheduledJobRunUpdateWithoutOverdueRunInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumScheduledJobTypeFieldUpdateOperationsInput | $Enums.ScheduledJobType
+  entityKey?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduledJobStatusFieldUpdateOperationsInput | $Enums.ScheduledJobStatus
+  inputJson?: Prisma.StringFieldUpdateOperationsInput | string
+  planJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resultKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failureCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutJobNestedInput
+}
+
+export type ScheduledJobRunUncheckedUpdateWithoutOverdueRunInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumScheduledJobTypeFieldUpdateOperationsInput | $Enums.ScheduledJobType
+  entityKey?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduledJobStatusFieldUpdateOperationsInput | $Enums.ScheduledJobStatus
+  inputJson?: Prisma.StringFieldUpdateOperationsInput | string
+  planJson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resultKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failureCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutJobNestedInput
 }
 
 
@@ -717,6 +834,7 @@ export type ScheduledJobRunSelect<ExtArgs extends runtime.Types.Extensions.Inter
   createdAt?: boolean
   updatedAt?: boolean
   reconciliationRun?: boolean | Prisma.ScheduledJobRun$reconciliationRunArgs<ExtArgs>
+  overdueRun?: boolean | Prisma.ScheduledJobRun$overdueRunArgs<ExtArgs>
 }, ExtArgs["result"]["scheduledJobRun"]>
 
 export type ScheduledJobRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -776,6 +894,7 @@ export type ScheduledJobRunSelectScalar = {
 export type ScheduledJobRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "entityKey" | "scheduledAt" | "status" | "inputJson" | "planJson" | "resultKey" | "failureCount" | "lastError" | "startedAt" | "verifiedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["scheduledJobRun"]>
 export type ScheduledJobRunInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reconciliationRun?: boolean | Prisma.ScheduledJobRun$reconciliationRunArgs<ExtArgs>
+  overdueRun?: boolean | Prisma.ScheduledJobRun$overdueRunArgs<ExtArgs>
 }
 export type ScheduledJobRunIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 export type ScheduledJobRunIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -784,6 +903,7 @@ export type $ScheduledJobRunPayload<ExtArgs extends runtime.Types.Extensions.Int
   name: "ScheduledJobRun"
   objects: {
     reconciliationRun: Prisma.$ReconciliationRunPayload<ExtArgs> | null
+    overdueRun: Prisma.$OverdueRunPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1196,6 +1316,7 @@ readonly fields: ScheduledJobRunFieldRefs;
 export interface Prisma__ScheduledJobRunClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   reconciliationRun<T extends Prisma.ScheduledJobRun$reconciliationRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ScheduledJobRun$reconciliationRunArgs<ExtArgs>>): Prisma.Prisma__ReconciliationRunClient<runtime.Types.Result.GetResult<Prisma.$ReconciliationRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  overdueRun<T extends Prisma.ScheduledJobRun$overdueRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ScheduledJobRun$overdueRunArgs<ExtArgs>>): Prisma.Prisma__OverdueRunClient<runtime.Types.Result.GetResult<Prisma.$OverdueRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1647,6 +1768,25 @@ export type ScheduledJobRun$reconciliationRunArgs<ExtArgs extends runtime.Types.
    */
   include?: Prisma.ReconciliationRunInclude<ExtArgs> | null
   where?: Prisma.ReconciliationRunWhereInput
+}
+
+/**
+ * ScheduledJobRun.overdueRun
+ */
+export type ScheduledJobRun$overdueRunArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OverdueRun
+   */
+  select?: Prisma.OverdueRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OverdueRun
+   */
+  omit?: Prisma.OverdueRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OverdueRunInclude<ExtArgs> | null
+  where?: Prisma.OverdueRunWhereInput
 }
 
 /**

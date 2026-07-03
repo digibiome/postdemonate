@@ -419,9 +419,11 @@ export const ModelName = {
   RemittanceSupplementary: 'RemittanceSupplementary',
   ScheduledJobRun: 'ScheduledJobRun',
   ReconciliationRun: 'ReconciliationRun',
+  OverdueRun: 'OverdueRun',
   Service: 'Service',
   PaymentSchedule: 'PaymentSchedule',
   Settlement: 'Settlement',
+  SettlementSupplementary: 'SettlementSupplementary',
   SettlementSimulation: 'SettlementSimulation',
   Tracking: 'Tracking',
   Trustee: 'Trustee',
@@ -444,7 +446,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "service" | "paymentSchedule" | "settlement" | "settlementSimulation" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
+    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "overdueRun" | "service" | "paymentSchedule" | "settlement" | "settlementSupplementary" | "settlementSimulation" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3038,6 +3040,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OverdueRun: {
+      payload: Prisma.$OverdueRunPayload<ExtArgs>
+      fields: Prisma.OverdueRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OverdueRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OverdueRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>
+        }
+        findFirst: {
+          args: Prisma.OverdueRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OverdueRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>
+        }
+        findMany: {
+          args: Prisma.OverdueRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>[]
+        }
+        create: {
+          args: Prisma.OverdueRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>
+        }
+        createMany: {
+          args: Prisma.OverdueRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OverdueRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>[]
+        }
+        delete: {
+          args: Prisma.OverdueRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>
+        }
+        update: {
+          args: Prisma.OverdueRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.OverdueRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OverdueRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OverdueRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.OverdueRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OverdueRunPayload>
+        }
+        aggregate: {
+          args: Prisma.OverdueRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOverdueRun>
+        }
+        groupBy: {
+          args: Prisma.OverdueRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OverdueRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OverdueRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OverdueRunCountAggregateOutputType> | number
+        }
+      }
+    }
     Service: {
       payload: Prisma.$ServicePayload<ExtArgs>
       fields: Prisma.ServiceFieldRefs
@@ -3257,6 +3333,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SettlementCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SettlementCountAggregateOutputType> | number
+        }
+      }
+    }
+    SettlementSupplementary: {
+      payload: Prisma.$SettlementSupplementaryPayload<ExtArgs>
+      fields: Prisma.SettlementSupplementaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SettlementSupplementaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SettlementSupplementaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>
+        }
+        findFirst: {
+          args: Prisma.SettlementSupplementaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SettlementSupplementaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>
+        }
+        findMany: {
+          args: Prisma.SettlementSupplementaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>[]
+        }
+        create: {
+          args: Prisma.SettlementSupplementaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>
+        }
+        createMany: {
+          args: Prisma.SettlementSupplementaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SettlementSupplementaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>[]
+        }
+        delete: {
+          args: Prisma.SettlementSupplementaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>
+        }
+        update: {
+          args: Prisma.SettlementSupplementaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.SettlementSupplementaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SettlementSupplementaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SettlementSupplementaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.SettlementSupplementaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SettlementSupplementaryPayload>
+        }
+        aggregate: {
+          args: Prisma.SettlementSupplementaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSettlementSupplementary>
+        }
+        groupBy: {
+          args: Prisma.SettlementSupplementaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SettlementSupplementaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SettlementSupplementaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SettlementSupplementaryCountAggregateOutputType> | number
         }
       }
     }
@@ -3885,6 +4035,7 @@ export const BankAccountScalarFieldEnum = {
   reconciliationType: 'reconciliationType',
   reconciliationFrequency: 'reconciliationFrequency',
   settlementAdviceFrequency: 'settlementAdviceFrequency',
+  overdueSettlementFrequency: 'overdueSettlementFrequency',
   tag: 'tag',
   balance: 'balance',
   lastReconciledAt: 'lastReconciledAt',
@@ -4113,6 +4264,7 @@ export const MerchantScalarFieldEnum = {
   tag: 'tag',
   acknowledgementFrequency: 'acknowledgementFrequency',
   remittanceAdviceFrequency: 'remittanceAdviceFrequency',
+  overdueRemittanceFrequency: 'overdueRemittanceFrequency',
   remittanceDue: 'remittanceDue',
   name: 'name',
   slug: 'slug',
@@ -4293,6 +4445,21 @@ export const ReconciliationRunScalarFieldEnum = {
 export type ReconciliationRunScalarFieldEnum = (typeof ReconciliationRunScalarFieldEnum)[keyof typeof ReconciliationRunScalarFieldEnum]
 
 
+export const OverdueRunScalarFieldEnum = {
+  jobId: 'jobId',
+  preliminaryReconciliationTag: 'preliminaryReconciliationTag',
+  status: 'status',
+  planJson: 'planJson',
+  expectedOverdueCount: 'expectedOverdueCount',
+  verifiedAt: 'verifiedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OverdueRunScalarFieldEnum = (typeof OverdueRunScalarFieldEnum)[keyof typeof OverdueRunScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   distributorId: 'distributorId',
@@ -4338,6 +4505,17 @@ export const SettlementScalarFieldEnum = {
 } as const
 
 export type SettlementScalarFieldEnum = (typeof SettlementScalarFieldEnum)[keyof typeof SettlementScalarFieldEnum]
+
+
+export const SettlementSupplementaryScalarFieldEnum = {
+  id: 'id',
+  tag: 'tag',
+  settlementTag: 'settlementTag',
+  balance: 'balance',
+  createdAt: 'createdAt'
+} as const
+
+export type SettlementSupplementaryScalarFieldEnum = (typeof SettlementSupplementaryScalarFieldEnum)[keyof typeof SettlementSupplementaryScalarFieldEnum]
 
 
 export const SettlementSimulationScalarFieldEnum = {
@@ -4582,6 +4760,13 @@ export type EnumReconciliationRunStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'OverdueRunStatus'
+ */
+export type EnumOverdueRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OverdueRunStatus'>
+    
+
+
+/**
  * Reference to a field of type 'SettlementStatus'
  */
 export type EnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettlementStatus'>
@@ -4753,9 +4938,11 @@ export type GlobalOmitConfig = {
   remittanceSupplementary?: Prisma.RemittanceSupplementaryOmit
   scheduledJobRun?: Prisma.ScheduledJobRunOmit
   reconciliationRun?: Prisma.ReconciliationRunOmit
+  overdueRun?: Prisma.OverdueRunOmit
   service?: Prisma.ServiceOmit
   paymentSchedule?: Prisma.PaymentScheduleOmit
   settlement?: Prisma.SettlementOmit
+  settlementSupplementary?: Prisma.SettlementSupplementaryOmit
   settlementSimulation?: Prisma.SettlementSimulationOmit
   tracking?: Prisma.TrackingOmit
   trustee?: Prisma.TrusteeOmit

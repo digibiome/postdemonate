@@ -251,6 +251,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       [body.result.jobId],
     );
     expect(count.count).toBe(1);
+    await run("UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id = ?", [body.result.jobId]);
   });
 
   it('rejects invalid persisted plans without overwriting them', async () => {
@@ -275,6 +276,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       [body.result.jobId],
     );
     expect(job.planJson).toBe(invalidPlan);
+    await run("UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id = ?", [body.result.jobId]);
   });
 
   it('completes a zero-work job only after verifying the empty persisted plan', async () => {
@@ -1611,6 +1613,103 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(account.balance).toBe(999_999);
     expect(account.lastReconciliationTag).toBe('REC-NEWER');
     expect(account.lastReconciliationAt).toBe('2030-01-01T00:00:00.000Z');
+    await run(`UPDATE ScheduledJobRun SET status = 'COMPLETED', completedAt = CURRENT_TIMESTAMP WHERE id = ?`, [
+      body.result.jobId,
+    ]);
+    await run(`UPDATE ReconciliationRun SET status = 'COMPLETED', completedAt = CURRENT_TIMESTAMP WHERE jobId = ?`, [
+      body.result.jobId,
+    ]);
+  });
+
+  it('runs overdue remittance collection with preliminary reconciliation and supplementary notice', async () => {
+    const timestamp = '2035-05-01T12:00:00.000Z';
+    const dueBy = '2035-04-01T00:00:00.000Z';
+    const remittanceTag = 'REM-KUL-MCG-7340001-V0';
+    const acknowledgementTag = 'ACK-KUL-MCG-OVERDUE-734000000001-V0';
+
+    await run(
+      `INSERT INTO Remittance
+       (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+       VALUES (?, ?, 8000, 8000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+      [
+        remittanceTag,
+        demos.mcgyver.merchantId,
+        timestamp,
+        dueBy,
+        timestamp,
+        timestamp,
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Acknowledgement
+       (tag, partnershipId, remittanceTag, amount, count, closedBy, createdAt, updatedAt, closedAt, status, openReason, closeReason)
+       VALUES (?, ?, ?, 8000, 1, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION', 'SCHEDULED_ROTATION')`,
+      [
+        acknowledgementTag,
+        demos.mcgyver.partnershipId,
+        remittanceTag,
+        timestamp,
+        timestamp,
+        timestamp,
+        timestamp,
+      ],
+    );
+    await run(
+      `INSERT INTO Donation
+       (tag, partnershipId, pointId, acknowledgementTag, currency, amount, createdAt, issuedAt, dueRemit, dueRelease, status)
+       VALUES ('DON-OVERDUE-COLLECT', ?, ?, ?, 'MYR', 8000, ?, ?, ?, ?, 'ACKNOWLEDGED')`,
+      [
+        demos.mcgyver.partnershipId,
+        demos.mcgyver.pointId,
+        acknowledgementTag,
+        timestamp,
+        timestamp,
+        timestamp,
+        dueBy,
+      ],
+    );
+
+    const { body } = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'collect-overdue-remittances', merchantId: demos.mcgyver.merchantId },
+      scheduledAt: timestamp,
+      key: 'collect-MCG-overdue',
+    });
+    if (!body.ok) throw new Error(body.error);
+    const prepared = await rpc<{
+      overdueRemittanceTags: string[];
+      preliminaryReconciliation: { reconciliation: { tag: string } };
+    }>({ action: 'prepare', jobId: body.result.jobId });
+    if (!prepared.body.ok) throw new Error(prepared.body.error);
+    expect(prepared.body.result.overdueRemittanceTags).toContain(remittanceTag);
+
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'header' });
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'credits' });
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'debits' });
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'advices' });
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'preliminary-finalize' });
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'mark-overdue' });
+    await rpc({ action: 'pipeline', jobId: body.result.jobId, phase: 'complete-pipeline' });
+
+    const [remittance] = await sql<{
+      status: string;
+      lastReconciliationTag: string | null;
+    }>('SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?', [remittanceTag]);
+    const [donation] = await sql<{ status: string }>(
+      'SELECT status FROM Donation WHERE tag = ?',
+      ['DON-OVERDUE-COLLECT'],
+    );
+    const [supplementary] = await sql<{ tag: string; balance: number }>(
+      'SELECT tag, balance FROM RemittanceSupplementary WHERE remittanceTag = ?',
+      [remittanceTag],
+    );
+
+    expect(remittance.status).toBe('DELAYED');
+    expect(remittance.lastReconciliationTag).toBeNull();
+    expect(donation.status).toBe('DELAYED');
+    expect(supplementary.balance).toBe(8000);
+    expect(supplementary.tag).toMatch(/^RMD-REM-KUL-MCG-7340001-V0-/);
   });
 
   it('serializes reconciliation per bank account at prepare and dispatch', async () => {
@@ -1625,8 +1724,8 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
 
     await run(
       `INSERT INTO BankAccount
-       (orgId, reconciliationType, reconciliationFrequency, settlementAdviceFrequency, tag, balance, lastReconciledAt)
-       SELECT orgId, 'AUTO', '0 0 * * *', '0 1 * * *', 'SECOND', 0, CURRENT_TIMESTAMP
+       (orgId, reconciliationType, reconciliationFrequency, settlementAdviceFrequency, overdueSettlementFrequency, tag, balance, lastReconciledAt)
+       SELECT orgId, 'AUTO', '0 0 * * *', '0 1 * * *', '0 3 * * *', 'SECOND', 0, CURRENT_TIMESTAMP
        FROM BankAccount WHERE id = ?`,
       [trusteeAccountId],
     );
@@ -1698,9 +1797,162 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       });
       if (!parallelPrepared.body.ok) throw new Error(parallelPrepared.body.error);
     } finally {
+      await run(
+        `UPDATE ScheduledJobRun SET status = 'COMPLETED'
+         WHERE type = 'RECONCILIATION' AND entityKey IN (?, ?) AND status != 'COMPLETED'`,
+        [String(trusteeAccountId), String(secondAccount.id)],
+      );
       await run('DELETE FROM Trusteeship WHERE bankAccountId = ?', [secondAccount.id]);
       await run('DELETE FROM BankAccount WHERE id = ?', [secondAccount.id]);
     }
+  });
+
+  it('blocks settler due prepare while a same-minute settlement simulation is incomplete', async () => {
+    const scheduledAt = '2036-01-01T06:00:00.000Z';
+    const settlementTag = 'ADV-KUL-TLF-7360001-V0';
+
+    await run(
+      `INSERT INTO Settlement
+       (tag, trusteeAccountId, charityId, amount, balance, count, createdAt, dueBy, updatedAt, status)
+       VALUES (?, ?, ?, 5000, 5000, 1, ?, ?, ?, 'SCHEDULED')`,
+      [
+        settlementTag,
+        trusteeAccountId,
+        demos.mcgyver.charityId,
+        scheduledAt,
+        '2036-01-02T00:00:00.000Z',
+        scheduledAt,
+      ],
+    );
+
+    const simulation = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'simulate-trustee-settlement', bankAccountId: trusteeAccountId },
+      scheduledAt,
+      key: 'outbound-KULMBB-pipeline',
+    });
+    if (!simulation.body.ok) throw new Error(simulation.body.error);
+    const settlerDue = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'settle-overdue-settlements', bankAccountId: trusteeAccountId },
+      scheduledAt,
+      key: 'settler-KULMBB-pipeline',
+    });
+    if (!settlerDue.body.ok) throw new Error(settlerDue.body.error);
+
+    await rpc({ action: 'prepare', jobId: simulation.body.result.jobId });
+    await rpc({ action: 'execute', jobId: simulation.body.result.jobId });
+
+    const blocked = await rpc({ action: 'prepare', jobId: settlerDue.body.result.jobId }, true);
+    expect(blocked.response.status).toBe(500);
+    if (blocked.body.ok) throw new Error('Settler due unexpectedly prepared before simulation');
+    expect(blocked.body.error).toContain('Settlement simulation job');
+    expect(blocked.body.error).toContain(simulation.body.result.jobId);
+
+    await rpc({ action: 'complete', jobId: simulation.body.result.jobId });
+    const prepared = await rpc<{
+      preliminaryReconciliation: { debits: { matched: Array<[number, string]> } };
+    }>({ action: 'prepare', jobId: settlerDue.body.result.jobId });
+    if (!prepared.body.ok) throw new Error(prepared.body.error);
+    expect(prepared.body.result.preliminaryReconciliation.debits.matched).toEqual(
+      expect.arrayContaining([expect.arrayContaining([expect.any(Number), settlementTag])]),
+    );
+    await run("UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id IN (?, ?)", [
+      simulation.body.result.jobId,
+      settlerDue.body.result.jobId,
+    ]);
+  });
+
+  it('blocks collector due prepare while a same-minute remittance simulation is incomplete', async () => {
+    const scheduledAt = '2036-01-01T08:00:00.000Z';
+    const remittanceTag = 'REM-KUL-MCG-7360002-V0';
+
+    await run(
+      `INSERT INTO Remittance
+       (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
+       VALUES (?, ?, 15000, 15000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
+      [
+        remittanceTag,
+        demos.mcgyver.merchantId,
+        scheduledAt,
+        '2036-01-02T00:00:00.000Z',
+        scheduledAt,
+        scheduledAt,
+        scheduledAt,
+      ],
+    );
+
+    const simulation = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'simulate-merchant-remittance', merchantId: demos.mcgyver.merchantId },
+      scheduledAt,
+      key: 'inbound-MCG-pipeline',
+    });
+    if (!simulation.body.ok) throw new Error(simulation.body.error);
+    const collectorDue = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'collect-overdue-remittances', merchantId: demos.mcgyver.merchantId },
+      scheduledAt,
+      key: 'collect-MCG-pipeline',
+    });
+    if (!collectorDue.body.ok) throw new Error(collectorDue.body.error);
+
+    await rpc({ action: 'prepare', jobId: simulation.body.result.jobId });
+
+    const blocked = await rpc({ action: 'prepare', jobId: collectorDue.body.result.jobId }, true);
+    expect(blocked.response.status).toBe(500);
+    if (blocked.body.ok) throw new Error('Collector due unexpectedly prepared before simulation');
+    expect(blocked.body.error).toContain('Remittance simulation job');
+    expect(blocked.body.error).toContain(simulation.body.result.jobId);
+
+    await rpc({ action: 'execute', jobId: simulation.body.result.jobId });
+    await rpc({ action: 'complete', jobId: simulation.body.result.jobId });
+    const prepared = await rpc<{
+      preliminaryReconciliation: { credits: { matched: Array<[number, string]> } };
+    }>({ action: 'prepare', jobId: collectorDue.body.result.jobId });
+    if (!prepared.body.ok) throw new Error(prepared.body.error);
+    expect(prepared.body.result.preliminaryReconciliation.credits.matched).toEqual(
+      expect.arrayContaining([expect.arrayContaining([expect.any(Number), remittanceTag])]),
+    );
+    await run("UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id IN (?, ?)", [
+      simulation.body.result.jobId,
+      collectorDue.body.result.jobId,
+    ]);
+  });
+
+  it('orders same-minute settlement simulation before settler due for dispatch', async () => {
+    const scheduledAt = '2036-01-01T07:00:00.000Z';
+
+    const simulation = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'simulate-trustee-settlement', bankAccountId: trusteeAccountId },
+      scheduledAt,
+      key: 'outbound-KULMBB-dispatch',
+    });
+    if (!simulation.body.ok) throw new Error(simulation.body.error);
+    const settlerDue = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'settle-overdue-settlements', bankAccountId: trusteeAccountId },
+      scheduledAt,
+      key: 'settler-KULMBB-dispatch',
+    });
+    if (!settlerDue.body.ok) throw new Error(settlerDue.body.error);
+
+    const dispatchable = await rpc<Array<{ id: string; type: string }>>({
+      action: 'recoverableForDispatch',
+    });
+    if (!dispatchable.body.ok) throw new Error(dispatchable.body.error);
+    const sameMinute = dispatchable.body.result.filter(({ id }) =>
+      [simulation.body.result.jobId, settlerDue.body.result.jobId].includes(id),
+    );
+    expect(sameMinute.map(({ id }) => id)).toEqual([
+      simulation.body.result.jobId,
+      settlerDue.body.result.jobId,
+    ]);
+    await run("UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id IN (?, ?)", [
+      simulation.body.result.jobId,
+      settlerDue.body.result.jobId,
+    ]);
   });
 
   it('runs a due job from the Durable Object alarm through its child Workflow', async () => {

@@ -3,8 +3,10 @@ enum ScheduledJobType {
   REMITTANCE_ISSUANCE
   REMITTANCE_SIMULATION
   RECONCILIATION
+  REMITTANCE_OVERDUE_COLLECTION
   SETTLEMENT_ISSUANCE
   SETTLEMENT_SIMULATION
+  SETTLEMENT_OVERDUE_SETTLEMENT
 }
 
 enum ScheduledJobStatus {
@@ -20,6 +22,14 @@ enum ReconciliationRunStatus {
   RECORDING_CREDITS
   RECORDING_DEBITS
   UPDATING_ADVICES
+  VERIFYING
+  COMPLETED
+}
+
+enum OverdueRunStatus {
+  PREPARED
+  PRELIMINARY_RECONCILIATION
+  MARKING_OVERDUE
   VERIFYING
   COMPLETED
 }
@@ -42,6 +52,7 @@ model ScheduledJobRun {
   updatedAt    DateTime           @updatedAt
 
   reconciliationRun ReconciliationRun?
+  overdueRun OverdueRun?
 
   @@unique([type, entityKey, scheduledAt])
   @@index([status, updatedAt])
@@ -62,4 +73,18 @@ model ReconciliationRun {
   completedAt                 DateTime?
   createdAt                   DateTime                @default(now())
   updatedAt                   DateTime                @updatedAt
+}
+
+model OverdueRun {
+  jobId                        String           @id
+  job                          ScheduledJobRun  @relation(fields: [jobId], references: [id])
+  preliminaryReconciliationTag String           @unique
+  preliminaryReconciliation    Reconciliation   @relation(fields: [preliminaryReconciliationTag], references: [tag])
+  status                       OverdueRunStatus @default(PREPARED)
+  planJson                     String
+  expectedOverdueCount         Int
+  verifiedAt                   DateTime?
+  completedAt                  DateTime?
+  createdAt                    DateTime         @default(now())
+  updatedAt                    DateTime         @updatedAt
 }

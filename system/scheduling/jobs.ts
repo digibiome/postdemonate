@@ -6,6 +6,13 @@ import {
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import {
+  assertBankAccountReconciliationAvailable,
+  prepareOverdueRemittanceTags,
+  prepareOverdueSettlementTags,
+  type CollectOverdueRemittancesPlan,
+  type SettleOverdueSettlementsPlan,
+} from '@/services/banking/overdue';
 import { prepareReconciliation } from '@/services/banking/reconciliation';
 import type { ReconciliationPlan } from '@/services/banking/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
@@ -68,13 +75,18 @@ export type SettlementIssuancePlan = SettlementIssuancePlanData & {
   type: 'issue-trustee-settlements';
 };
 
+export type CollectOverdueRemittancesJobPlan = CollectOverdueRemittancesPlan;
+export type SettleOverdueSettlementsJobPlan = SettleOverdueSettlementsPlan;
+
 export type ScheduledJobPlan =
   | AcknowledgementRotationPlan
   | RemittanceIssuancePlan
   | MerchantSimulationPlan
   | ReconciliationJobPlan
+  | CollectOverdueRemittancesJobPlan
   | SettlementIssuancePlan
-  | SettlementSimulationPlan;
+  | SettlementSimulationPlan
+  | SettleOverdueSettlementsJobPlan;
 
 function stableJson(value: unknown) {
   return JSON.stringify(value);
@@ -125,6 +137,25 @@ function assertPlanShape(plan: Partial<ScheduledJobPlan>): asserts plan is Sched
         throw new Error('Invalid reconciliation plan');
       }
       return;
+    case 'collect-overdue-remittances':
+      if (
+        !Number.isInteger(plan.bankAccountId) ||
+        typeof plan.preliminaryReconciliation !== 'object' ||
+        plan.preliminaryReconciliation === null ||
+        !Array.isArray(plan.overdueRemittanceTags)
+      ) {
+        throw new Error('Invalid overdue remittance collection plan');
+      }
+      return;
+    case 'settle-overdue-settlements':
+      if (
+        typeof plan.preliminaryReconciliation !== 'object' ||
+        plan.preliminaryReconciliation === null ||
+        !Array.isArray(plan.overdueSettlementTags)
+      ) {
+        throw new Error('Invalid overdue settlement plan');
+      }
+      return;
     default:
       throw new Error('Unknown persisted scheduled job plan type');
   }
@@ -172,12 +203,61 @@ const ACTIVE_RECONCILIATION_STATUSES = [
   ScheduledJobStatus.VERIFYING,
 ] as const;
 
+const PIPELINE_SIMULATION_TYPES = [
+  ScheduledJobType.REMITTANCE_SIMULATION,
+  ScheduledJobType.SETTLEMENT_SIMULATION,
+] as const;
+
+const PIPELINE_RECONCILIATION_TYPES = [
+  ScheduledJobType.RECONCILIATION,
+  ScheduledJobType.REMITTANCE_OVERDUE_COLLECTION,
+  ScheduledJobType.SETTLEMENT_OVERDUE_SETTLEMENT,
+] as const;
+
+function pipelineDispatchPriority(type: ScheduledJobType) {
+  if (
+    PIPELINE_RECONCILIATION_TYPES.includes(
+      type as (typeof PIPELINE_RECONCILIATION_TYPES)[number],
+    )
+  ) {
+    return 2;
+  }
+  if (PIPELINE_SIMULATION_TYPES.includes(type as (typeof PIPELINE_SIMULATION_TYPES)[number])) {
+    return 1;
+  }
+  return 0;
+}
+
+function compareRecoverableJobsForDispatch(
+  left: Awaited<ReturnType<typeof loadRecoverableScheduledJobs>>[number],
+  right: Awaited<ReturnType<typeof loadRecoverableScheduledJobs>>[number],
+) {
+  const scheduledDiff = left.scheduledAt.getTime() - right.scheduledAt.getTime();
+  if (scheduledDiff !== 0) return scheduledDiff;
+  if (left.entityKey === right.entityKey) {
+    const priorityDiff =
+      pipelineDispatchPriority(left.type) - pipelineDispatchPriority(right.type);
+    if (priorityDiff !== 0) return priorityDiff;
+  }
+  const updatedDiff = left.updatedAt.getTime() - right.updatedAt.getTime();
+  if (updatedDiff !== 0) return updatedDiff;
+  return left.id.localeCompare(right.id);
+}
+
 export async function loadRecoverableScheduledJobs(tx: TransactionClient, take = 100) {
   return await tx.scheduledJobRun.findMany({
     where: { status: { not: ScheduledJobStatus.COMPLETED } },
     orderBy: [{ updatedAt: 'asc' }, { scheduledAt: 'asc' }],
     take: Math.min(take, 100),
-    select: { id: true, status: true, failureCount: true, type: true, entityKey: true },
+    select: {
+      id: true,
+      status: true,
+      failureCount: true,
+      type: true,
+      entityKey: true,
+      scheduledAt: true,
+      updatedAt: true,
+    },
   });
 }
 
@@ -197,11 +277,81 @@ export function filterRecoverableJobsForDispatch(
     }
   }
 
-  return jobs.filter((job) => {
-    if (job.type !== ScheduledJobType.RECONCILIATION) return true;
-    const activeJobId = activeReconciliationByEntity.get(job.entityKey);
-    return activeJobId === undefined || activeJobId === job.id;
+  return jobs
+    .filter((job) => {
+      if (job.type !== ScheduledJobType.RECONCILIATION) return true;
+      const activeJobId = activeReconciliationByEntity.get(job.entityKey);
+      return activeJobId === undefined || activeJobId === job.id;
+    })
+    .sort(compareRecoverableJobsForDispatch);
+}
+
+async function assertPipelineReadyForSettlementSimulation(
+  tx: TransactionClient,
+  bankAccountId: number,
+  scheduledAt: Date,
+) {
+  const settlementSimulation = await tx.scheduledJobRun.findFirst({
+    where: {
+      type: ScheduledJobType.SETTLEMENT_SIMULATION,
+      entityKey: String(bankAccountId),
+      status: { not: ScheduledJobStatus.COMPLETED },
+      scheduledAt: { lte: scheduledAt },
+    },
+    select: { id: true },
+    orderBy: { scheduledAt: 'asc' },
   });
+  if (settlementSimulation !== null) {
+    throw new Error(
+      `Settlement simulation job ${settlementSimulation.id} must complete before reconciliation`,
+    );
+  }
+}
+
+async function assertPipelineReadyForRemittanceSimulation(
+  tx: TransactionClient,
+  merchantId: number,
+  scheduledAt: Date,
+) {
+  const remittanceSimulation = await tx.scheduledJobRun.findFirst({
+    where: {
+      type: ScheduledJobType.REMITTANCE_SIMULATION,
+      entityKey: String(merchantId),
+      status: { not: ScheduledJobStatus.COMPLETED },
+      scheduledAt: { lte: scheduledAt },
+    },
+    select: { id: true },
+    orderBy: { scheduledAt: 'asc' },
+  });
+  if (remittanceSimulation !== null) {
+    throw new Error(
+      `Remittance simulation job ${remittanceSimulation.id} must complete before reconciliation`,
+    );
+  }
+}
+
+async function assertPipelineReadyForTrusteeReconciliation(
+  tx: TransactionClient,
+  bankAccountId: number,
+  scheduledAt: Date,
+) {
+  await assertPipelineReadyForSettlementSimulation(tx, bankAccountId, scheduledAt);
+
+  const merchants = await tx.merchant.findMany({
+    where: {
+      partnerships: {
+        some: {
+          service: {
+            trusteeships: { some: { bankAccountId } },
+          },
+        },
+      },
+    },
+    select: { id: true },
+  });
+  for (const { id } of merchants) {
+    await assertPipelineReadyForRemittanceSimulation(tx, id, scheduledAt);
+  }
 }
 
 export async function loadScheduledJob(tx: TransactionClient, jobId: string) {
@@ -309,10 +459,47 @@ async function preparePlan(
       if (olderJob !== null) {
         throw new Error(`Older reconciliation job ${olderJob.id} must complete first`);
       }
+      await assertBankAccountReconciliationAvailable(tx, input.bankAccountId, input.jobId);
+      await assertPipelineReadyForTrusteeReconciliation(tx, input.bankAccountId, scheduledAt);
       return {
         version: 1,
         type: input.type,
         reconciliation: await prepareReconciliation(tx, input.bankAccountId, scheduledAt),
+      };
+    }
+    case 'collect-overdue-remittances': {
+      const bankAccountId = await resolveMerchantTrusteeAccount(tx, input.merchantId);
+      await assertBankAccountReconciliationAvailable(tx, bankAccountId, input.jobId);
+      await assertPipelineReadyForRemittanceSimulation(tx, input.merchantId, scheduledAt);
+      const overdueRemittanceTags = await prepareOverdueRemittanceTags(
+        tx,
+        input.merchantId,
+        scheduledAt,
+      );
+      return {
+        version: 1,
+        type: input.type,
+        bankAccountId,
+        preliminaryReconciliation: await prepareReconciliation(tx, bankAccountId, scheduledAt),
+        overdueRemittanceTags,
+      };
+    }
+    case 'settle-overdue-settlements': {
+      await assertBankAccountReconciliationAvailable(tx, input.bankAccountId, input.jobId);
+      await assertPipelineReadyForSettlementSimulation(tx, input.bankAccountId, scheduledAt);
+      return {
+        version: 1,
+        type: input.type,
+        preliminaryReconciliation: await prepareReconciliation(
+          tx,
+          input.bankAccountId,
+          scheduledAt,
+        ),
+        overdueSettlementTags: await prepareOverdueSettlementTags(
+          tx,
+          input.bankAccountId,
+          scheduledAt,
+        ),
       };
     }
     case 'issue-trustee-settlements': {
@@ -345,7 +532,7 @@ async function preparePlan(
       const items = await tx.settlement.findMany({
         where: {
           trusteeAccountId: input.bankAccountId,
-          status: { in: ['SCHEDULED', 'PENDING', 'INCOMPLETE'] },
+          status: { in: ['SCHEDULED', 'PARTIAL', 'PENDING', 'INCOMPLETE'] },
         },
         orderBy: { tag: 'asc' },
         select: { tag: true, amount: true },
@@ -402,6 +589,12 @@ export async function executeNonReconciliationJob(tx: TransactionClient, jobId: 
   if (job.planJson === null) throw new Error(`Scheduled job ${jobId} is not prepared`);
   const plan = parseScheduledJobPlan(job.planJson);
   if (plan.type === 'reconcile-trustee') throw new Error('Reconciliation uses phased execution');
+  if (plan.type === 'collect-overdue-remittances') {
+    throw new Error('Overdue remittance collection uses phased execution');
+  }
+  if (plan.type === 'settle-overdue-settlements') {
+    throw new Error('Overdue settlement uses phased execution');
+  }
 
   await tx.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.PREPARED },
@@ -598,7 +791,9 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
       return;
     }
     case 'reconcile-trustee':
-      throw new Error('Use reconciliation final verification');
+    case 'collect-overdue-remittances':
+    case 'settle-overdue-settlements':
+      throw new Error('Use pipeline final verification');
   }
 }
 

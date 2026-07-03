@@ -2,12 +2,15 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloud
 import { ScheduledJobStatus } from '@/database/resources/enums';
 import { createPrismaClient } from '@/libraries/prisma';
 import {
-  completeReconciliationJob,
-  recordReconciledCredits,
-  recordReconciledDebits,
-  recordReconciliation,
-  updateReconciledAdvices,
-} from '@/services/banking/reconciliation';
+  completeOverduePipelineJob,
+  markOverdueRemittances,
+  markOverdueSettlements,
+  recordOverdueRun,
+} from '@/services/banking/overdue';
+import {
+  executeReconciliationPhase,
+  finalizePreliminaryReconciliation,
+} from '@/services/banking/reconciliation/run';
 import {
   completeScheduledJob,
   executeNonReconciliationJob,
@@ -15,7 +18,9 @@ import {
   parseScheduledJobPlan,
   prepareScheduledJob,
   recordScheduledJobFailure,
+  type ScheduledJobPlan,
 } from '@/system/scheduling/jobs';
+import { isPhasedPipelineJob } from '@/system/scheduling/types';
 
 export type ScheduledJobParams = { jobId: string };
 
@@ -28,8 +33,6 @@ async function withPrisma<T>(
   database: D1Database,
   operation: (client: ReturnType<typeof createPrismaClient>) => Promise<T>,
 ) {
-  // Workflow phases are idempotent and verify their persisted results before
-  // advancing, so they explicitly tolerate Prisma's non-atomic D1 writes.
   const client = createPrismaClient(database, { acknowledgeNonAtomicWrites: true });
   try {
     return await operation(client);
@@ -67,14 +70,138 @@ async function runJobOperation<T>(
   }
 }
 
-async function loadReconciliationJob(client: ReturnType<typeof createPrismaClient>, jobId: string) {
+async function loadPipelineJob(client: ReturnType<typeof createPrismaClient>, jobId: string) {
   const { job } = await loadScheduledJob(client, jobId);
-  if (job.planJson === null) throw new Error(`Reconciliation job ${jobId} is not prepared`);
+  if (job.planJson === null) throw new Error(`Pipeline job ${jobId} is not prepared`);
   const plan = parseScheduledJobPlan(job.planJson);
-  if (plan.type !== 'reconcile-trustee') throw new Error(`Job ${jobId} is not a reconciliation`);
-  return { job, plan: plan.reconciliation };
+  if (!isPhasedPipelineJob(plan.type)) {
+    throw new Error(`Job ${jobId} is not a phased pipeline job`);
+  }
+  return { job, plan };
 }
 
+function reconciliationPlanFromJob(plan: ScheduledJobPlan) {
+  if (plan.type === 'reconcile-trustee') return plan.reconciliation;
+  if (
+    plan.type === 'collect-overdue-remittances' ||
+    plan.type === 'settle-overdue-settlements'
+  ) {
+    return plan.preliminaryReconciliation;
+  }
+  throw new Error('Not a reconciliation pipeline plan');
+}
+
+function expectedOverdueCount(plan: ScheduledJobPlan) {
+  if (plan.type === 'collect-overdue-remittances') return plan.overdueRemittanceTags.length;
+  if (plan.type === 'settle-overdue-settlements') return plan.overdueSettlementTags.length;
+  return 0;
+}
+
+async function runStandaloneReconciliationSteps(
+  database: D1Database,
+  jobId: string,
+  step: WorkflowStep,
+) {
+  await step.do('record reconciliation header', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'PREPARED', async (client) => {
+      const { job, plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(
+        client,
+        reconciliationPlanFromJob(plan),
+        'header',
+        jobId,
+        job.planJson!,
+      );
+    });
+    return { jobId };
+  });
+  await step.do('record and verify reconciliation credits', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'RECORDING_CREDITS', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'credits', jobId);
+    });
+    return { jobId };
+  });
+  await step.do('record and verify reconciliation debits', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'RECORDING_DEBITS', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'debits', jobId);
+    });
+    return { jobId };
+  });
+  await step.do('update and verify reconciliation advices', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'UPDATING_ADVICES', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'advices', jobId);
+    });
+    return { jobId };
+  });
+  await step.do('verify and complete reconciliation job', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'VERIFYING', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'complete', jobId);
+    });
+    return { jobId, status: ScheduledJobStatus.COMPLETED };
+  });
+}
+
+async function runPreliminaryReconciliationSteps(
+  database: D1Database,
+  jobId: string,
+  step: WorkflowStep,
+) {
+  await step.do('record preliminary reconciliation header', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'PREPARED', async (client) => {
+      const { job, plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(
+        client,
+        reconciliationPlanFromJob(plan),
+        'header',
+        jobId,
+        job.planJson!,
+      );
+    });
+    return { jobId };
+  });
+  await step.do('record preliminary reconciliation credits', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'RECORDING_CREDITS', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'credits', jobId);
+    });
+    return { jobId };
+  });
+  await step.do('record preliminary reconciliation debits', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'RECORDING_DEBITS', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'debits', jobId);
+    });
+    return { jobId };
+  });
+  await step.do('update preliminary reconciliation advices', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'UPDATING_ADVICES', async (client) => {
+      const { plan } = await loadPipelineJob(client, jobId);
+      await executeReconciliationPhase(client, reconciliationPlanFromJob(plan), 'advices', jobId);
+    });
+    return { jobId };
+  });
+  await step.do('finalize preliminary reconciliation', STEP_CONFIG, async () => {
+    await runJobOperation(database, jobId, 'PRELIMINARY_RECONCILIATION', async (client) => {
+      const { job, plan } = await loadPipelineJob(client, jobId);
+      const reconciliationPlan = reconciliationPlanFromJob(plan);
+      await finalizePreliminaryReconciliation(client, reconciliationPlan, jobId);
+      await recordOverdueRun(
+        client,
+        jobId,
+        job.planJson!,
+        reconciliationPlan.reconciliation.tag,
+        expectedOverdueCount(plan),
+      );
+    });
+    return { jobId };
+  });
+}
+
+/** Bank reconciliation and overdue pipeline workflows share phased execution. */
 export class DonationJobWorkflow extends WorkflowEntrypoint<CloudflareEnv, ScheduledJobParams> {
   async run(event: WorkflowEvent<ScheduledJobParams>, step: WorkflowStep) {
     const jobId = event.payload?.jobId;
@@ -87,7 +214,7 @@ export class DonationJobWorkflow extends WorkflowEntrypoint<CloudflareEnv, Sched
       });
     });
 
-    if (prepared.type !== 'reconcile-trustee') {
+    if (!isPhasedPipelineJob(prepared.type)) {
       await step.do('execute and verify idempotent job writes', STEP_CONFIG, async () => {
         await runJobOperation(this.env.DB, jobId, 'RUNNING', async (client) => {
           await executeNonReconciliationJob(client, jobId);
@@ -103,41 +230,45 @@ export class DonationJobWorkflow extends WorkflowEntrypoint<CloudflareEnv, Sched
       return { jobId, status: ScheduledJobStatus.COMPLETED };
     }
 
-    await step.do('record reconciliation header', STEP_CONFIG, async () => {
-      await runJobOperation(this.env.DB, jobId, 'PREPARED', async (client) => {
-        const { job, plan } = await loadReconciliationJob(client, jobId);
-        await recordReconciliation(client, plan, jobId, job.planJson!);
+    if (prepared.type === 'reconcile-trustee') {
+      await runStandaloneReconciliationSteps(this.env.DB, jobId, step);
+      return { jobId, status: ScheduledJobStatus.COMPLETED };
+    }
+
+    await runPreliminaryReconciliationSteps(this.env.DB, jobId, step);
+
+    if (prepared.type === 'collect-overdue-remittances') {
+      await step.do('mark overdue remittances', STEP_CONFIG, async () => {
+        await runJobOperation(this.env.DB, jobId, 'MARKING_OVERDUE', async (client) => {
+          const { plan } = await loadPipelineJob(client, jobId);
+          if (plan.type !== 'collect-overdue-remittances') {
+            throw new Error(`Job ${jobId} is not an overdue remittance collection`);
+          }
+          await markOverdueRemittances(client, plan, jobId);
+        });
+        return { jobId };
       });
-      return { jobId };
-    });
-    await step.do('record and verify reconciliation credits', STEP_CONFIG, async () => {
-      await runJobOperation(this.env.DB, jobId, 'RECORDING_CREDITS', async (client) => {
-        const { plan } = await loadReconciliationJob(client, jobId);
-        await recordReconciledCredits(client, plan, jobId);
+    } else {
+      await step.do('mark overdue settlements', STEP_CONFIG, async () => {
+        await runJobOperation(this.env.DB, jobId, 'MARKING_OVERDUE', async (client) => {
+          const { plan } = await loadPipelineJob(client, jobId);
+          if (plan.type !== 'settle-overdue-settlements') {
+            throw new Error(`Job ${jobId} is not an overdue settlement pipeline`);
+          }
+          await markOverdueSettlements(client, plan, jobId);
+        });
+        return { jobId };
       });
-      return { jobId };
-    });
-    await step.do('record and verify reconciliation debits', STEP_CONFIG, async () => {
-      await runJobOperation(this.env.DB, jobId, 'RECORDING_DEBITS', async (client) => {
-        const { plan } = await loadReconciliationJob(client, jobId);
-        await recordReconciledDebits(client, plan, jobId);
-      });
-      return { jobId };
-    });
-    await step.do('update and verify reconciliation advices', STEP_CONFIG, async () => {
-      await runJobOperation(this.env.DB, jobId, 'UPDATING_ADVICES', async (client) => {
-        const { plan } = await loadReconciliationJob(client, jobId);
-        await updateReconciledAdvices(client, plan, jobId);
-      });
-      return { jobId };
-    });
-    await step.do('verify and complete reconciliation job', STEP_CONFIG, async () => {
-      await runJobOperation(this.env.DB, jobId, 'VERIFYING', async (client) => {
-        const { plan } = await loadReconciliationJob(client, jobId);
-        await completeReconciliationJob(client, plan, jobId);
+    }
+
+    await step.do('verify and complete overdue pipeline job', STEP_CONFIG, async () => {
+      await runJobOperation(this.env.DB, jobId, 'COMPLETED', async (client) => {
+        const { plan } = await loadPipelineJob(client, jobId);
+        await completeOverduePipelineJob(client, plan, jobId);
       });
       return { jobId, status: ScheduledJobStatus.COMPLETED };
     });
+
     return { jobId, status: ScheduledJobStatus.COMPLETED };
   }
 }
