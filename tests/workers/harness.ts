@@ -18,6 +18,7 @@ import {
   loadScheduledJob,
   parseScheduledJobPlan,
   prepareScheduledJob,
+  recordScheduledJobFailure,
 } from '@/system/scheduling/jobs';
 import { isPhasedPipelineJob } from '@/system/scheduling/types';
 import { getDonationScheduler } from '@/system/scheduling/scheduler';
@@ -49,6 +50,7 @@ type HarnessRequest =
       concurrent?: boolean;
     }
   | { action: 'prepare'; jobId: string }
+  | { action: 'recordFailure'; jobId: string; repeat?: number; message?: string }
   | { action: 'execute'; jobId: string; repeat?: number; concurrent?: boolean }
   | { action: 'complete'; jobId: string; repeat?: number }
   | { action: 'workflowCreate'; jobId: string }
@@ -150,6 +152,20 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
         env,
         async (client) => await prepareScheduledJob(client, input.jobId),
       );
+    case 'recordFailure':
+      return await withPrisma(env, async (client) => {
+        for (let attempt = 0; attempt < (input.repeat ?? 1); attempt += 1) {
+          await recordScheduledJobFailure(
+            client,
+            input.jobId,
+            input.message ?? `test failure ${attempt + 1}`,
+          );
+        }
+        return await client.scheduledJobRun.findUniqueOrThrow({
+          where: { id: input.jobId },
+          select: { status: true, failureCount: true, lastError: true },
+        });
+      });
     case 'execute':
       return await withPrisma(env, async (client) => {
         const operations = Array.from(

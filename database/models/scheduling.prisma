@@ -15,6 +15,7 @@ enum ScheduledJobStatus {
   RUNNING
   VERIFYING
   COMPLETED
+  FAILED
 }
 
 enum ReconciliationRunStatus {

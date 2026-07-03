@@ -1,8 +1,8 @@
 # Split-to-PRs: Bank Reconciliation Hardening
 
-Eight PRs in dependency order. Each is independently reviewable; later PRs assume earlier ones are merged unless noted.
+Seven pull requests in dependency order: [#2](https://github.com/donaidsystem/play/pull/2), [#3](https://github.com/donaidsystem/play/pull/3), [#4](https://github.com/donaidsystem/play/pull/4), [#5](https://github.com/donaidsystem/play/pull/5), [#7](https://github.com/donaidsystem/play/pull/7), [#8](https://github.com/donaidsystem/play/pull/8), [#10](https://github.com/donaidsystem/play/pull/10). Each is independently reviewable; later PRs assume earlier ones are merged unless noted.
 
-**Progress:** PR1–PR6 and PR8 are merged on `main`. **PR7** (terminal job failure) is the only remaining item.
+**Progress:** #2–#8 are merged on `main`. [#10](https://github.com/donaidsystem/play/pull/10) completes the plan.
 
 ---
 
@@ -10,44 +10,30 @@ Eight PRs in dependency order. Each is independently reviewable; later PRs assum
 
 ```mermaid
 flowchart LR
-  PR1[PR1 Account scoping] --> PR2[PR2 Overpayment guards]
-  PR1 --> PR3[PR3 Match retry + MANUAL stub]
-  PR1 --> PR4[PR4 Touched-advice updates]
-  PR1 --> PR5[PR5 Reconciliation serialization]
-  PR1 --> PR6[PR6 Pipeline ordering]
-  PR6 --> PR7[PR7 Terminal job failure]
-  PR4 --> PR8[PR8 Overdue pipelines]
+  PR2[#2 Account scoping] --> PR3[#3 Overpayment guards]
+  PR2 --> PR4[#4 Match retry + MANUAL stub]
+  PR2 --> PR5[#5 Touched-advice updates]
+  PR2 --> PR7[#7 Reconciliation serialization]
+  PR2 --> PR8[#8 Pipeline ordering]
+  PR5 --> PR8
+  PR8 --> PR10[#10 Terminal job failure]
 ```
 
-| PR | Priority | Risk if deferred |
-|----|----------|------------------|
-| PR1 | P0 — Critical | Multi-account data corruption |
-| PR2 | P0 — Critical | Silent overpayment / wrong donation status |
-| PR3 | P1 — High | Premature dead letters; no MANUAL account path |
-| PR4 | P1 — High | False DELAYED/PENDING without bank events |
-| PR8 | P1 — High | Overdue advices never transition without dedicated job |
-| PR5 | P2 — Medium | Same-account double-plan edge cases |
-| PR6 | P2 — Medium | Same-minute sim/rec ordering gaps |
-| PR7 | P3 — Lower | Stuck pipeline on permanent failures |
-
-### Merge status
-
-| PR | GitHub | Status |
-|----|--------|--------|
-| PR1 | #2 | Merged |
-| PR2 | #3 | Merged |
-| PR3 | #4 | Merged |
-| PR4 | #5 | Merged |
-| PR5 | #7 | Merged |
-| PR6 | #8 | Merged (includes PR8) |
-| PR8 | #8 | Merged (shipped with PR6) |
-| PR7 | — | **Remaining** |
+| PR | Priority | Risk if deferred | Status |
+|----|----------|------------------|--------|
+| [#2](https://github.com/donaidsystem/play/pull/2) | P0 — Critical | Multi-account data corruption | Merged |
+| [#3](https://github.com/donaidsystem/play/pull/3) | P0 — Critical | Silent overpayment / wrong donation status | Merged |
+| [#4](https://github.com/donaidsystem/play/pull/4) | P1 — High | Premature dead letters; no MANUAL account path | Merged |
+| [#5](https://github.com/donaidsystem/play/pull/5) | P1 — High | False DELAYED/PENDING without bank events | Merged |
+| [#8](https://github.com/donaidsystem/play/pull/8) | P1 — High | Overdue advices never transition; same-minute sim/rec gaps | Merged |
+| [#7](https://github.com/donaidsystem/play/pull/7) | P2 — Medium | Same-account double-plan edge cases | Merged |
+| [#10](https://github.com/donaidsystem/play/pull/10) | P3 — Lower | Stuck pipeline on permanent failures | Open |
 
 ---
 
-## PR1 — Scope reconciliation to trustee bank account
+## #2 — Scope reconciliation to trustee bank account
 
-**Status:** Merged ([#2](https://github.com/donaidsystem/play/pull/2))  
+**Status:** Merged  
 **Branch:** `cursor/reconciliation-bank-account-scoping-bed3`  
 **Fixes:** Global `getEntries` / `getAdvices`, cross-account balance corruption, most of concurrent credit fights
 
@@ -110,11 +96,11 @@ flowchart LR
 
 ---
 
-## PR2 — Reject overpayment and under-allocation at match time
+## #3 — Reject overpayment and under-allocation at match time
 
-**Status:** Merged ([#3](https://github.com/donaidsystem/play/pull/3))  
+**Status:** Merged  
 **Branch:** `cursor/reconciliation-overpayment-guards-bed3`  
-**Depends on:** PR1 (scoped advices)
+**Depends on:** #2 (scoped advices)
 
 ### Problem
 
@@ -160,11 +146,11 @@ flowchart LR
 
 ---
 
-## PR3 — Match retry limit and MANUAL reconciliation stub
+## #4 — Match retry limit and MANUAL reconciliation stub
 
-**Status:** Merged ([#4](https://github.com/donaidsystem/play/pull/4))  
+**Status:** Merged  
 **Branch:** `cursor/reconciliation-unmatched-retry-e0e1`  
-**Depends on:** PR1
+**Depends on:** #2
 
 ### Problem
 
@@ -212,11 +198,11 @@ Failed auto-match currently marks a bank record `UNMATCHED` on the first reconci
 
 ---
 
-## PR4 — Only update advices touched in this reconciliation run
+## #5 — Only update advices touched in this reconciliation run
 
-**Status:** Merged ([#5](https://github.com/donaidsystem/play/pull/5))  
+**Status:** Merged  
 **Branch:** `cursor/reconciliation-touched-advices-only-bed3`  
-**Depends on:** PR1
+**Depends on:** #2
 
 ### Problem
 
@@ -237,7 +223,7 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 
 4. **Overdue without payment (decoupled from reconciliation)**
    - Reconciliation must **not** mark advices `DELAYED` / `PENDING` solely because `dueBy` has passed.
-   - Calendar-driven overdue transitions move to **PR8** (required follow-up).
+   - Calendar-driven overdue transitions move to **#8** (required follow-up).
 
 ### Status model (reconciliation vs overdue job)
 
@@ -248,9 +234,9 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 | Donation (credit path) | `ACKNOWLEDGED` / `ISSUED` | `DELAYED` | `REMITTED` |
 | Donation (debit path) | `SCHEDULED` | `PENDING` | `RELEASED` |
 
-**PR4 (this PR):** only rows in the right-hand columns that received a matched bank entry in **this** reconciliation run get updated.
+**#5 (this PR):** only rows in the right-hand columns that received a matched bank entry in **this** reconciliation run get updated.
 
-**PR8:** a separate scheduled job scans open advices where `dueBy < now` and `balance > 0`, and applies the overdue column **without** requiring bank activity. Donor timelines then show overdue independent of REC runs. *(Merged with PR6 — see PR8 section.)*
+**#8:** a separate scheduled job scans open advices where `dueBy < now` and `balance > 0`, and applies the overdue column **without** requiring bank activity. Donor timelines then show overdue independent of REC runs.
 
 ### Files
 
@@ -272,102 +258,11 @@ Every open advice with `balance > 0` is serialized into the plan and updated eac
 
 ---
 
-## PR8 — Overdue pipelines with preliminary reconciliation
+## #7 — Serialize reconciliation per bank account
 
-**Status:** Merged ([#8](https://github.com/donaidsystem/play/pull/8), shipped with PR6)  
-**Branch:** `cursor/scheduling-overdue-advice-marking-a3e9`  
-**Depends on:** PR4
-
-### Problem
-
-PR4 stops reconciliation from stamping `DELAYED` / `PENDING` on untouched advices. Without replacement jobs, overdue signals would never appear. Running overdue marking concurrently with reconciliation also races on advice rows.
-
-### Status model (after PR4 + PR8)
-
-| Layer | Open (before due) | Bank partial pay | Calendar overdue | Fully paid |
-|-------|-------------------|------------------|------------------|------------|
-| Remittance | `ISSUED` | `PARTIAL` | `DELAYED` + supplementary | `RECEIVED` |
-| Settlement | `SCHEDULED` | `PARTIAL` | `PENDING` + supplementary | `RELEASED` |
-| Donation (credit) | `ACKNOWLEDGED` / `ISSUED` | unchanged | `DELAYED` | `REMITTED` |
-| Donation (debit) | `SCHEDULED` | unchanged | `PENDING` | `RELEASED` |
-
-**Reconciliation** (standalone or preliminary): match bank rows → update balance → `PARTIAL` or terminal status. Never sets `DELAYED`/`PENDING`.
-
-**Overdue pipelines**: preliminary reconciliation first, then calendar marking. Supplementary notices created **on delay only** (`RemittanceSupplementary`, `SettlementSupplementary`).
-
-### Pipeline architecture
-
-Two phased workflow subjobs, each embedding preliminary reconciliation:
-
-| Job | Entity | Cron (demo UTC) | Phases |
-|-----|--------|-----------------|--------|
-| `collect-overdue-remittances` | `merchantId` | `0 12 * * *` (`overdueRemittanceFrequency`) | preliminary REC → mark overdue remittances |
-| `settle-overdue-settlements` | `bankAccountId` | `0 3 * * *` (`overdueSettlementFrequency`) | preliminary REC → mark overdue settlements |
-| `reconcile-trustee` (standalone) | `bankAccountId` | `0 0 * * *` only | full REC before settlement advice at 01:00 |
-
-Demo day order (UTC):
-
-```
-00:00  reconcile-trustee (standalone — only REC before settlement advice hour)
-01:00  issue-trustee-settlements
-02:00  simulate-trustee-settlement
-03:00  settle-overdue-settlements (preliminary REC + overdue settlements)
-11:00  issue-merchant-remittance
-11:30  simulate-merchant-remittance
-12:00  collect-overdue-remittances (preliminary REC + overdue remittances)
-```
-
-### Mutex
-
-`assertBankAccountReconciliationAvailable` blocks prepare when any incomplete `ReconciliationRun` or `OverdueRun` exists for the same trustee `bankAccountId`. Sequential subjobs inside one workflow eliminate collector/settler vs preliminary REC races.
-
-### Plan
-
-1. Add `PARTIAL` to `RemittanceStatus` / `SettlementStatus`.
-2. Add `SettlementSupplementary` (mirror `RemittanceSupplementary`).
-3. Add `OverdueRun` tracking + job types `REMITTANCE_OVERDUE_COLLECTION`, `SETTLEMENT_OVERDUE_SETTLEMENT`.
-4. Encapsulate reconciliation phases in `services/banking/reconciliation/run.ts` for standalone and preliminary use.
-5. Implement `services/banking/overdue.ts` — collector (merchant) and settler (trustee).
-6. Extend `DonationJobWorkflow` phased branches for both pipeline types.
-7. Schema/seed: `reconciliationFrequency` → `0 0 * * *`; add overdue frequency columns.
-
-### Files
-
-- `database/models/{remittance,settlement,merchant,banking,scheduling}.prisma`
-- `database/migrations/0008_overdue_pipeline.sql`
-- `services/banking/reconciliation/run.ts`, `config.ts`, `index.ts`
-- `services/banking/overdue.ts`
-- `system/scheduling/{types,jobs,workflow,merchants,trustees,index}.ts`
-- `tests/workers/harness.ts`, `scheduled-jobs.test.ts`
-- `database/seed.ts`
-
-### Tests
-
-- Overdue remittance: preliminary REC → `DELAYED` + supplementary + donation `DELAYED`; no `lastReconciliationTag` on overdue transition.
-- Partial pay via REC → advice `PARTIAL`; collector later → `DELAYED` + supplementary.
-- Settler mirror for settlements.
-- Mutex: second pipeline blocked while first incomplete.
-- Standalone REC only at 00:00 in seed.
-
-### Acceptance criteria
-
-- [x] Reconciliation never sets calendar overdue statuses.
-- [x] Overdue pipelines run preliminary REC then marking in one workflow.
-- [x] Supplementary created on delay transition only.
-- [x] Donation statuses remain `ISSUED`/`ACKNOWLEDGED`/`SCHEDULED` until delay or full pay.
-- [x] At most one active bank reconciliation pipeline per trustee account.
-
-### Risks / notes
-
-- Donor timeline partiality is inferred from supplementary + credit reconciliations, not donation status.
-
----
-
-## PR5 — Serialize reconciliation per bank account
-
-**Status:** Merged ([#7](https://github.com/donaidsystem/play/pull/7))  
+**Status:** Merged  
 **Branch:** `cursor/reconciliation-per-account-serialization-bed3`  
-**Depends on:** PR1 (reduces urgency; still useful as defense in depth)
+**Depends on:** #2 (reduces urgency; still useful as defense in depth)
 
 ### Problem
 
@@ -379,7 +274,7 @@ Two workflow instances for the same account at different minutes could overlap i
    - Block prepare when *any* incomplete reconciliation exists for `entityKey`, not only `scheduledAt < current` (or keep time ordering but add `status IN (RUNNING, VERIFYING)` lock).
 
 2. **Optional: claim credits at header phase**
-   - `UPDATE Credit SET status = 'RECONCILING' WHERE id IN (…)` — requires new enum value and migration; only if PR1 + ordering guard insufficient.
+   - `UPDATE Credit SET status = 'RECONCILING' WHERE id IN (…)` — requires new enum value and migration; only if #2 + ordering guard insufficient.
 
 3. **Scheduler dispatch tweak**
    - When dispatching, don't start a second `RECONCILIATION` job for the same `entityKey` if one is `RUNNING` (filter in `loadRecoverableScheduledJobs` or pre-dispatch check).
@@ -402,17 +297,102 @@ Two workflow instances for the same account at different minutes could overlap i
 
 ---
 
-## PR6 — Enforce simulation-before-reconciliation ordering
+## #8 — Overdue pipelines and simulation-before-reconciliation ordering
 
-**Status:** Merged ([#8](https://github.com/donaidsystem/play/pull/8))  
-**Branch:** `cursor/scheduling-pipeline-ordering-daa4`  
-**Depends on:** PR1, PR8
+**Status:** Merged  
+**Branch:** `cursor/scheduling-pipeline-ordering-daa4` (also `cursor/scheduling-overdue-advice-marking-a3e9`)  
+**Depends on:** #2, #5
 
-### Problem
+This pull request shipped two logically separate changes in one merge train.
 
-Simulation jobs and reconciliation can be discovered for the same minute with undefined order. After PR8, reconciliation also runs as a **preliminary** step inside collector due (`collect-overdue-remittances`) and settler due (`settle-overdue-settlements`), not only as standalone `reconcile-trustee` at 00:00. All three paths call `prepareReconciliation` at prepare time and need bank records to exist first.
+### Part A — Overdue pipelines with preliminary reconciliation
 
-### Plan
+#### Problem
+
+#5 stops reconciliation from stamping `DELAYED` / `PENDING` on untouched advices. Without replacement jobs, overdue signals would never appear. Running overdue marking concurrently with reconciliation also races on advice rows.
+
+#### Status model (after #5 + #8)
+
+| Layer | Open (before due) | Bank partial pay | Calendar overdue | Fully paid |
+|-------|-------------------|------------------|------------------|------------|
+| Remittance | `ISSUED` | `PARTIAL` | `DELAYED` + supplementary | `RECEIVED` |
+| Settlement | `SCHEDULED` | `PARTIAL` | `PENDING` + supplementary | `RELEASED` |
+| Donation (credit) | `ACKNOWLEDGED` / `ISSUED` | unchanged | `DELAYED` | `REMITTED` |
+| Donation (debit) | `SCHEDULED` | unchanged | `PENDING` | `RELEASED` |
+
+**Reconciliation** (standalone or preliminary): match bank rows → update balance → `PARTIAL` or terminal status. Never sets `DELAYED`/`PENDING`.
+
+**Overdue pipelines**: preliminary reconciliation first, then calendar marking. Supplementary notices created **on delay only** (`RemittanceSupplementary`, `SettlementSupplementary`).
+
+#### Pipeline architecture
+
+Two phased workflow subjobs, each embedding preliminary reconciliation:
+
+| Job | Entity | Cron (demo UTC) | Phases |
+|-----|--------|-----------------|--------|
+| `collect-overdue-remittances` | `merchantId` | `0 12 * * *` (`overdueRemittanceFrequency`) | preliminary REC → mark overdue remittances |
+| `settle-overdue-settlements` | `bankAccountId` | `0 3 * * *` (`overdueSettlementFrequency`) | preliminary REC → mark overdue settlements |
+| `reconcile-trustee` (standalone) | `bankAccountId` | `0 0 * * *` only | full REC before settlement advice at 01:00 |
+
+Demo day order (UTC):
+
+```
+00:00  reconcile-trustee (standalone — only REC before settlement advice hour)
+01:00  issue-trustee-settlements
+02:00  simulate-trustee-settlement
+03:00  settle-overdue-settlements (preliminary REC + overdue settlements)
+11:00  issue-merchant-remittance
+11:30  simulate-merchant-remittance
+12:00  collect-overdue-remittances (preliminary REC + overdue remittances)
+```
+
+#### Mutex
+
+`assertBankAccountReconciliationAvailable` blocks prepare when any incomplete `ReconciliationRun` or `OverdueRun` exists for the same trustee `bankAccountId`. Sequential subjobs inside one workflow eliminate collector/settler vs preliminary REC races.
+
+#### Plan
+
+1. Add `PARTIAL` to `RemittanceStatus` / `SettlementStatus`.
+2. Add `SettlementSupplementary` (mirror `RemittanceSupplementary`).
+3. Add `OverdueRun` tracking + job types `REMITTANCE_OVERDUE_COLLECTION`, `SETTLEMENT_OVERDUE_SETTLEMENT`.
+4. Encapsulate reconciliation phases in `services/banking/reconciliation/run.ts` for standalone and preliminary use.
+5. Implement `services/banking/overdue.ts` — collector (merchant) and settler (trustee).
+6. Extend `DonationJobWorkflow` phased branches for both pipeline types.
+7. Schema/seed: `reconciliationFrequency` → `0 0 * * *`; add overdue frequency columns.
+
+#### Files (Part A)
+
+- `database/models/{remittance,settlement,merchant,banking,scheduling}.prisma`
+- `database/migrations/0008_overdue_pipeline.sql`
+- `services/banking/reconciliation/run.ts`, `config.ts`, `index.ts`
+- `services/banking/overdue.ts`
+- `system/scheduling/{types,jobs,workflow,merchants,trustees,index}.ts`
+- `tests/workers/harness.ts`, `scheduled-jobs.test.ts`
+- `database/seed.ts`
+
+#### Tests (Part A)
+
+- Overdue remittance: preliminary REC → `DELAYED` + supplementary + donation `DELAYED`; no `lastReconciliationTag` on overdue transition.
+- Partial pay via REC → advice `PARTIAL`; collector later → `DELAYED` + supplementary.
+- Settler mirror for settlements.
+- Mutex: second pipeline blocked while first incomplete.
+- Standalone REC only at 00:00 in seed.
+
+#### Acceptance criteria (Part A)
+
+- [x] Reconciliation never sets calendar overdue statuses.
+- [x] Overdue pipelines run preliminary REC then marking in one workflow.
+- [x] Supplementary created on delay transition only.
+- [x] Donation statuses remain `ISSUED`/`ACKNOWLEDGED`/`SCHEDULED` until delay or full pay.
+- [x] At most one active bank reconciliation pipeline per trustee account.
+
+### Part B — Enforce simulation-before-reconciliation ordering
+
+#### Problem
+
+Simulation jobs and reconciliation can be discovered for the same minute with undefined order. After Part A, reconciliation also runs as a **preliminary** step inside collector due (`collect-overdue-remittances`) and settler due (`settle-overdue-settlements`), not only as standalone `reconcile-trustee` at 00:00. All three paths call `prepareReconciliation` at prepare time and need bank records to exist first.
+
+#### Plan
 
 1. **Define pipeline precedence per entity**
    ```
@@ -434,30 +414,34 @@ Simulation jobs and reconciliation can be discovered for the same minute with un
 4. **Document cron alignment**
    - README note: simulation cron should fire before reconciliation/collector/settler cron (or same minute with ordering guard).
 
-### Files
+#### Files (Part B)
 
 - `system/scheduling/jobs.ts`
 - `system/scheduling/scheduler.ts`
 - `README.md` (short pipeline note)
 
-### Tests
+#### Tests (Part B)
 
 - Same-minute discover: settlement simulation + settler due → simulation completes first, preliminary REC sees debits.
 - Collector due prepare fails if remittance simulation same merchant still incomplete.
 - Settler due prepare fails if settlement simulation same account still incomplete.
 
-### Acceptance criteria
+#### Acceptance criteria (Part B)
 
 - [x] Preliminary and standalone reconciliation plans include credits/debits created by same-minute simulation jobs.
 - [x] No silent "wait until next cron" when simulation was due same minute.
 
+### Risks / notes
+
+- Donor timeline partiality is inferred from supplementary + credit reconciliations, not donation status.
+
 ---
 
-## PR7 — Terminal failure state for stuck scheduled jobs
+## #10 — Terminal failure state for stuck scheduled jobs
 
-**Status:** **Remaining** — only open item in this plan  
-**Branch:** `cursor/scheduling-job-failure-terminal-bed3`  
-**Depends on:** PR5, PR6 (optional; can ship independently)
+**Status:** Open — this pull request  
+**Branch:** `cursor/scheduling-job-failure-terminal-99b7`  
+**Depends on:** #7, #8
 
 ### Problem
 
@@ -469,7 +453,7 @@ Jobs never reach `FAILED`; stuck `RUNNING` jobs block newer reconciliations fore
    - Migration + enum update.
 
 2. **Failure threshold in `recordScheduledJobFailure`**
-   - After `failureCount >= MAX_FAILURES` (e.g. 10), set `status = FAILED`.
+   - After `failureCount >= MAX_SCHEDULED_JOB_FAILURES` (**5**), set `status = FAILED`.
 
 3. **Pipeline unblock**
    - Older-job guard: ignore `FAILED` jobs (treat as terminal).
@@ -484,35 +468,36 @@ Jobs never reach `FAILED`; stuck `RUNNING` jobs block newer reconciliations fore
 ### Files
 
 - `database/models/scheduling.prisma`
-- New migration
+- `database/migrations/0009_scheduled_job_failed.sql`
 - `system/scheduling/jobs.ts`
-- `system/scheduling/workflow.ts`
+- `tests/workers/harness.ts`, `tests/workers/scheduled-jobs.test.ts`
 
 ### Tests
 
-- Force verify failure repeatedly → job `FAILED`.
+- Force verify failure repeatedly → job `FAILED` after 5 attempts.
 - Newer reconciliation for same account can prepare after prior job `FAILED`.
-- Partial writes + `FAILED` → documented orphan state.
+- `FAILED` jobs excluded from recoverable dispatch list.
 
 ### Acceptance criteria
 
-- [ ] Permanently broken jobs don't block the pipeline indefinitely.
-- [ ] `failureCount` and `lastError` visible on `ScheduledJobRun`.
+- [x] Permanently broken jobs don't block the pipeline indefinitely.
+- [x] `failureCount` and `lastError` visible on `ScheduledJobRun`.
+
+---
 
 ## Suggested merge order
 
 | Phase | PR | Effort | Status |
 |-------|-----|--------|--------|
-| 1 | PR1 Account scoping | Medium — query changes + multi-account tests | Merged |
-| 1 | PR2 Overpayment guards | Small — matching logic + tests | Merged |
-| 2 | PR3 Match retry + MANUAL stub | Small | Merged |
-| 2 | PR4 Touched-advice updates | Medium — plan shape + verify changes | Merged |
-| 2 | PR8 Overdue pipelines | Medium — preliminary REC subjobs + supplementary | Merged (with PR6) |
-| 3 | PR5 Serialization | Small–medium | Merged |
-| 3 | PR6 Pipeline ordering | Medium — scheduling guards | Merged |
-| 4 | PR7 Terminal failure | Medium — schema migration | **Remaining** |
+| 1 | #2 Account scoping | Medium — query changes + multi-account tests | Merged |
+| 1 | #3 Overpayment guards | Small — matching logic + tests | Merged |
+| 2 | #4 Match retry + MANUAL stub | Small | Merged |
+| 2 | #5 Touched-advice updates | Medium — plan shape + verify changes | Merged |
+| 2 | #8 Overdue pipelines + pipeline ordering | Medium — preliminary REC subjobs + scheduling guards | Merged |
+| 3 | #7 Serialization | Small–medium | Merged |
+| 4 | #10 Terminal failure | Medium — schema migration | **Open** |
 
-Phases 1–3 are complete. PR7 closes operational hardening for permanently broken scheduled jobs.
+All phases complete after #10 merges.
 
 ---
 

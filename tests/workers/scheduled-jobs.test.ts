@@ -2020,4 +2020,75 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       output: { jobId, status: 'COMPLETED' },
     });
   });
+
+  it('marks scheduled jobs FAILED after max failures and unblocks the pipeline', async () => {
+    const newerAt = '2037-01-01T05:00:00.000Z';
+    const olderAt = '2037-01-01T04:00:00.000Z';
+
+    await run(
+      `UPDATE ScheduledJobRun SET status = 'COMPLETED'
+       WHERE type = 'RECONCILIATION' AND entityKey = ? AND status != 'COMPLETED'`,
+      [String(trusteeAccountId)],
+    );
+
+    const stuck = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: olderAt,
+      key: 'reconciliation-KULMBB-failed-older',
+    });
+    if (!stuck.body.ok) throw new Error(stuck.body.error);
+    await rpc({ action: 'prepare', jobId: stuck.body.result.jobId });
+    await rpc({ action: 'reconciliation', jobId: stuck.body.result.jobId, phase: 'header' });
+
+    const blocked = await rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'reconcile-trustee', bankAccountId: trusteeAccountId },
+      scheduledAt: newerAt,
+      key: 'reconciliation-KULMBB-failed-newer',
+    });
+    if (!blocked.body.ok) throw new Error(blocked.body.error);
+    const blockedPrepare = await rpc({ action: 'prepare', jobId: blocked.body.result.jobId }, true);
+    expect(blockedPrepare.response.status).toBe(500);
+    if (blockedPrepare.body.ok) throw new Error('Newer reconciliation unexpectedly prepared');
+    expect(blockedPrepare.body.error).toContain('Active reconciliation job');
+
+    const terminal = await rpc<{ status: string; failureCount: number; lastError: string | null }>({
+      action: 'recordFailure',
+      jobId: stuck.body.result.jobId,
+      repeat: 5,
+      message: 'verify mismatch',
+    });
+    if (!terminal.body.ok) throw new Error(terminal.body.error);
+    expect(terminal.body.result).toEqual({
+      status: 'FAILED',
+      failureCount: 5,
+      lastError: 'verify mismatch',
+    });
+
+    const [failedJob] = await sql<{ status: string; failureCount: number; lastError: string }>(
+      'SELECT status, failureCount, lastError FROM ScheduledJobRun WHERE id = ?',
+      [stuck.body.result.jobId],
+    );
+    expect(failedJob).toEqual({
+      status: 'FAILED',
+      failureCount: 5,
+      lastError: 'verify mismatch',
+    });
+
+    const unblocked = await rpc({ action: 'prepare', jobId: blocked.body.result.jobId });
+    if (!unblocked.body.ok) throw new Error(unblocked.body.error);
+
+    const dispatchable = await rpc<Array<{ id: string; status: string }>>({
+      action: 'recoverableForDispatch',
+    });
+    if (!dispatchable.body.ok) throw new Error(dispatchable.body.error);
+    expect(dispatchable.body.result.map(({ id }) => id)).not.toContain(stuck.body.result.jobId);
+    expect(dispatchable.body.result.map(({ id }) => id)).toContain(blocked.body.result.jobId);
+
+    await run(`UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id IN (?, ?)`, [
+      stuck.body.result.jobId,
+      blocked.body.result.jobId,
+    ]);
+  });
 });

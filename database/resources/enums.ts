@@ -182,7 +182,8 @@ export const ScheduledJobStatus = {
   PREPARED: 'PREPARED',
   RUNNING: 'RUNNING',
   VERIFYING: 'VERIFYING',
-  COMPLETED: 'COMPLETED'
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
 } as const
 
 export type ScheduledJobStatus = (typeof ScheduledJobStatus)[keyof typeof ScheduledJobStatus]
