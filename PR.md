@@ -20,9 +20,9 @@ and the reusable template.
 
 ### Branches and commits
 
-- Branch from `main`. Follow the repo convention `cursor/<short-topic>-<hash>`.
+- Branch from `main`. Follow the repo convention `codex/<short-topic>`.
 - Use imperative, scoped commit subjects (e.g. "Scope bank reconciliation to
-  trustee bank account"). Explain the *why*, not just the *what*, in the body.
+  trustee bank account"). Explain the _why_, not just the _what_, in the body.
 - Never rewrite or force-push shared history, and never edit an already-applied
   migration.
 
@@ -38,8 +38,7 @@ Run every gate that applies to the change and record the results in the PR body:
   under `database/resources/`.
 - `pnpm run cf-typegen` — when Cloudflare bindings change.
 - `pnpm build` — for build-affecting changes.
-- `pnpm lint` is currently unbounded (it scans generated output); at minimum do
-  not introduce new errors or warnings on application paths.
+- `pnpm lint` — always.
 
 ### Database and generated artifacts
 
@@ -74,35 +73,44 @@ Run every gate that applies to the change and record the results in the PR body:
 
 ```markdown
 ## Summary
+
 <!-- One sentence: the correctness gap or capability this PR closes. -->
 
 ## Motivation
+
 <!-- The user problem or audit finding that prompted this. Link it: #N. -->
 
 ## Depends on / merge order
+
 <!-- Earlier PRs that must merge first, or "none". Note if this is part of a stack. -->
 
 ## Changes
+
 - <!-- Behavioral changes, grouped by area. -->
 
 ## Database & migrations
+
 <!-- New numbered migration(s), model + seed changes, or "none".
      Regenerated Prisma client committed? yes / no / n/a. -->
 
 ## Acceptance criteria
+
 - [ ] <!-- Observable invariant this PR guarantees, each backed by a test. -->
 - [ ] <!-- One box per correctness guarantee. -->
 
 ## Test plan
+
 - [ ] `pnpm typecheck`
 - [ ] `pnpm test`
-- [ ] `pnpm exec prisma validate`  <!-- if the schema changed -->
-- [ ] `pnpm build`  <!-- if build-affecting -->
+- [ ] `pnpm exec prisma validate` <!-- if the schema changed -->
+- [ ] `pnpm build` <!-- if build-affecting -->
 - [ ] New test: <!-- case + file, e.g. tests/workers/scheduled-jobs.test.ts -->
 
 ## Risks & rollback
+
 <!-- Behavior changes reviewers should verify, blast radius, and how to revert safely. -->
 
 ## Out of scope / follow-ups
+
 - <!-- Deferred work, future PRs (#…), or known limitations. -->
 ```

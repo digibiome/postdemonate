@@ -1,6 +1,5 @@
 import type { TrackingDonation } from '@/services/tracking/donation';
 import { selectTrackingStatus } from './status';
-import { buildDonationSummaryView } from './summary';
 import { buildTrackingTimeline, selectCurrentTrackingCode } from './timeline';
 import type { DonationTrackingView } from './types';
 

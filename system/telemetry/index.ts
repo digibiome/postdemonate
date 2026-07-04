@@ -1,14 +1,5 @@
 import type { DomainError, DomainErrorCode } from '@/domain/errors';
 
-type DomainFailureContext = {
-  operation: string;
-  userId?: string;
-  donationTag?: string;
-  remittanceId?: string;
-  acknowledgementId?: string;
-  metadata?: Record<string, unknown>;
-};
-
 export function recordDomainFailure<C extends Record<string, unknown>>(
   error: DomainError<DomainErrorCode>,
   context: C & { operation: string },
@@ -20,6 +11,6 @@ export function recordDomainFailure<C extends Record<string, unknown>>(
     ...context,
   });
 }
-export function recordSystemFailure(error: unknown, context?: Record<string, any>) {
+export function recordSystemFailure(error: unknown, context?: Record<string, unknown>) {
   console.error('[SYSTEM]', context, error);
 }

@@ -23,11 +23,14 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
     <>
       <header className="z-20 col-span-full row-1 grid grid-cols-2 gap-x-[inherit]">
         <h2 className="col-span-full flex grow rounded-t bg-stone-200 px-5 pt-5 pb-3 md:px-10 md:pt-10 lg:col-1 lg:px-7 lg:pt-6 xl:px-9 xl:pt-8 xl:pb-7">
-          <a className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]" href="/">
+          <Link
+            className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
+            href="/"
+          >
             <b className="text-brand-500">DonAid</b>
             <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
             Verify
-          </a>
+          </Link>
         </h2>
         <Menu className="self-start justify-self-end" />
       </header>

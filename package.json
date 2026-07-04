@@ -18,7 +18,7 @@
     "test:workers": "vitest run",
     "typecheck": "tsc --noEmit",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint actions app components domain libraries repositories services simulation system tests database/seed.ts eslint.config.mjs next.config.ts open-next.config.ts postcss.config.mjs prisma.config.ts vitest.config.ts worker.ts --no-error-on-unmatched-pattern"
   },
   "dependencies": {
     "@base-ui/react": "1.6.0",

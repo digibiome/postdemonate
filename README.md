@@ -2,7 +2,7 @@
 
 DonAid Play is the new implementation of the DonAid Verify prototype. It shows a donor what happens after a donation is made, creates a traceable donation record at a merchant, groups donations into acknowledgements and remittances, models trustee reconciliation and settlement, and exposes donor-facing tracking and audit reports.
 
-This repository is under active development on `main` and is independent from the [existing live demo](https://github.com/donaidsystem/demo). The application runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and one Workflow per scheduled job. The core donation-to-settlement path, donor tracking vertical slice, activation flow, and current-schema audit reports are implemented and tested; older service modules are still being consolidated.
+This repository is under active development on `main` and is independent from the [existing live demo](https://github.com/donaidsystem/demo). The application runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and one Workflow per scheduled job. The core donation-to-settlement path, donor tracking vertical slice, activation flow, and current-schema audit reports are implemented and tested.
 
 ## Implemented Features
 
@@ -52,8 +52,7 @@ This repository is under active development on `main` and is independent from th
 
 ### Technical Work
 
-- **Linting:** `pnpm lint` scans generated `.next` and `.open-next` output and does not complete in a reasonable time. Linting application paths directly currently reports 9 errors and 40 warnings, including internal `<a>` navigation, React hook/ref violations, explicit `any` uses, and an obsolete `@ts-ignore`.
-- **Legacy cleanup:** disabled compatibility entry points remain in `services/acknowledgment.ts`, `services/donation.ts`, `services/remittance.ts`, `services/settlement.ts`, and older placeholder tracking/report components. Current routes use the newer collection, delivery, banking, reporting, and tracking modules.
+- **Placeholder cleanup:** older disconnected tracking and report components remain with `-stub` names. Current routes use the active donation, reporting, and tracking components.
 - **CI:** there is no checked-in CI workflow for migrations, Prisma generation, type-checking, tests, lint, the OpenNext build, or a Wrangler deployment dry run.
 
 See [Resume Work](#resume-work) for the recommended order.
@@ -164,12 +163,7 @@ Same-minute simulation jobs run before any job that plans reconciliation: standa
 
 ### Service Layers
 
-The repository currently contains an active service layer and disabled legacy compatibility entry points:
-
-- Active workflow modules live under `services/collection`, `services/delivery`, `services/banking`, `services/notification`, and `system/`.
-- Legacy entry points remain in `services/acknowledgment.ts`, `services/donation.ts`, `services/remittance.ts`, and `services/settlement.ts`; their exported operations throw migration TODO errors instead of implementing the current workflow.
-
-Removing or migrating those compatibility entry points is part of the unfinished refactor.
+Active workflow modules live under `services/collection`, `services/delivery`, `services/banking`, `services/notification`, and `system/`. Current routes and tests use these modules directly; the disabled legacy service entry points have been removed.
 
 ## Data Model
 
@@ -290,24 +284,24 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 
 ## Commands
 
-| Command                      | Purpose                                      | Current status                                                                  |
-| ---------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm dev`                   | Start Next.js with local Cloudflare bindings | Passes after local migrations are applied                                       |
-| `pnpm build`                 | Create the production Next.js build          | Passes                                                                          |
-| `pnpm preview`               | Build and run locally in the Workers runtime | Passes                                                                          |
-| `pnpm deploy`                | Build and deploy through OpenNext            | Requires Cloudflare login, a real D1 database ID, and remote migrations         |
-| `pnpm run db:migrate:local`  | Apply schema and demo data to local D1       | Passes                                                                          |
-| `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1      | Requires remote D1 setup                                                        |
-| `pnpm run cf-typegen`        | Regenerate Cloudflare binding types          | Passes                                                                          |
-| `pnpm test`                  | Run the primary local test suite             | Passes                                                                          |
-| `pnpm run test:workers`      | Run all Worker integration tests with D1     | Passes                                                                          |
-| `pnpm typecheck`             | Type-check the repository                    | Passes                                                                          |
-| `pnpm exec prisma validate`  | Validate the split Prisma schema             | Passes                                                                          |
-| `pnpm lint`                  | Run ESLint with the Next.js flat config      | Needs generated-output ignores; application paths have 9 errors and 40 warnings |
+| Command                      | Purpose                                       | Current status                                                          |
+| ---------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
+| `pnpm dev`                   | Start Next.js with local Cloudflare bindings  | Passes after local migrations are applied                               |
+| `pnpm build`                 | Create the production Next.js build           | Passes                                                                  |
+| `pnpm preview`               | Build and run locally in the Workers runtime  | Passes                                                                  |
+| `pnpm deploy`                | Build and deploy through OpenNext             | Requires Cloudflare login, a real D1 database ID, and remote migrations |
+| `pnpm run db:migrate:local`  | Apply schema and demo data to local D1        | Passes                                                                  |
+| `pnpm run db:migrate:remote` | Apply schema and demo data to remote D1       | Requires remote D1 setup                                                |
+| `pnpm run cf-typegen`        | Regenerate Cloudflare binding types           | Passes                                                                  |
+| `pnpm test`                  | Run the primary local test suite              | Passes                                                                  |
+| `pnpm run test:workers`      | Run all Worker integration tests with D1      | Passes                                                                  |
+| `pnpm typecheck`             | Type-check the repository                     | Passes                                                                  |
+| `pnpm exec prisma validate`  | Validate the split Prisma schema              | Passes                                                                  |
+| `pnpm lint`                  | Run ESLint, excluding generated Prisma output | Passes                                                                  |
 
 ### Testing Strategy
 
-`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Each integration test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 34 tests.
+`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Each integration test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 52 tests.
 
 - `tests/workers/donation.test.ts` replaces the partnership-registration and donation scripts with assertions for all five seeded journeys, real donation creation, acknowledgement linkage, and invalid merchant-point combinations.
 - `tests/workers/tracking.test.ts` covers secure follow/unfollow, tracking reads, tracker upsert, status transition, and deletion.
@@ -325,9 +319,8 @@ Recommended order for continuing development:
 
 1. Finish the profile and notification-settings experience.
 2. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
-3. Make `pnpm lint` bounded and green by ignoring generated output, fixing the nine application errors, and removing obsolete placeholder and compatibility code.
-4. Remove or migrate the disabled legacy service entry points after confirming that no external consumer still depends on them.
-5. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
+3. Remove disconnected placeholder tracking and report components after verifying that each has an active replacement.
+4. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
 
 ## Deployment Notes
 

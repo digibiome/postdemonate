@@ -1,5 +1,4 @@
 import { DomainError, DomainErrorCode } from '@/domain/errors';
-import { PartnershipToSchedule } from '@/repositories/types';
 
 export enum PartnershipErrorCode {
   PARTNERSHIP_NOT_FOUND,

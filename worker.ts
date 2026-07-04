@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore -- OpenNext generates this module before Wrangler bundles the Worker.
 import handler from './.open-next/worker.js';
 import { getDonationScheduler } from '@/system/scheduling/scheduler';
