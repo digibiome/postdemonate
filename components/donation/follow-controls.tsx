@@ -13,11 +13,13 @@ export default function FollowControls({
   anonymous,
   initialFollowing,
   confirmed,
+  notificationsEnabled,
 }: {
   tag: string;
   anonymous: boolean;
   initialFollowing: boolean;
   confirmed: boolean;
+  notificationsEnabled: boolean;
 }) {
   const [state, action, pending] = useActionState<ActionResult<boolean> | undefined, FormData>(
     handleFollowingToggle,
@@ -28,9 +30,14 @@ export default function FollowControls({
 
   return (
     <div className="grid gap-2">
-      {confirmed && (
+      {confirmed && notificationsEnabled && (
         <p className="sr-only" role="status">
           You’ll receive notifications on WhatsApp.
+        </p>
+      )}
+      {following && !anonymous && !notificationsEnabled && (
+        <p className="text-xs">
+          WhatsApp updates are paused. <Link href="/profile">Manage profile</Link>
         </p>
       )}
       {state && !state.ok && (

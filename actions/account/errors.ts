@@ -36,6 +36,12 @@ export function mapOTPVerificationError(err: unknown): ActionError | undefined {
         message: 'Unable to verify this OTP.',
         field: 'otp',
       };
+    case ActivationErrorCode.PHONE_ALREADY_REGISTERED:
+      return {
+        errorCode: err.code,
+        message: 'This phone number is already registered.',
+        field: 'phone',
+      };
     default:
       return undefined;
   }

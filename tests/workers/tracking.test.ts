@@ -39,6 +39,7 @@ describe.sequential('isolated donation tracking in workerd', () => {
        VALUES (?, 'Tracking Test', ?, 1, ?, ?, 0, '+60', '+60123456789', 1)`,
       [userId, 'tracking@example.test', '2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
     );
+    await fixture.rpc({ action: 'trackerProfileEnsure', userId });
   });
 
   afterAll(async () => {
@@ -134,5 +135,116 @@ describe.sequential('isolated donation tracking in workerd', () => {
     });
     if (!emptyList.body.ok) throw new Error(emptyList.body.error);
     expect(emptyList.body.result).toEqual([]);
+  });
+
+  it('keeps followed donations while globally pausing and resuming KUL notifications', async () => {
+    await fixture.rpc({ action: 'trackerProfileEnsure', userId });
+    const profiles = await fixture.sql<{
+      count: number;
+      enabled: number;
+      serviceTag: string;
+    }>(
+      `SELECT COUNT(*) AS count,
+              tp.whatsappNotificationsEnabled AS enabled,
+              s.tag AS serviceTag
+       FROM TrackerProfile tp
+       JOIN Service s ON s.id = tp.serviceId
+       WHERE tp.userId = ?`,
+      [userId],
+    );
+    expect(profiles[0]).toMatchObject({ count: 1, enabled: 1, serviceTag: 'KUL' });
+
+    await fixture.rpc({
+      action: 'trackingFollow',
+      userId,
+      donationTag,
+      timezone: 'Asia/Kuala_Lumpur',
+    });
+    await fixture.run('UPDATE Donation SET status = ? WHERE tag = ?', ['ISSUED', donationTag]);
+    const enabled = await fixture.rpc<{ remittance: number }>({ action: 'notifiableCounts' });
+    if (!enabled.body.ok) throw new Error(enabled.body.error);
+    expect(enabled.body.result.remittance).toBe(1);
+
+    await fixture.run(
+      `UPDATE TrackerProfile SET whatsappNotificationsEnabled = false WHERE userId = ?`,
+      [userId],
+    );
+    const paused = await fixture.rpc<{ remittance: number }>({ action: 'notifiableCounts' });
+    if (!paused.body.ok) throw new Error(paused.body.error);
+    expect(paused.body.result.remittance).toBe(0);
+    const [stillFollowing] = await fixture.sql<{ count: number }>(
+      'SELECT COUNT(*) AS count FROM Tracking WHERE userId = ? AND donationTag = ?',
+      [userId, donationTag],
+    );
+    expect(stillFollowing.count).toBe(1);
+
+    await fixture.run(
+      `UPDATE TrackerProfile SET whatsappNotificationsEnabled = true WHERE userId = ?`,
+      [userId],
+    );
+    const resumed = await fixture.rpc<{ remittance: number }>({ action: 'notifiableCounts' });
+    if (!resumed.body.ok) throw new Error(resumed.body.error);
+    expect(resumed.body.result.remittance).toBe(1);
+    await fixture.rpc({ action: 'trackingUnfollow', userId, donationTag });
+  });
+
+  it('cascades tracker memberships and followed donations when an account is deleted', async () => {
+    const deletedUserId = 'deleted-tracker';
+    await fixture.run(
+      `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
+       VALUES (?, 'Deleted Tracker', ?, 1, ?, ?, 0)`,
+      [
+        deletedUserId,
+        'deleted@example.test',
+        '2027-04-01T00:00:00.000Z',
+        '2027-04-01T00:00:00.000Z',
+      ],
+    );
+    await fixture.rpc({ action: 'trackerProfileEnsure', userId: deletedUserId });
+    await fixture.rpc({
+      action: 'trackingCreate',
+      userId: deletedUserId,
+      donationTag,
+      status: 'TRACKING',
+      timezone: 'UTC',
+    });
+    await fixture.run('DELETE FROM User WHERE id = ?', [deletedUserId]);
+    const [rows] = await fixture.sql<{ profiles: number; trackings: number }>(
+      `SELECT
+         (SELECT COUNT(*) FROM TrackerProfile WHERE userId = ?) AS profiles,
+         (SELECT COUNT(*) FROM Tracking WHERE userId = ?) AS trackings`,
+      [deletedUserId, deletedUserId],
+    );
+    expect(rows).toEqual({ profiles: 0, trackings: 0 });
+  });
+
+  it('only stages activation phone numbers for anonymous users', async () => {
+    const rejected = await fixture.rpc(
+      {
+        action: 'activationStagePhone',
+        userId,
+        callingCode: '+60',
+        phone: '199999999',
+      },
+      true,
+    );
+    expect(rejected.response.status).toBe(500);
+    const [registered] = await fixture.sql<{ phoneNumber: string }>(
+      'SELECT phoneNumber FROM User WHERE id = ?',
+      [userId],
+    );
+    expect(registered.phoneNumber).toBe('+60123456789');
+
+    await fixture.rpc({
+      action: 'activationStagePhone',
+      userId: 'anonymous-tracker',
+      callingCode: '+60',
+      phone: '188888888',
+    });
+    const [anonymous] = await fixture.sql<{ phoneNumber: string; phoneCallingCode: string }>(
+      'SELECT phoneNumber, phoneCallingCode FROM User WHERE id = ?',
+      ['anonymous-tracker'],
+    );
+    expect(anonymous).toEqual({ phoneNumber: '+60188888888', phoneCallingCode: '+60' });
   });
 });

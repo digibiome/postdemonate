@@ -9,6 +9,7 @@ import { createTrackingWithClient, deleteTrackingWithClient } from '@/repositori
 import { sendFollowingNotification } from '@/services/notification/messaging';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { prisma } from '@/libraries/prisma';
+import { whatsappNotificationsEnabledWithClient } from '@/services/account/tracker-profile';
 
 type FollowDonationInput = {
   userId: string;
@@ -37,7 +38,13 @@ export async function followDonationWithClient(
     status: getTrackingStatus(donation.details.status),
     timezone,
   });
-  if (notify && !existing) await sendFollowingNotification(tracker.phoneNumber, donation);
+  if (
+    notify &&
+    !existing &&
+    (await whatsappNotificationsEnabledWithClient(client, tracker.id, donation.serviceId))
+  ) {
+    await sendFollowingNotification(tracker.phoneNumber, donation);
+  }
 
   return tracking;
 }

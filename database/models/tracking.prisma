@@ -1,7 +1,7 @@
 model Tracking {
   id Int @id @default(autoincrement())
   userId String
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   donationTag String
   donation Donation @relation(fields: [donationTag], references: [tag])
   createdAt DateTime @default(now())  

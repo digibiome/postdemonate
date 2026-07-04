@@ -425,6 +425,7 @@ export const ModelName = {
   Settlement: 'Settlement',
   SettlementSupplementary: 'SettlementSupplementary',
   SettlementSimulation: 'SettlementSimulation',
+  TrackerProfile: 'TrackerProfile',
   Tracking: 'Tracking',
   Trustee: 'Trustee',
   Trusteeship: 'Trusteeship',
@@ -446,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "overdueRun" | "service" | "paymentSchedule" | "settlement" | "settlementSupplementary" | "settlementSimulation" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
+    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "overdueRun" | "service" | "paymentSchedule" | "settlement" | "settlementSupplementary" | "settlementSimulation" | "trackerProfile" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3484,6 +3485,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TrackerProfile: {
+      payload: Prisma.$TrackerProfilePayload<ExtArgs>
+      fields: Prisma.TrackerProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrackerProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrackerProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.TrackerProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrackerProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>
+        }
+        findMany: {
+          args: Prisma.TrackerProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>[]
+        }
+        create: {
+          args: Prisma.TrackerProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>
+        }
+        createMany: {
+          args: Prisma.TrackerProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TrackerProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.TrackerProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>
+        }
+        update: {
+          args: Prisma.TrackerProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.TrackerProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrackerProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrackerProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.TrackerProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrackerProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.TrackerProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrackerProfile>
+        }
+        groupBy: {
+          args: Prisma.TrackerProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrackerProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrackerProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrackerProfileCountAggregateOutputType> | number
+        }
+      }
+    }
     Tracking: {
       payload: Prisma.$TrackingPayload<ExtArgs>
       fields: Prisma.TrackingFieldRefs
@@ -4526,6 +4601,18 @@ export const SettlementSimulationScalarFieldEnum = {
 export type SettlementSimulationScalarFieldEnum = (typeof SettlementSimulationScalarFieldEnum)[keyof typeof SettlementSimulationScalarFieldEnum]
 
 
+export const TrackerProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  serviceId: 'serviceId',
+  whatsappNotificationsEnabled: 'whatsappNotificationsEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrackerProfileScalarFieldEnum = (typeof TrackerProfileScalarFieldEnum)[keyof typeof TrackerProfileScalarFieldEnum]
+
+
 export const TrackingScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -4774,16 +4861,16 @@ export type EnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
- * Reference to a field of type 'TrackingStatus'
+ * Reference to a field of type 'Boolean'
  */
-export type EnumTrackingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrackingStatus'>
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
 /**
- * Reference to a field of type 'Boolean'
+ * Reference to a field of type 'TrackingStatus'
  */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+export type EnumTrackingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrackingStatus'>
     
 
 
@@ -4944,6 +5031,7 @@ export type GlobalOmitConfig = {
   settlement?: Prisma.SettlementOmit
   settlementSupplementary?: Prisma.SettlementSupplementaryOmit
   settlementSimulation?: Prisma.SettlementSimulationOmit
+  trackerProfile?: Prisma.TrackerProfileOmit
   tracking?: Prisma.TrackingOmit
   trustee?: Prisma.TrusteeOmit
   trusteeship?: Prisma.TrusteeshipOmit

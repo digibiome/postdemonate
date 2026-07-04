@@ -23,6 +23,7 @@ This repository is under active development on `main` and is independent from th
 - Anonymous sessions plus secure follow and unfollow actions, with a followed-donations list for activated users.
 - Better Auth email/password and phone-number OTP support.
 - Phone activation with validated return/follow intent, server-enforced resend cooldown, phone-number change, and automatic donation following after verification.
+- Service-scoped tracker profiles with verified phone details, followed-donation counts, global WhatsApp lifecycle controls, safe phone-number changes, and confirmed account deletion.
 - WhatsApp notification message generation for donation lifecycle updates.
 
 ### Financial Workflow and Audit
@@ -46,13 +47,11 @@ This repository is under active development on `main` and is independent from th
 
 ### Product Work
 
-- **Profile:** `/profile` currently shows only a phone number and sign-out control. Account details, settings, notification preferences, and useful navigation are not implemented.
 - **Trustee ledger:** the ledger remains in the product plan. The menu already links to `/ledger`, but the route and public accounting view have not been built.
 - **Browser coverage:** backend and Worker behavior is tested, but checkout, receipt, tracking, report navigation, and activation still need automated browser end-to-end coverage.
 
 ### Technical Work
 
-- **Placeholder cleanup:** older disconnected tracking and report components remain with `-stub` names. Current routes use the active donation, reporting, and tracking components.
 - **CI:** there is no checked-in CI workflow for migrations, Prisma generation, type-checking, tests, lint, the OpenNext build, or a Wrangler deployment dry run.
 
 See [Resume Work](#resume-work) for the recommended order.
@@ -92,22 +91,22 @@ Each journey resolves its partnership and point through stable merchant, campaig
 
 ### Public and Demo Routes
 
-| Route                                    | Purpose                                                |
-| ---------------------------------------- | ------------------------------------------------------ |
-| `/`                                      | Demo selector and product walkthrough                  |
-| `/<demo>`                                | Simulated merchant checkout                            |
-| `/<demo>/receipt/[tag]`                  | Merchant-specific donation receipt preview             |
-| `/<demo>/print/[tag]`                    | Printable receipt                                      |
-| `/donations`                             | Current user's followed donations                      |
-| `/donations/[tag]`                       | Donor-facing tracking page                             |
-| `/track/[id]`                            | Redirect a numeric tracking record to its donation tag |
-| `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                         |
-| `/charities` and `/charities/[charity]`  | Charity discovery and details                          |
-| `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                         |
-| `/activate` and `/activate/otp`          | Phone-number OTP activation                            |
-| `/profile`                               | Basic session profile and sign-out                     |
-| `/terms`                                 | Terms and privacy information                          |
-| `/api/auth/[...all]`                     | Better Auth handler                                    |
+| Route                                    | Purpose                                                 |
+| ---------------------------------------- | ------------------------------------------------------- |
+| `/`                                      | Demo selector and product walkthrough                   |
+| `/<demo>`                                | Simulated merchant checkout                             |
+| `/<demo>/receipt/[tag]`                  | Merchant-specific donation receipt preview              |
+| `/<demo>/print/[tag]`                    | Printable receipt                                       |
+| `/donations`                             | Current user's followed donations                       |
+| `/donations/[tag]`                       | Donor-facing tracking page                              |
+| `/track/[id]`                            | Redirect a numeric tracking record to its donation tag  |
+| `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                          |
+| `/charities` and `/charities/[charity]`  | Charity discovery and details                           |
+| `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                          |
+| `/activate` and `/activate/otp`          | Phone-number OTP activation                             |
+| `/profile`                               | Tracker account, WhatsApp settings, and account actions |
+| `/terms`                                 | Terms and privacy information                           |
+| `/api/auth/[...all]`                     | Better Auth handler                                     |
 
 ### Audit Report Routes
 
@@ -301,10 +300,10 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 
 ### Testing Strategy
 
-`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Each integration test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 52 tests.
+`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Each integration test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 56 tests.
 
 - `tests/workers/donation.test.ts` replaces the partnership-registration and donation scripts with assertions for all five seeded journeys, real donation creation, acknowledgement linkage, and invalid merchant-point combinations.
-- `tests/workers/tracking.test.ts` covers secure follow/unfollow, tracking reads, tracker upsert, status transition, and deletion.
+- `tests/workers/tracking.test.ts` covers secure follow/unfollow, tracker profiles, notification preferences, account-deletion cascades, activation phone guards, tracking reads, tracker upsert, status transition, and deletion.
 - `tests/workers/tracking-presentation.test.ts` covers all seven status mappings and DON/DLY/REM/DLV transitions, report links, optional relations, and default expansion.
 - `tests/workers/activation-intent.test.ts` covers redirect/follow intent validation and exact OTP cooldown boundaries without sending messages.
 - `tests/workers/scheduled-jobs.test.ts` replaces the acknowledgement, remittance, settlement, simulation, reconciliation, and duplicate merchant scripts with retry-safe scheduled-job and end-to-end release coverage.
@@ -317,10 +316,8 @@ Treat this as Worker integration and backend end-to-end coverage. Add small pure
 
 Recommended order for continuing development:
 
-1. Finish the profile and notification-settings experience.
-2. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
-3. Remove disconnected placeholder tracking and report components after verifying that each has an active replacement.
-4. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
+1. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
+2. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
 
 ## Deployment Notes
 

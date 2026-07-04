@@ -14,13 +14,14 @@ model User {
   sessions Session[]
   accounts Account[]
   trackings Tracking[]
+  trackerProfiles TrackerProfile[]
   @@unique([email])
   @@unique([phoneNumber, isAnonymous])
 }
 model Profile {
   id  Int @id @default(autoincrement())
   userId String
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   orgId Int
   org Org @relation(fields: [orgId], references: [id])
 }

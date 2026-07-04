@@ -21,7 +21,7 @@ export * as $Enums from './enums.ts'
 export * from "./enums.ts"
 /**
  * ## Prisma Client
- * 
+ *
  * Type-safe database client for TypeScript
  * @example
  * ```
@@ -243,6 +243,11 @@ export type SettlementSupplementary = Prisma.SettlementSupplementaryModel
  * 
  */
 export type SettlementSimulation = Prisma.SettlementSimulationModel
+/**
+ * Model TrackerProfile
+ *
+ */
+export type TrackerProfile = Prisma.TrackerProfileModel
 /**
  * Model Tracking
  * 

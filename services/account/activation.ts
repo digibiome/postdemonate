@@ -35,6 +35,8 @@ function translateOTPVerificationError(err: unknown) {
       return new DomainError(ActivationErrorCode.OTP_NOT_FOUND);
     case 'TOO_MANY_ATTEMPTS':
       return new DomainError(ActivationErrorCode.OTP_ATTEMPTS_EXCEEDED);
+    case 'PHONE_NUMBER_EXIST':
+      return new DomainError(ActivationErrorCode.PHONE_ALREADY_REGISTERED);
     default:
       return apiError.status === 'BAD_REQUEST'
         ? new DomainError(ActivationErrorCode.OTP_VERIFICATION_FAILED)
@@ -49,15 +51,20 @@ export function formatActivationPhoneNumber({
   return callingCode + phone;
 }
 
-export async function setActivationPhoneNumber({
-  userId,
-  callingCode,
-  phone,
-}: ActivationPhoneInput) {
+export async function setActivationPhoneNumberWithClient(
+  client: typeof prisma,
+  { userId, callingCode, phone }: ActivationPhoneInput,
+) {
   const phoneNumber = formatActivationPhoneNumber({ callingCode, phone });
 
-  await prisma.$transaction([
-    prisma.user.updateMany({
+  const user = await client.user.findUnique({
+    where: { id: userId },
+    select: { isAnonymous: true },
+  });
+  if (!user?.isAnonymous) throw new Error('Only anonymous users can stage an activation number');
+
+  await client.$transaction([
+    client.user.updateMany({
       where: {
         phoneNumber,
         isAnonymous: true,
@@ -70,13 +77,17 @@ export async function setActivationPhoneNumber({
         phoneCallingCode: null,
       },
     }),
-    prisma.user.update({
+    client.user.update({
       where: { id: userId },
       data: { phoneNumber, phoneCallingCode: callingCode },
     }),
   ]);
 
   return phoneNumber;
+}
+
+export async function setActivationPhoneNumber(input: ActivationPhoneInput) {
+  return await setActivationPhoneNumberWithClient(prisma, input);
 }
 
 export async function requestActivationOTP(input: ActivationPhoneInput) {
@@ -117,6 +128,38 @@ async function sendActivationOTP(phoneNumber: string) {
 
 export async function resendActivationOTP(phoneNumber: string) {
   return await sendActivationOTP(phoneNumber);
+}
+
+export async function requestPhoneChangeOTP(phoneNumber: string) {
+  return await sendActivationOTP(phoneNumber);
+}
+
+export async function verifyPhoneChangeOTP({
+  phoneNumber,
+  callingCode,
+  otp,
+  requestHeaders,
+}: ActivationOTPInput & { callingCode: string }) {
+  try {
+    const result = await auth.api.verifyPhoneNumber({
+      body: {
+        phoneNumber,
+        code: otp,
+        updatePhoneNumber: true,
+      },
+      headers: requestHeaders,
+    });
+    if (!result.user) throw new Error('Phone verification did not return a user');
+    await prisma.user.update({
+      where: { id: result.user.id },
+      data: { phoneCallingCode: callingCode },
+    });
+    return result;
+  } catch (err) {
+    const domainError = translateOTPVerificationError(err);
+    if (domainError) throw domainError;
+    throw err;
+  }
 }
 
 export async function verifyActivationOTP({

@@ -26,6 +26,7 @@ export async function readTrackingDonationWithClient(
       },
       partnership: {
         select: {
+          serviceId: true,
           merchant: {
             select: {
               name: true,

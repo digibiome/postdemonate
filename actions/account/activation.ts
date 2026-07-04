@@ -26,6 +26,7 @@ export async function handlePhoneActivation(
   if (!result.success) return mapSchemaError(result.error);
   const data = result.data;
   const { user } = await ensureSession();
+  if (!user.isAnonymous) redirect('/profile/phone');
   await requestActivationOTP({
     userId: user.id,
     callingCode: data.code,

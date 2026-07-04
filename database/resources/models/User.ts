@@ -234,6 +234,7 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   trackings?: Prisma.TrackingListRelationFilter
+  trackerProfiles?: Prisma.TrackerProfileListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -252,6 +253,7 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   trackings?: Prisma.TrackingOrderByRelationAggregateInput
+  trackerProfiles?: Prisma.TrackerProfileOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -274,6 +276,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   accounts?: Prisma.AccountListRelationFilter
   trackings?: Prisma.TrackingListRelationFilter
+  trackerProfiles?: Prisma.TrackerProfileListRelationFilter
 }, "id" | "email" | "phoneNumber_isAnonymous">
 
 export type UserOrderByWithAggregationInput = {
@@ -326,6 +329,7 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -344,6 +348,7 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -362,6 +367,7 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -380,6 +386,7 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -504,6 +511,20 @@ export type UserUpdateOneRequiredWithoutAccountsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsInput, Prisma.UserUpdateWithoutAccountsInput>, Prisma.UserUncheckedUpdateWithoutAccountsInput>
 }
 
+export type UserCreateNestedOneWithoutTrackerProfilesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTrackerProfilesInput, Prisma.UserUncheckedCreateWithoutTrackerProfilesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTrackerProfilesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutTrackerProfilesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTrackerProfilesInput, Prisma.UserUncheckedCreateWithoutTrackerProfilesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTrackerProfilesInput
+  upsert?: Prisma.UserUpsertWithoutTrackerProfilesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTrackerProfilesInput, Prisma.UserUpdateWithoutTrackerProfilesInput>, Prisma.UserUncheckedUpdateWithoutTrackerProfilesInput>
+}
+
 export type UserCreateNestedOneWithoutTrackingsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTrackingsInput, Prisma.UserUncheckedCreateWithoutTrackingsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTrackingsInput
@@ -516,10 +537,6 @@ export type UserUpdateOneRequiredWithoutTrackingsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutTrackingsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTrackingsInput, Prisma.UserUpdateWithoutTrackingsInput>, Prisma.UserUncheckedUpdateWithoutTrackingsInput>
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
 }
 
 export type NullableBoolFieldUpdateOperationsInput = {
@@ -555,6 +572,7 @@ export type UserCreateWithoutSessionsInput = {
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -572,6 +590,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -605,6 +624,7 @@ export type UserUpdateWithoutSessionsInput = {
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -622,6 +642,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -639,6 +660,7 @@ export type UserCreateWithoutAccountsInput = {
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -656,6 +678,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -689,6 +712,7 @@ export type UserUpdateWithoutAccountsInput = {
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -705,6 +729,95 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutTrackerProfilesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+  image?: string | null
+  createdAt: Date | string
+  updatedAt: Date | string
+  phoneCallingCode?: string | null
+  phoneNumber?: string | null
+  phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
+  profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutTrackerProfilesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+  image?: string | null
+  createdAt: Date | string
+  updatedAt: Date | string
+  phoneCallingCode?: string | null
+  phoneNumber?: string | null
+  phoneNumberVerified?: boolean | null
+  isAnonymous?: boolean | null
+  profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutTrackerProfilesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTrackerProfilesInput, Prisma.UserUncheckedCreateWithoutTrackerProfilesInput>
+}
+
+export type UserUpsertWithoutTrackerProfilesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTrackerProfilesInput, Prisma.UserUncheckedUpdateWithoutTrackerProfilesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTrackerProfilesInput, Prisma.UserUncheckedCreateWithoutTrackerProfilesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTrackerProfilesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTrackerProfilesInput, Prisma.UserUncheckedUpdateWithoutTrackerProfilesInput>
+}
+
+export type UserUpdateWithoutTrackerProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTrackerProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  phoneCallingCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumberVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isAnonymous?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -723,6 +836,7 @@ export type UserCreateWithoutTrackingsInput = {
   profile?: Prisma.ProfileCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTrackingsInput = {
@@ -740,6 +854,7 @@ export type UserUncheckedCreateWithoutTrackingsInput = {
   profile?: Prisma.ProfileUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTrackingsInput = {
@@ -773,6 +888,7 @@ export type UserUpdateWithoutTrackingsInput = {
   profile?: Prisma.ProfileUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTrackingsInput = {
@@ -790,6 +906,7 @@ export type UserUncheckedUpdateWithoutTrackingsInput = {
   profile?: Prisma.ProfileUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileInput = {
@@ -807,6 +924,7 @@ export type UserCreateWithoutProfileInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileInput = {
@@ -824,6 +942,7 @@ export type UserUncheckedCreateWithoutProfileInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   trackings?: Prisma.TrackingUncheckedCreateNestedManyWithoutUserInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileInput = {
@@ -857,6 +976,7 @@ export type UserUpdateWithoutProfileInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileInput = {
@@ -874,6 +994,7 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   trackings?: Prisma.TrackingUncheckedUpdateManyWithoutUserNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -886,6 +1007,7 @@ export type UserCountOutputType = {
   sessions: number
   accounts: number
   trackings: number
+  trackerProfiles: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -893,6 +1015,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   trackings?: boolean | UserCountOutputTypeCountTrackingsArgs
+  trackerProfiles?: boolean | UserCountOutputTypeCountTrackerProfilesArgs
 }
 
 /**
@@ -933,6 +1056,13 @@ export type UserCountOutputTypeCountTrackingsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.TrackingWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTrackerProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrackerProfileWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -950,6 +1080,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   trackings?: boolean | Prisma.User$trackingsArgs<ExtArgs>
+  trackerProfiles?: boolean | Prisma.User$trackerProfilesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1001,6 +1132,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   trackings?: boolean | Prisma.User$trackingsArgs<ExtArgs>
+  trackerProfiles?: boolean | Prisma.User$trackerProfilesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1013,6 +1145,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     trackings: Prisma.$TrackingPayload<ExtArgs>[]
+    trackerProfiles: Prisma.$TrackerProfilePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1424,6 +1557,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   trackings<T extends Prisma.User$trackingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$trackingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  trackerProfiles<T extends Prisma.User$trackerProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$trackerProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackerProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1948,6 +2082,30 @@ export type User$trackingsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.TrackingScalarFieldEnum | Prisma.TrackingScalarFieldEnum[]
+}
+
+/**
+ * User.trackerProfiles
+ */
+export type User$trackerProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrackerProfile
+   */
+  select?: Prisma.TrackerProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrackerProfile
+   */
+  omit?: Prisma.TrackerProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackerProfileInclude<ExtArgs> | null
+  where?: Prisma.TrackerProfileWhereInput
+  orderBy?: Prisma.TrackerProfileOrderByWithRelationInput | Prisma.TrackerProfileOrderByWithRelationInput[]
+  cursor?: Prisma.TrackerProfileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrackerProfileScalarFieldEnum | Prisma.TrackerProfileScalarFieldEnum[]
 }
 
 /**

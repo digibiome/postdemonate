@@ -92,6 +92,7 @@ export const ModelName = {
   Settlement: 'Settlement',
   SettlementSupplementary: 'SettlementSupplementary',
   SettlementSimulation: 'SettlementSimulation',
+  TrackerProfile: 'TrackerProfile',
   Tracking: 'Tracking',
   Trustee: 'Trustee',
   Trusteeship: 'Trusteeship',
@@ -673,6 +674,18 @@ export const SettlementSimulationScalarFieldEnum = {
 } as const
 
 export type SettlementSimulationScalarFieldEnum = (typeof SettlementSimulationScalarFieldEnum)[keyof typeof SettlementSimulationScalarFieldEnum]
+
+
+export const TrackerProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  serviceId: 'serviceId',
+  whatsappNotificationsEnabled: 'whatsappNotificationsEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrackerProfileScalarFieldEnum = (typeof TrackerProfileScalarFieldEnum)[keyof typeof TrackerProfileScalarFieldEnum]
 
 
 export const TrackingScalarFieldEnum = {

@@ -1,4 +1,4 @@
-import { ActivationContextSchema } from '@/actions/account/schema';
+import { ActivationContextSchema, PhoneChangeContextSchema } from '@/actions/account/schema';
 import { activationPath, finalRedirectPath } from '@/components/activate/utilities';
 import {
   activationOTPResendAvailableAt,
@@ -31,5 +31,17 @@ describe('activation intent and cooldown', () => {
     expect(activationOTPResendAvailableAt(requested)).toEqual(new Date('2027-01-01T00:00:30.000Z'));
     expect(canResendActivationOTP(requested, new Date('2027-01-01T00:00:29.999Z'))).toBe(false);
     expect(canResendActivationOTP(requested, new Date('2027-01-01T00:00:30.000Z'))).toBe(true);
+  });
+
+  it('validates a phone-change candidate without changing the stored account number', () => {
+    const valid = new FormData();
+    valid.set('code', '+60');
+    valid.set('phone', '123456789');
+    expect(PhoneChangeContextSchema.parse(valid)).toEqual({ code: '+60', phone: '123456789' });
+
+    const invalid = new FormData();
+    invalid.set('code', '60');
+    invalid.set('phone', '+601234');
+    expect(PhoneChangeContextSchema.safeParse(invalid).success).toBe(false);
   });
 });

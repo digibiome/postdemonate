@@ -94,6 +94,22 @@ export const OTPRequestSchema = zfd.formData({
   ),
 });
 
+export const PhoneChangeOTPRequestSchema = zfd.formData({
+  code: CallingCodeSchema,
+  phone: PhoneSchema,
+  otp: zfd.text(
+    z
+      .string({ error: 'Enter the OTP.' })
+      .trim()
+      .regex(/^\d{6}$/, 'Enter the 6-digit OTP.'),
+  ),
+});
+
+export const PhoneChangeContextSchema = zfd.formData({
+  code: CallingCodeSchema,
+  phone: PhoneSchema,
+});
+
 export const ActivationContextSchema = zfd.formData({
   redirect: RedirectSchema,
   followTag: FollowTagSchema,

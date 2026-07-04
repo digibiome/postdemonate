@@ -1,11 +1,23 @@
 import { prisma } from '@/libraries/prisma';
 import { DonationStatus, TrackingStatus } from '@/database/resources/enums';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
-export async function getRemittanceNotifiables() {
-  return await prisma.tracking.findMany({
+export async function getRemittanceNotifiables(client: TransactionClient = prisma) {
+  return await client.tracking.findMany({
     where: {
+      user: {
+        trackerProfiles: {
+          some: {
+            whatsappNotificationsEnabled: true,
+            service: { tag: 'KUL' },
+          },
+        },
+      },
       status: { in: [TrackingStatus.TRACKING, TrackingStatus.DELAYED] },
-      donation: { status: DonationStatus.ISSUED },
+      donation: {
+        status: DonationStatus.ISSUED,
+        partnership: { service: { tag: 'KUL' } },
+      },
     },
     select: {
       id: true,
@@ -41,11 +53,22 @@ export async function getRemittanceNotifiables() {
     },
   });
 }
-export async function getDelayedRemittanceNotifiables() {
-  return await prisma.tracking.findMany({
+export async function getDelayedRemittanceNotifiables(client: TransactionClient = prisma) {
+  return await client.tracking.findMany({
     where: {
+      user: {
+        trackerProfiles: {
+          some: {
+            whatsappNotificationsEnabled: true,
+            service: { tag: 'KUL' },
+          },
+        },
+      },
       status: TrackingStatus.TRACKING,
-      donation: { status: DonationStatus.DELAYED },
+      donation: {
+        status: DonationStatus.DELAYED,
+        partnership: { service: { tag: 'KUL' } },
+      },
     },
     select: {
       id: true,
@@ -76,11 +99,22 @@ export async function getDelayedRemittanceNotifiables() {
     },
   });
 }
-export async function getSettlementNotifiables() {
-  return await prisma.tracking.findMany({
+export async function getSettlementNotifiables(client: TransactionClient = prisma) {
+  return await client.tracking.findMany({
     where: {
+      user: {
+        trackerProfiles: {
+          some: {
+            whatsappNotificationsEnabled: true,
+            service: { tag: 'KUL' },
+          },
+        },
+      },
       status: { in: [TrackingStatus.REMITTED, TrackingStatus.PENDING] },
-      donation: { status: DonationStatus.RELEASED },
+      donation: {
+        status: DonationStatus.RELEASED,
+        partnership: { service: { tag: 'KUL' } },
+      },
     },
     select: {
       id: true,
@@ -111,11 +145,22 @@ export async function getSettlementNotifiables() {
     },
   });
 }
-export async function getPendingSettlementNotifiables() {
-  return await prisma.tracking.findMany({
+export async function getPendingSettlementNotifiables(client: TransactionClient = prisma) {
+  return await client.tracking.findMany({
     where: {
+      user: {
+        trackerProfiles: {
+          some: {
+            whatsappNotificationsEnabled: true,
+            service: { tag: 'KUL' },
+          },
+        },
+      },
       status: { in: [TrackingStatus.REMITTED] },
-      donation: { status: DonationStatus.PENDING },
+      donation: {
+        status: DonationStatus.PENDING,
+        partnership: { service: { tag: 'KUL' } },
+      },
     },
     select: {
       id: true,
