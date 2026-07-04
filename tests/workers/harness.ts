@@ -20,7 +20,6 @@ import {
   prepareScheduledJob,
   recordScheduledJobFailure,
 } from '@/system/scheduling/jobs';
-import { isPhasedPipelineJob } from '@/system/scheduling/types';
 import { getDonationScheduler } from '@/system/scheduling/scheduler';
 import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/types';
 import { resolveDemoDonationTargetWithClient } from '@/services/demo';
@@ -37,6 +36,14 @@ import { followDonationWithClient, unfollowDonationWithClient } from '@/services
 import { readTrackingDonationWithClient } from '@/services/tracking/donation';
 import { getFollowingDonationsWithClient } from '@/services/tracking';
 import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
+import { ensureTrackerProfileWithClient } from '@/services/account/tracker-profile';
+import {
+  getDelayedRemittanceNotifiables,
+  getPendingSettlementNotifiables,
+  getRemittanceNotifiables,
+  getSettlementNotifiables,
+} from '@/repositories/notifiables';
+import { setActivationPhoneNumberWithClient } from '@/services/account/activation';
 
 type HarnessRequest =
   | { action: 'migrate'; migrations: Array<{ name: string; queries: string[] }> }
@@ -84,6 +91,14 @@ type HarnessRequest =
   | { action: 'trackingUnfollow'; userId: string; donationTag: string }
   | { action: 'trackingRead'; userId: string; donationTag: string }
   | { action: 'trackingList'; userId: string }
+  | { action: 'trackerProfileEnsure'; userId: string }
+  | { action: 'notifiableCounts' }
+  | {
+      action: 'activationStagePhone';
+      userId: string;
+      callingCode: string;
+      phone: string;
+    }
   | { action: 'reconciliationRead'; tag: string }
   | { action: 'resolveMerchantAccount'; merchantId: number }
   | { action: 'selectDue'; scheduledAt: string }
@@ -290,6 +305,28 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
         env,
         async (client) => await getFollowingDonationsWithClient(client, input.userId),
       );
+    case 'trackerProfileEnsure':
+      return await withPrisma(
+        env,
+        async (client) => await ensureTrackerProfileWithClient(client, input.userId),
+      );
+    case 'notifiableCounts':
+      return await withPrisma(env, async (client) => ({
+        remittance: (await getRemittanceNotifiables(client)).length,
+        delayed: (await getDelayedRemittanceNotifiables(client)).length,
+        settlement: (await getSettlementNotifiables(client)).length,
+        pending: (await getPendingSettlementNotifiables(client)).length,
+      }));
+    case 'activationStagePhone':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await setActivationPhoneNumberWithClient(client, {
+            userId: input.userId,
+            callingCode: input.callingCode,
+            phone: input.phone,
+          }),
+      );
     case 'reconciliationRead':
       return await withPrisma(
         env,
@@ -333,7 +370,13 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
           const { job } = await loadScheduledJob(client, input.jobId);
           if (job.planJson === null) throw new Error('Missing pipeline plan');
           const persisted = parseScheduledJobPlan(job.planJson);
-          if (!isPhasedPipelineJob(persisted.type)) throw new Error('Not a pipeline job');
+          if (
+            persisted.type !== 'reconcile-trustee' &&
+            persisted.type !== 'collect-overdue-remittances' &&
+            persisted.type !== 'settle-overdue-settlements'
+          ) {
+            throw new Error('Not a pipeline job');
+          }
           const reconciliationPlan =
             persisted.type === 'reconcile-trustee'
               ? persisted.reconciliation

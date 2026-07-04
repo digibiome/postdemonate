@@ -10,6 +10,7 @@ import Header from '@/components/shared/header';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
+import { whatsappNotificationsEnabled } from '@/services/account/tracker-profile';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
@@ -79,6 +80,9 @@ export default async function Page({
   const { user } = await ensureSession();
   const donation = await readTrackingDonation(tag, user.id);
   if (!donation) notFound();
+  const notificationsEnabled = user.isAnonymous
+    ? false
+    : await whatsappNotificationsEnabled(user.id, donation.partnership.serviceId);
 
   const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const view = buildDonationTrackingView(donation, timezone);
@@ -219,6 +223,7 @@ export default async function Page({
                     anonymous={user.isAnonymous}
                     initialFollowing={donation.tracking.length > 0}
                     confirmed={followed}
+                    notificationsEnabled={notificationsEnabled}
                   />
                 </section>
                 {user.isAnonymous && (

@@ -74,7 +74,11 @@ async function loadPipelineJob(client: ReturnType<typeof createPrismaClient>, jo
   const { job } = await loadScheduledJob(client, jobId);
   if (job.planJson === null) throw new Error(`Pipeline job ${jobId} is not prepared`);
   const plan = parseScheduledJobPlan(job.planJson);
-  if (!isPhasedPipelineJob(plan.type)) {
+  if (
+    plan.type !== 'reconcile-trustee' &&
+    plan.type !== 'collect-overdue-remittances' &&
+    plan.type !== 'settle-overdue-settlements'
+  ) {
     throw new Error(`Job ${jobId} is not a phased pipeline job`);
   }
   return { job, plan };
@@ -82,10 +86,7 @@ async function loadPipelineJob(client: ReturnType<typeof createPrismaClient>, jo
 
 function reconciliationPlanFromJob(plan: ScheduledJobPlan) {
   if (plan.type === 'reconcile-trustee') return plan.reconciliation;
-  if (
-    plan.type === 'collect-overdue-remittances' ||
-    plan.type === 'settle-overdue-settlements'
-  ) {
+  if (plan.type === 'collect-overdue-remittances' || plan.type === 'settle-overdue-settlements') {
     return plan.preliminaryReconciliation;
   }
   throw new Error('Not a reconciliation pipeline plan');
@@ -264,6 +265,12 @@ export class DonationJobWorkflow extends WorkflowEntrypoint<CloudflareEnv, Sched
     await step.do('verify and complete overdue pipeline job', STEP_CONFIG, async () => {
       await runJobOperation(this.env.DB, jobId, 'COMPLETED', async (client) => {
         const { plan } = await loadPipelineJob(client, jobId);
+        if (
+          plan.type !== 'collect-overdue-remittances' &&
+          plan.type !== 'settle-overdue-settlements'
+        ) {
+          throw new Error(`Job ${jobId} is not an overdue pipeline`);
+        }
         await completeOverduePipelineJob(client, plan, jobId);
       });
       return { jobId, status: ScheduledJobStatus.COMPLETED };

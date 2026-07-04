@@ -806,9 +806,10 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
        FROM BankAccount WHERE id = ?`,
       [trusteeAccountId],
     );
-    const [isolatedAccount] = await sql<{ id: number }>('SELECT id FROM BankAccount WHERE tag = ?', [
-      'ISOLATED',
-    ]);
+    const [isolatedAccount] = await sql<{ id: number }>(
+      'SELECT id FROM BankAccount WHERE tag = ?',
+      ['ISOLATED'],
+    );
     await run(
       `INSERT INTO Service (distributorId, vendorId, currency, tag, tagVersion)
        SELECT distributorId, vendorId, currency, 'ISO', 0 FROM Service WHERE id = 1`,
@@ -1247,11 +1248,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     const touchedSettlement = 'ADV-KUL-TLF-7330002-V0';
 
     for (const [remittanceTag, acknowledgementTag, donationTag] of [
-      [
-        untouchedRemittance,
-        'ACK-KUL-MCG-UNTOUCHED-CREDIT-733000000001-V0',
-        'DON-UNTOUCHED-CREDIT',
-      ],
+      [untouchedRemittance, 'ACK-KUL-MCG-UNTOUCHED-CREDIT-733000000001-V0', 'DON-UNTOUCHED-CREDIT'],
       [touchedRemittance, 'ACK-KUL-MCG-TOUCHED-CREDIT-733000000002-V0', 'DON-TOUCHED-CREDIT'],
     ] as const) {
       await run(
@@ -1346,14 +1343,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
         `INSERT INTO Settlement
          (tag, trusteeAccountId, charityId, amount, balance, count, createdAt, dueBy, updatedAt, status)
          VALUES (?, ?, ?, 5000, 5000, 1, ?, ?, ?, 'SCHEDULED')`,
-        [
-          settlementTag,
-          trusteeAccountId,
-          demos.mcgyver.charityId,
-          timestamp,
-          dueBy,
-          timestamp,
-        ],
+        [settlementTag, trusteeAccountId, demos.mcgyver.charityId, timestamp, dueBy, timestamp],
       );
       await run(
         `INSERT INTO Donation
@@ -1401,7 +1391,9 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(prepared.body.result.reconciliation.credits.touchedAdviceTags).toEqual([
       touchedRemittance,
     ]);
-    expect(prepared.body.result.reconciliation.debits.touchedAdviceTags).toEqual([touchedSettlement]);
+    expect(prepared.body.result.reconciliation.debits.touchedAdviceTags).toEqual([
+      touchedSettlement,
+    ]);
     expect(prepared.body.result.reconciliation.credits.advices.map(({ tag }) => tag)).toEqual(
       expect.arrayContaining([untouchedRemittance, touchedRemittance]),
     );
@@ -1418,10 +1410,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     const [untouchedRemittanceRow] = await sql<{
       status: string;
       lastReconciliationTag: string | null;
-    }>(
-      'SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?',
-      [untouchedRemittance],
-    );
+    }>('SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?', [untouchedRemittance]);
     const [untouchedCreditDonation] = await sql<{ status: string }>(
       'SELECT status FROM Donation WHERE tag = ?',
       ['DON-UNTOUCHED-CREDIT'],
@@ -1429,10 +1418,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     const [untouchedSettlementRow] = await sql<{
       status: string;
       lastReconciliationTag: string | null;
-    }>(
-      'SELECT status, lastReconciliationTag FROM Settlement WHERE tag = ?',
-      [untouchedSettlement],
-    );
+    }>('SELECT status, lastReconciliationTag FROM Settlement WHERE tag = ?', [untouchedSettlement]);
     const [untouchedDebitDonation] = await sql<{ status: string }>(
       'SELECT status FROM Donation WHERE tag = ?',
       ['DON-UNTOUCHED-DEBIT'],
@@ -1440,10 +1426,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     const [touchedRemittanceRow] = await sql<{
       status: string;
       lastReconciliationTag: string | null;
-    }>(
-      'SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?',
-      [touchedRemittance],
-    );
+    }>('SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?', [touchedRemittance]);
     const [touchedCreditDonation] = await sql<{ status: string }>(
       'SELECT status FROM Donation WHERE tag = ?',
       ['DON-TOUCHED-CREDIT'],
@@ -1451,10 +1434,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     const [touchedSettlementRow] = await sql<{
       status: string;
       lastReconciliationTag: string | null;
-    }>(
-      'SELECT status, lastReconciliationTag FROM Settlement WHERE tag = ?',
-      [touchedSettlement],
-    );
+    }>('SELECT status, lastReconciliationTag FROM Settlement WHERE tag = ?', [touchedSettlement]);
     const [touchedDebitDonation] = await sql<{ status: string }>(
       'SELECT status FROM Donation WHERE tag = ?',
       ['DON-TOUCHED-DEBIT'],
@@ -1530,15 +1510,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       `INSERT INTO Remittance
        (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
        VALUES (?, ?, 10000, 10000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
-      [
-        remittanceTag,
-        demos.mcgyver.merchantId,
-        timestamp,
-        dueBy,
-        timestamp,
-        timestamp,
-        timestamp,
-      ],
+      [remittanceTag, demos.mcgyver.merchantId, timestamp, dueBy, timestamp, timestamp, timestamp],
     );
     await run(
       `INSERT INTO Credit (bankAccountId, amount, detailOne, createdAt, updatedAt)
@@ -1613,12 +1585,14 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(account.balance).toBe(999_999);
     expect(account.lastReconciliationTag).toBe('REC-NEWER');
     expect(account.lastReconciliationAt).toBe('2030-01-01T00:00:00.000Z');
-    await run(`UPDATE ScheduledJobRun SET status = 'COMPLETED', completedAt = CURRENT_TIMESTAMP WHERE id = ?`, [
-      body.result.jobId,
-    ]);
-    await run(`UPDATE ReconciliationRun SET status = 'COMPLETED', completedAt = CURRENT_TIMESTAMP WHERE jobId = ?`, [
-      body.result.jobId,
-    ]);
+    await run(
+      `UPDATE ScheduledJobRun SET status = 'COMPLETED', completedAt = CURRENT_TIMESTAMP WHERE id = ?`,
+      [body.result.jobId],
+    );
+    await run(
+      `UPDATE ReconciliationRun SET status = 'COMPLETED', completedAt = CURRENT_TIMESTAMP WHERE jobId = ?`,
+      [body.result.jobId],
+    );
   });
 
   it('runs overdue remittance collection with preliminary reconciliation and supplementary notice', async () => {
@@ -1631,15 +1605,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       `INSERT INTO Remittance
        (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, issuedAt, status, openReason)
        VALUES (?, ?, 8000, 8000, 1, ?, ?, ?, ?, ?, 'ISSUED', 'SCHEDULED_ROTATION')`,
-      [
-        remittanceTag,
-        demos.mcgyver.merchantId,
-        timestamp,
-        dueBy,
-        timestamp,
-        timestamp,
-        timestamp,
-      ],
+      [remittanceTag, demos.mcgyver.merchantId, timestamp, dueBy, timestamp, timestamp, timestamp],
     );
     await run(
       `INSERT INTO Acknowledgement
@@ -1696,10 +1662,9 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       status: string;
       lastReconciliationTag: string | null;
     }>('SELECT status, lastReconciliationTag FROM Remittance WHERE tag = ?', [remittanceTag]);
-    const [donation] = await sql<{ status: string }>(
-      'SELECT status FROM Donation WHERE tag = ?',
-      ['DON-OVERDUE-COLLECT'],
-    );
+    const [donation] = await sql<{ status: string }>('SELECT status FROM Donation WHERE tag = ?', [
+      'DON-OVERDUE-COLLECT',
+    ]);
     const [supplementary] = await sql<{ tag: string; balance: number }>(
       'SELECT tag, balance FROM RemittanceSupplementary WHERE remittanceTag = ?',
       [remittanceTag],
@@ -1839,7 +1804,6 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       key: 'settler-KULMBB-pipeline',
     });
     if (!settlerDue.body.ok) throw new Error(settlerDue.body.error);
-
     await rpc({ action: 'prepare', jobId: simulation.body.result.jobId });
     await rpc({ action: 'execute', jobId: simulation.body.result.jobId });
 
@@ -1937,21 +1901,20 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       key: 'settler-KULMBB-dispatch',
     });
     if (!settlerDue.body.ok) throw new Error(settlerDue.body.error);
+    const simulationJobId = simulation.body.result.jobId;
+    const settlerJobId = settlerDue.body.result.jobId;
 
     const dispatchable = await rpc<Array<{ id: string; type: string }>>({
       action: 'recoverableForDispatch',
     });
     if (!dispatchable.body.ok) throw new Error(dispatchable.body.error);
     const sameMinute = dispatchable.body.result.filter(({ id }) =>
-      [simulation.body.result.jobId, settlerDue.body.result.jobId].includes(id),
+      [simulationJobId, settlerJobId].includes(id),
     );
-    expect(sameMinute.map(({ id }) => id)).toEqual([
-      simulation.body.result.jobId,
-      settlerDue.body.result.jobId,
-    ]);
+    expect(sameMinute.map(({ id }) => id)).toEqual([simulationJobId, settlerJobId]);
     await run("UPDATE ScheduledJobRun SET status = 'COMPLETED' WHERE id IN (?, ?)", [
-      simulation.body.result.jobId,
-      settlerDue.body.result.jobId,
+      simulationJobId,
+      settlerJobId,
     ]);
   });
 

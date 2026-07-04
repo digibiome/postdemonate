@@ -53,6 +53,7 @@ export async function verifyDonationForTrackingWithClient(
       },
       partnership: {
         select: {
+          serviceId: true,
           campaign: {
             select: {
               name: true,
@@ -71,6 +72,7 @@ export async function verifyDonationForTrackingWithClient(
   const { point, partnership, ...details } = donation;
   return {
     details,
+    serviceId: partnership.serviceId,
     names: {
       merchant: point.site.merchant.name,
       site: point.site.name,

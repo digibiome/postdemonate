@@ -35,6 +35,7 @@ export interface MatchingAdvice extends AdviceDetail {
 
 export type MatchedEntries = Map<number, string>;
 export type UnmatchedEntries = Set<number>;
+export type RetriedEntries = Array<[number, number]>;
 
 export type ReconciliationConfig = {
   regex: RegExp;
@@ -43,7 +44,7 @@ export type ReconciliationConfig = {
   saveReconciledEntries: (
     matchedEntries: MatchedEntries,
     terminalUnmatchedEntries: UnmatchedEntries,
-    retriedEntries: UnmatchedEntries,
+    retriedEntries: RetriedEntries,
     reconciliation: BankingContext['reconciliation'],
     tx: TransactionClient,
   ) => Promise<void>;

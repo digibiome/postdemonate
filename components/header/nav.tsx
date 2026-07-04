@@ -75,18 +75,7 @@ export default function Nav() {
             {name}
           </NavLink>
         ))}
-        {session ? (
-          <button
-            type="button"
-            className={`${linkStyle} mt-auto inline-flex items-center justify-between border border-stone-300 text-start`}
-            onClick={() => authClient.deleteUser()}
-          >
-            Delete account
-            <Forward className="size-4 lg:size-3" strokeWidth={1} />
-          </button>
-        ) : (
-          <span className="mt-auto"></span>
-        )}
+        <span className="mt-auto"></span>
       </nav>
     </div>
   );

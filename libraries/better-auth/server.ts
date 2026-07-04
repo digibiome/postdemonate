@@ -4,6 +4,7 @@ import { betterAuth, BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { phoneNumber, anonymous, customSession } from 'better-auth/plugins';
+import { ensureTrackerProfile } from '@/services/account/tracker-profile';
 
 const options = {
   advanced: {
@@ -51,6 +52,7 @@ const options = {
             phoneNumberVerified: true,
           },
         });
+        await ensureTrackerProfile(user.id);
       },
     }),
     anonymous({

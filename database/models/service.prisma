@@ -12,6 +12,7 @@ model Service {
     featuredCharity FeaturedCharity[]
     featuredCampaign FeaturedCampaign[]
     featuredMerchant FeaturedMerchant[]
+    trackerProfiles TrackerProfile[]
     // For donationTag
     currency Currency @default(MYR) // for remittance and settlement
     tag String

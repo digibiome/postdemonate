@@ -244,6 +244,7 @@ export type ServiceWhereInput = {
   featuredCharity?: Prisma.FeaturedCharityListRelationFilter
   featuredCampaign?: Prisma.FeaturedCampaignListRelationFilter
   featuredMerchant?: Prisma.FeaturedMerchantListRelationFilter
+  trackerProfiles?: Prisma.TrackerProfileListRelationFilter
 }
 
 export type ServiceOrderByWithRelationInput = {
@@ -261,6 +262,7 @@ export type ServiceOrderByWithRelationInput = {
   featuredCharity?: Prisma.FeaturedCharityOrderByRelationAggregateInput
   featuredCampaign?: Prisma.FeaturedCampaignOrderByRelationAggregateInput
   featuredMerchant?: Prisma.FeaturedMerchantOrderByRelationAggregateInput
+  trackerProfiles?: Prisma.TrackerProfileOrderByRelationAggregateInput
 }
 
 export type ServiceWhereUniqueInput = Prisma.AtLeast<{
@@ -281,6 +283,7 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   featuredCharity?: Prisma.FeaturedCharityListRelationFilter
   featuredCampaign?: Prisma.FeaturedCampaignListRelationFilter
   featuredMerchant?: Prisma.FeaturedMerchantListRelationFilter
+  trackerProfiles?: Prisma.TrackerProfileListRelationFilter
 }, "id">
 
 export type ServiceOrderByWithAggregationInput = {
@@ -321,6 +324,7 @@ export type ServiceCreateInput = {
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateInput = {
@@ -336,6 +340,7 @@ export type ServiceUncheckedCreateInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUpdateInput = {
@@ -350,6 +355,7 @@ export type ServiceUpdateInput = {
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateInput = {
@@ -365,6 +371,7 @@ export type ServiceUncheckedUpdateInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateManyInput = {
@@ -559,6 +566,20 @@ export type ServiceUpdateOneRequiredWithoutPartnershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutPartnershipsInput, Prisma.ServiceUpdateWithoutPartnershipsInput>, Prisma.ServiceUncheckedUpdateWithoutPartnershipsInput>
 }
 
+export type ServiceCreateNestedOneWithoutTrackerProfilesInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutTrackerProfilesInput, Prisma.ServiceUncheckedCreateWithoutTrackerProfilesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutTrackerProfilesInput
+  connect?: Prisma.ServiceWhereUniqueInput
+}
+
+export type ServiceUpdateOneRequiredWithoutTrackerProfilesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCreateWithoutTrackerProfilesInput, Prisma.ServiceUncheckedCreateWithoutTrackerProfilesInput>
+  connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutTrackerProfilesInput
+  upsert?: Prisma.ServiceUpsertWithoutTrackerProfilesInput
+  connect?: Prisma.ServiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceUpdateToOneWithWhereWithoutTrackerProfilesInput, Prisma.ServiceUpdateWithoutTrackerProfilesInput>, Prisma.ServiceUncheckedUpdateWithoutTrackerProfilesInput>
+}
+
 export type ServiceCreateNestedOneWithoutTrusteeshipsInput = {
   create?: Prisma.XOR<Prisma.ServiceCreateWithoutTrusteeshipsInput, Prisma.ServiceUncheckedCreateWithoutTrusteeshipsInput>
   connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutTrusteeshipsInput
@@ -626,6 +647,7 @@ export type ServiceCreateWithoutFeaturedCampaignInput = {
   integrations?: Prisma.IntegrationCreateNestedManyWithoutServiceInput
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutFeaturedCampaignInput = {
@@ -640,6 +662,7 @@ export type ServiceUncheckedCreateWithoutFeaturedCampaignInput = {
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutServiceInput
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutFeaturedCampaignInput = {
@@ -669,6 +692,7 @@ export type ServiceUpdateWithoutFeaturedCampaignInput = {
   integrations?: Prisma.IntegrationUpdateManyWithoutServiceNestedInput
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutFeaturedCampaignInput = {
@@ -683,6 +707,7 @@ export type ServiceUncheckedUpdateWithoutFeaturedCampaignInput = {
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutServiceNestedInput
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutFeaturedCharityInput = {
@@ -696,6 +721,7 @@ export type ServiceCreateWithoutFeaturedCharityInput = {
   integrations?: Prisma.IntegrationCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutFeaturedCharityInput = {
@@ -710,6 +736,7 @@ export type ServiceUncheckedCreateWithoutFeaturedCharityInput = {
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutFeaturedCharityInput = {
@@ -739,6 +766,7 @@ export type ServiceUpdateWithoutFeaturedCharityInput = {
   integrations?: Prisma.IntegrationUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutFeaturedCharityInput = {
@@ -753,6 +781,7 @@ export type ServiceUncheckedUpdateWithoutFeaturedCharityInput = {
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutDistributorInput = {
@@ -766,6 +795,7 @@ export type ServiceCreateWithoutDistributorInput = {
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutDistributorInput = {
@@ -780,6 +810,7 @@ export type ServiceUncheckedCreateWithoutDistributorInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutDistributorInput = {
@@ -830,6 +861,7 @@ export type ServiceCreateWithoutIntegrationsInput = {
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutIntegrationsInput = {
@@ -844,6 +876,7 @@ export type ServiceUncheckedCreateWithoutIntegrationsInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutIntegrationsInput = {
@@ -873,6 +906,7 @@ export type ServiceUpdateWithoutIntegrationsInput = {
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutIntegrationsInput = {
@@ -887,6 +921,7 @@ export type ServiceUncheckedUpdateWithoutIntegrationsInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutFeaturedMerchantInput = {
@@ -900,6 +935,7 @@ export type ServiceCreateWithoutFeaturedMerchantInput = {
   integrations?: Prisma.IntegrationCreateNestedManyWithoutServiceInput
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutFeaturedMerchantInput = {
@@ -914,6 +950,7 @@ export type ServiceUncheckedCreateWithoutFeaturedMerchantInput = {
   integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutServiceInput
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutFeaturedMerchantInput = {
@@ -943,6 +980,7 @@ export type ServiceUpdateWithoutFeaturedMerchantInput = {
   integrations?: Prisma.IntegrationUpdateManyWithoutServiceNestedInput
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutFeaturedMerchantInput = {
@@ -957,6 +995,7 @@ export type ServiceUncheckedUpdateWithoutFeaturedMerchantInput = {
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutServiceNestedInput
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutPartnershipsInput = {
@@ -970,6 +1009,7 @@ export type ServiceCreateWithoutPartnershipsInput = {
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutPartnershipsInput = {
@@ -984,6 +1024,7 @@ export type ServiceUncheckedCreateWithoutPartnershipsInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutPartnershipsInput = {
@@ -1013,6 +1054,7 @@ export type ServiceUpdateWithoutPartnershipsInput = {
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutPartnershipsInput = {
@@ -1023,6 +1065,81 @@ export type ServiceUncheckedUpdateWithoutPartnershipsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   tagVersion?: Prisma.IntFieldUpdateOperationsInput | number
   trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutServiceNestedInput
+  integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutServiceNestedInput
+  featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
+  featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
+  featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceCreateWithoutTrackerProfilesInput = {
+  currency?: $Enums.Currency
+  tag: string
+  tagVersion?: number
+  distributor: Prisma.DistributorCreateNestedOneWithoutServicesInput
+  vendor: Prisma.VendorCreateNestedOneWithoutServicesInput
+  trusteeships?: Prisma.TrusteeshipCreateNestedManyWithoutServiceInput
+  partnerships?: Prisma.PartnershipCreateNestedManyWithoutServiceInput
+  integrations?: Prisma.IntegrationCreateNestedManyWithoutServiceInput
+  featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
+  featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
+  featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceUncheckedCreateWithoutTrackerProfilesInput = {
+  id?: number
+  distributorId: number
+  vendorId: number
+  currency?: $Enums.Currency
+  tag: string
+  tagVersion?: number
+  trusteeships?: Prisma.TrusteeshipUncheckedCreateNestedManyWithoutServiceInput
+  partnerships?: Prisma.PartnershipUncheckedCreateNestedManyWithoutServiceInput
+  integrations?: Prisma.IntegrationUncheckedCreateNestedManyWithoutServiceInput
+  featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
+  featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
+  featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+}
+
+export type ServiceCreateOrConnectWithoutTrackerProfilesInput = {
+  where: Prisma.ServiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutTrackerProfilesInput, Prisma.ServiceUncheckedCreateWithoutTrackerProfilesInput>
+}
+
+export type ServiceUpsertWithoutTrackerProfilesInput = {
+  update: Prisma.XOR<Prisma.ServiceUpdateWithoutTrackerProfilesInput, Prisma.ServiceUncheckedUpdateWithoutTrackerProfilesInput>
+  create: Prisma.XOR<Prisma.ServiceCreateWithoutTrackerProfilesInput, Prisma.ServiceUncheckedCreateWithoutTrackerProfilesInput>
+  where?: Prisma.ServiceWhereInput
+}
+
+export type ServiceUpdateToOneWithWhereWithoutTrackerProfilesInput = {
+  where?: Prisma.ServiceWhereInput
+  data: Prisma.XOR<Prisma.ServiceUpdateWithoutTrackerProfilesInput, Prisma.ServiceUncheckedUpdateWithoutTrackerProfilesInput>
+}
+
+export type ServiceUpdateWithoutTrackerProfilesInput = {
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  tagVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  distributor?: Prisma.DistributorUpdateOneRequiredWithoutServicesNestedInput
+  vendor?: Prisma.VendorUpdateOneRequiredWithoutServicesNestedInput
+  trusteeships?: Prisma.TrusteeshipUpdateManyWithoutServiceNestedInput
+  partnerships?: Prisma.PartnershipUpdateManyWithoutServiceNestedInput
+  integrations?: Prisma.IntegrationUpdateManyWithoutServiceNestedInput
+  featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
+  featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
+  featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+}
+
+export type ServiceUncheckedUpdateWithoutTrackerProfilesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  distributorId?: Prisma.IntFieldUpdateOperationsInput | number
+  vendorId?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  tagVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  trusteeships?: Prisma.TrusteeshipUncheckedUpdateManyWithoutServiceNestedInput
+  partnerships?: Prisma.PartnershipUncheckedUpdateManyWithoutServiceNestedInput
   integrations?: Prisma.IntegrationUncheckedUpdateManyWithoutServiceNestedInput
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
@@ -1040,6 +1157,7 @@ export type ServiceCreateWithoutTrusteeshipsInput = {
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutTrusteeshipsInput = {
@@ -1054,6 +1172,7 @@ export type ServiceUncheckedCreateWithoutTrusteeshipsInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutTrusteeshipsInput = {
@@ -1083,6 +1202,7 @@ export type ServiceUpdateWithoutTrusteeshipsInput = {
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutTrusteeshipsInput = {
@@ -1097,6 +1217,7 @@ export type ServiceUncheckedUpdateWithoutTrusteeshipsInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceCreateWithoutVendorInput = {
@@ -1110,6 +1231,7 @@ export type ServiceCreateWithoutVendorInput = {
   featuredCharity?: Prisma.FeaturedCharityCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceUncheckedCreateWithoutVendorInput = {
@@ -1124,6 +1246,7 @@ export type ServiceUncheckedCreateWithoutVendorInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedCreateNestedManyWithoutServiceInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedCreateNestedManyWithoutServiceInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedCreateNestedManyWithoutServiceInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedCreateNestedManyWithoutServiceInput
 }
 
 export type ServiceCreateOrConnectWithoutVendorInput = {
@@ -1170,6 +1293,7 @@ export type ServiceUpdateWithoutDistributorInput = {
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutDistributorInput = {
@@ -1184,6 +1308,7 @@ export type ServiceUncheckedUpdateWithoutDistributorInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutDistributorInput = {
@@ -1213,6 +1338,7 @@ export type ServiceUpdateWithoutVendorInput = {
   featuredCharity?: Prisma.FeaturedCharityUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateWithoutVendorInput = {
@@ -1227,6 +1353,7 @@ export type ServiceUncheckedUpdateWithoutVendorInput = {
   featuredCharity?: Prisma.FeaturedCharityUncheckedUpdateManyWithoutServiceNestedInput
   featuredCampaign?: Prisma.FeaturedCampaignUncheckedUpdateManyWithoutServiceNestedInput
   featuredMerchant?: Prisma.FeaturedMerchantUncheckedUpdateManyWithoutServiceNestedInput
+  trackerProfiles?: Prisma.TrackerProfileUncheckedUpdateManyWithoutServiceNestedInput
 }
 
 export type ServiceUncheckedUpdateManyWithoutVendorInput = {
@@ -1249,6 +1376,7 @@ export type ServiceCountOutputType = {
   featuredCharity: number
   featuredCampaign: number
   featuredMerchant: number
+  trackerProfiles: number
 }
 
 export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1258,6 +1386,7 @@ export type ServiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   featuredCharity?: boolean | ServiceCountOutputTypeCountFeaturedCharityArgs
   featuredCampaign?: boolean | ServiceCountOutputTypeCountFeaturedCampaignArgs
   featuredMerchant?: boolean | ServiceCountOutputTypeCountFeaturedMerchantArgs
+  trackerProfiles?: boolean | ServiceCountOutputTypeCountTrackerProfilesArgs
 }
 
 /**
@@ -1312,6 +1441,13 @@ export type ServiceCountOutputTypeCountFeaturedMerchantArgs<ExtArgs extends runt
   where?: Prisma.FeaturedMerchantWhereInput
 }
 
+/**
+ * ServiceCountOutputType without action
+ */
+export type ServiceCountOutputTypeCountTrackerProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrackerProfileWhereInput
+}
+
 
 export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1328,6 +1464,7 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   featuredCharity?: boolean | Prisma.Service$featuredCharityArgs<ExtArgs>
   featuredCampaign?: boolean | Prisma.Service$featuredCampaignArgs<ExtArgs>
   featuredMerchant?: boolean | Prisma.Service$featuredMerchantArgs<ExtArgs>
+  trackerProfiles?: boolean | Prisma.Service$trackerProfilesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["service"]>
 
@@ -1372,6 +1509,7 @@ export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   featuredCharity?: boolean | Prisma.Service$featuredCharityArgs<ExtArgs>
   featuredCampaign?: boolean | Prisma.Service$featuredCampaignArgs<ExtArgs>
   featuredMerchant?: boolean | Prisma.Service$featuredMerchantArgs<ExtArgs>
+  trackerProfiles?: boolean | Prisma.Service$trackerProfilesArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1394,6 +1532,7 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     featuredCharity: Prisma.$FeaturedCharityPayload<ExtArgs>[]
     featuredCampaign: Prisma.$FeaturedCampaignPayload<ExtArgs>[]
     featuredMerchant: Prisma.$FeaturedMerchantPayload<ExtArgs>[]
+    trackerProfiles: Prisma.$TrackerProfilePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1804,6 +1943,7 @@ export interface Prisma__ServiceClient<T, Null = never, ExtArgs extends runtime.
   featuredCharity<T extends Prisma.Service$featuredCharityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$featuredCharityArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedCharityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   featuredCampaign<T extends Prisma.Service$featuredCampaignArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$featuredCampaignArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   featuredMerchant<T extends Prisma.Service$featuredMerchantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$featuredMerchantArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturedMerchantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  trackerProfiles<T extends Prisma.Service$trackerProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Service$trackerProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrackerProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2379,6 +2519,30 @@ export type Service$featuredMerchantArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.FeaturedMerchantScalarFieldEnum | Prisma.FeaturedMerchantScalarFieldEnum[]
+}
+
+/**
+ * Service.trackerProfiles
+ */
+export type Service$trackerProfilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrackerProfile
+   */
+  select?: Prisma.TrackerProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrackerProfile
+   */
+  omit?: Prisma.TrackerProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrackerProfileInclude<ExtArgs> | null
+  where?: Prisma.TrackerProfileWhereInput
+  orderBy?: Prisma.TrackerProfileOrderByWithRelationInput | Prisma.TrackerProfileOrderByWithRelationInput[]
+  cursor?: Prisma.TrackerProfileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrackerProfileScalarFieldEnum | Prisma.TrackerProfileScalarFieldEnum[]
 }
 
 /**
