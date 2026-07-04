@@ -36,6 +36,11 @@ import { followDonationWithClient, unfollowDonationWithClient } from '@/services
 import { readTrackingDonationWithClient } from '@/services/tracking/donation';
 import { getFollowingDonationsWithClient } from '@/services/tracking';
 import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
+import {
+  countLedgerEntriesWithClient,
+  getLedgerPageWithClient,
+  getTrusteeAccountWithClient,
+} from '@/services/ledger';
 import { ensureTrackerProfileWithClient } from '@/services/account/tracker-profile';
 import {
   getDelayedRemittanceNotifiables,
@@ -100,6 +105,9 @@ type HarnessRequest =
       phone: string;
     }
   | { action: 'reconciliationRead'; tag: string }
+  | { action: 'ledgerAccount' }
+  | { action: 'ledgerCount'; bankAccountId: number }
+  | { action: 'ledgerPage'; bankAccountId: number; page: number; pageSize?: number }
   | { action: 'resolveMerchantAccount'; merchantId: number }
   | { action: 'selectDue'; scheduledAt: string }
   | { action: 'selectNext'; from: string }
@@ -331,6 +339,22 @@ async function runRequest(env: CloudflareEnv, input: HarnessRequest) {
       return await withPrisma(
         env,
         async (client) => await readReconciliationReportWithClient(client, input.tag),
+      );
+    case 'ledgerAccount':
+      return await withPrisma(
+        env,
+        async (client) => await getTrusteeAccountWithClient(client),
+      );
+    case 'ledgerCount':
+      return await withPrisma(
+        env,
+        async (client) => await countLedgerEntriesWithClient(client, input.bankAccountId),
+      );
+    case 'ledgerPage':
+      return await withPrisma(
+        env,
+        async (client) =>
+          await getLedgerPageWithClient(client, input.bankAccountId, input.page, input.pageSize),
       );
     case 'resolveMerchantAccount':
       return await withPrisma(
