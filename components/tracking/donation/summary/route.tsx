@@ -1,11 +1,10 @@
-import DonationSummary from '@/components/donation/donation-summary';
-import DonationSummaryDialog from '@/components/donation/tracking-overlays';
 import Header from '@/components/shared/header';
-import { buildDonationSummaryView } from '@/components/donation';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { notFound } from 'next/navigation';
+import DonationSummary from './summary';
+import DonationSummaryDialog from './summary-dialog';
 
 export default async function DonationSummaryRoute({
   tag,
@@ -20,8 +19,7 @@ export default async function DonationSummaryRoute({
 
   const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const amount = withCurrency(donation.amount, ['en-MY', donation.currency ?? 'MYR']);
-  const summary = buildDonationSummaryView(donation, amount, timezone);
-  const content = <DonationSummary summary={summary} />;
+  const content = <DonationSummary donation={donation} amount={amount} timezone={timezone} />;
 
   if (intercepted) return <DonationSummaryDialog>{content}</DonationSummaryDialog>;
 

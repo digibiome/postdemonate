@@ -1,6 +1,6 @@
 'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
-import DonationForm from '@/components/donation/create/form';
+import DonationForm from '@/components/demo/donation/form';
 import type { DemoJourneyMetadata } from '@/domain/demo';
 import { ActionResult } from '@/domain/types';
 import { handleDonate } from '@/actions/collection/donation';

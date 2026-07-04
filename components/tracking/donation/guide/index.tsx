@@ -17,7 +17,7 @@ const sections = [
   [
     Route,
     'Timeline',
-    'Open any DON, DLY, REM, or DLV row to review that stage. Past and future stages stay collapsed by default.',
+    'Open any DON, RMD, REM, or DLV row to review that stage. Past and future stages stay collapsed by default.',
   ],
   [
     FileCheck2,

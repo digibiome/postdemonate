@@ -1,35 +1,15 @@
 'use client';
 
-import type { TrackingTimelineNode } from '@/components/donation';
 import Minus from '@/components/graphics/minus';
 import Next from '@/components/graphics/next';
 import Plus from '@/components/graphics/plus';
+import { getDateLocale, getTimeLocale } from '@/libraries/temporal';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
 import { useState } from 'react';
+import type { TrackingTimelineNode } from './nodes';
 
-function dateParts(date: Date, timezone: string) {
-  const value = new Date(date);
-  const dateParts = new Intl.DateTimeFormat('en-MY', {
-    timeZone: timezone,
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(value);
-  const timeParts = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone,
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  }).formatToParts(value);
-  const time = Object.fromEntries(timeParts.map(({ type, value }) => [type, value]));
-  return {
-    date: dateParts,
-    time: `${time.hour}:${time.minute}${time.dayPeriod.toUpperCase()}`,
-  };
-}
-
-export default function TrackingTimeline({
+export default function TimelineList({
   nodes,
   timezone,
 }: {
@@ -46,7 +26,8 @@ export default function TrackingTimeline({
       aria-label="Donation timeline"
     >
       {nodes.map((node) => {
-        const stamp = dateParts(node.date, timezone);
+        const date = getDateLocale(node.date, timezone);
+        const time = getTimeLocale(node.date, timezone).toUpperCase();
         const expanded = open[node.code] ?? false;
         const current = node.state === 'current';
         return (
@@ -97,8 +78,8 @@ export default function TrackingTimeline({
                     current ? 'text-stone-700' : 'text-stone-500',
                   )}
                 >
-                  {stamp.date}
-                  {node.state === 'future' ? '' : `, ${stamp.time}`}
+                  {date}
+                  {node.state === 'future' ? '' : `, ${time}`}
                 </span>
                 <span className="font-normal tracking-[-0.05em] text-stone-500">{node.title}</span>
               </span>

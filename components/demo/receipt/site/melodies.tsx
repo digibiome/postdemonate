@@ -1,4 +1,4 @@
-import QR from '@/components/donation/create/qr';
+import QR from '@/components/demo/donation/qr';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
 export default function MelodiesReceipt({

@@ -1,7 +1,29 @@
 import { DonationStatus } from '@/database/resources/enums';
+import { getTimeLocale } from '@/libraries/temporal';
 import type { TrackingDonation } from '@/services/tracking/donation';
-import type { TrackingTimelineCode, TrackingTimelineDetail, TrackingTimelineNode } from './types';
-import { displayName, reportLink } from './utilities';
+import { displayName, reportLink } from '../utilities';
+
+export type TrackingTimelineCode = 'DON' | 'REM' | 'DLV';
+
+export type TrackingTimelineLink = {
+  href: string;
+  label: string;
+};
+
+export type TrackingTimelineDetail = {
+  description: string;
+  link?: TrackingTimelineLink;
+  tone?: 'primary' | 'muted';
+};
+
+export type TrackingTimelineNode = {
+  code: TrackingTimelineCode;
+  date: Date;
+  title: string;
+  details: TrackingTimelineDetail[];
+  state: 'past' | 'current' | 'future';
+  defaultOpen: boolean;
+};
 
 export function selectCurrentTrackingCode(
   status: TrackingDonation['status'],
@@ -20,18 +42,7 @@ export function selectCurrentTrackingCode(
   }
 }
 
-function trackingTime(date: Date, timezone: string) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: timezone,
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  }).formatToParts(date);
-  const value = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return `${value.hour}:${value.minute}${value.dayPeriod.toLowerCase()}`;
-}
-
-export function buildTrackingTimeline(
+export function timelineNodes(
   donation: TrackingDonation,
   timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur',
 ): TrackingTimelineNode[] {
@@ -68,7 +79,7 @@ export function buildTrackingTimeline(
 
   if (remittance?.tag && remittance.issuedAt) {
     donationDetails.push({
-      description: `At ${trackingTime(remittance.issuedAt, timezone)}, ${partner} was informed about the remittance due to Trustee account`,
+      description: `At ${getTimeLocale(remittance.issuedAt, timezone)}, ${partner} was informed about the remittance due to Trustee account`,
       link: {
         label: 'Remittance advice',
         href: reportLink('/rem', remittance.tag, donation.tag),
@@ -79,7 +90,7 @@ export function buildTrackingTimeline(
 
   if (latestSupplementary) {
     donationDetails.push({
-      description: `At ${trackingTime(latestSupplementary.createdAt, timezone)}, ${partner} was reminded about the due remittance`,
+      description: `At ${getTimeLocale(latestSupplementary.createdAt, timezone)}, ${partner} was reminded about the due remittance`,
       link: {
         label: 'Supplementary notice',
         href: reportLink('/rmd', latestSupplementary.tag, donation.tag),
@@ -105,7 +116,7 @@ export function buildTrackingTimeline(
 
   if (settlement?.tag) {
     remittanceDetails.push({
-      description: `At ${trackingTime(settlement.createdAt, timezone)}, ${charity} was informed about the remittance due to Trustee account`,
+      description: `At ${getTimeLocale(settlement.createdAt, timezone)}, ${charity} was informed about the remittance due to Trustee account`,
       link: {
         label: 'Payment advice',
         href: reportLink('/adv', settlement.tag, donation.tag),
