@@ -307,10 +307,13 @@ export class DonationScheduler extends DurableObject<CloudflareEnv> {
   }
 }
 
-export function getDonationScheduler(env: CloudflareEnv) {
+export function getDonationScheduler(env: Pick<CloudflareEnv, 'DONATION_SCHEDULER'>) {
   return env.DONATION_SCHEDULER.getByName(SCHEDULER_NAME);
 }
 
-export async function rescheduleDonationScheduler(env: CloudflareEnv, referenceTime = Date.now()) {
+export async function rescheduleDonationScheduler(
+  env: Pick<CloudflareEnv, 'DONATION_SCHEDULER'>,
+  referenceTime = Date.now(),
+) {
   return await getDonationScheduler(env).reschedule(referenceTime);
 }
