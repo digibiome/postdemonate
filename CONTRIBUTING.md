@@ -1,0 +1,110 @@
+# Contributing
+
+This guide is for engineers and coding agents making changes to DonAid Play. Read [Product Status](docs/product-status.md) and [Architecture](docs/architecture.md) before changing unfamiliar behavior. Agents must also follow `AGENTS.md`.
+
+## First Change
+
+1. Update local `main` from `origin/main`.
+2. Create a focused branch named `codex/<short-topic>` for agent work or an equivalent short topic branch for human work.
+3. Follow the [local setup](docs/local-development.md) and confirm the application opens.
+4. Locate the route under `app/`, then follow its imports into components, actions, services, repositories, and domain rules.
+5. Make one reviewable behavioral change. Avoid unrelated formatting, renames, or cleanup.
+6. Add or update the closest test for the behavior.
+7. Run the applicable checks below and record the results in the pull request.
+
+Do not use the separate `donaidsystem/demo` repository as an implementation base. This repository continues the former Demo `refactor` lineage; Demo `main` remains the legacy live demo.
+
+## Ownership Boundaries
+
+| Area                   | Primary location                           | Responsibility                                                        |
+| ---------------------- | ------------------------------------------ | --------------------------------------------------------------------- |
+| Routes and actions     | `app/`, `actions/`                         | Request parsing, navigation, server-action boundaries                 |
+| User interface         | `components/`                              | Rendered behavior, interaction, accessibility, presentation helpers   |
+| Domain rules           | `domain/`                                  | Validation, invariants, errors, deterministic tags                    |
+| Data access            | `repositories/`                            | Focused Prisma reads and writes                                       |
+| Application workflows  | `services/`                                | Collection, tracking, account, reporting, and financial orchestration |
+| Runtime infrastructure | `system/`                                  | Scheduling, simulation, guards, retries, and telemetry                |
+| Database               | `database/models/`, `database/migrations/` | Prisma source models and applied D1 history                           |
+| Tests                  | `tests/workers/`, `tests/e2e/`             | Domain, Workerd integration, and browser behavior                     |
+
+Keep non-JSX helpers in `.ts`; use `.tsx` only for modules that contain JSX.
+
+## Validation Gates
+
+Always run:
+
+```bash
+pnpm docs:check
+pnpm typecheck
+pnpm lint
+pnpm test
+```
+
+Also run:
+
+- `pnpm build` for application, dependency, configuration, or build changes.
+- `pnpm run test:e2e` for rendered donor journeys or navigation changes.
+- `pnpm exec prisma validate` and `pnpm run db:generate` for Prisma model changes.
+- `pnpm run cf-typegen` for Cloudflare binding changes.
+- `pnpm exec wrangler deploy --dry-run` for Worker configuration or deployment changes.
+
+See [Testing and CI](docs/testing.md) for test ownership. A failing baseline must be identified with evidence; do not silently classify a new failure as existing noise.
+
+## Database Changes
+
+Never edit an applied migration. A Prisma schema change is complete only when all of these are done:
+
+1. Update the split models under `database/models/*.prisma`.
+2. Add the next numbered SQL migration under `database/migrations/`.
+3. Run `pnpm run db:generate` and commit the generated client under `database/resources/`.
+4. Run `pnpm run db:migrate:local` against persistent local D1.
+5. Verify the new table or column directly with `wrangler d1 execute --local`.
+6. Add or update tests.
+
+Disposable Worker test databases do not replace persistent local migration verification. Apply remote migrations only as an explicitly authorized deployment action.
+
+Amounts are integer minor units: `100` means RM1.00.
+
+## Scheduled and Financial Workflows
+
+- Preserve idempotency and retry safety: concurrent or repeated delivery must not duplicate financial results.
+- Keep reconciliation scoped to the intended bank account.
+- Calendar-overdue status changes belong to overdue pipelines, not ordinary reconciliation.
+- Back each financial invariant with an observable acceptance criterion and a test.
+
+Read [Scheduling](docs/scheduling.md) before changing alarm, Workflow, simulation, or reconciliation ordering.
+
+## Pull Requests
+
+- Keep one correctness concern or capability per pull request.
+- Use an imperative, scoped commit subject and explain why the change is needed.
+- Link the canonical GitHub issue and use `Closes #<issue>` only when the pull request satisfies the entire issue.
+- Lead the description with the user problem or correctness gap.
+- Include acceptance criteria, behavior changes, database impact, test evidence, risks, rollback, and out-of-scope follow-ups.
+- Never rewrite or force-push shared history.
+
+Suggested pull request body:
+
+```markdown
+## Summary
+
+## Motivation
+
+Closes #
+
+## Changes
+
+## Database and migrations
+
+## Acceptance criteria
+
+- [ ]
+
+## Test evidence
+
+## Risks and rollback
+
+## Out of scope
+```
+
+Roadmap priority and milestone changes follow the [Roadmap Guide](docs/roadmap.md); implementation activity alone does not authorize changing them.

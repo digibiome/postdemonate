@@ -1,0 +1,109 @@
+# Product Status
+
+## Product Purpose
+
+DonAid Play demonstrates donation traceability. A donor receives a unique donation tag at checkout and can use it to follow the donation through collection, remittance, trustee settlement, reconciliation, and delivery to the charity.
+
+The main users represented in the product are:
+
+- **Donors**, who donate, keep a receipt, track progress, and optionally follow updates through WhatsApp.
+- **Merchants**, who collect donations and remit the money they owe.
+- **Charities**, which receive settled donation funds.
+- **The trustee**, which reconciles merchant credits, schedules charity payments, and reconciles outgoing debits.
+- **Product and operations teams**, which inspect public reports, tracking history, and the trustee ledger.
+
+See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes.
+
+## Shipped Capabilities
+
+### Donation and Discovery
+
+- Five interactive merchant journeys: over-the-counter, cause marketing, online campaign, membership points, and casual fundraising.
+- Donation creation through validated server actions and D1-backed transactions.
+- Stable demo configuration stored in D1 rather than seed-order IDs embedded in application code.
+- Merchant-specific receipt previews, printable receipts, QR tracking links, and direct “skip to QR code” paths.
+- Merchant, campaign, and charity index and profile pages.
+
+### Donor Tracking and Accounts
+
+- Responsive donation tracking with partner identities, lifecycle status, current role, and audit stages.
+- Expandable timelines linking the donation to available acknowledgement, remittance, reminder, settlement, and reconciliation evidence.
+- Donation summary and tracking-guide overlays for mobile and desktop.
+- Anonymous sessions, secure follow and unfollow actions, and a followed-donations list.
+- Phone-number activation through WhatsApp OTP, including resend cooldown, phone-number changes, and automatic following after verification.
+- Service-scoped tracker profiles, WhatsApp lifecycle controls, and confirmed account deletion.
+
+Email/password support exists in the authentication configuration, but DonAid Play does not currently expose an email/password sign-up or sign-in journey. Phone activation is the shipped account experience.
+
+### Financial Workflow and Audit
+
+- Acknowledgement, remittance, reminder, settlement advice, payment schedule, bank movement, reconciliation, tracking, and ledger records.
+- Retry-safe scheduled progression from collection through release.
+- One aggregate trustee payment schedule with one settlement advice per charity.
+- Public ACK, REM, RMD, ADV, SCH, and REC audit reports with donation highlighting.
+- A public trustee ledger at `/ledger`, with paginated credits and debits linked to reconciliation reports.
+- Permanent redirects from legacy RRC and PRC report URLs to REC reports.
+
+## Demonstration Boundaries
+
+DonAid Play combines real application behavior with controlled financial simulation:
+
+- Donation creation, storage, receipt generation, tracking, reports, account state, and scheduling are application behavior backed by D1.
+- Merchant bank credits and trustee bank debits are simulated records; the application does not connect to a bank.
+- Audit reports demonstrate the evidence chain but are not signed financial statements.
+- WhatsApp OTP and notifications call a configured provider and can contact a real number. Use only an approved test number.
+- The public deployment is a review environment, not a production donation platform.
+- The public deployment can lag the current `main` branch; use local development when a documented route is not present in the deployed version.
+
+## Known Limitations
+
+- Automated Chromium coverage currently exercises the McGyver journey; the other four presentations are not yet covered end to end.
+- Cross-browser coverage is not yet part of the automated suite.
+- Provider-backed OTP delivery is not exercised in CI.
+- CI validates a deployable Worker but intentionally does not apply remote migrations or deploy.
+
+Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](roadmap.md) rather than copying issue status into this document.
+
+## Demo Journeys
+
+| Route          | Scenario                                  | Seeded merchant    |           Donation amount |
+| -------------- | ----------------------------------------- | ------------------ | ------------------------: |
+| `/mcgyver`     | Over-the-counter checkout donation        | Mcgyver            | RM0.08, RM1.00, or RM5.00 |
+| `/besco`       | Cause-marketing purchase                  | Verdant Water      |                    RM1.00 |
+| `/melodies`    | Online charity gala                       | Melodies For Meals |                   RM75.00 |
+| `/airmalaysia` | Membership-points donation                | AirMalaysia        |                    RM7.71 |
+| `/chris`       | Casual fundraiser with delayed remittance | Chris              |                   RM25.00 |
+
+Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`.
+
+## Public Routes
+
+| Route                                    | Purpose                                                 |
+| ---------------------------------------- | ------------------------------------------------------- |
+| `/`                                      | Demo selector and product walkthrough                   |
+| `/<demo>`                                | Simulated merchant checkout                             |
+| `/<demo>/receipt/[tag]`                  | Merchant-specific receipt preview                       |
+| `/<demo>/print/[tag]`                    | Printable receipt                                       |
+| `/donations`                             | Current user’s followed donations                       |
+| `/donations/[tag]`                       | Donor-facing tracking page                              |
+| `/track/[id]`                            | Redirect numeric tracking ID to its donation tag        |
+| `/ledger`                                | Public trustee accounting ledger                        |
+| `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                          |
+| `/charities` and `/charities/[charity]`  | Charity discovery and details                           |
+| `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                          |
+| `/activate` and `/activate/otp`          | Phone-number OTP activation                             |
+| `/profile`                               | Tracker account, WhatsApp settings, and account actions |
+| `/terms`                                 | Terms and privacy information                           |
+| `/api/auth/[...all]`                     | Better Auth handler                                     |
+
+## Audit Report Routes
+
+| Route                            | Report                                | Behavior            |
+| -------------------------------- | ------------------------------------- | ------------------- |
+| `/ack/[report]`                  | Acknowledgement                       | Report page         |
+| `/rem/[report]`                  | Remittance advice                     | Report page         |
+| `/rmd/[report]`                  | Remittance reminder                   | Report page         |
+| `/adv/[report]`                  | Charity payment advice                | Report page         |
+| `/sch/[report]`                  | Trustee payment schedule              | Report page         |
+| `/rec/[report]`                  | Combined credit/debit reconciliation  | Report page         |
+| `/rrc/[report]`, `/prc/[report]` | Legacy reconciliation receipt aliases | Permanent redirects |

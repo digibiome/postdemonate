@@ -1,0 +1,62 @@
+name: Roadmap proposal
+description: Propose a product capability or planned quality improvement.
+title: '[Roadmap]: '
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the user problem and observable outcome before proposing implementation. A maintainer will apply the area, priority, and milestone after triage.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who is unable to do what today, and why does it matter?
+      placeholder: A donor, product manager, operator, or engineer cannot...
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Primary audience
+      options:
+        - Donor
+        - Product or operations
+        - Engineer or contributor
+        - Release operator
+        - Multiple audiences
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Observable outcome
+      description: Describe what becomes possible without prescribing the internal implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Add a Markdown checklist that another person can verify.
+      placeholder: |
+        - [ ] Given..., when..., then...
+        - [ ] Evidence is visible at...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Current evidence
+      description: Link screenshots, routes, reports, logs, research, or related issues that establish the current state.
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and risks
+      description: Record known decisions, external dependencies, compatibility constraints, or risks.
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: Non-goals
+      description: State behavior intentionally excluded from this issue.
