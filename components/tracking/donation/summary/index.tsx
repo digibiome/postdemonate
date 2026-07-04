@@ -6,7 +6,7 @@ import { cn } from '@sglara/cn';
 import { ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { displayName, reportLink } from './utilities';
+import { displayName, reportLink } from '../utilities';
 
 function InlineLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (

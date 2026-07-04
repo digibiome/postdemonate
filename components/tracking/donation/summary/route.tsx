@@ -3,8 +3,8 @@ import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { notFound } from 'next/navigation';
-import DonationSummary from './summary';
-import DonationSummaryDialog from './summary-dialog';
+import DonationSummary from '.';
+import DonationSummaryDialog from './dialog';
 
 export default async function DonationSummaryRoute({
   tag,

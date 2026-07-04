@@ -1,6 +1,6 @@
 import type { TrackingDonation } from '@/services/tracking/donation';
 import TimelineList from './list';
-import { timelineNodes } from './nodes';
+import { timelineNodes } from './functions';
 
 export default function DonationTimeline({
   donation,

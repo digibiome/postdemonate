@@ -1,10 +1,9 @@
-import DonationStatus, {
-  trackingRole,
-  type TrackingRole,
-} from '@/components/tracking/donation/status';
+import DonationStatus from '@/components/tracking/donation/status';
+import { trackingRole } from '@/components/tracking/donation/status/functions';
+import type { TrackingRole } from '@/components/tracking/donation/status/types';
 import DonationTimeline from '@/components/tracking/donation/timeline';
-import FollowControls from '@/components/tracking/donation/follow-controls';
-import GuideTrigger from '@/components/tracking/donation/guide-trigger';
+import FollowControls from '@/components/tracking/donation/follow';
+import GuideTrigger from '@/components/tracking/donation/guide/trigger';
 import TrackingGuide from '@/components/tracking/donation/guide';
 import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';

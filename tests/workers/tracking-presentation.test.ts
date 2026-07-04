@@ -1,9 +1,10 @@
-import { trackingRole, type TrackingRole } from '@/components/tracking/donation/status';
+import { trackingRole } from '@/components/tracking/donation/status/functions';
+import type { TrackingRole } from '@/components/tracking/donation/status/types';
 import {
   selectCurrentTrackingCode,
   timelineNodes,
-  type TrackingTimelineCode,
-} from '@/components/tracking/donation/timeline/nodes';
+} from '@/components/tracking/donation/timeline/functions';
+import type { TrackingTimelineCode } from '@/components/tracking/donation/timeline/types';
 import { DonationStatus } from '@/database/resources/enums';
 import type { TrackingDonation } from '@/services/tracking/donation';
 import { describe, expect, it } from 'vitest';

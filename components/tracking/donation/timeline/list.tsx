@@ -7,7 +7,7 @@ import { getDateLocale, getTimeLocale } from '@/libraries/temporal';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
 import { useState } from 'react';
-import type { TrackingTimelineNode } from './nodes';
+import type { TrackingTimelineNode } from './types';
 
 export default function TimelineList({
   nodes,
