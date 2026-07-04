@@ -32,6 +32,7 @@ This repository is under active development on `main` and is independent from th
 - Retry-safe scheduled acknowledgement rotation, remittance advice and reminder issuance, merchant credit simulation, incoming reconciliation, settlement issuance, trustee debit simulation, outgoing reconciliation, and donation release.
 - One aggregate trustee payment schedule (`PAY`) with one settlement advice (`ADV`) per charity, preserving links back to source remittances.
 - Public ACK, REM, RMD, ADV, PAY/SCH, and combined credit/debit REC audit reports with donation highlighting.
+- Public trustee ledger at `/ledger` showing the trustee account balance and a paginated, newest-first merge of every credit and debit, each linked to its combined REC report.
 - Permanent redirects from legacy RRC and PRC reconciliation receipt URLs to the combined REC report.
 
 ### Runtime and Verification
@@ -47,7 +48,6 @@ This repository is under active development on `main` and is independent from th
 
 ### Product Work
 
-- **Trustee ledger:** the ledger remains in the product plan. The menu already links to `/ledger`, but the route and public accounting view have not been built.
 - **Browser coverage:** backend and Worker behavior is tested, but checkout, receipt, tracking, report navigation, and activation still need automated browser end-to-end coverage.
 
 ### Technical Work
@@ -100,6 +100,7 @@ Each journey resolves its partnership and point through stable merchant, campaig
 | `/donations`                             | Current user's followed donations                       |
 | `/donations/[tag]`                       | Donor-facing tracking page                              |
 | `/track/[id]`                            | Redirect a numeric tracking record to its donation tag  |
+| `/ledger`                                | Public trustee accounting ledger of credits and debits  |
 | `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                          |
 | `/charities` and `/charities/[charity]`  | Charity discovery and details                           |
 | `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                          |
@@ -300,24 +301,31 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 
 ### Testing Strategy
 
-`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Each integration test file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. Test files run serially to avoid local runtime contention. The suite currently runs 56 tests.
+`pnpm test` is the primary local confidence check for donation collection, tracking, activation intent, the scheduler, and the financial workflow. Most of the suite is Worker integration tests: each such file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, and Workflow bindings. A few pure unit tests exercise domain rules directly without a runtime. Test files run serially to avoid local runtime contention. The suite currently runs 59 tests.
+
+Worker integration tests:
 
 - `tests/workers/donation.test.ts` replaces the partnership-registration and donation scripts with assertions for all five seeded journeys, real donation creation, acknowledgement linkage, and invalid merchant-point combinations.
 - `tests/workers/tracking.test.ts` covers secure follow/unfollow, tracker profiles, notification preferences, account-deletion cascades, activation phone guards, tracking reads, tracker upsert, status transition, and deletion.
 - `tests/workers/tracking-presentation.test.ts` covers all seven status mappings and DON/DLY/REM/DLV transitions, report links, optional relations, and default expansion.
 - `tests/workers/activation-intent.test.ts` covers redirect/follow intent validation and exact OTP cooldown boundaries without sending messages.
 - `tests/workers/scheduled-jobs.test.ts` replaces the acknowledgement, remittance, settlement, simulation, reconciliation, and duplicate merchant scripts with retry-safe scheduled-job and end-to-end release coverage.
+- `tests/workers/ledger.test.ts` covers the trustee ledger entry count, the merged newest-first credit/debit ordering across pages, and page bounds.
 
 Two tests exercise the production orchestration boundary rather than calling job phases directly: one starts the real `DonationJobWorkflow` through its local Workflow binding, and one lets the `DonationScheduler` alarm discover a due job, dispatch its child Workflow, and persist the verified result in D1.
 
-Treat this as Worker integration and backend end-to-end coverage. Add small pure unit tests for domain rules as those rules change, and add browser end-to-end tests separately for donor checkout, receipt, tracking, and activation journeys. Browser tests should not be responsible for proving scheduler retry safety or D1 reconciliation invariants.
+Pure unit tests (no Workerd runtime):
+
+- `tests/workers/reconciliation-matching.test.ts` exercises `matchEntriesToAdvices`: rejecting a credit or debit that exceeds its advice balance, accepting partial entries that sum to the balance, and rejecting a later entry once the remaining balance is insufficient, for both remittance credits and settlement debits.
+- `tests/workers/reconciliation-retry.test.ts` exercises `splitFailedEntries`: incrementing each entry's match-attempt count, retrying entries below the limit, and marking an entry terminal at `MAX_MATCH_ATTEMPTS` (5).
+
+Treat the Worker suites as integration and backend end-to-end coverage, and keep adding small pure unit tests for domain rules as those rules change. Add browser end-to-end tests separately for donor checkout, receipt, tracking, and activation journeys. Browser tests should not be responsible for proving scheduler retry safety or D1 reconciliation invariants.
 
 ## Resume Work
 
 Recommended order for continuing development:
 
-1. Implement the planned `/ledger` route as the public trustee accounting view for remitted credits, released debits, balances, and linked REC evidence.
-2. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
+1. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
 
 ## Deployment Notes
 
