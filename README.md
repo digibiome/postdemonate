@@ -43,16 +43,18 @@ This repository is under active development on `main` and is independent from th
 - D1-backed scheduling with one named Durable Object alarm and one Cloudflare Workflow per due job.
 - Deterministic scheduled-job IDs, persisted immutable plans, retry-safe writes, and stored-result verification.
 - Disposable Workerd+D1 integration suites covering donation creation, tracking, activation intent, scheduled jobs, and the complete donation-to-release workflow.
+- Playwright browser coverage for checkout, receipt, tracking, audit-report navigation, and activation entry.
+- GitHub Actions checks for Prisma generation and migrations, type-checking, lint, Worker tests, browser tests, the Next.js and OpenNext builds, and a Wrangler deployment dry run.
 
 ## Work in Progress and Known Gaps
 
 ### Product Work
 
-- **Browser coverage:** backend and Worker behavior is tested, but checkout, receipt, tracking, report navigation, and activation still need automated browser end-to-end coverage.
+- **Browser breadth:** the McGyver donor journey is covered in Chromium. The other four demo presentations, cross-browser behavior, and provider-backed OTP verification still need browser coverage.
 
 ### Technical Work
 
-- **CI:** there is no checked-in CI workflow for migrations, Prisma generation, type-checking, tests, lint, the OpenNext build, or a Wrangler deployment dry run.
+- **Deployment automation:** CI validates the deployable bundle but intentionally does not apply remote migrations or deploy to Cloudflare.
 
 See [Resume Work](#resume-work) for the recommended order.
 
@@ -221,11 +223,11 @@ When a schedule changes, the write path should update D1 and call `rescheduleDon
 
 ### Requirements
 
-- Node.js 22.12 or newer
+- Node.js 22.13 or newer
 - pnpm
 - A Cloudflare account for remote D1 creation and deployment
 
-The installed Prisma client supports Node `^20.19`, `^22.12`, or `>=24`. Node 22.12+ is the simplest shared baseline with Next.js.
+The installed Prisma client supports Node `^20.19`, `^22.12`, or `>=24`, while pnpm 11 requires Node 22.13 or newer. Node 22.13+ is the simplest shared baseline.
 
 ### Environment
 
@@ -295,6 +297,8 @@ The `DonationScheduler` alarm and hourly watchdog are configured through `wrangl
 | `pnpm run cf-typegen`        | Regenerate Cloudflare binding types           | Passes                                                                  |
 | `pnpm test`                  | Run the primary local test suite              | Passes                                                                  |
 | `pnpm run test:workers`      | Run all Worker integration tests with D1      | Passes                                                                  |
+| `pnpm run test:e2e`          | Run the Chromium donor-journey browser test   | Passes after local migrations are applied                               |
+| `pnpm run test:e2e:ui`       | Open Playwright's interactive test runner     | Available for local browser debugging                                   |
 | `pnpm typecheck`             | Type-check the repository                     | Passes                                                                  |
 | `pnpm exec prisma validate`  | Validate the split Prisma schema              | Passes                                                                  |
 | `pnpm lint`                  | Run ESLint, excluding generated Prisma output | Passes                                                                  |
@@ -319,13 +323,19 @@ Pure unit tests (no Workerd runtime):
 - `tests/workers/reconciliation-matching.test.ts` exercises `matchEntriesToAdvices`: rejecting a credit or debit that exceeds its advice balance, accepting partial entries that sum to the balance, and rejecting a later entry once the remaining balance is insufficient, for both remittance credits and settlement debits.
 - `tests/workers/reconciliation-retry.test.ts` exercises `splitFailedEntries`: incrementing each entry's match-attempt count, retrying entries below the limit, and marking an entry terminal at `MAX_MATCH_ATTEMPTS` (5).
 
-Treat the Worker suites as integration and backend end-to-end coverage, and keep adding small pure unit tests for domain rules as those rules change. Add browser end-to-end tests separately for donor checkout, receipt, tracking, and activation journeys. Browser tests should not be responsible for proving scheduler retry safety or D1 reconciliation invariants.
+The Playwright suite starts `pnpm dev` against persistent local D1. Its Chromium journey creates a McGyver donation, verifies the receipt and tracking page, opens the generated acknowledgement report, and confirms that activation preserves the donation follow intent. Apply local migrations before running it. Provider-backed OTP delivery is deliberately excluded from CI.
+
+Treat the Worker suites as integration and backend end-to-end coverage, and keep adding small pure unit tests for domain rules as those rules change. Browser tests should cover rendered donor journeys and navigation, not scheduler retry safety or D1 reconciliation invariants.
+
+### Continuous Integration
+
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`. The validation job checks Prisma generation, type-checking, lint, Worker tests, the Next.js build, the OpenNext Worker build, and a Wrangler deployment dry run. The browser job installs Chromium, applies all migrations to local D1, runs Playwright, and retains its HTML report as an artifact when the job completes.
 
 ## Resume Work
 
 Recommended order for continuing development:
 
-1. Add browser end-to-end coverage and CI checks for Prisma generation, migrations, type-checking, lint, Worker tests, the OpenNext build, and Wrangler deployment dry runs.
+1. Expand Playwright coverage across the other four demo presentations and add a deterministic local OTP-provider test path for complete activation verification.
 
 ## Deployment Notes
 

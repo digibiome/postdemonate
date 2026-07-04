@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+
+test('donor can check out, inspect tracking and reports, and start activation', async ({
+  page,
+}) => {
+  await page.goto('/mcgyver');
+
+  await page.getByRole('button', { name: 'Round up RM0.08' }).click();
+  await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
+  await expect(page.getByRole('link', { name: 'View tracking' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'View tracking' }).click();
+  await expect(page).toHaveURL(/\/donations\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: 'Tracking' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
+
+  const auditReport = page.locator('a[href^="/ack/"]').first();
+  await expect(auditReport).toBeVisible();
+  const trackingUrl = page.url();
+  await auditReport.click();
+  await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
+
+  await page.goto(trackingUrl);
+  const activationLink = page.getByRole('link', {
+    name: 'Get notified on the progress of this donation',
+  });
+  await expect(activationLink).toHaveAttribute('href', /\/activate\?.*followTag=/);
+  const activationUrl = await activationLink.getAttribute('href');
+  if (!activationUrl) throw new Error('Activation link is missing its destination');
+  await page.goto(activationUrl);
+  await expect(page).toHaveURL(/\/activate\?.*followTag=/);
+  await expect(page.getByRole('heading', { name: 'Activate account' })).toBeVisible();
+  await expect(page.getByLabel('WhatsApp number')).toBeVisible();
+});

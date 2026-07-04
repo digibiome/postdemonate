@@ -16,9 +16,11 @@
     "db:migrate:remote": "wrangler d1 migrations apply donaid-demo --remote",
     "test": "pnpm test:workers",
     "test:workers": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit",
     "start": "next start",
-    "lint": "eslint actions app components domain libraries repositories services simulation system tests database/seed.ts eslint.config.mjs next.config.ts open-next.config.ts postcss.config.mjs prisma.config.ts vitest.config.ts worker.ts --no-error-on-unmatched-pattern"
+    "lint": "eslint actions app components domain libraries repositories services simulation system tests database/seed.ts eslint.config.mjs next.config.ts open-next.config.ts playwright.config.ts postcss.config.mjs prisma.config.ts vitest.config.ts worker.ts --no-error-on-unmatched-pattern"
   },
   "dependencies": {
     "@base-ui/react": "1.6.0",
@@ -45,6 +47,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260621.1",
+    "@playwright/test": "^1.61.1",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
