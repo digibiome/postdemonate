@@ -16,11 +16,14 @@ export default function ReceiptPreview({ site, tag }: { site: DemoJourneyMetadat
     <>
       <header>
         <h1 className="flex p-5 md:p-10 lg:px-13 lg:pt-12 lg:pb-0 xl:px-15 xl:pt-14">
-          <a className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]" href="/">
+          <Link
+            className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
+            href="/"
+          >
             <b>DonAid</b>
             <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" fill="white" />
             Demo
-          </a>
+          </Link>
         </h1>
         <Menu className="bg-transparent text-stone-200" />
       </header>

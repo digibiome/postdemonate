@@ -9,7 +9,11 @@ import {
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { prisma } from '@/libraries/prisma';
-import { creditConfig, debitConfig, splitFailedEntries } from '@/services/banking/reconciliation/config';
+import {
+  creditConfig,
+  debitConfig,
+  splitFailedEntries,
+} from '@/services/banking/reconciliation/config';
 import {
   matchEntriesToAdvices,
   prepareBankingContext,
@@ -44,9 +48,8 @@ function deserializeAdvices(advices: ScheduledMatchingAdvice[]): Map<string, Mat
   );
 }
 
-function remittanceTarget(advice: ScheduledMatchingAdvice, timestamp: Date) {
-  const status =
-    advice.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
+function remittanceTarget(advice: ScheduledMatchingAdvice) {
+  const status = advice.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
   return {
     status,
     receivedAt:
@@ -56,9 +59,8 @@ function remittanceTarget(advice: ScheduledMatchingAdvice, timestamp: Date) {
   };
 }
 
-function settlementTarget(advice: ScheduledMatchingAdvice, timestamp: Date) {
-  const status =
-    advice.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
+function settlementTarget(advice: ScheduledMatchingAdvice) {
+  const status = advice.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
   return {
     status,
     releasedAt:
@@ -77,12 +79,11 @@ function assertCount(actual: number, expected: number, subject: string) {
 }
 
 function assertPlanAdviceInvariants(plan: ReconciliationPlan) {
-  const timestamp = new Date(plan.reconciliation.timestamp);
   for (const advice of plan.credits.advices) {
     if (advice.balance < 0) {
       throw new Error(`Remittance ${advice.tag} has negative balance ${advice.balance}`);
     }
-    if (remittanceTarget(advice, timestamp).status === RemittanceStatus.RECEIVED && advice.balance !== 0) {
+    if (remittanceTarget(advice).status === RemittanceStatus.RECEIVED && advice.balance !== 0) {
       throw new Error(`Remittance ${advice.tag} is RECEIVED but balance is ${advice.balance}`);
     }
   }
@@ -90,7 +91,7 @@ function assertPlanAdviceInvariants(plan: ReconciliationPlan) {
     if (advice.balance < 0) {
       throw new Error(`Settlement ${advice.tag} has negative balance ${advice.balance}`);
     }
-    if (settlementTarget(advice, timestamp).status === SettlementStatus.RELEASED && advice.balance !== 0) {
+    if (settlementTarget(advice).status === SettlementStatus.RELEASED && advice.balance !== 0) {
       throw new Error(`Settlement ${advice.tag} is RELEASED but balance is ${advice.balance}`);
     }
   }
@@ -110,7 +111,9 @@ function entryColumnTotal(entries: { amount: number }[]) {
 }
 
 function uniqueSortedAdviceTags(matched: Array<[number, string]>) {
-  return [...new Set(matched.map(([, tag]) => tag))].sort((left, right) => left.localeCompare(right));
+  return [...new Set(matched.map(([, tag]) => tag))].sort((left, right) =>
+    left.localeCompare(right),
+  );
 }
 
 function advicesForTags(advices: ScheduledMatchingAdvice[], tags: string[]) {
@@ -137,25 +140,28 @@ export async function prepareReconciliation(
   ]);
   const [matchedCredits, unmatchedCredits, remittances, totalCredited] =
     bankAccount.reconciliationType === ReconciliationType.MANUAL
-      ? [
+      ? ([
           new Map<number, string>(),
           new Set<number>(),
           adviceMap(unreconciledRemittances),
           entryColumnTotal(unreconciledCredits),
-        ] as const
+        ] as const)
       : matchEntriesToAdvices(unreconciledCredits, unreconciledRemittances, creditConfig.regex);
   const [matchedDebits, unmatchedDebits, settlements, totalDebited] =
     bankAccount.reconciliationType === ReconciliationType.MANUAL
-      ? [
+      ? ([
           new Map<number, string>(),
           new Set<number>(),
           adviceMap(unreconciledSettlements),
           entryColumnTotal(unreconciledDebits),
-        ] as const
+        ] as const)
       : matchEntriesToAdvices(unreconciledDebits, unreconciledSettlements, debitConfig.regex);
   const creditsById = new Map(unreconciledCredits.map((entry) => [entry.id, entry]));
   const debitsById = new Map(unreconciledDebits.map((entry) => [entry.id, entry]));
-  const [terminalUnmatchedCredits, retriedCredits] = splitFailedEntries(unmatchedCredits, creditsById);
+  const [terminalUnmatchedCredits, retriedCredits] = splitFailedEntries(
+    unmatchedCredits,
+    creditsById,
+  );
   const [terminalUnmatchedDebits, retriedDebits] = splitFailedEntries(unmatchedDebits, debitsById);
   const creditAdvices = serializeAdvices(remittances);
   const debitAdvices = serializeAdvices(settlements);
@@ -167,14 +173,14 @@ export async function prepareReconciliation(
     .filter(
       (advice) =>
         touchedCreditTagSet.has(advice.tag) &&
-        remittanceTarget(advice, timestamp).status === RemittanceStatus.RECEIVED,
+        remittanceTarget(advice).status === RemittanceStatus.RECEIVED,
     )
     .map(({ tag }) => tag);
   const settlementDonationTags = debitAdvices
     .filter(
       (advice) =>
         touchedDebitTagSet.has(advice.tag) &&
-        settlementTarget(advice, timestamp).status === SettlementStatus.RELEASED,
+        settlementTarget(advice).status === SettlementStatus.RELEASED,
     )
     .map(({ tag }) => tag);
   const [remittanceDonations, settlementDonations] = await Promise.all([
@@ -432,7 +438,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
   const touchedCreditAdvices = advicesForTags(plan.credits.advices, plan.credits.touchedAdviceTags);
   const touchedDebitAdvices = advicesForTags(plan.debits.advices, plan.debits.touchedAdviceTags);
   for (const advice of touchedCreditAdvices) {
-    const expected = remittanceTarget(advice, timestamp);
+    const expected = remittanceTarget(advice);
     const actual = await tx.remittance.findUnique({ where: { tag: advice.tag } });
     if (
       actual === null ||
@@ -445,7 +451,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     }
   }
   for (const advice of touchedDebitAdvices) {
-    const expected = settlementTarget(advice, timestamp);
+    const expected = settlementTarget(advice);
     const actual = await tx.settlement.findUnique({ where: { tag: advice.tag } });
     if (
       actual === null ||
@@ -472,8 +478,10 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
   for (const donation of creditDonations) {
     const advice = creditAdviceByTag.get(donation.acknowledgement.remittanceTag);
     if (advice === undefined) throw new Error(`Donation ${donation.id} has no planned remittance`);
-    const expected = remittanceTarget(advice, timestamp);
-    if (donation.status !== DonationStatus.REMITTED || donation.lastReconciliationTag !== tag ||
+    const expected = remittanceTarget(advice);
+    if (
+      donation.status !== DonationStatus.REMITTED ||
+      donation.lastReconciliationTag !== tag ||
       !sameDate(donation.remittedAt, expected.receivedAt)
     ) {
       throw new Error(`Donation ${donation.id} does not match remittance reconciliation ${tag}`);
@@ -489,7 +497,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
       throw new Error(`Donation ${donation.id} has no settlement`);
     const advice = debitAdviceByTag.get(donation.settlementTag);
     if (advice === undefined) throw new Error(`Donation ${donation.id} has no planned settlement`);
-    const expected = settlementTarget(advice, timestamp);
+    const expected = settlementTarget(advice);
     if (
       donation.status !== DonationStatus.RELEASED ||
       donation.lastReconciliationTag !== tag ||

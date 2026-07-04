@@ -52,7 +52,7 @@ export default function Menu({ className }: { className?: string }) {
       <ul
         className={cn('col-1 row-2 bg-stone-200', open ? 'block opacity-100' : 'hidden opacity-0')}
       >
-        {items.map((item, index) => (
+        {items.map((item) => (
           <li
             key={item.id}
             id={item.id}
