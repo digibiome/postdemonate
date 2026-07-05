@@ -1,0 +1,42 @@
+[
+  {
+    "name": "area:donor-experience",
+    "color": "526880",
+    "description": "Donation, receipt, tracking, activation, profile, discovery, and donor-facing reports"
+  },
+  {
+    "name": "area:financial-workflow",
+    "color": "3E5266",
+    "description": "Acknowledgement, remittance, settlement, reconciliation, ledger, and financial invariants"
+  },
+  {
+    "name": "area:platform",
+    "color": "2A3948",
+    "description": "Cloudflare, scheduling infrastructure, CI, deployment, runtime, and developer tooling"
+  },
+  {
+    "name": "priority:p0",
+    "color": "6E3333",
+    "description": "Immediate live safety, security, data integrity, or complete outage"
+  },
+  {
+    "name": "priority:p1",
+    "color": "885050",
+    "description": "Blocks a core journey or committed near-term outcome"
+  },
+  {
+    "name": "priority:p2",
+    "color": "A57171",
+    "description": "Important planned capability or quality improvement"
+  },
+  {
+    "name": "priority:p3",
+    "color": "C4A0A0",
+    "description": "Polish, research, or optional improvement"
+  },
+  {
+    "name": "status:blocked",
+    "color": "000000",
+    "description": "Waiting on a recorded decision, dependency, or external change"
+  }
+]
