@@ -27,3 +27,27 @@ databases. Do not tell the user that a schema change is ready for local testing
 until the persistent local migration has been applied and verified. Apply remote
 migrations only when the user explicitly requests deployment or remote database
 changes.
+
+## Cursor Cloud specific instructions
+
+Setup commands and the full command reference live in `README.md` and
+`docs/local-development.md`; prefer those over duplicating here. Non-obvious
+notes for this environment:
+
+- **pnpm must be 11.x (11.7.0), not the VM default 10.x.** The lockfile pins
+  `patchedDependencies` in a format that pnpm 10 rejects with
+  `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. The startup update script activates
+  pnpm 11.7.0 via corepack; if you open a fresh shell and `pnpm --version`
+  reports 10.x, run `corepack prepare pnpm@11.7.0 --activate` before installing.
+- **`.env` is required and git-ignored.** Copy `.env.example` to `.env` and set
+  `BETTER_AUTH_SECRET` to a long random value (e.g. `openssl rand -hex 32`).
+  WhatsApp credentials can stay empty for the donor/receipt/tracking/reports/
+  ledger flows; they are only needed for real OTP delivery and notifications.
+- **Local D1 is not refreshed by the update script.** Run
+  `pnpm run db:migrate:local` once (and after any schema change) to build the
+  persistent local database under `.wrangler/state`; the demo orgs/campaigns/
+  journeys are seeded by SQL migrations, so nothing loads without it.
+- **`pnpm dev` (port 3000) does not run the scheduler.** Durable Object alarms,
+  the hourly cron watchdog, and Workflows do not fire under `pnpm dev`, so
+  remittance/settlement/reconciliation/ledger progression will not advance.
+  Use `pnpm dev:workers` or `pnpm preview` to exercise the async pipeline.
