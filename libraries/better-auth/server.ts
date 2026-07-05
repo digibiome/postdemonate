@@ -4,7 +4,7 @@ import { betterAuth, BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { phoneNumber, anonymous, customSession } from 'better-auth/plugins';
-import { ensureTrackerProfile } from '@/services/account/tracker-profile';
+import { ensureTrackerProfile } from '@/services/account/tracker/profile';
 
 const options = {
   advanced: {

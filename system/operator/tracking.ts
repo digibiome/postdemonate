@@ -11,7 +11,7 @@ import {
   updateTrackingStatusWithClient,
 } from '@/repositories/tracking';
 import { setActivationPhoneNumberWithClient } from '@/services/account/activation';
-import { ensureTrackerProfileWithClient } from '@/services/account/tracker-profile';
+import { ensureTrackerProfileWithClient } from '@/services/account/tracker/profile';
 import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
 import { getFollowingDonationsWithClient } from '@/services/tracking';
 import { readTrackingDonationWithClient } from '@/services/tracking/donation';

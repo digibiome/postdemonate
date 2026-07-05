@@ -15,7 +15,7 @@ import {
   verifyPhoneChangeOTP,
 } from '@/services/account/activation';
 import { ensureSession } from '@/services/account/session/server';
-import { updateWhatsAppNotifications } from '@/services/account/tracker-profile';
+import { updateWhatsAppNotifications } from '@/services/account/tracker/notification';
 import { isAPIError } from 'better-auth/api';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';

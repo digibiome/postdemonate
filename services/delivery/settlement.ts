@@ -3,31 +3,8 @@ import type { TransactionClient } from '@/database/resources/internal/prismaName
 import { stableID } from '@/domain/tags';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 import { reconcileCharitySettlementCount } from '@/services/delivery/reconcilation';
-
-export type SettlementAdvicePlanItem = {
-  tag: string;
-  charityId: number;
-  charityTag: string;
-  currency: 'MYR';
-  amount: number;
-  count: number;
-  dueBy: string;
-  donationIds: number[];
-  remittanceTags: string[];
-};
-
-export type SettlementIssuancePlanData = {
-  bankAccountId: number;
-  paymentSchedule: null | {
-    tag: string;
-    scheduledJobId: string;
-    currency: 'MYR';
-    amount: number;
-    count: number;
-    createdAt: string;
-  };
-  advices: SettlementAdvicePlanItem[];
-};
+import type { SettlementIssuancePlanData } from '@/services/delivery/types';
+import { equalNumbers, equalStrings } from '@/services/delivery/utilities';
 
 export async function prepareCharitySettlementIssuance(
   tx: TransactionClient,
@@ -200,17 +177,6 @@ export async function issueCharitySettlements(
     });
     await reconcileCharitySettlementCount(tx, advice.charityId, charity.settlementAdviceCount);
   }
-}
-
-function equalNumbers(left: number[], right: number[]) {
-  return (
-    JSON.stringify([...left].sort((a, b) => a - b)) ===
-    JSON.stringify([...right].sort((a, b) => a - b))
-  );
-}
-
-function equalStrings(left: string[], right: string[]) {
-  return JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
 }
 
 export async function verifyCharitySettlementIssuance(

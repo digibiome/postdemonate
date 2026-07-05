@@ -21,8 +21,8 @@ import {
   issueCharitySettlements,
   prepareCharitySettlementIssuance,
   verifyCharitySettlementIssuance,
-  type SettlementIssuancePlanData,
 } from '@/services/delivery/settlement';
+import type { SettlementIssuancePlanData } from '@/services/delivery/types';
 import {
   recordMerchantInboundRemittances,
   type MerchantRemittanceSimulationItem,

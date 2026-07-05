@@ -12,7 +12,7 @@ import Header from '@/components/shared/header';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
-import { whatsappNotificationsEnabled } from '@/services/account/tracker-profile';
+import { whatsappNotificationsEnabled } from '@/services/account/tracker/notification';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';

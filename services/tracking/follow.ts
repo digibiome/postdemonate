@@ -9,7 +9,7 @@ import { createTrackingWithClient, deleteTrackingWithClient } from '@/repositori
 import { sendFollowingNotification } from '@/services/notification/messaging';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { prisma } from '@/libraries/prisma';
-import { whatsappNotificationsEnabledWithClient } from '@/services/account/tracker-profile';
+import { whatsappNotificationsEnabledWithClient } from '@/services/account/tracker/notification';
 
 type FollowDonationInput = {
   userId: string;

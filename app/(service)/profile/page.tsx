@@ -2,7 +2,7 @@ import NotificationForm from '@/components/profile/notification-form';
 import { auth } from '@/libraries/better-auth/server';
 import { prisma } from '@/libraries/prisma';
 import { ensureSession } from '@/services/account/session/server';
-import { ensureTrackerProfile } from '@/services/account/tracker-profile';
+import { ensureTrackerProfile } from '@/services/account/tracker/profile';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
