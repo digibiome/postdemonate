@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Roadmap guide
-    url: https://github.com/donaidsystem/play/blob/main/docs/roadmap.md
+    url: https://github.com/phyrasaur/donaid/blob/main/docs/roadmap.md
     about: Read the priority, milestone, and role workflow before creating an issue.
