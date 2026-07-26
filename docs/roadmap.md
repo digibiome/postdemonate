@@ -4,10 +4,10 @@ GitHub Issues are the source of truth for DonAid Play roadmap state. This docume
 
 ## Browse the Roadmap
 
-- [Now](https://github.com/phyrasaur/donaid/issues?q=is%3Aissue+is%3Aopen+milestone%3ANow) — actively committed work.
-- [Next](https://github.com/phyrasaur/donaid/issues?q=is%3Aissue+is%3Aopen+milestone%3ANext) — refined work ready to be taken on.
-- [Later](https://github.com/phyrasaur/donaid/issues?q=is%3Aissue+is%3Aopen+milestone%3ALater) — valid work that is not currently committed.
-- [Blocked](https://github.com/phyrasaur/donaid/issues?q=is%3Aissue+is%3Aopen+label%3Astatus%3Ablocked) — work waiting on a decision, dependency, or external change.
+- [Now](https://github.com/digibiome/demo/issues?q=is%3Aissue+is%3Aopen+milestone%3ANow) — actively committed work.
+- [Next](https://github.com/digibiome/demo/issues?q=is%3Aissue+is%3Aopen+milestone%3ANext) — refined work ready to be taken on.
+- [Later](https://github.com/digibiome/demo/issues?q=is%3Aissue+is%3Aopen+milestone%3ALater) — valid work that is not currently committed.
+- [Blocked](https://github.com/digibiome/demo/issues?q=is%3Aissue+is%3Aopen+label%3Astatus%3Ablocked) — work waiting on a decision, dependency, or external change.
 
 Closed issues and merged pull requests provide the delivery history. Product capability statements belong in [Product Status](product-status.md), not in a manually maintained issue list.
 
