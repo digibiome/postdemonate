@@ -19,8 +19,8 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 ### Donation and Discovery
 
 - Five interactive merchant journeys: over-the-counter, cause marketing, online campaign, membership points, and casual fundraising.
-- Donation creation through validated server actions and D1-backed transactions.
-- Stable demo configuration stored in D1 rather than seed-order IDs embedded in application code.
+- Donation creation through validated server actions and Postgres-backed transactions.
+- Stable demo configuration stored in the database rather than seed-order IDs embedded in application code.
 - Merchant-specific receipt previews, printable receipts, QR tracking links, and direct “skip to QR code” paths.
 - Merchant, campaign, and charity index and profile pages.
 
@@ -48,7 +48,7 @@ Email/password support exists in the authentication configuration, but DonAid Pl
 
 DonAid Play combines real application behavior with controlled financial simulation:
 
-- Donation creation, storage, receipt generation, tracking, reports, account state, and scheduling are application behavior backed by D1.
+- Donation creation, storage, receipt generation, tracking, reports, account state, and scheduling are application behavior backed by Postgres.
 - Merchant bank credits and trustee bank debits are simulated records; the application does not connect to a bank.
 - Audit reports demonstrate the evidence chain but are not signed financial statements.
 - WhatsApp OTP and notifications call a configured provider and can contact a real number. Use only an approved test number.
@@ -60,7 +60,7 @@ DonAid Play combines real application behavior with controlled financial simulat
 - Automated Chromium coverage currently exercises the McGyver journey; the other four presentations are not yet covered end to end.
 - Cross-browser coverage is not yet part of the automated suite.
 - Provider-backed OTP delivery is not exercised in CI.
-- CI validates a deployable Worker but intentionally does not apply remote migrations or deploy.
+- CI builds the application but intentionally does not apply remote migrations or deploy.
 
 Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](roadmap.md) rather than copying issue status into this document.
 

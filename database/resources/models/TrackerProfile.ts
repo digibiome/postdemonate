@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -504,6 +504,7 @@ export type TrackerProfileCreateOrConnectWithoutServiceInput = {
 
 export type TrackerProfileCreateManyServiceInputEnvelope = {
   data: Prisma.TrackerProfileCreateManyServiceInput | Prisma.TrackerProfileCreateManyServiceInput[]
+  skipDuplicates?: boolean
 }
 
 export type TrackerProfileUpsertWithWhereUniqueWithoutServiceInput = {
@@ -556,6 +557,7 @@ export type TrackerProfileCreateOrConnectWithoutUserInput = {
 
 export type TrackerProfileCreateManyUserInputEnvelope = {
   data: Prisma.TrackerProfileCreateManyUserInput | Prisma.TrackerProfileCreateManyUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type TrackerProfileUpsertWithWhereUniqueWithoutUserInput = {
@@ -1372,6 +1374,7 @@ export type TrackerProfileCreateManyArgs<ExtArgs extends runtime.Types.Extension
    * The data used to create many TrackerProfiles.
    */
   data: Prisma.TrackerProfileCreateManyInput | Prisma.TrackerProfileCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1390,6 +1393,7 @@ export type TrackerProfileCreateManyAndReturnArgs<ExtArgs extends runtime.Types.
    * The data used to create many TrackerProfiles.
    */
   data: Prisma.TrackerProfileCreateManyInput | Prisma.TrackerProfileCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

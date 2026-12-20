@@ -89,3 +89,12 @@ model OverdueRun {
   createdAt                    DateTime         @default(now())
   updatedAt                    DateTime         @updatedAt
 }
+
+/// The single scheduler chain's next unprocessed logical minute. Replaces the
+/// former Durable Object alarm storage; one row keyed by scheduler name.
+model SchedulerState {
+  id                 String   @id
+  logicalScheduledAt DateTime
+  reason             String
+  updatedAt          DateTime @updatedAt
+}

@@ -24,8 +24,8 @@ Do not use the separate `donaidsystem/demo` repository as an implementation base
 | Data access            | `repositories/`                            | Focused Prisma reads and writes                                       |
 | Application workflows  | `services/`                                | Collection, tracking, account, reporting, and financial orchestration |
 | Runtime infrastructure | `system/`                                  | Scheduling, simulation, guards, retries, and telemetry                |
-| Database               | `database/models/`, `database/migrations/` | Prisma source models and applied D1 history                           |
-| Tests                  | `tests/workers/`, `tests/e2e/`             | Domain, Workerd integration, and browser behavior                     |
+| Database               | `database/models/`, `database/migrations/` | Prisma source models and applied migration history                    |
+| Tests                  | `tests/integration/`, `tests/e2e/`         | Domain, Postgres and workflow integration, and browser behavior       |
 
 Keep non-JSX helpers in `.ts`; use `.tsx` only for modules that contain JSX.
 
@@ -45,8 +45,7 @@ Also run:
 - `pnpm build` for application, dependency, configuration, or build changes.
 - `pnpm run test:e2e` for rendered donor journeys or navigation changes.
 - `pnpm exec prisma validate` and `pnpm run db:generate` for Prisma model changes.
-- `pnpm run cf-typegen` for Cloudflare binding changes.
-- `pnpm exec wrangler deploy --dry-run` for Worker configuration or deployment changes.
+- `pnpm build` and a Vercel preview deployment for `vercel.json`, workflow, or deployment changes.
 
 See [Testing and CI](docs/testing.md) for test ownership. A failing baseline must be identified with evidence; do not silently classify a new failure as existing noise.
 
@@ -55,13 +54,13 @@ See [Testing and CI](docs/testing.md) for test ownership. A failing baseline mus
 Never edit an applied migration. A Prisma schema change is complete only when all of these are done:
 
 1. Update the split models under `database/models/*.prisma`.
-2. Add the next numbered SQL migration under `database/migrations/`.
+2. Add the next numbered migration directory under `database/migrations/` (`<number>_<name>/migration.sql`).
 3. Run `pnpm run db:generate` and commit the generated client under `database/resources/`.
-4. Run `pnpm run db:migrate:local` against persistent local D1.
-5. Verify the new table or column directly with `wrangler d1 execute --local`.
+4. Run `pnpm run db:migrate` against your local database.
+5. Verify the new table or column directly with `psql "$DATABASE_URL"`.
 6. Add or update tests.
 
-Disposable Worker test databases do not replace persistent local migration verification. Apply remote migrations only as an explicitly authorized deployment action.
+Disposable integration-test databases do not replace local migration verification. Production migrations run only during an explicitly authorized Vercel production deployment.
 
 Amounts are integer minor units: `100` means RM1.00.
 

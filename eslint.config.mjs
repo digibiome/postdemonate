@@ -3,7 +3,7 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTypescript from 'eslint-config-next/typescript';
 
 const eslintConfig = defineConfig([
-  globalIgnores(['.wrangler/**', 'database/resources/**']),
+  globalIgnores(['.workflow-data/**', '.workflow-vitest/**', 'database/resources/**']),
   ...nextVitals,
   ...nextTypescript,
   {

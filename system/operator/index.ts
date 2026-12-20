@@ -20,7 +20,6 @@ import {
 import {
   operatorSchedulerEnsure,
   operatorSchedulerInspect,
-  operatorSchedulerReschedule,
   operatorWorkflowCreate,
   operatorWorkflowStatus,
 } from '@/system/operator/scheduler';
@@ -57,11 +56,9 @@ export async function runOperatorRequest(env: OperatorBindings, input: OperatorR
     case 'workflowCreate':
       return await operatorWorkflowCreate(env, input.jobId);
     case 'workflowStatus':
-      return await operatorWorkflowStatus(env, input.jobId);
+      return await operatorWorkflowStatus(env, input.runId);
     case 'schedulerEnsure':
       return await operatorSchedulerEnsure(env, input.referenceTime);
-    case 'schedulerReschedule':
-      return await operatorSchedulerReschedule(env, input.referenceTime);
     case 'schedulerInspect':
       return await operatorSchedulerInspect(env);
     case 'recoverableForDispatch':

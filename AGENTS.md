@@ -17,16 +17,18 @@ base, unless explicitly requested.
 Any plan that changes the Prisma schema must include all of the following before
 handoff:
 
-1. Add a new numbered migration and regenerate the committed Prisma client.
-2. Run the migration against the persistent local D1 database with
-   `pnpm run db:migrate:local`.
-3. Verify the new table or column directly in local D1.
+1. Add a new numbered migration directory
+   (`database/migrations/<number>_<name>/migration.sql`) and regenerate the
+   committed Prisma client.
+2. Run the migration against the persistent local Postgres database with
+   `pnpm run db:migrate`.
+3. Verify the new table or column directly in that database (`psql "$DATABASE_URL"`).
 
-Passing Worker tests is not sufficient because those tests use disposable D1
+Passing integration tests is not sufficient because those tests use disposable
 databases. Do not tell the user that a schema change is ready for local testing
 until the persistent local migration has been applied and verified. Apply remote
-migrations only when the user explicitly requests deployment or remote database
-changes.
+(Neon) migrations only when the user explicitly requests deployment or remote
+database changes; production Vercel deployments apply them during the build.
 
 ## Cursor Cloud specific instructions
 
@@ -36,18 +38,21 @@ notes for this environment:
 
 - **pnpm must be 11.x (11.7.0), not the VM default 10.x.** The lockfile pins
   `patchedDependencies` in a format that pnpm 10 rejects with
-  `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. The startup update script activates
-  pnpm 11.7.0 via corepack; if you open a fresh shell and `pnpm --version`
-  reports 10.x, run `corepack prepare pnpm@11.7.0 --activate` before installing.
+  `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`. `package.json#packageManager` pins
+  11.7.0; if `pnpm --version` reports 10.x, run
+  `corepack prepare pnpm@11.7.0 --activate` before installing.
 - **`.env` is required and git-ignored.** Copy `.env.example` to `.env` and set
-  `BETTER_AUTH_SECRET` to a long random value (e.g. `openssl rand -hex 32`).
-  WhatsApp credentials can stay empty for the donor/receipt/tracking/reports/
-  ledger flows; they are only needed for real OTP delivery and notifications.
-- **Local D1 is not refreshed by the update script.** Run
-  `pnpm run db:migrate:local` once (and after any schema change) to build the
-  persistent local database under `.wrangler/state`; the demo orgs/campaigns/
-  journeys are seeded by SQL migrations, so nothing loads without it.
-- **`pnpm dev` (port 3000) does not run the scheduler.** Durable Object alarms,
-  the hourly cron watchdog, and Workflows do not fire under `pnpm dev`, so
-  remittance/settlement/reconciliation/ledger progression will not advance.
-  Use `pnpm dev:workers` or `pnpm preview` to exercise the async pipeline.
+  `BETTER_AUTH_SECRET` and `CRON_SECRET` to long random values (e.g.
+  `openssl rand -hex 32`). WhatsApp credentials can stay empty for the
+  donor/receipt/tracking/reports/ledger flows; they are only needed for real OTP
+  delivery and notifications.
+- **A Postgres server is required.** `DATABASE_URL` defaults to a local
+  `donaid` role and database; the integration tests create and drop databases,
+  so that role needs `CREATEDB`. Run `pnpm run db:migrate` once (and after any
+  schema change); the demo orgs/campaigns/journeys are seeded by migrations, so
+  nothing loads without it.
+- **`pnpm dev` runs the scheduler.** Workflows execute in-process (state under
+  `.workflow-data/`). A donation starts the scheduler chain; sleeps only advance
+  while the dev server runs.
+- **Prisma refuses `prisma migrate reset` when run by an agent.** To reset a
+  local database you own, drop and recreate it, then run `pnpm run db:migrate`.

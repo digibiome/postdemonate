@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -429,6 +429,7 @@ export type ContractCreateOrConnectWithoutContractorInput = {
 
 export type ContractCreateManyContractorInputEnvelope = {
   data: Prisma.ContractCreateManyContractorInput | Prisma.ContractCreateManyContractorInput[]
+  skipDuplicates?: boolean
 }
 
 export type ContractUpsertWithWhereUniqueWithoutContractorInput = {
@@ -472,6 +473,7 @@ export type ContractCreateOrConnectWithoutOrgInput = {
 
 export type ContractCreateManyOrgInputEnvelope = {
   data: Prisma.ContractCreateManyOrgInput | Prisma.ContractCreateManyOrgInput[]
+  skipDuplicates?: boolean
 }
 
 export type ContractUpsertWithWhereUniqueWithoutOrgInput = {
@@ -1246,6 +1248,7 @@ export type ContractCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many Contracts.
    */
   data: Prisma.ContractCreateManyInput | Prisma.ContractCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1264,6 +1267,7 @@ export type ContractCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many Contracts.
    */
   data: Prisma.ContractCreateManyInput | Prisma.ContractCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

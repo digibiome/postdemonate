@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -935,6 +935,7 @@ export type CharityCreateOrConnectWithoutDistributorInput = {
 
 export type CharityCreateManyDistributorInputEnvelope = {
   data: Prisma.CharityCreateManyDistributorInput | Prisma.CharityCreateManyDistributorInput[]
+  skipDuplicates?: boolean
 }
 
 export type CharityUpsertWithWhereUniqueWithoutDistributorInput = {
@@ -2053,6 +2054,7 @@ export type CharityCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Charities.
    */
   data: Prisma.CharityCreateManyInput | Prisma.CharityCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -2071,6 +2073,7 @@ export type CharityCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Charities.
    */
   data: Prisma.CharityCreateManyInput | Prisma.CharityCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

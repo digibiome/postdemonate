@@ -1,5 +1,5 @@
-import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
+import { withWorkflow } from 'workflow/next';
 
 const nextConfig: NextConfig = {
   images: {
@@ -7,8 +7,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
-
-if (process.env.NODE_ENV === 'development') {
-  initOpenNextCloudflareForDev({ configPath: './wrangler.next-dev.jsonc' });
-}
+export default withWorkflow(nextConfig);

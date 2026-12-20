@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -514,6 +514,7 @@ export type DebitReconciliationCreateOrConnectWithoutDebitInput = {
 
 export type DebitReconciliationCreateManyDebitInputEnvelope = {
   data: Prisma.DebitReconciliationCreateManyDebitInput | Prisma.DebitReconciliationCreateManyDebitInput[]
+  skipDuplicates?: boolean
 }
 
 export type DebitReconciliationUpsertWithWhereUniqueWithoutDebitInput = {
@@ -563,6 +564,7 @@ export type DebitReconciliationCreateOrConnectWithoutReconciliationInput = {
 
 export type DebitReconciliationCreateManyReconciliationInputEnvelope = {
   data: Prisma.DebitReconciliationCreateManyReconciliationInput | Prisma.DebitReconciliationCreateManyReconciliationInput[]
+  skipDuplicates?: boolean
 }
 
 export type DebitReconciliationUpsertWithWhereUniqueWithoutReconciliationInput = {
@@ -601,6 +603,7 @@ export type DebitReconciliationCreateOrConnectWithoutSettlementInput = {
 
 export type DebitReconciliationCreateManySettlementInputEnvelope = {
   data: Prisma.DebitReconciliationCreateManySettlementInput | Prisma.DebitReconciliationCreateManySettlementInput[]
+  skipDuplicates?: boolean
 }
 
 export type DebitReconciliationUpsertWithWhereUniqueWithoutSettlementInput = {
@@ -1438,6 +1441,7 @@ export type DebitReconciliationCreateManyArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many DebitReconciliations.
    */
   data: Prisma.DebitReconciliationCreateManyInput | Prisma.DebitReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1456,6 +1460,7 @@ export type DebitReconciliationCreateManyAndReturnArgs<ExtArgs extends runtime.T
    * The data used to create many DebitReconciliations.
    */
   data: Prisma.DebitReconciliationCreateManyInput | Prisma.DebitReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -1,319 +1,184 @@
-import { DurableObject } from 'cloudflare:workers';
-import { createPrismaClient } from '@/libraries/prisma';
+import { start } from 'workflow/api';
+import { HookConflictError } from 'workflow/errors';
+import type { PrismaClient } from '@/database/resources/client';
+import { getPrisma } from '@/libraries/prisma';
 import {
   discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
 } from '@/system/scheduling/jobs';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
+import { donationJob } from '@/workflows/job';
+import { donationScheduler } from '@/workflows/scheduler';
 
-const SCHEDULER_NAME = 'donation-scheduler';
-const ALARM_STATE_KEY = 'scheduler-alarm-v1';
+export const SCHEDULER_NAME = 'donation-scheduler';
 const RECOVERY_DELAY_MS = 60_000;
 
-type ScheduledJobParams = { jobId: string };
-type AlarmReason = 'domain' | 'recovery' | 'retry';
+export type SchedulerReason = 'domain' | 'recovery' | 'retry';
 
-type SchedulerAlarmState = {
-  version: 1;
+export type SchedulerAlarm = {
   logicalScheduledAt: string;
-  reason: AlarmReason;
-  updatedAt: string;
+  alarmAt: string;
+  reason: SchedulerReason;
 };
 
 type RecoverableJob = Awaited<ReturnType<typeof loadRecoverableScheduledJobs>>[number];
 
-function isMissingWorkflowInstance(error: unknown) {
-  return error instanceof Error && error.message.includes('instance.not_found');
-}
-
-async function readWorkflowStatus(workflow: Workflow<ScheduledJobParams>, instanceId: string) {
-  try {
-    const instance = await workflow.get(instanceId);
-    return await instance.status();
-  } catch (error) {
-    if (isMissingWorkflowInstance(error)) return { status: 'unknown' as const };
-    throw error;
-  }
-}
-
-function utcMinute(timestamp: Date | number) {
+export function utcMinute(timestamp: Date | number) {
   const milliseconds = timestamp instanceof Date ? timestamp.getTime() : timestamp;
   if (!Number.isFinite(milliseconds)) throw new Error('Invalid scheduler timestamp');
   return new Date(Math.floor(milliseconds / 60_000) * 60_000);
 }
 
-async function withPrisma<T>(
-  database: D1Database,
-  operation: (client: ReturnType<typeof createPrismaClient>) => Promise<T>,
+/** One scheduler run may own a logical minute; duplicates merge into the owner. */
+export function schedulerRunToken(logicalScheduledAt: string) {
+  return `${SCHEDULER_NAME}:${logicalScheduledAt}`;
+}
+
+/** One workflow run may execute a scheduled job at a time. */
+export function scheduledJobRunToken(jobId: string) {
+  return `scheduled-job:${jobId}`;
+}
+
+function alarmFor(logicalScheduledAt: Date, reason: SchedulerReason): SchedulerAlarm {
+  return {
+    logicalScheduledAt: logicalScheduledAt.toISOString(),
+    alarmAt: new Date(Math.max(Date.now(), logicalScheduledAt.getTime())).toISOString(),
+    reason,
+  };
+}
+
+async function storeSchedulerState(
+  client: PrismaClient,
+  logicalScheduledAt: Date,
+  reason: SchedulerReason,
 ) {
-  // Discovery is deterministic and read back after writes, so scheduler
-  // operations explicitly tolerate Prisma's non-atomic D1 writes.
-  const client = createPrismaClient(database, { acknowledgeNonAtomicWrites: true });
+  const data = { logicalScheduledAt: utcMinute(logicalScheduledAt), reason };
+  await client.schedulerState.upsert({
+    where: { id: SCHEDULER_NAME },
+    create: { id: SCHEDULER_NAME, ...data },
+    update: data,
+  });
+  return alarmFor(data.logicalScheduledAt, reason);
+}
+
+/**
+ * Starts the scheduler run for a logical minute unless another run already
+ * owns it. Returns whether a new run was admitted.
+ */
+export async function startSchedulerRun(logicalScheduledAt: string) {
   try {
-    return await operation(client);
-  } finally {
-    await client.$disconnect();
+    await start(donationScheduler, [{ scheduledAt: logicalScheduledAt }], {
+      hook: { token: schedulerRunToken(logicalScheduledAt) },
+    });
+    return true;
+  } catch (error) {
+    if (HookConflictError.is(error)) return false;
+    throw error;
   }
 }
 
-async function dispatchScheduledJobs(
-  workflow: Workflow<ScheduledJobParams>,
-  jobs: RecoverableJob[],
-  scheduledAt: Date,
-) {
-  const create: WorkflowInstanceCreateOptions<ScheduledJobParams>[] = [];
+/**
+ * Starts one workflow run per dispatchable job. A job whose previous run is
+ * still active keeps it; one whose run ended without completing gets a new run.
+ */
+export async function dispatchScheduledJobs(jobs: RecoverableJob[]) {
+  const dispatchable = filterRecoverableJobsForDispatch(jobs);
+  let created = 0;
   let active = 0;
-  let resumed = 0;
-  let restarted = 0;
-
-  const dispatchableJobs = filterRecoverableJobsForDispatch(jobs);
-  const skipped = jobs.length - dispatchableJobs.length;
-
-  for (const job of dispatchableJobs) {
-    const { status } = await readWorkflowStatus(workflow, job.id);
-    switch (status) {
-      case 'queued':
-      case 'running':
-      case 'waiting':
-      case 'waitingForPause':
-        active += 1;
-        break;
-      case 'paused':
-        try {
-          const instance = await workflow.get(job.id);
-          await instance.resume();
-          resumed += 1;
-        } catch (error) {
-          if (!isMissingWorkflowInstance(error)) throw error;
-          create.push({ id: job.id, params: { jobId: job.id } });
-        }
-        break;
-      case 'errored':
-      case 'terminated':
-      case 'complete':
-        try {
-          const instance = await workflow.get(job.id);
-          await instance.restart();
-          restarted += 1;
-        } catch (error) {
-          if (!isMissingWorkflowInstance(error)) throw error;
-          create.push({ id: job.id, params: { jobId: job.id } });
-        }
-        break;
-      case 'unknown':
-        create.push({ id: job.id, params: { jobId: job.id } });
-        break;
-    }
-  }
-
-  if (create.length > 0) {
+  for (const job of dispatchable) {
     try {
-      await workflow.createBatch(create);
+      await start(donationJob, [job.id], { hook: { token: scheduledJobRunToken(job.id) } });
+      created += 1;
     } catch (error) {
-      // Deterministic instance IDs make a concurrent create harmless. Re-read
-      // after a batch race and create only IDs that are still absent.
-      for (const options of create) {
-        if (options.id === undefined) continue;
-        if ((await readWorkflowStatus(workflow, options.id)).status !== 'unknown') continue;
-        try {
-          await workflow.create(options);
-        } catch (createError) {
-          if ((await readWorkflowStatus(workflow, options.id)).status === 'unknown') {
-            throw createError;
-          }
-        }
-      }
-      console.warn(
-        JSON.stringify({
-          message: 'child workflow batch raced another dispatcher',
-          scheduledAt: scheduledAt.toISOString(),
-          error: error instanceof Error ? error.message : String(error),
-        }),
-      );
+      if (!HookConflictError.is(error)) throw error;
+      active += 1;
     }
   }
-
-  return { active, resumed, restarted, created: create.length, skipped };
+  return { created, active, skipped: jobs.length - dispatchable.length };
 }
 
-export class DonationScheduler extends DurableObject<CloudflareEnv> {
-  private operationQueue: Promise<void> = Promise.resolve();
-
-  private serialize<T>(operation: () => Promise<T>) {
-    const result = this.operationQueue.then(operation, operation);
-    this.operationQueue = result.then(
-      () => undefined,
-      () => undefined,
-    );
-    return result;
-  }
-
-  private async storeAlarm(logicalScheduledAt: Date, actualAlarmAt: Date, reason: AlarmReason) {
-    const state: SchedulerAlarmState = {
-      version: 1,
-      logicalScheduledAt: utcMinute(logicalScheduledAt).toISOString(),
-      reason,
-      updatedAt: new Date().toISOString(),
-    };
-    await this.ctx.storage.put(ALARM_STATE_KEY, state);
-    await this.ctx.storage.setAlarm(actualAlarmAt);
-    return {
-      logicalScheduledAt: state.logicalScheduledAt,
-      alarmAt: actualAlarmAt.toISOString(),
-      reason,
-    };
-  }
-
-  private async calculateAlarm(referenceTime: number) {
-    const referenceMinute = utcMinute(referenceTime);
-    const persisted = await this.ctx.storage.get<SchedulerAlarmState>(ALARM_STATE_KEY);
-    const { nextScheduledAt, recoverable } = await withPrisma(this.env.DB, async (client) => {
-      const [next, jobs] = await Promise.all([
-        selectNextScheduledAt(client, referenceMinute, true),
-        loadRecoverableScheduledJobs(client, 1),
-      ]);
-      return { nextScheduledAt: next, recoverable: jobs.length > 0 };
-    });
-
-    let logicalScheduledAt = recoverable ? referenceMinute : nextScheduledAt;
-    let reason: AlarmReason = recoverable ? 'recovery' : 'domain';
-    if (persisted?.version === 1) {
-      try {
-        const persistedScheduledAt = utcMinute(new Date(persisted.logicalScheduledAt));
-        // The persisted time is the next unprocessed logical minute. Never
-        // advance past it during watchdog repair; replay is safe because D1
-        // job IDs are deterministic and writes are idempotent.
-        if (persistedScheduledAt < logicalScheduledAt) {
-          logicalScheduledAt = persistedScheduledAt;
-          reason = persisted.reason;
-        }
-      } catch (error) {
-        console.error(
-          JSON.stringify({
-            message: 'ignored invalid durable scheduler alarm state',
-            scheduler: SCHEDULER_NAME,
-            error: error instanceof Error ? error.message : String(error),
-          }),
-        );
-      }
-    }
-    const actualAlarmAt = new Date(Math.max(Date.now(), logicalScheduledAt.getTime()));
-    return await this.storeAlarm(logicalScheduledAt, actualAlarmAt, reason);
-  }
-
-  ensureAlarm(referenceTime = Date.now()) {
-    return this.serialize(async () => await this.calculateAlarm(referenceTime));
-  }
-
-  reschedule(referenceTime = Date.now()) {
-    return this.serialize(async () => await this.calculateAlarm(referenceTime));
-  }
-
-  inspectAlarm() {
-    return this.serialize(async () => {
-      const [state, alarmAt] = await Promise.all([
-        this.ctx.storage.get<SchedulerAlarmState>(ALARM_STATE_KEY),
-        this.ctx.storage.getAlarm(),
-      ]);
-      return {
-        state: state ?? null,
-        alarmAt: alarmAt === null ? null : new Date(alarmAt).toISOString(),
-      };
-    });
-  }
-
-  async alarm(alarmInfo?: AlarmInvocationInfo) {
-    await this.serialize(async () => {
-      const persisted = await this.ctx.storage.get<SchedulerAlarmState>(ALARM_STATE_KEY);
-      const fallbackTime = alarmInfo?.scheduledTime ?? Date.now();
-      const scheduledAt = utcMinute(
-        persisted === undefined ? fallbackTime : new Date(persisted.logicalScheduledAt),
-      );
-
-      try {
-        const { discovered, jobs } = await withPrisma(this.env.DB, async (client) => {
-          const tasks = await selectDueScheduledTasks(client, scheduledAt);
-          await discoverScheduledJobs(client, tasks);
-          return {
-            discovered: tasks.map(({ jobId, type }) => ({ jobId, type })),
-            jobs: await loadRecoverableScheduledJobs(client, 100),
-          };
-        });
-        const dispatch = await dispatchScheduledJobs(
-          this.env.DONATION_JOB_WORKFLOW,
-          jobs,
-          scheduledAt,
-        );
-        const { nextScheduledAt, hasRecoverableJobs } = await withPrisma(
-          this.env.DB,
-          async (client) => {
-            const [next, recoverable] = await Promise.all([
-              selectNextScheduledAt(client, scheduledAt, false),
-              loadRecoverableScheduledJobs(client, 1),
-            ]);
-            return { nextScheduledAt: next, hasRecoverableJobs: recoverable.length > 0 };
-          },
-        );
-        const recoveryAt = utcMinute(Date.now() + RECOVERY_DELAY_MS);
-        const logicalScheduledAt =
-          hasRecoverableJobs && recoveryAt < nextScheduledAt ? recoveryAt : nextScheduledAt;
-        const reason: AlarmReason =
-          hasRecoverableJobs && recoveryAt < nextScheduledAt ? 'recovery' : 'domain';
-        const nextAlarm = await this.storeAlarm(
-          logicalScheduledAt,
-          new Date(Math.max(Date.now(), logicalScheduledAt.getTime())),
-          reason,
-        );
-
-        console.dir({
-          message: 'durable scheduler alarm completed',
-          scheduler: SCHEDULER_NAME,
-          scheduledAt: scheduledAt.toISOString(),
-          discovered: discovered.length,
-          recoverable: jobs.length,
-          ...dispatch,
-          nextAlarm,
-        });
-      } catch (error) {
-        const retryAt = new Date(Date.now() + RECOVERY_DELAY_MS);
-        try {
-          await this.storeAlarm(scheduledAt, retryAt, 'retry');
-        } catch (alarmError) {
-          console.error(
-            JSON.stringify({
-              message: 'durable scheduler failed to persist its retry alarm',
-              scheduler: SCHEDULER_NAME,
-              scheduledAt: scheduledAt.toISOString(),
-              error: error instanceof Error ? error.message : String(error),
-              alarmError: alarmError instanceof Error ? alarmError.message : String(alarmError),
-            }),
-          );
-          throw error;
-        }
-        console.error(
-          JSON.stringify({
-            message: 'durable scheduler alarm failed and was rescheduled',
-            scheduler: SCHEDULER_NAME,
-            scheduledAt: scheduledAt.toISOString(),
-            retryAt: retryAt.toISOString(),
-            isRetry: alarmInfo?.isRetry ?? false,
-            retryCount: alarmInfo?.retryCount ?? 0,
-            error: error instanceof Error ? error.message : String(error),
-          }),
-        );
-      }
-    });
-  }
-}
-
-export function getDonationScheduler(env: Pick<CloudflareEnv, 'DONATION_SCHEDULER'>) {
-  return env.DONATION_SCHEDULER.getByName(SCHEDULER_NAME);
-}
-
-export async function rescheduleDonationScheduler(
-  env: Pick<CloudflareEnv, 'DONATION_SCHEDULER'>,
-  referenceTime = Date.now(),
+/**
+ * Processes one logical minute: discovers due jobs, dispatches recoverable
+ * jobs, and persists the next unprocessed logical minute.
+ */
+export async function processSchedulerMinute(
+  logicalScheduledAt: string,
+  client: PrismaClient = getPrisma(),
 ) {
-  return await getDonationScheduler(env).reschedule(referenceTime);
+  const scheduledAt = utcMinute(new Date(logicalScheduledAt));
+  const tasks = await selectDueScheduledTasks(client, scheduledAt);
+  await discoverScheduledJobs(client, tasks);
+  const jobs = await loadRecoverableScheduledJobs(client, 100);
+  const dispatch = await dispatchScheduledJobs(jobs);
+
+  const [nextScheduledAt, recoverable] = await Promise.all([
+    selectNextScheduledAt(client, scheduledAt, false),
+    loadRecoverableScheduledJobs(client, 1),
+  ]);
+  const recoveryAt = utcMinute(Date.now() + RECOVERY_DELAY_MS);
+  const recover = recoverable.length > 0 && recoveryAt < nextScheduledAt;
+  const next = await storeSchedulerState(
+    client,
+    recover ? recoveryAt : nextScheduledAt,
+    recover ? 'recovery' : 'domain',
+  );
+
+  console.dir({
+    message: 'scheduler minute completed',
+    scheduler: SCHEDULER_NAME,
+    scheduledAt: scheduledAt.toISOString(),
+    discovered: tasks.length,
+    recoverable: jobs.length,
+    ...dispatch,
+    next,
+  });
+  return next;
+}
+
+/**
+ * Points the scheduler chain at the earliest unprocessed minute and makes sure
+ * a run owns it. Safe to call any time: the weekly watchdog, donation creation,
+ * and schedule changes all call it. It never skips a persisted minute, so
+ * missed minutes are replayed; replay is safe because job IDs are
+ * deterministic and writes are idempotent.
+ */
+export async function ensureScheduler(
+  referenceTime = Date.now(),
+  client: PrismaClient = getPrisma(),
+) {
+  const referenceMinute = utcMinute(referenceTime);
+  const [persisted, nextScheduledAt, recoverable] = await Promise.all([
+    client.schedulerState.findUnique({ where: { id: SCHEDULER_NAME } }),
+    selectNextScheduledAt(client, referenceMinute, true),
+    loadRecoverableScheduledJobs(client, 1),
+  ]);
+
+  let logicalScheduledAt = recoverable.length > 0 ? referenceMinute : nextScheduledAt;
+  let reason: SchedulerReason = recoverable.length > 0 ? 'recovery' : 'domain';
+  if (persisted && persisted.logicalScheduledAt < logicalScheduledAt) {
+    logicalScheduledAt = persisted.logicalScheduledAt;
+    reason = persisted.reason as SchedulerReason;
+  }
+
+  const alarm = await storeSchedulerState(client, logicalScheduledAt, reason);
+  const started = await startSchedulerRun(alarm.logicalScheduledAt);
+  return { ...alarm, started };
+}
+
+/** Reads the persisted scheduler position, for operators and tests. */
+export async function inspectScheduler(client: PrismaClient = getPrisma()) {
+  const state = await client.schedulerState.findUnique({ where: { id: SCHEDULER_NAME } });
+  return {
+    state:
+      state === null
+        ? null
+        : {
+            logicalScheduledAt: state.logicalScheduledAt.toISOString(),
+            reason: state.reason,
+            updatedAt: state.updatedAt.toISOString(),
+          },
+    alarmAt:
+      state === null ? null : alarmFor(state.logicalScheduledAt, 'domain').alarmAt,
+  };
 }

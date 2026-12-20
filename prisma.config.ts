@@ -8,7 +8,7 @@ export default defineConfig({
     path: 'database/migrations',
   },
   datasource: {
-    // Prisma's CLI requires a SQLite URL even though the application uses a D1 binding at runtime.
-    url: process.env.LOCAL_DATABASE_URL || `file:${path.resolve('database', 'dev.sqlite')}`,
+    // Migrations need a direct (unpooled) connection; Neon's pooler does not support them.
+    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '',
   },
 });

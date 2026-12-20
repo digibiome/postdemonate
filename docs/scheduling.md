@@ -1,34 +1,46 @@
 # Scheduling
 
-The scheduler uses D1 as its source of truth, one named Durable Object as a timer, and one Cloudflare Workflow for each scheduled job.
+The scheduler uses Postgres as its source of truth and the [Workflow SDK](https://useworkflow.dev) for durable timers and job execution. On Vercel, workflows run on Vercel Workflow; locally and in tests they run in-process on the SDK's Local World.
 
 ```text
-Schedules in D1
+Schedules in Postgres (merchant and trustee cron expressions)
       |
       v
-DonationScheduler
-(one named Durable Object)
+donationScheduler run for minute M          (workflows/scheduler)
+  sleep until M  (uses no compute)
+  process M: discover due jobs, dispatch recoverable jobs,
+             persist next minute N in SchedulerState
+  start the run for minute N, then end
       |
-      | alarm at the next due time
+      | one run per job, keyed by job ID
       v
-ScheduledJobRun in D1
-(deterministic job ID and status)
-      |
-      | start or resume
-      v
-DonationJobWorkflow
-(one Workflow per job)
+donationJob run                             (workflows/job)
+  prepare immutable plan, then one durable step per phase
       |
       | idempotent writes and DB verification
       v
-COMPLETED in D1
+COMPLETED in ScheduledJobRun
 
-Hourly Cron Trigger --------> check and repair the scheduler alarm
+Donation created / weekly Vercel Cron ---> ensureScheduler(): restart the chain if it stopped
 ```
 
-The Durable Object only decides when to wake up. Each Workflow performs one job. Every job persists a deterministic ID, immutable plan, status, attempts, and result key. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan.
+The scheduler is a chain of short runs rather than one endless run, so no run's event log grows without bound, and on Vercel each new run starts on the latest deployment. Each run owns its logical minute through a deterministic hook token (`donation-scheduler:<minute>`). Starting a run for a minute that another run already owns is refused, so duplicate or rescheduled chains merge instead of running twice.
 
-When a schedule changes, the write path must update D1 and call `rescheduleDonationScheduler`. The hourly Cron Trigger is a repair watchdog: it restores a missing or stale alarm but does not run business jobs itself.
+Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. Job runs are keyed by job ID (`scheduled-job:<id>`): a job whose run is still active keeps it, and a job whose run ended without completing gets a new run on the next dispatch. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Steps retry up to five times; failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
+
+## Scheduler Position and the Watchdog
+
+`SchedulerState` holds the next unprocessed logical minute. `ensureScheduler()` points the chain at the earlier of that minute and the next due minute, then starts the run that owns it if none does. It never skips a persisted minute, so a stopped chain replays the minutes it missed when restarted; replay is safe because job IDs are deterministic and writes are idempotent. While jobs are still recoverable, the next minute is at most one minute away (`reason: 'recovery'`).
+
+`ensureScheduler()` runs:
+
+- after each donation is created;
+- from the weekly Vercel Cron watchdog, `GET /api/cron/scheduler`, protected by `CRON_SECRET`; it never runs business jobs itself; and
+- whenever an operator calls that route.
+
+When a schedule changes, call `ensureScheduler()` so the chain wakes for an earlier minute if needed. A run for the old minute still wakes, finds nothing due, and merges into the chain.
+
+If processing a minute keeps failing, the run retries it every minute up to 30 times without advancing the persisted position, then ends. The next `ensureScheduler()` call restarts from that minute.
 
 ## Pipeline Ordering
 
@@ -47,6 +59,4 @@ Same-minute simulation jobs run before jobs that plan reconciliation. This appli
 
 ## Runtime Testing
 
-`pnpm dev` does not run the Durable Object alarm or hourly watchdog. Use `pnpm preview` for the Workers runtime or `pnpm test` for isolated Workerd orchestration coverage.
-
-The Worker suite includes boundaries that start `DonationJobWorkflow` through its Workflow binding and let the `DonationScheduler` alarm discover and dispatch a due job.
+`pnpm dev` runs the full scheduler: a donation starts the chain and workflows execute in-process. Sleeps only advance while the dev server runs. `pnpm test` covers orchestration against disposable Postgres databases, including a job run started through the job workflow and a scheduler run that discovers and dispatches a due job.

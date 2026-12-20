@@ -87,6 +87,7 @@ export const ModelName = {
   ScheduledJobRun: 'ScheduledJobRun',
   ReconciliationRun: 'ReconciliationRun',
   OverdueRun: 'OverdueRun',
+  SchedulerState: 'SchedulerState',
   Service: 'Service',
   PaymentSchedule: 'PaymentSchedule',
   Settlement: 'Settlement',
@@ -108,6 +109,9 @@ export type ModelName = (typeof ModelName)[keyof typeof ModelName]
  */
 
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 } as const)
 
@@ -610,6 +614,16 @@ export const OverdueRunScalarFieldEnum = {
 export type OverdueRunScalarFieldEnum = (typeof OverdueRunScalarFieldEnum)[keyof typeof OverdueRunScalarFieldEnum]
 
 
+export const SchedulerStateScalarFieldEnum = {
+  id: 'id',
+  logicalScheduledAt: 'logicalScheduledAt',
+  reason: 'reason',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchedulerStateScalarFieldEnum = (typeof SchedulerStateScalarFieldEnum)[keyof typeof SchedulerStateScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   distributorId: 'distributorId',
@@ -758,6 +772,14 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const NullsOrder = {

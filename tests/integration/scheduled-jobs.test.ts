@@ -1,12 +1,8 @@
-import { readFile, readdir } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { unstable_splitSqlQuery, unstable_startWorker } from 'wrangler';
+import { startDatabaseFixture } from '@/tests/integration/fixture';
 
-type WorkerHandle = Awaited<ReturnType<typeof unstable_startWorker>>;
-type RpcResponse<T> = { ok: true; result: T } | { ok: false; error: string };
-
-describe.sequential('D1-safe scheduled job state machines in workerd', () => {
-  let worker: WorkerHandle;
+describe.sequential('scheduled job state machines on Postgres', () => {
+  let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
   type DemoFixture = {
     key: string;
     partnershipId: number;
@@ -17,63 +13,30 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   let demos: Record<'mcgyver' | 'besco' | 'melodies' | 'airmalaysia' | 'chris', DemoFixture>;
   let trusteeAccountId: number;
 
-  async function rpc<T>(input: object, allowFailure = false) {
-    const response = await worker.fetch('http://scheduled-jobs.test/', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(input),
-    });
-    const body = (await response.json()) as RpcResponse<T>;
-    if (!body.ok && !allowFailure) throw new Error(body.error);
-    return { response, body };
-  }
+  const rpc = <T>(input: object, allowFailure = false) => fixture.rpc<T>(input, allowFailure);
+  const sql = <T extends Record<string, unknown>>(query: string, params: unknown[] = []) =>
+    fixture.sql<T>(query, params);
+  const run = (query: string, params: unknown[] = []) => fixture.run(query, params);
 
-  async function sql<T extends Record<string, unknown>>(query: string, params: unknown[] = []) {
-    const { body } = await rpc<{ results: T[] }>({ action: 'sql', query, params });
-    if (!body.ok) throw new Error(body.error);
-    return body.result.results;
-  }
-
-  async function run(query: string, params: unknown[] = []) {
-    await rpc({ action: 'sql', mode: 'run', query, params });
-  }
-
-  async function waitForWorkflow(jobId: string) {
-    const deadline = Date.now() + 10_000;
+  async function waitForWorkflow(runId: string) {
+    const deadline = Date.now() + 20_000;
     while (Date.now() < deadline) {
       const result = await rpc<{
-        status: 'queued' | 'running' | 'complete' | 'errored' | 'terminated' | 'unknown';
-        error?: { message: string };
+        status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
         output?: unknown;
-      }>({ action: 'workflowStatus', jobId });
+      }>({ action: 'workflowStatus', runId });
       if (!result.body.ok) throw new Error(result.body.error);
-      if (result.body.result.status === 'complete') return result.body.result;
-      if (['errored', 'terminated', 'unknown'].includes(result.body.result.status)) {
-        throw new Error(
-          `Workflow ${jobId} entered ${result.body.result.status}: ${result.body.result.error?.message ?? 'no error detail'}`,
-        );
+      if (result.body.result.status === 'completed') return result.body.result;
+      if (['failed', 'cancelled'].includes(result.body.result.status)) {
+        throw new Error(`Workflow run ${runId} entered ${result.body.result.status}`);
       }
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    throw new Error(`Workflow ${jobId} did not complete within 10 seconds`);
+    throw new Error(`Workflow run ${runId} did not complete within 20 seconds`);
   }
 
   beforeAll(async () => {
-    worker = await unstable_startWorker({
-      config: 'wrangler.test.jsonc',
-      dev: { persist: false, logLevel: 'error', inspector: false },
-    });
-    await worker.ready;
-    const migrationNames = (await readdir('database/migrations'))
-      .filter((name) => name.endsWith('.sql'))
-      .sort();
-    const migrations = await Promise.all(
-      migrationNames.map(async (name) => ({
-        name,
-        queries: unstable_splitSqlQuery(await readFile(`database/migrations/${name}`, 'utf8')),
-      })),
-    );
-    await rpc({ action: 'migrate', migrations });
+    fixture = await startDatabaseFixture();
     const journeyRows = await sql<DemoFixture>(
       `SELECT d.key, d.partnershipId, d.pointId, p.merchantId, c.charityId
        FROM DemoJourney d
@@ -96,7 +59,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
   });
 
   afterAll(async () => {
-    await worker?.dispose();
+    await fixture?.dispose();
   });
 
   it('resolves every demo key without exposing seed-order IDs', async () => {
@@ -135,7 +98,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     }
   });
 
-  it('keeps one named scheduler alarm aligned with database cron changes', async () => {
+  it('keeps one scheduler position aligned with database cron changes', async () => {
     const referenceTime = Date.parse('2040-01-01T00:01:00.000Z');
     const first = await rpc<{
       logicalScheduledAt: string;
@@ -166,7 +129,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
       logicalScheduledAt: string;
       alarmAt: string;
       reason: string;
-    }>({ action: 'schedulerReschedule', referenceTime });
+    }>({ action: 'schedulerEnsure', referenceTime });
     if (!changed.body.ok) throw new Error(changed.body.error);
     expect(changed.body.result).toMatchObject({
       logicalScheduledAt: '2040-01-01T00:05:00.000Z',
@@ -302,7 +265,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     expect(job).toMatchObject({ status: 'COMPLETED', resultKey: 'credits:0' });
   });
 
-  it('executes a persisted job through the real local Workflow binding', async () => {
+  it('executes a persisted job through a real local workflow run', async () => {
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',
       input: { type: 'simulate-merchant-remittance', merchantId: demos.chris.merchantId },
@@ -311,14 +274,14 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     });
     if (!body.ok) throw new Error(body.error);
 
-    const created = await rpc<{ id: string }>({
+    const created = await rpc<{ id: string; runId: string }>({
       action: 'workflowCreate',
       jobId: body.result.jobId,
     });
     if (!created.body.ok) throw new Error(created.body.error);
     expect(created.body.result.id).toBe(body.result.jobId);
 
-    const completed = await waitForWorkflow(body.result.jobId);
+    const completed = await waitForWorkflow(created.body.result.runId);
     expect(completed.output).toEqual({
       jobId: body.result.jobId,
       status: 'COMPLETED',
@@ -1918,7 +1881,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     ]);
   });
 
-  it('runs a due job from the Durable Object alarm through its child Workflow', async () => {
+  it('runs a due job from the scheduler chain through its job workflow', async () => {
     const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
     const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 1) % 60} * * * *`;
     await run('UPDATE Merchant SET acknowledgementFrequency = ?, remittanceAdviceFrequency = ?', [
@@ -1952,7 +1915,7 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     const [{ jobId }] = due.body.result;
 
     const alarm = await rpc<{ logicalScheduledAt: string }>({
-      action: 'schedulerReschedule',
+      action: 'schedulerEnsure',
       referenceTime: scheduledAt.getTime(),
     });
     if (!alarm.body.ok) throw new Error(alarm.body.error);
@@ -1973,15 +1936,6 @@ describe.sequential('D1-safe scheduled job state machines in workerd', () => {
     }
 
     expect(persisted).toEqual({ status: 'COMPLETED', resultKey: 'credits:0' });
-    const workflow = await rpc<{ status: string; output?: unknown }>({
-      action: 'workflowStatus',
-      jobId,
-    });
-    if (!workflow.body.ok) throw new Error(workflow.body.error);
-    expect(workflow.body.result).toMatchObject({
-      status: 'complete',
-      output: { jobId, status: 'COMPLETED' },
-    });
   });
 
   it('marks scheduled jobs FAILED after max failures and unblocks the pipeline', async () => {

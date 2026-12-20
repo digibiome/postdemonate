@@ -38,7 +38,7 @@ Use one primary area label:
 
 - `area:donor-experience` for donation, receipt, tracking, activation, profile, discovery, and donor-facing reports;
 - `area:financial-workflow` for acknowledgement, remittance, settlement, reconciliation, ledger, and financial invariants; or
-- `area:platform` for Cloudflare, scheduling infrastructure, CI, deployment, developer tooling, and cross-cutting runtime work.
+- `area:platform` for Vercel, Neon, scheduling infrastructure, CI, deployment, developer tooling, and cross-cutting runtime work.
 
 Use the existing `enhancement`, `bug`, or `documentation` label for the work type. Add `status:blocked` only when the issue states the blocker and the condition required to unblock it.
 

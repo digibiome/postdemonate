@@ -1,6 +1,6 @@
 # Product Walkthrough
 
-This walkthrough gives a product manager or new team member a first successful DonAid Play journey. It works on the [live review deployment](https://donaid-demo.phyrasaur.workers.dev) or at `http://localhost:3000` after following [Local Development](local-development.md).
+This walkthrough gives a product manager or new team member a first successful DonAid Play journey. It works on the [live review deployment](https://donaid-demo.vercel.app) or at `http://localhost:3000` after following [Local Development](local-development.md).
 
 Allow about five minutes. Do not enter a phone number unless you have an approved WhatsApp test number.
 
@@ -17,7 +17,7 @@ Expected result: a simulated McGyver checkout opens. The other entries demonstra
 1. Choose a donation amount.
 2. Complete the simulated checkout action.
 
-Expected result: DonAid creates a donation and opens a McGyver receipt. The donation is stored in D1; no real payment is taken.
+Expected result: DonAid creates a donation and opens a McGyver receipt. The donation is stored in Postgres; no real payment is taken.
 
 If you only want to inspect tracking, return home and use **Skip to QR code** under McGyver.
 
@@ -30,7 +30,7 @@ On the receipt, identify:
 - the QR code and tracking link; and
 - the print action.
 
-Select **View tracking**. The QR encodes the environment's configured public demo URL, which may differ from the Worker review URL.
+Select **View tracking**. The QR encodes the environment's configured public demo URL, which may differ from the review deployment URL.
 
 Expected result: `/donations/[tag]` opens for the donation created in the previous step. The tag is the stable key connecting the donor experience to later audit evidence.
 

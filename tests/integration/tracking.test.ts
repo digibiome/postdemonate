@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startWorkerFixture } from '@/tests/workers/fixture';
+import { startDatabaseFixture } from '@/tests/integration/fixture';
 
-describe.sequential('isolated donation tracking in workerd', () => {
-  let fixture: Awaited<ReturnType<typeof startWorkerFixture>>;
+describe.sequential('isolated donation tracking', () => {
+  let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
   let donationTag: string;
   const userId = 'tracking-test-user';
 
   beforeAll(async () => {
-    fixture = await startWorkerFixture();
+    fixture = await startDatabaseFixture();
     const [journey] = await fixture.sql<{
       partnershipId: number;
       pointId: number;
@@ -36,14 +36,14 @@ describe.sequential('isolated donation tracking in workerd', () => {
     await fixture.run(
       `INSERT INTO User
        (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous, phoneCallingCode, phoneNumber, phoneNumberVerified)
-       VALUES (?, 'Tracking Test', ?, 1, ?, ?, 0, '+60', '+60123456789', 1)`,
+       VALUES (?, 'Tracking Test', ?, TRUE, ?, ?, FALSE, '+60', '+60123456789', TRUE)`,
       [userId, 'tracking@example.test', '2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
     );
     await fixture.rpc({ action: 'trackerProfileEnsure', userId });
   });
 
   afterAll(async () => {
-    await fixture?.worker.dispose();
+    await fixture?.dispose();
   });
 
   it('upserts, updates, and deletes a tracker without leaking database state', async () => {
@@ -84,7 +84,7 @@ describe.sequential('isolated donation tracking in workerd', () => {
   it('rejects anonymous followers and securely follows, reads, and unfollows an activated user', async () => {
     await fixture.run(
       `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
-       VALUES ('anonymous-tracker', 'Anonymous', 'anonymous@example.test', 0, ?, ?, 1)`,
+       VALUES ('anonymous-tracker', 'Anonymous', 'anonymous@example.test', FALSE, ?, ?, TRUE)`,
       ['2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
     );
     const denied = await fixture.rpc(
@@ -141,7 +141,7 @@ describe.sequential('isolated donation tracking in workerd', () => {
     await fixture.rpc({ action: 'trackerProfileEnsure', userId });
     const profiles = await fixture.sql<{
       count: number;
-      enabled: number;
+      enabled: boolean;
       serviceTag: string;
     }>(
       `SELECT COUNT(*) AS count,
@@ -149,10 +149,11 @@ describe.sequential('isolated donation tracking in workerd', () => {
               s.tag AS serviceTag
        FROM TrackerProfile tp
        JOIN Service s ON s.id = tp.serviceId
-       WHERE tp.userId = ?`,
+       WHERE tp.userId = ?
+       GROUP BY tp.whatsappNotificationsEnabled, s.tag`,
       [userId],
     );
-    expect(profiles[0]).toMatchObject({ count: 1, enabled: 1, serviceTag: 'KUL' });
+    expect(profiles[0]).toMatchObject({ count: 1, enabled: true, serviceTag: 'KUL' });
 
     await fixture.rpc({
       action: 'trackingFollow',
@@ -192,7 +193,7 @@ describe.sequential('isolated donation tracking in workerd', () => {
     const deletedUserId = 'deleted-tracker';
     await fixture.run(
       `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
-       VALUES (?, 'Deleted Tracker', ?, 1, ?, ?, 0)`,
+       VALUES (?, 'Deleted Tracker', ?, TRUE, ?, ?, FALSE)`,
       [
         deletedUserId,
         'deleted@example.test',

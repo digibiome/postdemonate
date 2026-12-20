@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startWorkerFixture } from '@/tests/workers/fixture';
+import { startDatabaseFixture } from '@/tests/integration/fixture';
 
-describe.sequential('isolated trustee ledger in workerd', () => {
-  let fixture: Awaited<ReturnType<typeof startWorkerFixture>>;
+describe.sequential('isolated trustee ledger', () => {
+  let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
   let bankAccountId: number;
 
   // Distinct, descending timestamps so the merged order is deterministic.
@@ -15,7 +15,7 @@ describe.sequential('isolated trustee ledger in workerd', () => {
   ];
 
   beforeAll(async () => {
-    fixture = await startWorkerFixture();
+    fixture = await startDatabaseFixture();
     const account = await fixture.rpc<{ id: number; tag: string; balance: number }>({
       action: 'ledgerAccount',
     });
@@ -35,7 +35,7 @@ describe.sequential('isolated trustee ledger in workerd', () => {
   });
 
   afterAll(async () => {
-    await fixture?.worker.dispose();
+    await fixture?.dispose();
   });
 
   it('counts every credit and debit for the trustee account', async () => {

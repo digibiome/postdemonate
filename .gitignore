@@ -17,12 +17,11 @@
 
 # next.js
 /.next/
-/.open-next/
 /out/
 
-# cloudflare local state
-/.wrangler/
-/database/dev.sqlite*
+# workflow local state
+/.workflow-data/
+/.workflow-vitest/
 
 # production
 /build
@@ -47,3 +46,4 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.swc

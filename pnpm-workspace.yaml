@@ -6,7 +6,8 @@ allowBuilds:
   unrs-resolver: true
   '@prisma/client': true
   '@tailwindcss/oxide': true
-  workerd: true
   better-sqlite3: true
+  '@swc/core': true
+  cbor-extract: true
 patchedDependencies:
   '@base-ui/react@1.6.0': patches/@base-ui__react@1.6.0.patch
