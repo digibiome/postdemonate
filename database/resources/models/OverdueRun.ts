@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1388,6 +1388,7 @@ export type OverdueRunCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * The data used to create many OverdueRuns.
    */
   data: Prisma.OverdueRunCreateManyInput | Prisma.OverdueRunCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1406,6 +1407,7 @@ export type OverdueRunCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many OverdueRuns.
    */
   data: Prisma.OverdueRunCreateManyInput | Prisma.OverdueRunCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

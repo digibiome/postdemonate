@@ -15,7 +15,7 @@
  * model files in the `model` directory!
  */
 
-import * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import * as runtime from "@prisma/client/runtime/client"
 import type * as Prisma from "../models.ts"
 import { type PrismaClient } from "./class.ts"
 
@@ -420,6 +420,7 @@ export const ModelName = {
   ScheduledJobRun: 'ScheduledJobRun',
   ReconciliationRun: 'ReconciliationRun',
   OverdueRun: 'OverdueRun',
+  SchedulerState: 'SchedulerState',
   Service: 'Service',
   PaymentSchedule: 'PaymentSchedule',
   Settlement: 'Settlement',
@@ -447,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "overdueRun" | "service" | "paymentSchedule" | "settlement" | "settlementSupplementary" | "settlementSimulation" | "trackerProfile" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
+    modelProps: "acknowledgement" | "session" | "account" | "verification" | "bankAccount" | "credit" | "debit" | "reconciliation" | "creditReconciliation" | "debitReconciliation" | "campaign" | "featuredCampaign" | "charity" | "featuredCharity" | "contractor" | "contract" | "demoJourney" | "distributor" | "donation" | "headquarters" | "integration" | "merchant" | "site" | "point" | "featuredMerchant" | "org" | "partnership" | "platform" | "remittance" | "remittanceSettlement" | "remittanceSimulation" | "remittanceSupersession" | "remittanceSupplementary" | "scheduledJobRun" | "reconciliationRun" | "overdueRun" | "schedulerState" | "service" | "paymentSchedule" | "settlement" | "settlementSupplementary" | "settlementSimulation" | "trackerProfile" | "tracking" | "trustee" | "trusteeship" | "user" | "profile" | "vendor"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3115,6 +3116,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SchedulerState: {
+      payload: Prisma.$SchedulerStatePayload<ExtArgs>
+      fields: Prisma.SchedulerStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchedulerStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchedulerStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>
+        }
+        findFirst: {
+          args: Prisma.SchedulerStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchedulerStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>
+        }
+        findMany: {
+          args: Prisma.SchedulerStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>[]
+        }
+        create: {
+          args: Prisma.SchedulerStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>
+        }
+        createMany: {
+          args: Prisma.SchedulerStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchedulerStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>[]
+        }
+        delete: {
+          args: Prisma.SchedulerStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>
+        }
+        update: {
+          args: Prisma.SchedulerStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.SchedulerStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchedulerStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchedulerStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.SchedulerStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulerStatePayload>
+        }
+        aggregate: {
+          args: Prisma.SchedulerStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchedulerState>
+        }
+        groupBy: {
+          args: Prisma.SchedulerStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchedulerStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchedulerStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchedulerStateCountAggregateOutputType> | number
+        }
+      }
+    }
     Service: {
       payload: Prisma.$ServicePayload<ExtArgs>
       fields: Prisma.ServiceFieldRefs
@@ -4033,6 +4108,9 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
  */
 
 export const TransactionIsolationLevel = runtime.makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 } as const)
 
@@ -4535,6 +4613,16 @@ export const OverdueRunScalarFieldEnum = {
 export type OverdueRunScalarFieldEnum = (typeof OverdueRunScalarFieldEnum)[keyof typeof OverdueRunScalarFieldEnum]
 
 
+export const SchedulerStateScalarFieldEnum = {
+  id: 'id',
+  logicalScheduledAt: 'logicalScheduledAt',
+  reason: 'reason',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchedulerStateScalarFieldEnum = (typeof SchedulerStateScalarFieldEnum)[keyof typeof SchedulerStateScalarFieldEnum]
+
+
 export const ServiceScalarFieldEnum = {
   id: 'id',
   distributorId: 'distributorId',
@@ -4685,6 +4773,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const NullsOrder = {
   first: 'first',
   last: 'last'
@@ -4707,9 +4803,23 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
 
 
 /**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'String'
  */
 export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
+    
+
+
+/**
+ * Reference to a field of type 'String[]'
+ */
+export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
     
 
 
@@ -4721,9 +4831,23 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 
 
 /**
+ * Reference to a field of type 'DateTime[]'
+ */
+export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
  * Reference to a field of type 'AcknowledgementStatus'
  */
 export type EnumAcknowledgementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AcknowledgementStatus[]'
+ */
+export type ListEnumAcknowledgementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementStatus[]'>
     
 
 
@@ -4735,9 +4859,23 @@ export type EnumAcknowledgementOpenReasonFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'AcknowledgementOpenReason[]'
+ */
+export type ListEnumAcknowledgementOpenReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementOpenReason[]'>
+    
+
+
+/**
  * Reference to a field of type 'AcknowledgementCloseReason'
  */
 export type EnumAcknowledgementCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementCloseReason'>
+    
+
+
+/**
+ * Reference to a field of type 'AcknowledgementCloseReason[]'
+ */
+export type ListEnumAcknowledgementCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AcknowledgementCloseReason[]'>
     
 
 
@@ -4749,9 +4887,23 @@ export type EnumReconciliationTypeFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'ReconciliationType[]'
+ */
+export type ListEnumReconciliationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationType[]'>
+    
+
+
+/**
  * Reference to a field of type 'BankRecordStatus'
  */
 export type EnumBankRecordStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankRecordStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BankRecordStatus[]'
+ */
+export type ListEnumBankRecordStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BankRecordStatus[]'>
     
 
 
@@ -4763,9 +4915,23 @@ export type EnumFeaturedCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'FeaturedCampaignStatus[]'
+ */
+export type ListEnumFeaturedCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedCampaignStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'FeaturedCharityStatus'
  */
 export type EnumFeaturedCharityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedCharityStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FeaturedCharityStatus[]'
+ */
+export type ListEnumFeaturedCharityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedCharityStatus[]'>
     
 
 
@@ -4777,9 +4943,23 @@ export type EnumCurrencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Currency[]'
+ */
+export type ListEnumCurrencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Currency[]'>
+    
+
+
+/**
  * Reference to a field of type 'DonationStatus'
  */
 export type EnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DonationStatus[]'
+ */
+export type ListEnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus[]'>
     
 
 
@@ -4791,9 +4971,23 @@ export type EnumFeaturedMerchantStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'FeaturedMerchantStatus[]'
+ */
+export type ListEnumFeaturedMerchantStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeaturedMerchantStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrgType'
  */
 export type EnumOrgTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgType'>
+    
+
+
+/**
+ * Reference to a field of type 'OrgType[]'
+ */
+export type ListEnumOrgTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrgType[]'>
     
 
 
@@ -4805,9 +4999,23 @@ export type EnumRemittanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'RemittanceStatus[]'
+ */
+export type ListEnumRemittanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'RemittanceOpenReason'
  */
 export type EnumRemittanceOpenReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceOpenReason'>
+    
+
+
+/**
+ * Reference to a field of type 'RemittanceOpenReason[]'
+ */
+export type ListEnumRemittanceOpenReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceOpenReason[]'>
     
 
 
@@ -4819,9 +5027,23 @@ export type EnumRemittanceCloseReasonFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'RemittanceCloseReason[]'
+ */
+export type ListEnumRemittanceCloseReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceCloseReason[]'>
+    
+
+
+/**
  * Reference to a field of type 'RemittanceSupersessionReason'
  */
 export type EnumRemittanceSupersessionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceSupersessionReason'>
+    
+
+
+/**
+ * Reference to a field of type 'RemittanceSupersessionReason[]'
+ */
+export type ListEnumRemittanceSupersessionReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RemittanceSupersessionReason[]'>
     
 
 
@@ -4833,9 +5055,23 @@ export type EnumScheduledJobTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'ScheduledJobType[]'
+ */
+export type ListEnumScheduledJobTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobType[]'>
+    
+
+
+/**
  * Reference to a field of type 'ScheduledJobStatus'
  */
 export type EnumScheduledJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ScheduledJobStatus[]'
+ */
+export type ListEnumScheduledJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ScheduledJobStatus[]'>
     
 
 
@@ -4847,6 +5083,13 @@ export type EnumReconciliationRunStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'ReconciliationRunStatus[]'
+ */
+export type ListEnumReconciliationRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReconciliationRunStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'OverdueRunStatus'
  */
 export type EnumOverdueRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OverdueRunStatus'>
@@ -4854,9 +5097,23 @@ export type EnumOverdueRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'OverdueRunStatus[]'
+ */
+export type ListEnumOverdueRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OverdueRunStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'SettlementStatus'
  */
 export type EnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettlementStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SettlementStatus[]'
+ */
+export type ListEnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettlementStatus[]'>
     
 
 
@@ -4875,9 +5132,23 @@ export type EnumTrackingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'TrackingStatus[]'
+ */
+export type ListEnumTrackingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrackingStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -5026,6 +5297,7 @@ export type GlobalOmitConfig = {
   scheduledJobRun?: Prisma.ScheduledJobRunOmit
   reconciliationRun?: Prisma.ReconciliationRunOmit
   overdueRun?: Prisma.OverdueRunOmit
+  schedulerState?: Prisma.SchedulerStateOmit
   service?: Prisma.ServiceOmit
   paymentSchedule?: Prisma.PaymentScheduleOmit
   settlement?: Prisma.SettlementOmit

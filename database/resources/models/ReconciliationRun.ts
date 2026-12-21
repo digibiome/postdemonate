@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1514,6 +1514,7 @@ export type ReconciliationRunCreateManyArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many ReconciliationRuns.
    */
   data: Prisma.ReconciliationRunCreateManyInput | Prisma.ReconciliationRunCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1532,6 +1533,7 @@ export type ReconciliationRunCreateManyAndReturnArgs<ExtArgs extends runtime.Typ
    * The data used to create many ReconciliationRuns.
    */
   data: Prisma.ReconciliationRunCreateManyInput | Prisma.ReconciliationRunCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

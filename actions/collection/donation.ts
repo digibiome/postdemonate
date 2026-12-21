@@ -5,6 +5,8 @@ import { ensureSession } from '@/services/account/session/server';
 import { createDonation } from '@/services/collection/donation';
 import { DonateResponse } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
+import { ensureScheduler } from '@/system/scheduling/scheduler';
+import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import z, { ZodSafeParseResult } from 'zod';
 import { zfd } from 'zod-form-data';
@@ -39,6 +41,15 @@ export async function handleDonate(
     timezone: parsed.data.timezone,
   });
   if (!result.ok) return result;
+
+  // A donation needs the scheduler to progress; restart the chain if it stopped.
+  after(async () => {
+    try {
+      await ensureScheduler();
+    } catch (error) {
+      console.error('Scheduler ensure after donation failed', error);
+    }
+  });
 
   await ensureSession();
 

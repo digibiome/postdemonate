@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -498,6 +498,7 @@ export type TrackingCreateOrConnectWithoutDonationInput = {
 
 export type TrackingCreateManyDonationInputEnvelope = {
   data: Prisma.TrackingCreateManyDonationInput | Prisma.TrackingCreateManyDonationInput[]
+  skipDuplicates?: boolean
 }
 
 export type TrackingUpsertWithWhereUniqueWithoutDonationInput = {
@@ -550,6 +551,7 @@ export type TrackingCreateOrConnectWithoutUserInput = {
 
 export type TrackingCreateManyUserInputEnvelope = {
   data: Prisma.TrackingCreateManyUserInput | Prisma.TrackingCreateManyUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type TrackingUpsertWithWhereUniqueWithoutUserInput = {
@@ -1366,6 +1368,7 @@ export type TrackingCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many Trackings.
    */
   data: Prisma.TrackingCreateManyInput | Prisma.TrackingCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1384,6 +1387,7 @@ export type TrackingCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many Trackings.
    */
   data: Prisma.TrackingCreateManyInput | Prisma.TrackingCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

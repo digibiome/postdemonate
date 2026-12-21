@@ -56,12 +56,12 @@ The interface groups progress into three donor-facing timeline stages: **DON** f
 
 ## Technical Terms
 
-| Term                | Meaning                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| D1                  | Cloudflare’s SQLite-compatible database and the source of truth for application records.            |
-| Durable Object      | The single named scheduler instance that keeps the next alarm.                                      |
-| Workflow            | The retryable Cloudflare execution that processes one scheduled job.                                |
-| Simulation          | Controlled creation of merchant bank credits or trustee bank debits without a real bank connection. |
-| Idempotent          | Safe to retry without creating duplicate financial results.                                         |
-| Persistent local D1 | The developer database under `.wrangler/state`, reused across local application runs.               |
-| Disposable test D1  | A temporary isolated database created for a Worker test and removed afterward.                      |
+| Term               | Meaning                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------- |
+| Postgres           | The Neon-hosted database and the source of truth for application records.                           |
+| Scheduler chain    | The sequence of short scheduler workflow runs, one per due minute, that dispatches scheduled jobs.  |
+| Workflow           | A durable, retryable Workflow SDK execution; one runs each scheduled job.                           |
+| Simulation         | Controlled creation of merchant bank credits or trustee bank debits without a real bank connection. |
+| Idempotent         | Safe to retry without creating duplicate financial results.                                         |
+| Local database     | The developer Postgres database in `DATABASE_URL`, reused across local application runs.            |
+| Disposable test DB | A temporary database cloned from a migrated template for one test file and dropped afterward.       |

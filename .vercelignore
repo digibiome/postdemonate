@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules
+.next
+.workflow-data
+.workflow-vitest
+app/.well-known/workflow
+playwright-report
+test-results

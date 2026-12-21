@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1595,6 +1595,7 @@ export type ScheduledJobRunCreateManyArgs<ExtArgs extends runtime.Types.Extensio
    * The data used to create many ScheduledJobRuns.
    */
   data: Prisma.ScheduledJobRunCreateManyInput | Prisma.ScheduledJobRunCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1613,6 +1614,7 @@ export type ScheduledJobRunCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    * The data used to create many ScheduledJobRuns.
    */
   data: Prisma.ScheduledJobRunCreateManyInput | Prisma.ScheduledJobRunCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**

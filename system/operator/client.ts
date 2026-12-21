@@ -1,14 +1,9 @@
-import { createPrismaClient } from '@/libraries/prisma';
+import type { PrismaClient } from '@/database/resources/client';
 import type { OperatorBindings } from '@/system/operator/types';
 
 export async function withOperatorClient<T>(
   env: OperatorBindings,
-  operation: (client: ReturnType<typeof createPrismaClient>) => Promise<T>,
+  operation: (client: PrismaClient) => Promise<T>,
 ) {
-  const client = createPrismaClient(env.DB, { acknowledgeNonAtomicWrites: true });
-  try {
-    return await operation(client);
-  } finally {
-    await client.$disconnect();
-  }
+  return await operation(env.client);
 }

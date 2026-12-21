@@ -1,10 +1,10 @@
+import type { PrismaClient } from '@/database/resources/client';
 import type { Currency, TrackingStatus } from '@/database/resources/enums';
 import type { ScheduledTaskInput } from '@/system/scheduling/types';
 
-export type OperatorBindings = Pick<
-  CloudflareEnv,
-  'DB' | 'DONATION_SCHEDULER' | 'DONATION_JOB_WORKFLOW'
->;
+
+/** Test and operator entry points run against an explicit Prisma client. */
+export type OperatorBindings = { client: PrismaClient };
 
 export type OperatorRequest =
   | {
@@ -20,9 +20,8 @@ export type OperatorRequest =
   | { action: 'execute'; jobId: string; repeat?: number; concurrent?: boolean }
   | { action: 'complete'; jobId: string; repeat?: number }
   | { action: 'workflowCreate'; jobId: string }
-  | { action: 'workflowStatus'; jobId: string }
+  | { action: 'workflowStatus'; runId: string }
   | { action: 'schedulerEnsure'; referenceTime: number }
-  | { action: 'schedulerReschedule'; referenceTime: number }
   | { action: 'schedulerInspect' }
   | { action: 'recoverableForDispatch' }
   | { action: 'resolveDemo'; key: string }

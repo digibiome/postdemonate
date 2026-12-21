@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1124,6 +1124,7 @@ export type HeadquartersCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * The data used to create many Headquarters.
    */
   data: Prisma.HeadquartersCreateManyInput | Prisma.HeadquartersCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1142,6 +1143,7 @@ export type HeadquartersCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * The data used to create many Headquarters.
    */
   data: Prisma.HeadquartersCreateManyInput | Prisma.HeadquartersCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

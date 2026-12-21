@@ -10,9 +10,12 @@
  * 🟢 You can import this file directly.
  */
 
-globalThis['__dirname'] = '/'
+import * as process from 'node:process'
+import * as path from 'node:path'
+import { fileURLToPath } from 'node:url'
+globalThis['__dirname'] = path.dirname(fileURLToPath(import.meta.url))
 
-import * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import * as runtime from "@prisma/client/runtime/client"
 import * as $Enums from "./enums.ts"
 import * as $Class from "./internal/class.ts"
 import * as Prisma from "./internal/prismaNamespace.ts"
@@ -21,7 +24,7 @@ export * as $Enums from './enums.ts'
 export * from "./enums.ts"
 /**
  * ## Prisma Client
- *
+ * 
  * Type-safe database client for TypeScript
  * @example
  * ```
@@ -219,6 +222,12 @@ export type ReconciliationRun = Prisma.ReconciliationRunModel
  */
 export type OverdueRun = Prisma.OverdueRunModel
 /**
+ * Model SchedulerState
+ * The single scheduler chain's next unprocessed logical minute. Replaces the
+ * former Durable Object alarm storage; one row keyed by scheduler name.
+ */
+export type SchedulerState = Prisma.SchedulerStateModel
+/**
  * Model Service
  * 
  */
@@ -245,7 +254,7 @@ export type SettlementSupplementary = Prisma.SettlementSupplementaryModel
 export type SettlementSimulation = Prisma.SettlementSimulationModel
 /**
  * Model TrackerProfile
- *
+ * 
  */
 export type TrackerProfile = Prisma.TrackerProfileModel
 /**

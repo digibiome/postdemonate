@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -423,6 +423,7 @@ export type ProfileCreateOrConnectWithoutOrgInput = {
 
 export type ProfileCreateManyOrgInputEnvelope = {
   data: Prisma.ProfileCreateManyOrgInput | Prisma.ProfileCreateManyOrgInput[]
+  skipDuplicates?: boolean
 }
 
 export type ProfileUpsertWithWhereUniqueWithoutOrgInput = {
@@ -466,6 +467,7 @@ export type ProfileCreateOrConnectWithoutUserInput = {
 
 export type ProfileCreateManyUserInputEnvelope = {
   data: Prisma.ProfileCreateManyUserInput | Prisma.ProfileCreateManyUserInput[]
+  skipDuplicates?: boolean
 }
 
 export type ProfileUpsertWithWhereUniqueWithoutUserInput = {
@@ -1240,6 +1242,7 @@ export type ProfileCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Profiles.
    */
   data: Prisma.ProfileCreateManyInput | Prisma.ProfileCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1258,6 +1261,7 @@ export type ProfileCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Profiles.
    */
   data: Prisma.ProfileCreateManyInput | Prisma.ProfileCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

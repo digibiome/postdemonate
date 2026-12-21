@@ -1,63 +1,30 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { PrismaD1 } from '@prisma/adapter-d1';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@/database/resources/client';
-import { cache } from 'react';
 
-const D1_TRANSACTION_WARNING = 'Cloudflare D1 does not support transactions yet.';
+type PrismaGlobal = typeof globalThis & { __donaidPrisma?: PrismaClient };
 
-type PrismaClientOptions = {
-  acknowledgeNonAtomicWrites?: boolean;
-};
-
-function acknowledgeNonAtomicD1Writes(adapter: PrismaD1) {
-  const connect = adapter.connect.bind(adapter);
-
-  adapter.connect = async () => {
-    const connection = await connect();
-    const startTransaction = connection.startTransaction.bind(connection);
-
-    connection.startTransaction = (...args) => {
-      const info = console.info;
-      console.info = (message?: unknown, ...details: unknown[]) => {
-        if (typeof message === 'string' && message.includes(D1_TRANSACTION_WARNING)) return;
-        info.call(console, message, ...details);
-      };
-      try {
-        // Prisma emits the D1 warning synchronously before returning its
-        // non-atomic transaction facade, so restore logging immediately.
-        return startTransaction(...args);
-      } finally {
-        console.info = info;
-      }
-    };
-
-    return connection;
-  };
+function databaseUrl() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is not configured');
+  return url;
 }
 
-export function createPrismaClient(
-  database: D1Database,
-  { acknowledgeNonAtomicWrites = false }: PrismaClientOptions = {},
-) {
-  const adapter = new PrismaD1(database);
-  if (acknowledgeNonAtomicWrites) acknowledgeNonAtomicD1Writes(adapter);
-
-  return new PrismaClient({ adapter });
+/** Creates a Prisma client with its own connection pool. Callers own `$disconnect()`. */
+export function createPrismaClient(connectionString = databaseUrl()) {
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }
-
-function createRequestPrismaClient() {
-  const { env } = getCloudflareContext();
-
-  return createPrismaClient(env.DB);
-}
-
-/** Returns one D1-backed Prisma client for the current React server request. */
-export const getPrisma = cache(createRequestPrismaClient);
 
 /**
- * Retains the existing `prisma.model` API while resolving the D1 binding lazily.
- * Lazy resolution is required because Cloudflare bindings only exist inside a request context.
+ * Returns the process-wide Prisma client. One pool per process is reused across
+ * requests, workflow steps, and Next.js hot reloads.
  */
+export function getPrisma() {
+  const global = globalThis as PrismaGlobal;
+  global.__donaidPrisma ??= createPrismaClient();
+  return global.__donaidPrisma;
+}
+
+/** Retains the `prisma.model` API while connecting lazily on first use. */
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, property: keyof PrismaClient) {
     const client = getPrisma();

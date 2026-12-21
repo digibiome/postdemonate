@@ -1,43 +1,66 @@
 # Deployment
 
-Cloudflare Workers, Workflows, Durable Objects, D1, static assets, and the hourly Cron Trigger are configured in `wrangler.jsonc`.
+DonAid Play runs on Vercel with a Neon Postgres database. The Vercel project is `donaid-demo` (functions in `sin1`, Singapore) and the Neon project is `donaid-demo` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
 
-Treat checked-in database identifiers as environment-specific. Verify the active Cloudflare account, target Worker, and D1 database before applying remote migrations or deploying.
+## Environment Variables
 
-## Provision and Deploy
+Set these in the Vercel project for Production (and Preview where noted):
+
+| Variable                            | Purpose                                                            |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `DATABASE_URL`                      | Neon **pooled** connection string, used at runtime                 |
+| `DATABASE_URL_UNPOOLED`             | Neon **direct** connection string, used by `prisma migrate deploy` |
+| `BETTER_AUTH_SECRET`                | Long random secret                                                 |
+| `CRON_SECRET`                       | Long random secret; Vercel Cron sends it to the watchdog route     |
+| `BETTER_AUTH_URL`                   | Public base URL                                                    |
+| `NEXT_PUBLIC_HOME_URL`              | Public base URL (inlined at build time)                            |
+| `NEXT_PUBLIC_DEMO_URL`              | Public base URL (inlined at build time)                            |
+| `WHATSAPP_PHONE_NUMBER_ID`          | Optional; real OTP delivery and notifications only                 |
+| `WHATSAPP_SYSTEM_USER_ACCESS_TOKEN` | Optional; real OTP delivery and notifications only                 |
+
+## Deploy
+
+The Vercel project is not connected to Git: a private repository owned by a GitHub organization needs a Vercel Pro plan to connect. Deploy from a checkout with the Vercel CLI:
 
 ```bash
-pnpm wrangler login
-
-# Only when provisioning a new environment:
-pnpm wrangler d1 create donaid-demo
-
-# Set the intended database IDs in wrangler.jsonc before continuing.
-pnpm run db:migrate:remote
-pnpm deploy
+pnpm dlx vercel@latest link      # once, select the donaid-demo project
+pnpm dlx vercel@latest deploy --prod
 ```
 
-Remote migrations and deployment are explicit production actions. CI intentionally performs only a deployment dry run.
+Vercel runs `pnpm vercel-build` (`scripts/vercel-build.mjs`). On production deployments it applies pending Prisma migrations to Neon with `DATABASE_URL_UNPOOLED` before running `next build`. Preview deployments skip migrations because they share the production database unless they are given their own Neon branch.
+
+Production migrations and deployment are explicit production actions. CI builds but never deploys or migrates remote databases.
+
+## Starting the Scheduler
+
+A production deployment does not start the scheduler by itself. It starts or resumes when any of these happens:
+
+- a donation is created;
+- the weekly watchdog cron runs (Mondays 03:17 UTC); or
+- an operator calls the watchdog:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" https://donaid-demo.vercel.app/api/cron/scheduler
+```
+
+The scheduler chain starts each new run on the latest deployment, so it picks up new code without a restart. See [Scheduling](scheduling.md).
 
 ## Release Verification
 
-A successful build or upload is not sufficient release proof. Verify:
+A successful build is not sufficient release proof. Verify:
 
 1. local validation and tests;
-2. `pnpm exec wrangler deploy --dry-run`;
-3. remote D1 migration state;
-4. the live Next.js application over HTTP;
-5. `wrangler deployments list`;
-6. `wrangler workflows list`; and
-7. a real scheduled-job execution with `wrangler workflows instances describe` and its corresponding D1 record.
+2. the build log shows migrations applied (or none pending) and `Compiled workflows`;
+3. the live application over HTTP;
+4. the watchdog route returns the scheduler position; and
+5. a real scheduled job reaches `COMPLETED` in `ScheduledJobRun`, with its runs visible under the project's Workflow observability tab in the Vercel dashboard.
 
 ## Operational Requirements
 
-- Monitor Durable Object alarm failures, scheduled-job failure counts, and Workflow execution history.
-- Store Better Auth and WhatsApp credentials as managed secrets.
+- Monitor scheduled-job failure counts (`ScheduledJobRun.failureCount`, `FAILED` status) and failed workflow runs.
+- Store Better Auth, cron, and WhatsApp credentials as encrypted environment variables.
 - Prevent simulation jobs from running in production unless they are explicitly enabled.
 - Keep structured logs and monitoring around scheduled financial workflows.
-- Monitor the compressed Worker size against the active plan limit using Wrangler output or CI rather than a copied documentation value.
 - Expand browser end-to-end coverage for donor-facing journeys.
 
 The Base UI dependency is patched through `pnpm-workspace.yaml` to remove a redundant dialog-state property that otherwise causes a duplicate-key bundle warning.

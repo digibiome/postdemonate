@@ -1,0 +1,17 @@
+import { ensureScheduler } from '@/system/scheduling/scheduler';
+
+/**
+ * Weekly watchdog (see vercel.json). Restarts the scheduler chain if it has
+ * stopped; it never runs business jobs itself. Vercel Cron sends
+ * `Authorization: Bearer $CRON_SECRET`.
+ */
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+
+  const scheduler = await ensureScheduler();
+  console.dir({ message: 'scheduler watchdog completed', scheduler });
+  return Response.json({ ok: true, scheduler });
+}

@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -619,6 +619,7 @@ export type ReconciliationCreateOrConnectWithoutBankAccountInput = {
 
 export type ReconciliationCreateManyBankAccountInputEnvelope = {
   data: Prisma.ReconciliationCreateManyBankAccountInput | Prisma.ReconciliationCreateManyBankAccountInput[]
+  skipDuplicates?: boolean
 }
 
 export type ReconciliationUpsertWithWhereUniqueWithoutBankAccountInput = {
@@ -1774,6 +1775,7 @@ export type ReconciliationCreateManyArgs<ExtArgs extends runtime.Types.Extension
    * The data used to create many Reconciliations.
    */
   data: Prisma.ReconciliationCreateManyInput | Prisma.ReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1792,6 +1794,7 @@ export type ReconciliationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.
    * The data used to create many Reconciliations.
    */
   data: Prisma.ReconciliationCreateManyInput | Prisma.ReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

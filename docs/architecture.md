@@ -8,12 +8,12 @@ Merchant demo
     -> domain verification
     -> service workflow
     -> repository / Prisma transaction
-    -> D1
+    -> Postgres (Neon)
     -> receipt and donor tracking
 
-D1 schedules
-    -> DonationScheduler Durable Object alarm
-    -> one DonationJobWorkflow per due job
+Postgres schedules
+    -> donationScheduler workflow run per due minute (sleeps until it)
+    -> one donationJob workflow run per due job
     -> idempotent service and repository writes
     -> audit reports, tracking updates, and notifications
 ```
@@ -32,19 +32,20 @@ The donor request path is synchronous through donation creation and receipt navi
 | `repositories/`        | Focused Prisma reads and writes                                                     |
 | `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows |
 | `system/`              | Scheduling, simulation, runtime guards, retries, and telemetry                      |
+| `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow             |
 | `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                          |
 | `database/models/`     | Split Prisma schema source                                                          |
-| `database/migrations/` | Numbered D1 migration history                                                       |
+| `database/migrations/` | Numbered Prisma migration history                                                   |
 | `database/resources/`  | Generated and committed Prisma client                                               |
 | `database/seed.ts`     | Source representation of demo organizations, campaigns, merchants, and partnerships |
-| `tests/workers/`       | Pure domain and isolated Workerd integration tests                                  |
+| `tests/integration/`   | Pure domain tests and Postgres and workflow integration tests                       |
 | `tests/e2e/`           | Playwright browser journeys                                                         |
 
 Routes should remain thin. Domain decisions belong in `domain/` or focused services, database access in repositories or service transactions, and rendered presentation behavior in components.
 
 ## Data Model
 
-The Prisma schema uses SQLite semantics for Cloudflare D1 and is split across `database/models/*.prisma`. Application requests construct Prisma from the `DB` D1 binding; `DATABASE_URL` is not used at runtime.
+The Prisma schema targets Postgres and is split across `database/models/*.prisma`. The app uses one process-wide Prisma client over `@prisma/adapter-pg`, connecting with `DATABASE_URL` (Neon's pooled host in deployments).
 
 ```text
 Service

@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -886,6 +886,7 @@ export type SettlementCreateOrConnectWithoutTrusteeAccountInput = {
 
 export type SettlementCreateManyTrusteeAccountInputEnvelope = {
   data: Prisma.SettlementCreateManyTrusteeAccountInput | Prisma.SettlementCreateManyTrusteeAccountInput[]
+  skipDuplicates?: boolean
 }
 
 export type SettlementUpsertWithWhereUniqueWithoutTrusteeAccountInput = {
@@ -1071,6 +1072,7 @@ export type SettlementCreateOrConnectWithoutCharityInput = {
 
 export type SettlementCreateManyCharityInputEnvelope = {
   data: Prisma.SettlementCreateManyCharityInput | Prisma.SettlementCreateManyCharityInput[]
+  skipDuplicates?: boolean
 }
 
 export type SettlementUpsertWithWhereUniqueWithoutCharityInput = {
@@ -1333,6 +1335,7 @@ export type SettlementCreateOrConnectWithoutPaymentScheduleInput = {
 
 export type SettlementCreateManyPaymentScheduleInputEnvelope = {
   data: Prisma.SettlementCreateManyPaymentScheduleInput | Prisma.SettlementCreateManyPaymentScheduleInput[]
+  skipDuplicates?: boolean
 }
 
 export type SettlementUpsertWithWhereUniqueWithoutPaymentScheduleInput = {
@@ -2546,6 +2549,7 @@ export type SettlementCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * The data used to create many Settlements.
    */
   data: Prisma.SettlementCreateManyInput | Prisma.SettlementCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -2564,6 +2568,7 @@ export type SettlementCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many Settlements.
    */
   data: Prisma.SettlementCreateManyInput | Prisma.SettlementCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

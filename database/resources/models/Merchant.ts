@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -930,6 +930,7 @@ export type MerchantCreateOrConnectWithoutDistributorInput = {
 
 export type MerchantCreateManyDistributorInputEnvelope = {
   data: Prisma.MerchantCreateManyDistributorInput | Prisma.MerchantCreateManyDistributorInput[]
+  skipDuplicates?: boolean
 }
 
 export type MerchantUpsertWithWhereUniqueWithoutDistributorInput = {
@@ -2764,6 +2765,7 @@ export type MerchantCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many Merchants.
    */
   data: Prisma.MerchantCreateManyInput | Prisma.MerchantCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -2782,6 +2784,7 @@ export type MerchantCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many Merchants.
    */
   data: Prisma.MerchantCreateManyInput | Prisma.MerchantCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

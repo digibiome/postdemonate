@@ -2,108 +2,109 @@
 
 ## Environment
 
-Copy the committed template and replace the Better Auth placeholder with a long local secret:
+Copy the committed template, then replace the placeholder secrets with long random values (for example `openssl rand -hex 32`):
 
 ```bash
 cp .env.example .env
 ```
 
+`DATABASE_URL` points at Postgres. The default targets a local server with a `donaid` role and database; a [Neon](https://neon.tech) development branch works too. Use Neon's pooled host for `DATABASE_URL` and the direct host for `DATABASE_URL_UNPOOLED`, which Prisma migrations use.
+
 The application URLs default to `http://localhost:3000`. WhatsApp values may remain empty for donation, receipt, tracking, reports, ledger, and most account UI work. Requesting an OTP or sending notifications requires valid provider credentials and an approved test number.
 
 Environment files other than `.env.example` are ignored by Git. Never commit real credentials.
 
-## Prepare Persistent Local D1
+## Prepare the Database
+
+Create the local role and database once (skip this when using a Neon branch):
+
+```bash
+createuser --superuser --pwprompt donaid   # password: donaid, matching .env.example
+createdb --owner donaid donaid
+```
+
+The integration tests create and drop disposable databases, so the test role needs permission to create databases.
+
+Then install dependencies and apply migrations:
 
 ```bash
 pnpm install
 pnpm exec prisma validate
 pnpm run db:generate
-pnpm run db:migrate:local
+pnpm run db:migrate
 ```
 
-Wrangler stores local D1, Durable Object, and Workflow state under `.wrangler/state`. No PostgreSQL server or system SQLite installation is required.
+Migrations live in `database/migrations/<number>_<name>/migration.sql`. The `0002_demo_seed` migration seeds the demo organizations, campaigns, merchants, and journeys, so nothing loads without it.
 
-Inspect the applied migrations:
-
-```bash
-pnpm exec wrangler d1 execute donaid-demo --local \
-  --command "SELECT name FROM d1_migrations ORDER BY id;"
-```
-
-Inspect a table or column after a schema change:
+Inspect applied migrations and tables with `psql "$DATABASE_URL"` or `pnpm run db:studio`:
 
 ```bash
-pnpm exec wrangler d1 execute donaid-demo --local \
-  --command "PRAGMA table_info('TrackerProfile');"
+psql "$DATABASE_URL" -c 'SELECT migration_name FROM _prisma_migrations ORDER BY started_at;'
+psql "$DATABASE_URL" -c '\d "TrackerProfile"'
 ```
 
 When changing the Prisma schema:
 
-1. add the next numbered SQL migration;
+1. add the next numbered migration directory (`pnpm exec prisma migrate diff --from-config-datasource --to-schema database/models --script` prints the SQL against your migrated local database);
 2. regenerate and commit `database/resources/`;
-3. apply the migration with `pnpm run db:migrate:local`; and
-4. verify the table or column directly in persistent local D1.
+3. apply the migration with `pnpm run db:migrate`; and
+4. verify the table or column directly in the local database.
 
-Worker tests use disposable databases and do not replace this persistent migration check.
+Integration tests use disposable databases and do not replace this persistent migration check.
 
 ## Runtime Modes
 
-| Command            | Runtime                                    | Use it for                                                                    |
-| ------------------ | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| `pnpm dev`         | Next.js development with local D1 bindings | Fast UI, route, server-action, and application development                    |
-| `pnpm dev:workers` | Built Worker through `wrangler dev`        | Worker bindings, Cron invocation, alarms, and direct Workers debugging        |
-| `pnpm preview`     | OpenNext Cloudflare preview                | Production-shaped local verification after building the Worker                |
-| `pnpm start`       | Next.js production server                  | Next.js-only build smoke tests; not Worker scheduling or binding verification |
+| Command      | Runtime                                     | Use it for                                             |
+| ------------ | ------------------------------------------- | ------------------------------------------------------ |
+| `pnpm dev`   | Next.js development with the Workflow SDK   | UI, routes, server actions, and the scheduler pipeline |
+| `pnpm build` | Production Next.js build, workflows bundled | Build verification before a deployment                 |
+| `pnpm start` | Next.js production server                   | Production-shaped local smoke tests after `pnpm build` |
 
-`pnpm dev` does not run the Durable Object alarm or hourly watchdog. Use a Worker runtime or the isolated Worker tests for scheduler behavior. See [Scheduling](scheduling.md).
+`pnpm dev` runs the scheduler. Workflows execute in-process through the Workflow SDK's Local World, which keeps run state under `.workflow-data/`. A donation starts the scheduler chain if it is not already running. Workflow sleeps only advance while the dev server runs; after a restart, the next donation resumes the chain from its persisted position. Inspect runs with `pnpm exec workflow web`. See [Scheduling](scheduling.md).
 
 ## Complete Command Reference
 
-| Command                      | Purpose                                                              |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`                   | Start Next.js development with local Cloudflare bindings             |
-| `pnpm dev:workers`           | Build and start Wrangler with scheduled-event testing enabled        |
-| `pnpm build`                 | Create the production Next.js build                                  |
-| `pnpm start`                 | Start the previously built Next.js server                            |
-| `pnpm preview`               | Build and run the OpenNext Worker locally                            |
-| `pnpm deploy`                | Build and deploy through OpenNext                                    |
-| `pnpm upload`                | Build and upload a Worker version without completing a normal deploy |
-| `pnpm run cf-typegen`        | Regenerate Cloudflare binding types                                  |
-| `pnpm run db:generate`       | Regenerate the committed Prisma client                               |
-| `pnpm run db:migrate:local`  | Apply numbered migrations to persistent local D1                     |
-| `pnpm run db:migrate:remote` | Apply numbered migrations to remote D1                               |
-| `pnpm docs:check`            | Check Markdown formatting and repository-local links                 |
-| `pnpm test`                  | Run the primary pure and Worker test suite                           |
-| `pnpm run test:workers`      | Run the same Vitest suite directly                                   |
-| `pnpm run test:e2e`          | Run the Chromium donor-journey browser test                          |
-| `pnpm run test:e2e:ui`       | Open Playwright’s interactive runner                                 |
-| `pnpm typecheck`             | Type-check the repository                                            |
-| `pnpm lint`                  | Run ESLint, excluding generated Prisma output                        |
-| `pnpm exec prisma validate`  | Validate the split Prisma schema                                     |
+| Command                     | Purpose                                                     |
+| --------------------------- | ----------------------------------------------------------- |
+| `pnpm dev`                  | Start Next.js development, including workflows              |
+| `pnpm build`                | Create the production Next.js build                         |
+| `pnpm start`                | Start the previously built Next.js server                   |
+| `pnpm run db:generate`      | Regenerate the committed Prisma client                      |
+| `pnpm run db:migrate`       | Apply pending migrations to `DATABASE_URL`                  |
+| `pnpm run db:reset`         | Drop all data and reapply migrations (asks Prisma to reset) |
+| `pnpm run db:studio`        | Browse the database in Prisma Studio                        |
+| `pnpm docs:check`           | Check Markdown formatting and repository-local links        |
+| `pnpm test`                 | Run the integration suite against disposable databases      |
+| `pnpm run test:integration` | Run the same Vitest suite directly                          |
+| `pnpm run test:e2e`         | Run the Chromium donor-journey browser test                 |
+| `pnpm run test:e2e:ui`      | Open Playwright’s interactive runner                        |
+| `pnpm typecheck`            | Type-check the repository                                   |
+| `pnpm lint`                 | Run ESLint, excluding generated Prisma output               |
+| `pnpm exec prisma validate` | Validate the split Prisma schema                            |
 
-Remote migrations, upload, and deployment require Cloudflare authentication and verification of the intended account and D1 IDs.
+Production migrations run during Vercel production builds. See [Deployment](deployment.md).
 
 ## Reset Local State
 
-Reset only when you intentionally want to delete all local D1, Durable Object, and Workflow data:
+Reset only when you intentionally want to delete all local donations, accounts, schedules, and workflow history:
 
 ```bash
-# Stop every local Next.js, Wrangler, and Playwright process first.
-rm -rf .wrangler/state
-pnpm run db:migrate:local
+# Stop every local Next.js and Playwright process first.
+pnpm run db:reset
+rm -rf .workflow-data
 ```
 
-This does not affect remote D1. It removes all locally created donations, accounts, schedules, and workflow history.
+This affects only the database in `DATABASE_URL`. Check it is not a shared Neon branch first.
 
 ## Troubleshooting
 
 ### Missing table or demo journeys
 
-Run `pnpm run db:migrate:local`, then inspect `d1_migrations`. If migration history exists but the database is inconsistent and no local data must be preserved, perform the full local reset.
+Run `pnpm run db:migrate`, then inspect `_prisma_migrations`. If migration history exists but the database is inconsistent and no local data must be preserved, perform the full local reset.
 
-### Changes appear to use stale database data
+### `pnpm install` fails with `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`
 
-Confirm all development processes use this repository and the same `.wrangler/state`. Stop duplicate processes before resetting state.
+The lockfile needs pnpm 11, which `package.json#packageManager` pins. Run `corepack enable` (or `corepack prepare pnpm@11.7.0 --activate`) and install again.
 
 ### Port 3000 is already in use
 
@@ -113,10 +114,10 @@ Stop the earlier Next.js or Playwright process. Do not silently continue on anot
 
 Empty WhatsApp credentials are expected for ordinary local work. Configure both provider values only when intentionally testing delivery. Never use a real person’s number without approval.
 
-### Scheduled jobs do not advance under `pnpm dev`
+### Scheduled jobs do not advance
 
-This is expected. Next.js development provides D1 bindings but not the complete alarm and Workflow runtime. Use `pnpm dev:workers`, `pnpm preview`, or `pnpm test` depending on the behavior being tested.
+Confirm the dev server is running and has received a donation since it started, or call the scheduler watchdog: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/scheduler`. Then inspect `SchedulerState` and `ScheduledJobRun` in the database and the runs in `pnpm exec workflow web`.
 
-### Persistent local migrations pass but a Worker test fails
+### Integration tests cannot create databases
 
-Worker tests create isolated databases and apply every migration independently. The failure is not fixed by resetting persistent local D1; inspect the test output and migration compatibility.
+The suite connects to `TEST_DATABASE_URL`, or `DATABASE_URL` when that is unset, and creates databases on that server. The role needs the `CREATEDB` privilege.

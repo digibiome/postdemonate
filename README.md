@@ -2,11 +2,11 @@
 
 DonAid Play is the new implementation of the DonAid Verify prototype. It lets donors see what happens after a donation, from the merchant receipt through remittance, trustee settlement, reconciliation, and release to the charity.
 
-This repository is independent from the [legacy live demo](https://github.com/donaidsystem/demo). DonAid Play runs on Next.js and Cloudflare Workers with D1, a Durable Object scheduler, and Cloudflare Workflows.
+This repository is independent from the [legacy live demo](https://github.com/donaidsystem/demo). DonAid Play runs on Next.js on Vercel with Neon Postgres, and schedules its financial pipeline with Vercel Workflow.
 
 ## Explore the Product
 
-Open the [live DonAid Play deployment](https://donaid-demo.phyrasaur.workers.dev) and follow the [product walkthrough](docs/demo-guide.md). The walkthrough is written for product managers and new team members; it explains what to do and what each screen demonstrates.
+Open the [live DonAid Play deployment](https://donaid-demo.vercel.app) and follow the [product walkthrough](docs/demo-guide.md). The walkthrough is written for product managers and new team members; it explains what to do and what each screen demonstrates.
 
 For product context, use:
 
@@ -19,21 +19,22 @@ For product context, use:
 ### Requirements
 
 - Node.js 22.13 or newer
-- pnpm
-- A Cloudflare account only for remote D1 operations and deployment
+- pnpm 11 (pinned in `package.json`; `corepack enable` selects it)
+- Postgres, local or a Neon development branch
+- Vercel access only for deployment
 
-Install dependencies and prepare persistent local D1:
+Install dependencies and prepare the local database:
 
 ```bash
 pnpm install
 cp .env.example .env
 pnpm exec prisma validate
 pnpm run db:generate
-pnpm run db:migrate:local
+pnpm run db:migrate
 pnpm dev
 ```
 
-Open `http://localhost:3000`. WhatsApp credentials are not required for donation, receipt, tracking, reporting, or ledger development; phone activation and notifications require configured credentials.
+Open `http://localhost:3000`. See [Local Development](docs/local-development.md) to create the local Postgres role and database first. WhatsApp credentials are not required for donation, receipt, tracking, reporting, or ledger development; phone activation and notifications require configured credentials.
 
 See [Local Development](docs/local-development.md) for runtime choices, database inspection, reset instructions, commands, and troubleshooting. See [CONTRIBUTING.md](CONTRIBUTING.md) before making a change.
 
@@ -48,10 +49,10 @@ pnpm test
 pnpm build
 ```
 
-Browser tests use persistent local D1:
+Browser tests use the database in `DATABASE_URL`:
 
 ```bash
-pnpm run db:migrate:local
+pnpm run db:migrate
 pnpm run test:e2e
 ```
 
@@ -59,17 +60,17 @@ See [Testing and CI](docs/testing.md) for suite ownership and when each check ap
 
 ## Documentation
 
-| Start here                                     | Audience                     | Contents                                                  |
-| ---------------------------------------------- | ---------------------------- | --------------------------------------------------------- |
-| [Product Walkthrough](docs/demo-guide.md)      | Product and new team members | Guided live or local donor journey                        |
-| [Product Status](docs/product-status.md)       | Product and delivery teams   | Shipped behavior, boundaries, and limitations             |
-| [Glossary](docs/glossary.md)                   | Everyone                     | Domain language and report codes                          |
-| [Roadmap Guide](docs/roadmap.md)               | Product, engineers, agents   | GitHub Issues workflow, priorities, and milestones        |
-| [Contributing](CONTRIBUTING.md)                | Engineers and agents         | First change, branches, validation, and pull requests     |
-| [Architecture](docs/architecture.md)           | Engineers                    | Runtime shape, module ownership, and data model           |
-| [Scheduling](docs/scheduling.md)               | Engineers                    | Durable Object, Workflow, D1, and job ordering            |
-| [Local Development](docs/local-development.md) | Engineers                    | Environment, D1, runtime modes, commands, troubleshooting |
-| [Testing and CI](docs/testing.md)              | Engineers                    | Pure, Worker, browser, and CI coverage                    |
-| [Deployment](docs/deployment.md)               | Release operators            | Cloudflare provisioning and release verification          |
+| Start here                                     | Audience                     | Contents                                                 |
+| ---------------------------------------------- | ---------------------------- | -------------------------------------------------------- |
+| [Product Walkthrough](docs/demo-guide.md)      | Product and new team members | Guided live or local donor journey                       |
+| [Product Status](docs/product-status.md)       | Product and delivery teams   | Shipped behavior, boundaries, and limitations            |
+| [Glossary](docs/glossary.md)                   | Everyone                     | Domain language and report codes                         |
+| [Roadmap Guide](docs/roadmap.md)               | Product, engineers, agents   | GitHub Issues workflow, priorities, and milestones       |
+| [Contributing](CONTRIBUTING.md)                | Engineers and agents         | First change, branches, validation, and pull requests    |
+| [Architecture](docs/architecture.md)           | Engineers                    | Runtime shape, module ownership, and data model          |
+| [Scheduling](docs/scheduling.md)               | Engineers                    | Scheduler chain, job workflows, and job ordering         |
+| [Local Development](docs/local-development.md) | Engineers                    | Environment, Postgres, commands, troubleshooting         |
+| [Testing and CI](docs/testing.md)              | Engineers                    | Pure, integration, browser, and CI coverage              |
+| [Deployment](docs/deployment.md)               | Release operators            | Vercel and Neon setup, deploys, and release verification |
 
 Code, configuration, Prisma models, and numbered SQL migrations remain authoritative. Documentation explains product intent, ownership, and operating procedures without copying values that tooling reports directly.

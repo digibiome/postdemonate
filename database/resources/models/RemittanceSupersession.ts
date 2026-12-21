@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -468,6 +468,7 @@ export type RemittanceSupersessionCreateOrConnectWithoutFromRemittanceInput = {
 
 export type RemittanceSupersessionCreateManyFromRemittanceInputEnvelope = {
   data: Prisma.RemittanceSupersessionCreateManyFromRemittanceInput | Prisma.RemittanceSupersessionCreateManyFromRemittanceInput[]
+  skipDuplicates?: boolean
 }
 
 export type RemittanceSupersessionCreateWithoutToRemittanceInput = {
@@ -490,6 +491,7 @@ export type RemittanceSupersessionCreateOrConnectWithoutToRemittanceInput = {
 
 export type RemittanceSupersessionCreateManyToRemittanceInputEnvelope = {
   data: Prisma.RemittanceSupersessionCreateManyToRemittanceInput | Prisma.RemittanceSupersessionCreateManyToRemittanceInput[]
+  skipDuplicates?: boolean
 }
 
 export type RemittanceSupersessionUpsertWithWhereUniqueWithoutFromRemittanceInput = {
@@ -1319,6 +1321,7 @@ export type RemittanceSupersessionCreateManyArgs<ExtArgs extends runtime.Types.E
    * The data used to create many RemittanceSupersessions.
    */
   data: Prisma.RemittanceSupersessionCreateManyInput | Prisma.RemittanceSupersessionCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1337,6 +1340,7 @@ export type RemittanceSupersessionCreateManyAndReturnArgs<ExtArgs extends runtim
    * The data used to create many RemittanceSupersessions.
    */
   data: Prisma.RemittanceSupersessionCreateManyInput | Prisma.RemittanceSupersessionCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -540,6 +540,7 @@ export type PaymentScheduleCreateOrConnectWithoutTrusteeAccountInput = {
 
 export type PaymentScheduleCreateManyTrusteeAccountInputEnvelope = {
   data: Prisma.PaymentScheduleCreateManyTrusteeAccountInput | Prisma.PaymentScheduleCreateManyTrusteeAccountInput[]
+  skipDuplicates?: boolean
 }
 
 export type PaymentScheduleUpsertWithWhereUniqueWithoutTrusteeAccountInput = {
@@ -1446,6 +1447,7 @@ export type PaymentScheduleCreateManyArgs<ExtArgs extends runtime.Types.Extensio
    * The data used to create many PaymentSchedules.
    */
   data: Prisma.PaymentScheduleCreateManyInput | Prisma.PaymentScheduleCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1464,6 +1466,7 @@ export type PaymentScheduleCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    * The data used to create many PaymentSchedules.
    */
   data: Prisma.PaymentScheduleCreateManyInput | Prisma.PaymentScheduleCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

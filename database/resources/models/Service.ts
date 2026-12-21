@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -820,6 +820,7 @@ export type ServiceCreateOrConnectWithoutDistributorInput = {
 
 export type ServiceCreateManyDistributorInputEnvelope = {
   data: Prisma.ServiceCreateManyDistributorInput | Prisma.ServiceCreateManyDistributorInput[]
+  skipDuplicates?: boolean
 }
 
 export type ServiceUpsertWithWhereUniqueWithoutDistributorInput = {
@@ -1256,6 +1257,7 @@ export type ServiceCreateOrConnectWithoutVendorInput = {
 
 export type ServiceCreateManyVendorInputEnvelope = {
   data: Prisma.ServiceCreateManyVendorInput | Prisma.ServiceCreateManyVendorInput[]
+  skipDuplicates?: boolean
 }
 
 export type ServiceUpsertWithWhereUniqueWithoutVendorInput = {
@@ -2213,6 +2215,7 @@ export type ServiceCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Services.
    */
   data: Prisma.ServiceCreateManyInput | Prisma.ServiceCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -2231,6 +2234,7 @@ export type ServiceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Services.
    */
   data: Prisma.ServiceCreateManyInput | Prisma.ServiceCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

@@ -1,15 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { startWorkerFixture } from '@/tests/workers/fixture';
+import { startDatabaseFixture } from '@/tests/integration/fixture';
 
-describe.sequential('isolated donation collection in workerd', () => {
-  let fixture: Awaited<ReturnType<typeof startWorkerFixture>>;
+describe.sequential('isolated donation collection', () => {
+  let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
 
   beforeAll(async () => {
-    fixture = await startWorkerFixture();
+    fixture = await startDatabaseFixture();
   });
 
   afterAll(async () => {
-    await fixture?.worker.dispose();
+    await fixture?.dispose();
   });
 
   it('provides a valid seeded partnership and point topology for every demo journey', async () => {

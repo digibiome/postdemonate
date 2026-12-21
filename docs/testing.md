@@ -15,54 +15,57 @@ Run only the checks proportionate to the change while iterating, then run every 
 
 ## Pure Tests
 
-These files run without Workerd:
+These files need no database:
 
-| Test file                                       | Ownership                                                               |
-| ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `tests/workers/activation-intent.test.ts`       | Redirect/follow intent validation, phone-change input, and OTP cooldown |
-| `tests/workers/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion         |
-| `tests/workers/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                 |
-| `tests/workers/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries            |
+| Test file                                           | Ownership                                                               |
+| --------------------------------------------------- | ----------------------------------------------------------------------- |
+| `tests/integration/activation-intent.test.ts`       | Redirect/follow intent validation, phone-change input, and OTP cooldown |
+| `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion         |
+| `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                 |
+| `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries            |
 
-They remain under `tests/workers/` because they share the primary Vitest configuration and domain area, not because they start a Worker.
+They share the integration Vitest configuration and domain area.
 
-## Workerd and D1 Integration Tests
+## Postgres and Workflow Integration Tests
 
-Each integration file starts a disposable Workerd runtime, applies every D1 migration to an isolated database, and uses local D1, Durable Object, or Workflow bindings. The files run serially to avoid runtime contention.
+Vitest's global setup migrates a template database once per run. Each integration file then clones it into its own disposable database, which application code, workflow steps, and test SQL all use, and drops it afterwards. The suite connects to `TEST_DATABASE_URL`, falling back to `DATABASE_URL`, and needs permission to create databases. Files run serially.
 
-| Test file                              | Ownership                                                                                 |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `tests/workers/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, and invalid point combinations |
-| `tests/workers/tracking.test.ts`       | Following, profiles, preferences, phone guards, tracking, and account deletion            |
-| `tests/workers/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
-| `tests/workers/ledger.test.ts`         | Ledger entry count, ordering, pagination, and bounds                                      |
+Workflows run in-process through `@workflow/vitest`, which builds the workflow bundles and uses an isolated Local World.
 
-The scheduled-jobs suite includes production orchestration boundaries: direct Workflow binding execution and Durable Object alarm discovery and dispatch.
+| Test file                                  | Ownership                                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `tests/integration/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, and invalid point combinations |
+| `tests/integration/tracking.test.ts`       | Following, profiles, preferences, phone guards, tracking, and account deletion            |
+| `tests/integration/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
+| `tests/integration/ledger.test.ts`         | Ledger entry count, ordering, pagination, and bounds                                      |
+
+The scheduled-jobs suite includes production orchestration boundaries: a job run started directly through the job workflow, and a scheduler run that discovers and dispatches a due job.
+
+Test SQL may use `?` placeholders and unquoted Prisma identifiers; the fixture converts them for Postgres.
 
 ## Browser Tests
 
-Playwright starts `pnpm dev` against persistent local D1:
+Playwright starts `pnpm dev` against the database in `DATABASE_URL`:
 
 ```bash
-pnpm run db:migrate:local
+pnpm run db:migrate
 pnpm run test:e2e
 ```
 
 The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and confirms that activation preserves follow intent. Provider-backed OTP delivery is excluded from CI.
 
-Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or Workerd tests.
+Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.
 
 ## Continuous Integration
 
-`.github/workflows/ci.yml` runs on pull requests and pushes to `main`.
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`. Both jobs run a Postgres 17 service container.
 
 The validation job checks:
 
 - documentation formatting and repository-local links;
 - Prisma validation and generated-client consistency;
 - type-checking and lint;
-- pure and Workerd tests;
-- Next.js and OpenNext builds; and
-- a Wrangler deployment dry run.
+- pure and integration tests; and
+- the Next.js build, including workflow bundles.
 
-The browser job installs Chromium, applies all migrations to local D1, runs Playwright, and retains its HTML report as an artifact.
+The browser job installs Chromium, applies all migrations, runs Playwright, and retains its HTML report as an artifact.

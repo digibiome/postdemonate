@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -504,6 +504,7 @@ export type FeaturedCharityCreateOrConnectWithoutCharityInput = {
 
 export type FeaturedCharityCreateManyCharityInputEnvelope = {
   data: Prisma.FeaturedCharityCreateManyCharityInput | Prisma.FeaturedCharityCreateManyCharityInput[]
+  skipDuplicates?: boolean
 }
 
 export type FeaturedCharityUpsertWithWhereUniqueWithoutCharityInput = {
@@ -556,6 +557,7 @@ export type FeaturedCharityCreateOrConnectWithoutServiceInput = {
 
 export type FeaturedCharityCreateManyServiceInputEnvelope = {
   data: Prisma.FeaturedCharityCreateManyServiceInput | Prisma.FeaturedCharityCreateManyServiceInput[]
+  skipDuplicates?: boolean
 }
 
 export type FeaturedCharityUpsertWithWhereUniqueWithoutServiceInput = {
@@ -1372,6 +1374,7 @@ export type FeaturedCharityCreateManyArgs<ExtArgs extends runtime.Types.Extensio
    * The data used to create many FeaturedCharities.
    */
   data: Prisma.FeaturedCharityCreateManyInput | Prisma.FeaturedCharityCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1390,6 +1393,7 @@ export type FeaturedCharityCreateManyAndReturnArgs<ExtArgs extends runtime.Types
    * The data used to create many FeaturedCharities.
    */
   data: Prisma.FeaturedCharityCreateManyInput | Prisma.FeaturedCharityCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

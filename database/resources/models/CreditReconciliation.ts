@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/wasm-compiler-edge"
+import type * as runtime from "@prisma/client/runtime/client"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -514,6 +514,7 @@ export type CreditReconciliationCreateOrConnectWithoutCreditInput = {
 
 export type CreditReconciliationCreateManyCreditInputEnvelope = {
   data: Prisma.CreditReconciliationCreateManyCreditInput | Prisma.CreditReconciliationCreateManyCreditInput[]
+  skipDuplicates?: boolean
 }
 
 export type CreditReconciliationUpsertWithWhereUniqueWithoutCreditInput = {
@@ -563,6 +564,7 @@ export type CreditReconciliationCreateOrConnectWithoutReconciliationInput = {
 
 export type CreditReconciliationCreateManyReconciliationInputEnvelope = {
   data: Prisma.CreditReconciliationCreateManyReconciliationInput | Prisma.CreditReconciliationCreateManyReconciliationInput[]
+  skipDuplicates?: boolean
 }
 
 export type CreditReconciliationUpsertWithWhereUniqueWithoutReconciliationInput = {
@@ -601,6 +603,7 @@ export type CreditReconciliationCreateOrConnectWithoutRemittanceInput = {
 
 export type CreditReconciliationCreateManyRemittanceInputEnvelope = {
   data: Prisma.CreditReconciliationCreateManyRemittanceInput | Prisma.CreditReconciliationCreateManyRemittanceInput[]
+  skipDuplicates?: boolean
 }
 
 export type CreditReconciliationUpsertWithWhereUniqueWithoutRemittanceInput = {
@@ -1438,6 +1441,7 @@ export type CreditReconciliationCreateManyArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many CreditReconciliations.
    */
   data: Prisma.CreditReconciliationCreateManyInput | Prisma.CreditReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1456,6 +1460,7 @@ export type CreditReconciliationCreateManyAndReturnArgs<ExtArgs extends runtime.
    * The data used to create many CreditReconciliations.
    */
   data: Prisma.CreditReconciliationCreateManyInput | Prisma.CreditReconciliationCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
