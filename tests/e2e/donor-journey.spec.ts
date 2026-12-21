@@ -8,6 +8,14 @@ test('donor can check out, inspect tracking and reports, and start activation', 
   await page.getByRole('button', { name: 'Round up RM0.08' }).click();
   await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
   await expect(page.getByRole('link', { name: 'View tracking' })).toBeVisible();
+  // The receipt's QR tracking link points at the configured demo host, not a hardcoded one.
+  const tag = decodeURIComponent(page.url().split('/').pop()!);
+  await expect(page.getByRole('link', { name: tag, exact: true }).first()).toHaveAttribute(
+    'href',
+    new RegExp(
+      `^${(process.env.NEXT_PUBLIC_DEMO_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/donations/`,
+    ),
+  );
 
   await page.getByRole('link', { name: 'View tracking' }).click();
   await expect(page).toHaveURL(/\/donations\/[^/]+$/);

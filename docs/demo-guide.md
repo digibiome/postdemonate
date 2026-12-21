@@ -30,7 +30,7 @@ On the receipt, identify:
 - the QR code and tracking link; and
 - the print action.
 
-Select **View tracking**. The QR encodes the environment's configured public demo URL, which may differ from the review deployment URL.
+Select **View tracking**. The QR encodes the environment's public demo URL (`NEXT_PUBLIC_DEMO_URL`, or the deployment's own URL on a Vercel preview), so scanning it opens the donation you just created.
 
 Expected result: `/donations/[tag]` opens for the donation created in the previous step. The tag is the stable key connecting the donor experience to later audit evidence.
 
