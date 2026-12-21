@@ -11,7 +11,7 @@ test('donor can check out, inspect tracking and reports, and start activation', 
 
   await page.getByRole('link', { name: 'View tracking' }).click();
   await expect(page).toHaveURL(/\/donations\/[^/]+$/);
-  await expect(page.getByRole('heading', { name: 'Tracking' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tracking', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
 
   const auditReport = page.locator('a[href^="/ack/"]').first();

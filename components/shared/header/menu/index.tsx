@@ -39,6 +39,7 @@ export default function Menu({ className }: { className?: string }) {
         {open ? <Cancel className="size-4" /> : <RightSidebar className="size-4" />}
       </button>
       <h2
+        hidden={!open}
         className={cn(
           'col-1 row-1 items-baseline gap-x-[0.2em] bg-stone-200 text-[1.25rem]',
           'px-5 pt-5 pb-3 md:px-10 md:pt-10 lg:px-13 lg:pt-12 xl:px-15 xl:pt-14 xl:pb-7 xl:text-[2rem]',
@@ -50,6 +51,7 @@ export default function Menu({ className }: { className?: string }) {
         Menu
       </h2>
       <ul
+        hidden={!open}
         className={cn('col-1 row-2 bg-stone-200', open ? 'block opacity-100' : 'hidden opacity-0')}
       >
         {items.map((item) => (

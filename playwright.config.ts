@@ -6,6 +6,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   workers: 1,
+  // A cold `next dev` compiles routes and workflow bundles on first request; CI runners are slow.
+  timeout: 60_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [['html', { open: 'never' }]] : 'list',
   use: {
