@@ -6,7 +6,7 @@ import Head from 'next/head';
 export const metadata: Metadata = {
   title: 'Fun Run | Checkout',
   description:
-    'DonAid Verify allows you to partner with community and amateur fundraisers, without risking your brand reputation. Here, well-meaning Chris is organising a fun run for charity. He accepts donations, but is slow to forward them. No problem. DonAid Verify can recognise and deal with that, or any other anomaly',
+    'PostDonate Verify allows you to partner with community and amateur fundraisers, without risking your brand reputation. Here, well-meaning Chris is organising a fun run for charity. He accepts donations, but is slow to forward them. No problem. PostDonate Verify can recognise and deal with that, or any other anomaly',
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html className="scroll-smooth" lang="en">
       <Head>
-        <meta name="apple-mobile-web-app-title" content="DonAid" />
+        <meta name="apple-mobile-web-app-title" content="PostDonate" />
       </Head>
       <body
         className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}

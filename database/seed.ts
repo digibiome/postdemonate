@@ -329,7 +329,7 @@ The campaign operates through fundraising efforts, including online donations, c
       position: 2,
       title: 'Cause marketing',
       description:
-        'A cause-related marketing campaign works hand-in-hand with DonAid donation tracking',
+        'A cause-related marketing campaign works hand-in-hand with PostDonate donation tracking',
       receipt:
         'Now, as part of their receipt, the shopper has a unique donation receipt code. Which will be proof of Verdant’s CRM fulfilment Scan the code (or click the text string beneath it) to see the tracking page.',
       currency: Currency.MYR,
@@ -442,7 +442,7 @@ In essence, Melodies for Meals galas are more than just social gatherings; they 
       position: 3,
       title: 'Online campaign',
       description:
-        'An online campaign such as a gala dinner can work with DonAid. In this example, it’s a part of the table price going to support the KL Orchestra',
+        'An online campaign such as a gala dinner can work with PostDonate. In this example, it’s a part of the table price going to support the KL Orchestra',
       receipt:
         'The supporter buys the table, and the donation receipt and tracking code are part of the ticket.',
       currency: Currency.MYR,
@@ -670,7 +670,7 @@ It's nothing huge, just a few laps around the field, but every bit counts, right
       position: 5,
       title: 'Casual fundraising',
       description:
-        'DonAid Verify allows you to partner with community and amateur fundraisers, without risking your brand reputation. Here, well-meaning Chris is organising a fun run for charity. He accepts donations, but is slow to forward them. No problem. DonAid Verify can recognise and deal with that, or any other anomaly',
+        'PostDonate Verify allows you to partner with community and amateur fundraisers, without risking your brand reputation. Here, well-meaning Chris is organising a fun run for charity. He accepts donations, but is slow to forward them. No problem. PostDonate Verify can recognise and deal with that, or any other anomaly',
       receipt:
         'Now scan the QR, and register to “Follow” this donation, to see a simple example of the Verify audit trail in action',
       currency: Currency.MYR,

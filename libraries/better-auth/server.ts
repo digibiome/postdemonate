@@ -34,7 +34,7 @@ const options = {
       sendOTP,
       signUpOnVerification: {
         getTempEmail: (phoneNumber) => {
-          return `${phoneNumber}@donaid.com`;
+          return `${phoneNumber}@postdonate.com`;
         },
         //optionally, you can also pass `getTempName` function to generate a temporary name for the user
         getTempName: (phoneNumber) => {
@@ -56,7 +56,7 @@ const options = {
       },
     }),
     anonymous({
-      emailDomainName: 'donaid.com',
+      emailDomainName: 'postdonate.com',
       onLinkAccount: async ({ anonymousUser, newUser }) => {
         if (anonymousUser.user.id === newUser.user.id) return;
 

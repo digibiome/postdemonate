@@ -13,8 +13,8 @@ export default function ActivationPanel({
     <div className="grid min-h-0 overflow-hidden bg-stone-100 pb-7 sm:m-2 sm:h-64 sm:grid-cols-[16.5rem_18.5rem] sm:pb-0">
       <div className="relative mx-5 mt-5 h-[7.5rem] overflow-hidden rounded sm:m-0 sm:h-64 sm:rounded-none">
         <Image
-          src="/assets/donaid/activation.png"
-          alt="A smiling DonAid supporter"
+          src="/assets/postdonate/activation.png"
+          alt="A smiling PostDonate supporter"
           fill
           sizes="(min-width: 640px) 16.5rem, calc(100vw - 2.5rem)"
           className="object-cover object-center"

@@ -47,7 +47,7 @@ notes for this environment:
   donor/receipt/tracking/reports/ledger flows; they are only needed for real OTP
   delivery and notifications.
 - **A Postgres server is required.** `DATABASE_URL` defaults to a local
-  `donaid` role and database; the integration tests create and drop databases,
+  `postdonate` role and database; the integration tests create and drop databases,
   so that role needs `CREATEDB`. Run `pnpm run db:migrate` once (and after any
   schema change); the demo orgs/campaigns/journeys are seeded by migrations, so
   nothing loads without it.

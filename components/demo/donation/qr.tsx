@@ -18,7 +18,7 @@ export default function QR({
       level={'H'}
       bgColor="transparent"
       imageSettings={{
-        src: '/assets/donaid/donaid-qr-logo-bw.svg',
+        src: '/assets/postdonate/postdonate-qr-logo-bw.svg',
         width: 32,
         height: 32,
         excavate: true,

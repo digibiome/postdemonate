@@ -1,7 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@/database/resources/client';
 
-type PrismaGlobal = typeof globalThis & { __donaidPrisma?: PrismaClient };
+type PrismaGlobal = typeof globalThis & { __postdonatePrisma?: PrismaClient };
 
 function databaseUrl() {
   const url = process.env.DATABASE_URL;
@@ -20,8 +20,8 @@ export function createPrismaClient(connectionString = databaseUrl()) {
  */
 export function getPrisma() {
   const global = globalThis as PrismaGlobal;
-  global.__donaidPrisma ??= createPrismaClient();
-  return global.__donaidPrisma;
+  global.__postdonatePrisma ??= createPrismaClient();
+  return global.__postdonatePrisma;
 }
 
 /** Retains the `prisma.model` API while connecting lazily on first use. */

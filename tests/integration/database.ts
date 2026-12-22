@@ -1,13 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { Client } from 'pg';
 
-export const TEMPLATE_DATABASE = 'donaid_test_template';
+export const TEMPLATE_DATABASE = 'postdonate_test_template';
 
 /** The server-level URL the suite uses to create disposable databases. */
 export function adminDatabaseUrl() {
   const url = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
   if (!url) {
-    throw new Error('Set TEST_DATABASE_URL or DATABASE_URL to a Postgres server for integration tests');
+    throw new Error(
+      'Set TEST_DATABASE_URL or DATABASE_URL to a Postgres server for integration tests',
+    );
   }
   return url;
 }

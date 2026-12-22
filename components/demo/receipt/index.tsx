@@ -4,7 +4,7 @@ import Menu from '@/components/demo/menu';
 import SiteReceipt from '@/components/demo/receipt/site';
 import type { DemoJourneyMetadata } from '@/domain/demo';
 import { printReceipt } from '@/components/demo/receipt/print';
-import DonaidSmall from '@/components/graphics/donaidSmall';
+import PostdonateSmall from '@/components/graphics/postdonateSmall';
 import Print from '@/components/graphics/print';
 import { LustriaType } from '@/libraries/google-fonts';
 import { cn } from '@sglara/cn';
@@ -20,8 +20,11 @@ export default function ReceiptPreview({ site, tag }: { site: DemoJourneyMetadat
             className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
             href="/"
           >
-            <b>DonAid</b>
-            <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" fill="white" />
+            <b>PostDonate</b>
+            <PostdonateSmall
+              className="inline-block h-[0.7em] w-auto align-baseline"
+              fill="white"
+            />
             Demo
           </Link>
         </h1>
@@ -60,7 +63,7 @@ export default function ReceiptPreview({ site, tag }: { site: DemoJourneyMetadat
         </nav>
         <Image
           className="fixed inset-0 -z-10 h-full w-full object-cover opacity-25"
-          src={`/assets/donaid/${site.key}-start.jpg`}
+          src={`/assets/postdonate/${site.key}-start.jpg`}
           alt=""
           width={1080}
           height={720}

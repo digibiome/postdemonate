@@ -1,6 +1,6 @@
 # Deployment
 
-DonAid Play runs on Vercel with a Neon Postgres database. The Vercel project is `donaid-demo` (functions in `sin1`, Singapore) and the Neon project is `donaid-demo` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
+PostDonate Play runs on Vercel with a Neon Postgres database. The Vercel project is `postdemonate` (functions in `sin1`, Singapore) and the Neon project is `postdemonate` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
 
 ## Domains
 
@@ -29,7 +29,7 @@ Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Prev
 The Vercel project is not connected to Git: a private repository owned by a GitHub organization needs a Vercel Pro plan to connect. Deploy from a checkout with the Vercel CLI:
 
 ```bash
-pnpm dlx vercel@latest link      # once, select the donaid-demo project
+pnpm dlx vercel@latest link      # once, select the postdemonate project
 pnpm dlx vercel@latest deploy --prod
 ```
 

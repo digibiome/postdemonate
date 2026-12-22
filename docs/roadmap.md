@@ -1,6 +1,6 @@
 # Roadmap Guide
 
-GitHub Issues are the source of truth for DonAid Play roadmap state. This document explains the operating model; it intentionally does not copy the current backlog.
+GitHub Issues are the source of truth for PostDonate Play roadmap state. This document explains the operating model; it intentionally does not copy the current backlog.
 
 ## Browse the Roadmap
 

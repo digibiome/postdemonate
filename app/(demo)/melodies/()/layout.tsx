@@ -6,7 +6,7 @@ import Head from 'next/head';
 export const metadata: Metadata = {
   title: 'Melodies for Meals | Checkout',
   description:
-    'An online campaign such as a gala dinner can work with DonAid. In this example, it’s a part of the table price going to support the KL Orchestra',
+    'An online campaign such as a gala dinner can work with PostDonate. In this example, it’s a part of the table price going to support the KL Orchestra',
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html className="scroll-smooth" lang="en">
       <Head>
-        <meta name="apple-mobile-web-app-title" content="DonAid" />
+        <meta name="apple-mobile-web-app-title" content="PostDonate" />
       </Head>
       <body
         className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}

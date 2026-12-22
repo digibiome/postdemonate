@@ -1,4 +1,4 @@
-const DonaidSmall = ({ className, fill }: { className?: string; fill?: string }) => (
+const PostdonateSmall = ({ className, fill }: { className?: string; fill?: string }) => (
   <svg
     className={className}
     width="35"
@@ -41,4 +41,4 @@ const DonaidSmall = ({ className, fill }: { className?: string; fill?: string })
     </defs>
   </svg>
 );
-export default DonaidSmall;
+export default PostdonateSmall;

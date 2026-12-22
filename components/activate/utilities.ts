@@ -16,7 +16,7 @@ export function finalRedirectPath(redirect: string, followed = false) {
   const destination = path.length === 0 ? '/' : path.startsWith('/') ? path : `/${path}`;
   if (!followed) return destination;
 
-  const url = new URL(destination, 'https://donaid.local');
+  const url = new URL(destination, 'https://postdonate.local');
   url.searchParams.set('details', 'true');
   url.searchParams.set('followed', 'true');
   return `${url.pathname}${url.search}${url.hash}`;
