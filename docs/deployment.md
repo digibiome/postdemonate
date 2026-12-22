@@ -2,6 +2,10 @@
 
 DonAid Play runs on Vercel with a Neon Postgres database. The Vercel project is `donaid-demo` (functions in `sin1`, Singapore) and the Neon project is `donaid-demo` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
 
+## Domains
+
+Production is served at `https://demo.postdonate.com` (a CNAME to `cname.vercel-dns.com` in the `postdonate.com` zone at Porkbun) and at `https://postdemonate.vercel.app`. `BETTER_AUTH_URL`, `NEXT_PUBLIC_HOME_URL` and `NEXT_PUBLIC_DEMO_URL` are set to `https://demo.postdonate.com`, so sign-in works only on that address.
+
 ## Environment Variables
 
 Set these in the Vercel project for Production (and Preview where noted):
@@ -40,7 +44,7 @@ A production deployment does not start the scheduler by itself. It starts or res
 - an operator calls the watchdog:
 
 ```bash
-curl -H "Authorization: Bearer $CRON_SECRET" https://donaid-demo.vercel.app/api/cron/scheduler
+curl -H "Authorization: Bearer $CRON_SECRET" https://demo.postdonate.com/api/cron/scheduler
 ```
 
 The scheduler chain starts each new run on the latest deployment, so it picks up new code without a restart. See [Scheduling](scheduling.md).
