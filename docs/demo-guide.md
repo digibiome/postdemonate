@@ -1,6 +1,6 @@
 # Product Walkthrough
 
-This walkthrough gives a product manager or new team member a first successful DonAid Play journey. It works on the [live review deployment](https://donaid-demo.vercel.app) or at `http://localhost:3000` after following [Local Development](local-development.md).
+This walkthrough gives a product manager or new team member a first successful DonAid Play journey. It works on the [live review deployment](https://demo.postdonate.com) or at `http://localhost:3000` after following [Local Development](local-development.md).
 
 Allow about five minutes. Do not enter a phone number unless you have an approved WhatsApp test number.
 
