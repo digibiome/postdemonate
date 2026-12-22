@@ -50,7 +50,7 @@ export default async function Merchant({ params }: { params: Promise<{ merchant:
         </fieldset>
         <a
           className="my-1 ms-auto me-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
-          href="mailto:merchant@donaid.com"
+          href="mailto:merchant@postdonate.com"
         >
           Contact
         </a>
