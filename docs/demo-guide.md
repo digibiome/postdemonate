@@ -1,6 +1,6 @@
 # Product Walkthrough
 
-This walkthrough gives a product manager or new team member a first successful PostDonate Play journey. It works on the [live review deployment](https://demo.postdonate.com) or at `http://localhost:3000` after following [Local Development](local-development.md).
+This walkthrough gives a product manager or new team member a first successful Postdonate Play journey. It works on the [live review deployment](https://demo.postdonate.com) or at `http://localhost:3000` after following [Local Development](local-development.md).
 
 Allow about five minutes. Do not enter a phone number unless you have an approved WhatsApp test number.
 
@@ -17,7 +17,7 @@ Expected result: a simulated McGyver checkout opens. The other entries demonstra
 1. Choose a donation amount.
 2. Complete the simulated checkout action.
 
-Expected result: PostDonate creates a donation and opens a McGyver receipt. The donation is stored in Postgres; no real payment is taken.
+Expected result: Postdonate creates a donation and opens a McGyver receipt. The donation is stored in Postgres; no real payment is taken.
 
 If you only want to inspect tracking, return home and use **Skip to QR code** under McGyver.
 

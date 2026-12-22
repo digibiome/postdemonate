@@ -5,7 +5,7 @@ export default function Terms() {
       <header className="px-4 py-3">
         <h1 className="text-xl font-medium">
           <Link href="/activate">Terms & Conditions</Link>
-          <br /> for PostDonate Demo
+          <br /> for Postdonate Demo
         </h1>
       </header>
       <section className="space-y-4 px-4 py-3">
@@ -22,7 +22,7 @@ export default function Terms() {
           has not been used in the previous four weeks.
         </p>
         <p>
-          If you're using a commercial PostDonate service, visit the service's{' '}
+          If you're using a commercial Postdonate service, visit the service's{' '}
           <Link className="font-medium underline" href="https://www.donaid.com/terms">
             Terms and Conditions
           </Link>

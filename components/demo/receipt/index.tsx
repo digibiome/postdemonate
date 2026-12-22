@@ -20,7 +20,7 @@ export default function ReceiptPreview({ site, tag }: { site: DemoJourneyMetadat
             className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
             href="/"
           >
-            <b>PostDonate</b>
+            <b>Postdonate</b>
             <PostdonateSmall
               className="inline-block h-[0.7em] w-auto align-baseline"
               fill="white"

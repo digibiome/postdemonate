@@ -1,6 +1,6 @@
 # Deployment
 
-PostDonate Play runs on Vercel with a Neon Postgres database. The Vercel project is `postdemonate` (functions in `sin1`, Singapore) and the Neon project is `postdemonate` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
+Postdonate Play runs on Vercel with a Neon Postgres database. The Vercel project is `postdemonate` (functions in `sin1`, Singapore) and the Neon project is `postdemonate` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
 
 ## Domains
 

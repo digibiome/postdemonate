@@ -32,7 +32,7 @@ export default function MelodiesReceipt({
       </section>
       <footer className="grid gap-y-2 px-4 py-2 text-center">
         <p>
-          <b>PostDonate</b> Donation Tracker
+          <b>Postdonate</b> Donation Tracker
         </p>
         <figure className="relative mx-auto grid w-fit gap-y-2">
           <QR className="mx-auto size-[12em]" url={url} invert={invert} />
