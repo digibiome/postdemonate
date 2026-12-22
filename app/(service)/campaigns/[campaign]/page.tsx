@@ -54,7 +54,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         </fieldset>
         <a
           className="my-1 ms-auto me-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
-          href="mailto:campaign@donaid.com"
+          href="mailto:campaign@postdonate.com"
         >
           Contact
         </a>

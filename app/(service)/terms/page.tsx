@@ -23,7 +23,7 @@ export default function Terms() {
         </p>
         <p>
           If you're using a commercial Postdonate service, visit the service's{' '}
-          <Link className="font-medium underline" href="https://www.donaid.com/terms">
+          <Link className="font-medium underline" href="https://postdonate.com/terms">
             Terms and Conditions
           </Link>
         </p>
