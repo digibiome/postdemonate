@@ -6,7 +6,7 @@ import Head from 'next/head';
 export const metadata: Metadata = {
   title: 'Besco | Checkout',
   description:
-    'A cause-related marketing campaign works hand-in-hand with DonAid donation tracking',
+    'A cause-related marketing campaign works hand-in-hand with PostDonate donation tracking',
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html className="scroll-smooth" lang="en">
       <Head>
-        <meta name="apple-mobile-web-app-title" content="DonAid" />
+        <meta name="apple-mobile-web-app-title" content="PostDonate" />
       </Head>
       <body
         className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}

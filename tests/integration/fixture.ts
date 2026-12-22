@@ -53,12 +53,12 @@ export function toPostgresSql(query: string) {
   return output;
 }
 
-type PrismaGlobal = typeof globalThis & { __donaidPrisma?: PrismaClient };
+type PrismaGlobal = typeof globalThis & { __postdonatePrisma?: PrismaClient };
 
 async function resetGlobalPrisma() {
   const global = globalThis as PrismaGlobal;
-  const existing = global.__donaidPrisma;
-  global.__donaidPrisma = undefined;
+  const existing = global.__postdonatePrisma;
+  global.__postdonatePrisma = undefined;
   await existing?.$disconnect();
 }
 
@@ -67,7 +67,7 @@ async function resetGlobalPrisma() {
  * Application code, workflow steps, and operator requests all use it.
  */
 export async function startDatabaseFixture() {
-  const name = `donaid_test_${randomUUID().replaceAll('-', '')}`;
+  const name = `postdonate_test_${randomUUID().replaceAll('-', '')}`;
   await withAdminClient((admin) =>
     admin.query(`CREATE DATABASE "${name}" TEMPLATE "${TEMPLATE_DATABASE}"`),
   );

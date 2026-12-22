@@ -1,5 +1,5 @@
 import Menu from '@/components/shared/header/menu';
-import DonaidSmall from '@/components/graphics/donaidSmall';
+import PostdonateSmall from '@/components/graphics/postdonateSmall';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
 
@@ -21,8 +21,8 @@ export default function Header({
           className="text-brand-500 flex items-baseline gap-x-[0.2em] text-[1.25rem] font-bold xl:text-[2rem]"
           href="/"
         >
-          DonAid
-          <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
+          PostDonate
+          <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
           {suffix}
         </Link>
       </h2>

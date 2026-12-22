@@ -2,7 +2,7 @@
 
 ## Product Purpose
 
-DonAid Play demonstrates donation traceability. A donor receives a unique donation tag at checkout and can use it to follow the donation through collection, remittance, trustee settlement, reconciliation, and delivery to the charity.
+PostDonate Play demonstrates donation traceability. A donor receives a unique donation tag at checkout and can use it to follow the donation through collection, remittance, trustee settlement, reconciliation, and delivery to the charity.
 
 The main users represented in the product are:
 
@@ -33,7 +33,7 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 - Phone-number activation through WhatsApp OTP, including resend cooldown, phone-number changes, and automatic following after verification.
 - Service-scoped tracker profiles, WhatsApp lifecycle controls, and confirmed account deletion.
 
-Email/password support exists in the authentication configuration, but DonAid Play does not currently expose an email/password sign-up or sign-in journey. Phone activation is the shipped account experience.
+Email/password support exists in the authentication configuration, but PostDonate Play does not currently expose an email/password sign-up or sign-in journey. Phone activation is the shipped account experience.
 
 ### Financial Workflow and Audit
 
@@ -46,7 +46,7 @@ Email/password support exists in the authentication configuration, but DonAid Pl
 
 ## Demonstration Boundaries
 
-DonAid Play combines real application behavior with controlled financial simulation:
+PostDonate Play combines real application behavior with controlled financial simulation:
 
 - Donation creation, storage, receipt generation, tracking, reports, account state, and scheduling are application behavior backed by Postgres.
 - Merchant bank credits and trustee bank debits are simulated records; the application does not connect to a bank.

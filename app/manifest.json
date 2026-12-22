@@ -1,6 +1,6 @@
 {
-  "name": "DonAid Verify",
-  "short_name": "DonAid",
+  "name": "PostDonate Verify",
+  "short_name": "PostDonate",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

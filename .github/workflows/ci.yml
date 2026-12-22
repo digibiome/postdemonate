@@ -16,18 +16,18 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: donaid
-          POSTGRES_PASSWORD: donaid
-          POSTGRES_DB: donaid
+          POSTGRES_USER: postdonate
+          POSTGRES_PASSWORD: postdonate
+          POSTGRES_DB: postdonate
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U donaid"
+          --health-cmd "pg_isready -U postdonate"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://donaid:donaid@localhost:5432/donaid
+      DATABASE_URL: postgresql://postdonate:postdonate@localhost:5432/postdonate
       BETTER_AUTH_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
       BETTER_AUTH_URL: http://localhost:3000
       NEXT_PUBLIC_HOME_URL: http://localhost:3000
@@ -57,18 +57,18 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: donaid
-          POSTGRES_PASSWORD: donaid
-          POSTGRES_DB: donaid
+          POSTGRES_USER: postdonate
+          POSTGRES_PASSWORD: postdonate
+          POSTGRES_DB: postdonate
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U donaid"
+          --health-cmd "pg_isready -U postdonate"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://donaid:donaid@localhost:5432/donaid
+      DATABASE_URL: postgresql://postdonate:postdonate@localhost:5432/postdonate
       BETTER_AUTH_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
       BETTER_AUTH_URL: http://localhost:3000
       NEXT_PUBLIC_HOME_URL: http://localhost:3000

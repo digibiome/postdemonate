@@ -1,5 +1,5 @@
 'use client';
-import DonaidSmall from '@/components/graphics/donaidSmall';
+import PostdonateSmall from '@/components/graphics/postdonateSmall';
 import Menu from '@/components/demo/menu';
 import type { DemoJourneyMetadata } from '@/domain/demo';
 import { ActionResult } from '@/domain/types';
@@ -27,8 +27,8 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
             className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
             href="/"
           >
-            <b className="text-brand-500">DonAid</b>
-            <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
+            <b className="text-brand-500">PostDonate</b>
+            <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
             Verify
           </Link>
         </h2>
@@ -104,14 +104,14 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
           loop
           muted
         >
-          <source src="/assets/donaid/process.mp4" type="video/mp4" />
+          <source src="/assets/postdonate/process.mp4" type="video/mp4" />
         </video>
       </aside>
       {journeys.map((site) => (
         <Image
           key={site.key}
           alt=""
-          src={`/assets/donaid/${site.key}-start.jpg`}
+          src={`/assets/postdonate/${site.key}-start.jpg`}
           width={1080}
           height={720}
           preload={true}
@@ -171,7 +171,7 @@ function Item({
           </p>
           <picture className="grid min-h-0 self-stretch overflow-hidden lg:hidden">
             <Image
-              src={`/assets/donaid/${site.key}-start.jpg`}
+              src={`/assets/postdonate/${site.key}-start.jpg`}
               alt=""
               width={1080}
               height={1080}

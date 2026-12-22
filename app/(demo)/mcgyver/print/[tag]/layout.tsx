@@ -16,7 +16,7 @@ export default function RootLayout({
   return (
     <html className="scroll-smooth" lang="en">
       <Head>
-        <meta name="apple-mobile-web-app-title" content="DonAid" />
+        <meta name="apple-mobile-web-app-title" content="PostDonate" />
       </Head>
       <body>{children}</body>
     </html>

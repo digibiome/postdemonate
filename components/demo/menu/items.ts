@@ -3,7 +3,7 @@ export const items = [
     id: 'item-home',
     title: 'Home',
     description: 'Main landing page outlining its value proposition and inquiry contact point',
-    href: 'https://donaid.com',
+    href: 'https://postdonate.com',
     img: 'home.jpg',
   },
   {

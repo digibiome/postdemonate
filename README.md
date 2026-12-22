@@ -1,12 +1,12 @@
-# DonAid Play
+# PostDonate Play
 
-DonAid Play is the new implementation of the DonAid Verify prototype. It lets donors see what happens after a donation, from the merchant receipt through remittance, trustee settlement, reconciliation, and release to the charity.
+PostDonate Play is the new implementation of the PostDonate Verify prototype. It lets donors see what happens after a donation, from the merchant receipt through remittance, trustee settlement, reconciliation, and release to the charity.
 
-This repository is independent from the [legacy live demo](https://github.com/donaidsystem/demo). DonAid Play runs on Next.js on Vercel with Neon Postgres, and schedules its financial pipeline with Vercel Workflow.
+This repository is independent from the [legacy live demo](https://github.com/donaidsystem/demo). PostDonate Play runs on Next.js on Vercel with Neon Postgres, and schedules its financial pipeline with Vercel Workflow.
 
 ## Explore the Product
 
-Open the [live DonAid Play deployment](https://demo.postdonate.com) and follow the [product walkthrough](docs/demo-guide.md). The walkthrough is written for product managers and new team members; it explains what to do and what each screen demonstrates.
+Open the [live PostDonate Play deployment](https://demo.postdonate.com) and follow the [product walkthrough](docs/demo-guide.md). The walkthrough is written for product managers and new team members; it explains what to do and what each screen demonstrates.
 
 For product context, use:
 

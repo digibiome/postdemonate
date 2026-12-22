@@ -8,7 +8,7 @@ Copy the committed template, then replace the placeholder secrets with long rand
 cp .env.example .env
 ```
 
-`DATABASE_URL` points at Postgres. The default targets a local server with a `donaid` role and database; a [Neon](https://neon.tech) development branch works too. Use Neon's pooled host for `DATABASE_URL` and the direct host for `DATABASE_URL_UNPOOLED`, which Prisma migrations use.
+`DATABASE_URL` points at Postgres. The default targets a local server with a `postdonate` role and database; a [Neon](https://neon.tech) development branch works too. Use Neon's pooled host for `DATABASE_URL` and the direct host for `DATABASE_URL_UNPOOLED`, which Prisma migrations use.
 
 The application URLs default to `http://localhost:3000`. WhatsApp values may remain empty for donation, receipt, tracking, reports, ledger, and most account UI work. Requesting an OTP or sending notifications requires valid provider credentials and an approved test number.
 
@@ -19,8 +19,8 @@ Environment files other than `.env.example` are ignored by Git. Never commit rea
 Create the local role and database once (skip this when using a Neon branch):
 
 ```bash
-createuser --superuser --pwprompt donaid   # password: donaid, matching .env.example
-createdb --owner donaid donaid
+createuser --superuser --pwprompt postdonate   # password: postdonate, matching .env.example
+createdb --owner postdonate postdonate
 ```
 
 The integration tests create and drop disposable databases, so the test role needs permission to create databases.

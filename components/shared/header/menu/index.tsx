@@ -1,5 +1,5 @@
 'use client';
-import DonaidSmall from '@/components/graphics/donaidSmall';
+import PostdonateSmall from '@/components/graphics/postdonateSmall';
 import Forward from '@/components/graphics/forward';
 import { items } from '@/components/demo/menu/items';
 import { LustriaType } from '@/libraries/google-fonts';
@@ -46,8 +46,8 @@ export default function Menu({ className }: { className?: string }) {
           open ? 'inline-flex opacity-100' : 'hidden opacity-0',
         )}
       >
-        <b className="text-brand-500">DonAid</b>
-        <DonaidSmall className="inline-block h-[0.7em] w-auto align-baseline" />
+        <b className="text-brand-500">PostDonate</b>
+        <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
         Menu
       </h2>
       <ul
@@ -91,7 +91,7 @@ export default function Menu({ className }: { className?: string }) {
       >
         {items.map((item) => (
           <Image
-            src={`/assets/donaid/${item.img}`}
+            src={`/assets/postdonate/${item.img}`}
             alt=""
             width={720}
             height={1080}
