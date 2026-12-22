@@ -4,7 +4,7 @@ import { cn } from '@sglara/cn';
 import Link from 'next/link';
 
 export default function Header({
-  suffix = 'Verify',
+  suffix,
   className,
   menuClassName,
 }: {
@@ -21,7 +21,7 @@ export default function Header({
           className="text-brand-500 flex items-baseline gap-x-[0.2em] text-[1.25rem] font-bold xl:text-[2rem]"
           href="/"
         >
-          PostDonate
+          Postdonate
           <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
           {suffix}
         </Link>

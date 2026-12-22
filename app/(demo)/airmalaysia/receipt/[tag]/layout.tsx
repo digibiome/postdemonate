@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Head from 'next/head';
 
 export const metadata: Metadata = {
-  title: 'PostDonate | AirMalaysia Receipt',
+  title: 'Postdonate | AirMalaysia Receipt',
   description:
     'Your supporters can donate more than just money. They can donate store card points, in-game currencies, and other things of value. Here we show how airmiles can be donated',
 };
@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html className="scroll-smooth" lang="en">
       <Head>
-        <meta name="apple-mobile-web-app-title" content="PostDonate" />
+        <meta name="apple-mobile-web-app-title" content="Postdonate" />
       </Head>
       <body
         className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 grid-rows-[auto_1fr] bg-black text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-200 antialiased`}

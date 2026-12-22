@@ -55,7 +55,7 @@ export default function Menu({ className }: { className?: string }) {
             'px-5 pt-5 pb-3 md:px-10 md:pt-10 lg:px-13 lg:pt-12 xl:px-15 xl:pt-14 xl:pb-7 xl:text-[2rem]',
           )}
         >
-          <b className="text-brand-500">PostDonate</b>
+          <b className="text-brand-500">Postdonate</b>
           <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
           Menu
         </h2>

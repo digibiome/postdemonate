@@ -27,9 +27,8 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
             className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
             href="/"
           >
-            <b className="text-brand-500">PostDonate</b>
+            <b className="text-brand-500">Postdonate</b>
             <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
-            Verify
           </Link>
         </h2>
         <Menu className="self-start justify-self-end" />

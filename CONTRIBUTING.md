@@ -1,6 +1,6 @@
 # Contributing
 
-This guide is for engineers and coding agents making changes to PostDonate Play. Read [Product Status](docs/product-status.md) and [Architecture](docs/architecture.md) before changing unfamiliar behavior. Agents must also follow `AGENTS.md`.
+This guide is for engineers and coding agents making changes to Postdonate Play. Read [Product Status](docs/product-status.md) and [Architecture](docs/architecture.md) before changing unfamiliar behavior. Agents must also follow `AGENTS.md`.
 
 ## First Change
 

@@ -46,7 +46,7 @@ export default function Menu({ className }: { className?: string }) {
           open ? 'inline-flex opacity-100' : 'hidden opacity-0',
         )}
       >
-        <b className="text-brand-500">PostDonate</b>
+        <b className="text-brand-500">Postdonate</b>
         <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
         Menu
       </h2>
