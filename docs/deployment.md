@@ -22,7 +22,7 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `WHATSAPP_PHONE_NUMBER_ID`          | Optional; real OTP delivery and notifications only                 |
 | `WHATSAPP_SYSTEM_USER_ACCESS_TOKEN` | Optional; real OTP delivery and notifications only                 |
 
-In Production these base URLs are `https://postdonate.com`. Leave `NEXT_PUBLIC_DEMO_URL` unset in Preview: receipt QR codes then fall back to the deployment's own URL (`NEXT_PUBLIC_VERCEL_URL`), so a preview never sends donors to production.
+Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Preview), they fall back to the deployment's own URL (`NEXT_PUBLIC_VERCEL_URL`), so a preview does not send donors to production.
 
 ## Deploy
 
