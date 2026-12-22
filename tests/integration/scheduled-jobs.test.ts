@@ -1883,16 +1883,18 @@ describe.sequential('scheduled job state machines on Postgres', () => {
 
   it('runs a due job from the scheduler chain through its job workflow', async () => {
     const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
-    const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 1) % 60} * * * *`;
-    await run('UPDATE Merchant SET acknowledgementFrequency = ?, remittanceAdviceFrequency = ?', [
-      inactiveSchedule,
-      inactiveSchedule,
-    ]);
+    // Half an hour away, so a minute rollover cannot fire these during later tests.
+    const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 30) % 60} * * * *`;
+    // Mute every cron column so no default schedule is due at the wall-clock minute.
+    await run(
+      'UPDATE Merchant SET acknowledgementFrequency = ?, remittanceAdviceFrequency = ?, overdueRemittanceFrequency = ?',
+      [inactiveSchedule, inactiveSchedule, inactiveSchedule],
+    );
     await run('UPDATE RemittanceSimulation SET remittanceFrequency = ?', [inactiveSchedule]);
-    await run('UPDATE BankAccount SET reconciliationFrequency = ?, settlementAdviceFrequency = ?', [
-      inactiveSchedule,
-      inactiveSchedule,
-    ]);
+    await run(
+      'UPDATE BankAccount SET reconciliationFrequency = ?, settlementAdviceFrequency = ?, overdueSettlementFrequency = ?',
+      [inactiveSchedule, inactiveSchedule, inactiveSchedule],
+    );
     await run('UPDATE SettlementSimulation SET settlementFrequency = ?', [inactiveSchedule]);
     await run("UPDATE RemittanceSimulation SET remittanceFrequency = '* * * * *' WHERE id = ?", [
       demos.chris.merchantId,
