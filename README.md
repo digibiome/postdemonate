@@ -6,7 +6,7 @@ This repository is independent from the [legacy live demo](https://github.com/do
 
 ## Explore the Product
 
-Open the [live DonAid Play deployment](https://donaid-demo.vercel.app) and follow the [product walkthrough](docs/demo-guide.md). The walkthrough is written for product managers and new team members; it explains what to do and what each screen demonstrates.
+Open the [live DonAid Play deployment](https://demo.postdonate.com) and follow the [product walkthrough](docs/demo-guide.md). The walkthrough is written for product managers and new team members; it explains what to do and what each screen demonstrates.
 
 For product context, use:
 
