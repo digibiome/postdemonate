@@ -18,9 +18,11 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `CRON_SECRET`                       | Long random secret; Vercel Cron sends it to the watchdog route     |
 | `BETTER_AUTH_URL`                   | Public base URL                                                    |
 | `NEXT_PUBLIC_HOME_URL`              | Public base URL (inlined at build time)                            |
-| `NEXT_PUBLIC_DEMO_URL`              | Public base URL (inlined at build time)                            |
+| `NEXT_PUBLIC_DEMO_URL`              | Public base URL (inlined at build time); receipt QR codes use it   |
 | `WHATSAPP_PHONE_NUMBER_ID`          | Optional; real OTP delivery and notifications only                 |
 | `WHATSAPP_SYSTEM_USER_ACCESS_TOKEN` | Optional; real OTP delivery and notifications only                 |
+
+Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Preview), they fall back to the deployment's own URL (`NEXT_PUBLIC_VERCEL_URL`), so a preview does not send donors to production.
 
 ## Deploy
 

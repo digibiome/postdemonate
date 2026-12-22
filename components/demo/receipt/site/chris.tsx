@@ -1,6 +1,7 @@
 import QR from '@/components/demo/donation/qr';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
+import { publicDemoUrl } from '@/libraries/url';
 export default function ChrisReceipt({
   className,
   tag,
@@ -10,7 +11,7 @@ export default function ChrisReceipt({
   tag: string;
   invert?: boolean;
 }) {
-  const url = `https://demo.donaid.com/donations/${tag}`;
+  const url = publicDemoUrl(`/donations/${tag}`);
   return (
     <article className={cn('font-mono', className)}>
       <header>
