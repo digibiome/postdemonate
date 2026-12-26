@@ -93,7 +93,17 @@ export async function verifyPartnershipForDonationTaggingWithClient(
       service: { select: { tag: true, tagVersion: true } },
     },
   });
-  if (partnership === null) throw new DomainError(PartnershipErrorCode.PARTNERSHIP_NOT_FOUND);
+  if (partnership === null) {
+    const exists = await tx.partnership.findUnique({
+      where: { id: partnershipId },
+      select: { id: true },
+    });
+    throw new DomainError(
+      exists === null
+        ? PartnershipErrorCode.PARTNERSHIP_NOT_FOUND
+        : MerchantErrorCode.POINT_NOT_FOUND,
+    );
+  }
   const { merchant, campaign, service } = partnership;
   return {
     dues: {

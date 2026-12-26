@@ -5,9 +5,9 @@ import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { DonationErrorCode } from '@/domain/errors/donation';
 
 export enum TrackingErrorCode {
-  TRACKER_NOT_FOUND,
-  PHONE_MISSING,
-  TRACKING_NOT_FOUND,
+  TRACKER_NOT_FOUND = 'TRACKING_TRACKER_NOT_FOUND',
+  PHONE_MISSING = 'TRACKING_PHONE_MISSING',
+  TRACKING_NOT_FOUND = 'TRACKING_NOT_FOUND',
 }
 
 export function mapFollowError(err: DomainError<DomainErrorCode>): ActionResult<void> {

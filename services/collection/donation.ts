@@ -1,3 +1,5 @@
+import { DomainError, type DomainErrorCode } from '@/domain/errors';
+import { mapDonateError } from '@/domain/errors/donation';
 import { ActionResult } from '@/domain/types';
 import { formatTimestamp } from '@/domain/tags';
 import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
@@ -10,8 +12,34 @@ import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment'
 import { DonateResponse } from '@/services/collection/types';
 import { retry } from '@/system/retry';
 import { getNextOccurrence } from '@/system/scheduling/cron';
+import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
 
+/**
+ * Creates a donation, returning any failure as an `ActionResult`.
+ * Failures do not throw, so do not call this inside a transaction that must roll back.
+ */
 export async function createDonationWithClient(
+  tx: TransactionClient,
+  data: DonationRequestDTO,
+): Promise<ActionResult<DonateResponse>> {
+  try {
+    return await processDonation(tx, data);
+  } catch (error) {
+    const context = {
+      operation: 'createDonation',
+      partnershipId: data.partnershipId,
+      pointId: data.pointId,
+    };
+    if (error instanceof DomainError) {
+      recordDomainFailure(error as DomainError<DomainErrorCode>, context);
+    } else {
+      recordSystemFailure(error, context);
+    }
+    return mapDonateError(error);
+  }
+}
+
+async function processDonation(
   tx: TransactionClient,
   data: DonationRequestDTO,
 ): Promise<ActionResult<DonateResponse>> {
