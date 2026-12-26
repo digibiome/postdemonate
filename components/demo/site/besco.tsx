@@ -104,7 +104,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
         status={status}
         className="p-5 text-center md:grid md:grid-cols-[1fr_auto] md:justify-items-end md:gap-x-4 md:p-10"
       >
-        <p className="inline md:self-end">SST (8%) 1.92</p>
+        <p className="inline md:self-end">SST (8%) 1.03</p>
         <button
           className="bg-brand-500 mt-3 block w-full rounded-xl px-5 py-3 font-bold tracking-wide text-white md:col-2 md:row-[1/3] md:mt-0 md:w-auto md:min-w-[20ch] md:items-end md:py-4"
           disabled={isPending}

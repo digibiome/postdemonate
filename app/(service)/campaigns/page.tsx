@@ -21,7 +21,7 @@ export default async function Campaigns() {
           <picture className="overview__featuredbg">
             <Image
               className="overview__featuredimg"
-              src={`/assets/campaigns/${featured.slug}/hero.png`}
+              src={`/assets/campaigns/${featured.slug}/hero.jpg`}
               width={720}
               height={240}
               alt=""
@@ -63,7 +63,7 @@ export default async function Campaigns() {
               <picture className="col-[1] row-[1] overflow-hidden rounded-xl bg-stone-900/90">
                 <Image
                   className="h-full w-full rounded-xl [mask-image:linear-gradient(white_50%,transparent)] object-cover"
-                  src={`/assets/campaigns/${campaign.slug}/hero.png`}
+                  src={`/assets/campaigns/${campaign.slug}/hero.jpg`}
                   width={720}
                   height={240}
                   alt=""

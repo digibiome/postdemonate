@@ -23,9 +23,16 @@ const journeys: Journey[] = [
       await expect(page.getByRole('heading', { name: 'Besco' })).toBeVisible();
       await expect(page.getByText('Verdant Drinking Water')).toBeVisible();
       await expect(page.getByText('Hopewell Campaign')).toBeVisible();
+      await expect(page.getByText('SST (8%) 1.03', { exact: true })).toBeVisible();
     },
     submit: 'Pay RM 13.90',
-    receipt: ['Besco Sri Alam', 'Verdant Drinking Water', 'Donation 1.00', 'Total 13.90'],
+    receipt: [
+      'Besco Sri Alam',
+      'Verdant Drinking Water',
+      'SST (8%) 1.03',
+      'Donation 1.00',
+      'Total 13.90',
+    ],
     tracking: {
       summary: 'RM 1.00→Hopewell',
       partner: 'Verdant Water',
@@ -39,6 +46,8 @@ const journeys: Journey[] = [
     checkout: async (page) => {
       await expect(page.getByRole('heading', { name: 'Melodies For Meals' })).toBeVisible();
       await expect(page.getByText('1 Charity Gala Seat RM 150.00')).toBeVisible();
+      await expect(page.getByText('SST (8%) RM 12.00', { exact: true })).toBeVisible();
+      await expect(page.getByText('Total RM 162.00', { exact: true })).toBeVisible();
     },
     submit: 'Make payment',
     receipt: ['Table 90', 'Melodies for Meals', 'StarHill Banquet KL'],
@@ -68,7 +77,7 @@ const journeys: Journey[] = [
       await expect(offer).toBeVisible();
     },
     submit: 'Donate',
-    receipt: ['AirMalaysia Receipt', '771 points @ RM 0.01/point'],
+    receipt: ['AirMalaysia Receipt', 'Point donationRM7.71', '771 points @ RM 0.01/point'],
     tracking: {
       summary: 'RM 7.71→Breakfast School Program',
       partner: 'AirMalaysia',
@@ -161,3 +170,12 @@ for (const journey of journeys) {
     await expectImageFiles(page, 3);
   });
 }
+
+test('Campaign pages ask only for pictures that exist', async ({ page }) => {
+  await page.route('**/_next/image**', (route) => route.abort());
+
+  await page.goto('/campaigns');
+  await expectImageFiles(page);
+  await page.goto('/campaigns/hopewell');
+  await expectImageFiles(page);
+});

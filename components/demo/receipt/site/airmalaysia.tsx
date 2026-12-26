@@ -26,7 +26,7 @@ export default function AirMalaysiaReceipt({
         </li>
         <li className="flex justify-between">
           <b>Point donation</b>
-          RK7.71
+          RM7.71
         </li>
       </ul>
       <p className="border-b border-dashed border-b-current px-4 pb-2.5">
