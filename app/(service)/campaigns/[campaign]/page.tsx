@@ -70,7 +70,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         <picture className="partner__bg">
           <Image
             className="partner__img"
-            src={`/assets/campaigns/${campaign.slug}/hero.png`}
+            src={`/assets/campaigns/${campaign.slug}/hero.jpg`}
             alt=""
             width={720}
             height={240}

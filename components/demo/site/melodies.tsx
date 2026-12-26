@@ -53,10 +53,10 @@ export default function Melodies({ journey: site }: { journey: DemoJourneyMetada
             Subtotal <span>RM 150.00</span>
           </p>
           <p className="flex justify-between px-5 md:px-10">
-            SST (8%) <span>RM 24.00</span>
+            SST (8%) <span>RM 12.00</span>
           </p>
           <p className="flex justify-between px-5 py-3 md:px-10 md:pt-5 md:pb-6">
-            Total <span>RM 174.00</span>
+            Total <span>RM 162.00</span>
           </p>
         </div>
         <DonationForm
