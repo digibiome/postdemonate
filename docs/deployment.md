@@ -1,6 +1,6 @@
 # Deployment
 
-Postdonate Play runs on Vercel with a Neon Postgres database. The Vercel project is `postdemonate` (functions in `sin1`, Singapore) and the Neon project is `postdemonate` (`aws-ap-southeast-1`). `vercel.json` sets the function region and the weekly scheduler watchdog cron.
+Postdonate Play runs on Vercel with Neon Postgres databases. The Vercel project is `postdemonate` (functions in `sin1`, Singapore). Production uses the Neon project `postdemonate` and previews use `postdemonate-preview`, both in `aws-ap-southeast-1`. `vercel.json` sets the function region and the weekly scheduler watchdog cron.
 
 ## Domains
 
@@ -14,6 +14,7 @@ Set these in the Vercel project for Production (and Preview where noted):
 | ----------------------- | ------------------------------------------------------------------ |
 | `DATABASE_URL`          | Neon **pooled** connection string, used at runtime                 |
 | `DATABASE_URL_UNPOOLED` | Neon **direct** connection string, used by `prisma migrate deploy` |
+| `MIGRATE_PREVIEW`       | `true` lets preview builds migrate their database. Preview only    |
 | `BETTER_AUTH_SECRET`    | Long random secret                                                 |
 | `CRON_SECRET`           | Long random secret; Vercel Cron sends it to the watchdog route     |
 | `BETTER_AUTH_URL`       | Public base URL                                                    |
@@ -40,7 +41,7 @@ Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Prev
 
 A sign-in lasts 12 hours, and changing the username or password ends every sign-in. After ten wrong passwords in 15 minutes, an address has to wait.
 
-Leave it off for Preview: previews share the production database, so using it there moves live donations.
+Previews have their own database, so using it there does not move live donations.
 
 ## Deploy
 
@@ -51,9 +52,23 @@ pnpm dlx vercel@latest link      # once, select the postdemonate project
 pnpm dlx vercel@latest deploy --prod
 ```
 
-Vercel runs `pnpm vercel-build` (`scripts/vercel-build.mjs`). On production deployments it applies pending Prisma migrations to Neon with `DATABASE_URL_UNPOOLED` before running `next build`. Preview deployments skip migrations because they share the production database unless they are given their own Neon branch.
+Vercel runs `pnpm vercel-build` (`scripts/vercel-build.mjs`). On production deployments it applies pending Prisma migrations to Neon with `DATABASE_URL_UNPOOLED` before running `next build`. Preview deployments apply theirs to the preview database, as described below.
 
 Production migrations and deployment are explicit production actions. CI builds but never deploys or migrates remote databases.
+
+## Preview Database
+
+Previews use a separate Neon project, so nothing done on a preview reaches the live demo. `DATABASE_URL` and `DATABASE_URL_UNPOOLED` each have one value for Production and another for Preview in Vercel. The preview database is built from the migrations, which also load the demo shops and campaigns. It holds no production data: never copy production into it, because production has real email addresses and password hashes.
+
+It is a separate project, not a branch of the production one, because Neon's free compute allowance is counted per project. If previews use up theirs, the live demo keeps running.
+
+Preview builds apply pending migrations when `MIGRATE_PREVIEW` is `true`. Never set it while Preview points at the production database.
+
+All previews share this one database, so a migration from one pull request stays there when you preview another. If that breaks a preview, or you edited a migration after previewing it, empty the database and redeploy the preview. Check that the connection string is the preview project's first:
+
+```bash
+psql "$PREVIEW_DATABASE_URL_UNPOOLED" -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+```
 
 ## Starting the Scheduler
 
