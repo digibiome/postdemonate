@@ -12,6 +12,8 @@ cp .env.example .env
 
 The application URLs default to `http://localhost:3000`. The VAPID values may remain empty unless you are working on browser notifications.
 
+Set `GROUND_ENABLED="true"` to use the [staff controls](demo-guide.md#move-a-donation-along-during-a-live-demo) at `http://localhost:3000/ground`. They need no sign-in under `pnpm dev`.
+
 Environment files other than `.env.example` are ignored by Git. Never commit real credentials.
 
 ## Prepare the Database
