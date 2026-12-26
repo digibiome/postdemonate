@@ -5,13 +5,18 @@ import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { ActionResult } from '@/domain/types';
 export enum DonationErrorCode {
-  DONATION_NOT_FOUND,
-  DONATION_DUPLICATE,
-  INVALID_AMOUNT,
+  DONATION_NOT_FOUND = 'DONATION_NOT_FOUND',
+  DONATION_DUPLICATE = 'DONATION_DUPLICATE',
+  INVALID_AMOUNT = 'DONATION_INVALID_AMOUNT',
 }
 export function mapDonateError<T = never>(err: unknown): ActionResult<T> {
   // --- Prisma unique constraint (duplicate donation tag)
-  if (err instanceof PrismaClientKnownRequestError && err.code === 'P2002') {
+  // Other models can also collide while a donation is created; those are not duplicate donations.
+  if (
+    err instanceof PrismaClientKnownRequestError &&
+    err.code === 'P2002' &&
+    err.meta?.modelName === 'Donation'
+  ) {
     return {
       ok: false,
       errorCode: DonationErrorCode.DONATION_DUPLICATE,
@@ -28,7 +33,7 @@ export function mapDonateError<T = never>(err: unknown): ActionResult<T> {
           ok: false,
           errorCode: err.code,
           field: 'partnershipId',
-          message: 'Partnership not found.',
+          message: 'This checkout cannot accept donations right now.',
         };
 
       case MerchantErrorCode.POINT_NOT_FOUND:
@@ -36,7 +41,7 @@ export function mapDonateError<T = never>(err: unknown): ActionResult<T> {
           ok: false,
           errorCode: err.code,
           field: 'pointId',
-          message: 'Point not found.',
+          message: 'This checkout cannot accept donations right now.',
         };
 
       // case PartnershipErrorCode.PARTNERSHIP_INACTIVE:
@@ -76,6 +81,6 @@ export function mapDonateError<T = never>(err: unknown): ActionResult<T> {
   return {
     ok: false,
     errorCode: 'UNKNOWN_ERROR',
-    message: 'Unexpected error occurred while creating donation.',
+    message: 'Donation could not be processed. Please try again.',
   };
 }

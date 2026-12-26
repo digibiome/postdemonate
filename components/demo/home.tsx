@@ -177,11 +177,11 @@ function Item({
               className="h-full min-h-0 w-full rounded object-cover"
             />
           </picture>
-          <nav className="flex items-baseline gap-4 py-2 md:pt-5 lg:pt-0 xl:self-start xl:text-lg">
+          <nav className="flex flex-wrap items-baseline gap-x-4 py-2 md:pt-5 lg:pt-0 xl:self-start xl:text-lg">
             <Link className="bg-brand-500 rounded px-3.5 py-2 text-white" href={`/${site.key}`}>
               Start demo
             </Link>
-            <form action={formAction}>
+            <form className="contents" action={formAction}>
               <input type="hidden" name="demoKey" value={site.key} />
               <input type="hidden" name="amount" value={site.defaultAmount} />
               <input type="hidden" name="timestamp" value={new Date().toString()} />
@@ -193,7 +193,7 @@ function Item({
               <button className="text-stone-500" disabled={isPending} type="submit">
                 {isPending ? 'Processing' : 'Skip to QR code'}
               </button>
-              <output>{!isPending && status?.message}</output>
+              <output className="basis-full text-red-700">{!isPending && status?.message}</output>
             </form>
           </nav>
         </div>

@@ -1,5 +1,21 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { handleDonate } from '@/actions/collection/donation';
+import { Prisma } from '@/database/resources/client';
+import { DonationErrorCode, mapDonateError } from '@/domain/errors/donation';
+import { MerchantErrorCode } from '@/domain/errors/merchant';
+import { PartnershipErrorCode } from '@/domain/errors/partnership';
+import type { ActionResult } from '@/domain/types';
+import type { DonateResponse } from '@/services/collection/types';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+
+// The checkout action needs a request context that Vitest does not provide.
+vi.mock('next/server', () => ({ after: vi.fn(), connection: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  },
+}));
+vi.mock('@/services/account/session/server', () => ({ ensureSession: vi.fn() }));
 
 describe.sequential('isolated donation collection', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
@@ -90,25 +106,107 @@ describe.sequential('isolated donation collection', () => {
     );
   });
 
-  it('rejects a donation point belonging to a different merchant', async () => {
-    const journeys = await fixture.sql<{ partnershipId: number; pointId: number }>(
-      'SELECT partnershipId, pointId FROM DemoJourney ORDER BY position LIMIT 2',
-    );
-    const failed = await fixture.rpc(
-      {
+  describe('failed donations', () => {
+    let journeys: { key: string; partnershipId: number; pointId: number }[];
+
+    beforeAll(async () => {
+      journeys = await fixture.sql(
+        'SELECT key, partnershipId, pointId FROM DemoJourney ORDER BY position LIMIT 2',
+      );
+    });
+
+    async function attemptDonation(data: {
+      partnershipId: number;
+      pointId: number;
+      timestamp: string;
+    }) {
+      const response = await fixture.rpc<ActionResult<DonateResponse>>({
         action: 'createDonation',
-        data: {
-          partnershipId: journeys[0].partnershipId,
-          pointId: journeys[1].pointId,
-          amount: 100,
-          timezone: 'Asia/Kuala_Lumpur',
-          timestamp: '2027-03-01T01:00:00.000Z',
-        },
-      },
-      true,
-    );
-    expect(failed.response.status).toBe(500);
-    if (failed.body.ok) throw new Error('Invalid donation topology unexpectedly succeeded');
-    expect(failed.body.error).not.toBe('');
+        data: { currency: 'MYR', amount: 100, timezone: 'Asia/Kuala_Lumpur', ...data },
+      });
+      if (!response.body.ok) throw new Error(response.body.error);
+      return response.body.result;
+    }
+
+    async function countDonations() {
+      const [{ total }] = await fixture.sql<{ total: number }>(
+        'SELECT COUNT(*) AS total FROM Donation',
+      );
+      return total;
+    }
+
+    it('returns point not found for a point belonging to a different merchant', async () => {
+      const before = await countDonations();
+      const result = await attemptDonation({
+        partnershipId: journeys[0].partnershipId,
+        pointId: journeys[1].pointId,
+        timestamp: '2027-03-01T01:00:00.000Z',
+      });
+      expect(result).toMatchObject({
+        ok: false,
+        errorCode: MerchantErrorCode.POINT_NOT_FOUND,
+        field: 'pointId',
+        message: expect.stringMatching(/\S/),
+      });
+      expect(await countDonations()).toBe(before);
+    });
+
+    it('returns partnership not found for an unknown partnership', async () => {
+      const before = await countDonations();
+      const result = await attemptDonation({
+        partnershipId: 999_999,
+        pointId: journeys[0].pointId,
+        timestamp: '2027-03-01T01:01:00.000Z',
+      });
+      expect(result).toMatchObject({
+        ok: false,
+        errorCode: PartnershipErrorCode.PARTNERSHIP_NOT_FOUND,
+        field: 'partnershipId',
+        message: expect.stringMatching(/\S/),
+      });
+      expect(await countDonations()).toBe(before);
+    });
+
+    it('returns a duplicate error when the donation tag already exists', async () => {
+      const donation = {
+        partnershipId: journeys[0].partnershipId,
+        pointId: journeys[0].pointId,
+        timestamp: '2027-03-01T01:02:00.000Z',
+      };
+      expect(await attemptDonation(donation)).toMatchObject({ ok: true });
+      const before = await countDonations();
+      expect(await attemptDonation(donation)).toMatchObject({
+        ok: false,
+        errorCode: DonationErrorCode.DONATION_DUPLICATE,
+        message: 'This donation has already been recorded.',
+      });
+      expect(await countDonations()).toBe(before);
+    });
+
+    it('does not report other unique constraint failures as a duplicate donation', () => {
+      const collision = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+        code: 'P2002',
+        clientVersion: 'test',
+        meta: { modelName: 'Acknowledgement' },
+      });
+      expect(mapDonateError(collision)).toMatchObject({ ok: false, errorCode: 'UNKNOWN_ERROR' });
+    });
+
+    it('returns the duplicate error from the checkout action instead of throwing', async () => {
+      const formData = new FormData();
+      formData.set('demoKey', journeys[0].key);
+      formData.set('amount', '100');
+      formData.set('timestamp', '2027-03-01T01:03:00.000Z');
+      formData.set('timezone', 'Asia/Kuala_Lumpur');
+
+      await expect(handleDonate(undefined, formData)).rejects.toThrow(
+        `REDIRECT /${journeys[0].key}/receipt/`,
+      );
+      await expect(handleDonate(undefined, formData)).resolves.toMatchObject({
+        ok: false,
+        errorCode: DonationErrorCode.DONATION_DUPLICATE,
+        message: 'This donation has already been recorded.',
+      });
+    });
   });
 });

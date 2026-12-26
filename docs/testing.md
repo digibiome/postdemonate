@@ -34,7 +34,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 
 | Test file                                  | Ownership                                                                                 |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `tests/integration/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, and invalid point combinations |
+| `tests/integration/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, and structured creation errors |
 | `tests/integration/tracking.test.ts`       | Following, profiles, preferences, phone guards, tracking, and account deletion            |
 | `tests/integration/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
 | `tests/integration/ledger.test.ts`         | Ledger entry count, ordering, pagination, and bounds                                      |
@@ -53,6 +53,8 @@ pnpm run test:e2e
 ```
 
 The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and confirms that activation preserves follow intent. Provider-backed OTP delivery is excluded from CI.
+
+`tests/e2e/donation-errors.spec.ts` submits a duplicate donation from every checkout and from **Skip to QR code**, and checks that the donor sees the returned error.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.
 
