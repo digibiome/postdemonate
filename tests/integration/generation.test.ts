@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
 import { handleDonate } from '@/actions/collection/donation';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
 import { createDonationWithClient } from '@/services/collection/donation';
@@ -26,11 +27,74 @@ const PERIOD_START = new Date('2027-05-01T02:00:00.000Z');
 const PERIOD_END = new Date('2027-05-01T03:00:00.000Z');
 const AFTER_PERIOD = new Date('2027-05-01T04:00:00.000Z');
 
+describe('generation plan', () => {
+  const minute = 60_000;
+  const plan = (seed: string, count: number) =>
+    planMoments(seed, PERIOD_START, PERIOD_END, count).map(
+      (moment) => (moment.getTime() - PERIOD_START.getTime()) / minute,
+    );
+
+  it('is the same for the same seed, and differs between seeds', () => {
+    expect(plan('ACK-1', 200)).toEqual(plan('ACK-1', 200));
+    expect(plan('ACK-1', 200)).not.toEqual(plan('ACK-2', 200));
+    expect(plan('ACK-1', 0)).toEqual([]);
+  });
+
+  it('spreads moments over the period with a bounded variation per minute', () => {
+    for (let seed = 0; seed < 200; seed += 1) {
+      const moments = plan(`ACK-${seed}`, 180);
+      expect(moments).toEqual(moments.toSorted((a, b) => a - b));
+      expect(moments[0]).toBeGreaterThanOrEqual(0);
+      expect(moments.at(-1)).toBeLessThan(60);
+      const perMinute = Array.from({ length: 60 }, () => 0);
+      for (const moment of moments) perMinute[Math.floor(moment)] += 1;
+      // 3 a minute on average: varied, but never a burst.
+      expect(Math.max(...perMinute)).toBeLessThanOrEqual(7);
+      expect(new Set(perMinute).size).toBeGreaterThan(2);
+      const halfway = moments.filter((moment) => moment < 30).length;
+      expect(halfway).toBeGreaterThan(60);
+      expect(halfway).toBeLessThan(120);
+    }
+  });
+
+  it.each([
+    { amounts: [8, 100, 500], shares: [0.8, 0.15, 0.05] },
+    { amounts: [500, 8, 100], shares: [0.05, 0.8, 0.15] },
+    { amounts: [2500], shares: [1] },
+  ])('favours the smaller of any amounts: $amounts', ({ amounts, shares }) => {
+    const counts = amounts.map(() => 0);
+    for (let seed = 0; seed < 100; seed += 1) {
+      const pick = amountPicker(`ACK-${seed}`, amounts);
+      for (let index = 0; index < 200; index += 1) counts[amounts.indexOf(pick())] += 1;
+    }
+    counts.forEach((count, index) => expect(count / 20_000).toBeCloseTo(shares[index], 1));
+  });
+
+  it.each([
+    { before: 5, after: 5, options: ['-1', '-1,1', '-2,-1', '1', '1,2'] },
+    { before: 0, after: 2, options: ['1', '1,2'] },
+    { before: 3, after: 0, options: ['-1', '-2,-1'] },
+    { before: 1, after: 0, options: ['-1'] },
+    { before: 0, after: 0, options: [''] },
+  ])('chooses companions with $before before and $after after', ({ before, after, options }) => {
+    const chosen = Array.from({ length: 300 }, (_, seed) =>
+      chooseCompanions(`ACK-${seed}`, before, after).join(),
+    );
+    expect([...new Set(chosen)].toSorted()).toEqual(options);
+    if (options.length > 2) {
+      const pairs = chosen.filter((offsets) => offsets.includes(',')).length;
+      expect(pairs / chosen.length).toBeCloseTo(2 / 3, 1);
+    }
+  });
+});
+
 describe.sequential('acknowledgement volume', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
 
   beforeAll(async () => {
     fixture = await startDatabaseFixture();
+    // The periods below start on the hour.
+    await fixture.client.merchant.updateMany({ data: { acknowledgementFrequency: '0 * * * *' } });
   });
 
   afterAll(async () => {
@@ -82,6 +146,8 @@ describe.sequential('acknowledgement volume', () => {
     });
   }
 
+  const isGenerated = ({ source }: { source: string }) => source === 'GENERATED';
+
   const fill = (tag: string, now = AFTER_PERIOD) =>
     ensureAcknowledgementVolume({ client: fixture.client, tag, trigger: 'report-view', now });
 
@@ -119,10 +185,10 @@ describe.sequential('acknowledgement volume', () => {
 
   it('fills the period with marked, valid donations and then stops', async () => {
     const { tag, liveTag, partnershipId } = await openPeriod('mcgyver', { target: 200 });
-    expect(await fill(tag)).toBe(199);
+    expect(await fill(tag)).toBe(200);
 
     const { donations, generationTargetCount } = await read(tag);
-    expect(donations).toHaveLength(200);
+    expect(donations).toHaveLength(201);
     expect(donations.filter(({ source }) => source === 'LIVE').map((d) => d.tag)).toEqual([
       liveTag,
     ]);
@@ -148,20 +214,41 @@ describe.sequential('acknowledgement volume', () => {
     expect((await read(tag)).generationTargetCount).toBe(generationTargetCount);
   });
 
-  it('does not generate donations in the future of an open period', async () => {
-    const now = new Date('2027-05-01T02:10:00.000Z');
-    const { tag, liveTag } = await openPeriod('besco');
-    expect(await fill(tag, now)).toBe(19);
-    for (const donation of (await read(tag)).donations) {
-      if (donation.tag !== liveTag) expect(donation.createdAt <= now).toBe(true);
+  it('grows an open period as its hour passes, without changing earlier donations', async () => {
+    const { tag } = await openPeriod('mcgyver', { target: 180 });
+    let previous: string[] = [];
+    for (const minutes of [1, 10, 30, 59]) {
+      const now = new Date(PERIOD_START.getTime() + minutes * 60_000);
+      await fill(tag, now);
+      const generated = (await read(tag)).donations.filter(isGenerated);
+      expect(generated.every(({ createdAt }) => createdAt <= now)).toBe(true);
+      expect(generated.length).toBeGreaterThan(previous.length);
+      expect(generated.length / minutes).toBeGreaterThanOrEqual(1);
+      expect(generated.length / minutes).toBeLessThanOrEqual(6);
+      const tags = generated.map((donation) => donation.tag);
+      expect(tags.slice(0, previous.length)).toEqual(previous);
+      previous = tags;
     }
+    await fill(tag);
+    expect((await read(tag)).donations.filter(isGenerated)).toHaveLength(180);
+  });
+
+  it('gives a period that opened late only its part of the hour', async () => {
+    const { tag } = await openPeriod('mcgyver', { target: 180 });
+    const createdAt = new Date('2027-05-01T02:50:00.000Z');
+    await fixture.client.acknowledgement.update({ where: { tag }, data: { createdAt } });
+    await fill(tag);
+    const generated = (await read(tag)).donations.filter(isGenerated);
+    expect(generated.length).toBeGreaterThan(10);
+    expect(generated.length).toBeLessThan(60);
+    expect(generated.every((donation) => donation.createdAt >= createdAt)).toBe(true);
   });
 
   it('reaches the target once when filled concurrently', async () => {
     const { tag } = await openPeriod('besco', { target: 50 });
     const created = await Promise.all(Array.from({ length: 5 }, () => fill(tag)));
-    expect(created.toSorted((a, b) => b - a)).toEqual([49, 0, 0, 0, 0]);
-    expect((await read(tag)).donations).toHaveLength(50);
+    expect(created.toSorted((a, b) => b - a)).toEqual([50, 0, 0, 0, 0]);
+    expect((await read(tag)).donations).toHaveLength(51);
   });
 
   it('leaves alone periods without a donor, without a target, or that do not exist', async () => {
@@ -189,8 +276,112 @@ describe.sequential('acknowledgement volume', () => {
     expect(await fill(tag)).toBe(0);
 
     await client.remittance.update({ where: { tag: remittanceTag }, data: { status: 'OPEN' } });
-    expect(await fill(tag)).toBe(19);
-    expect(await read(tag)).toMatchObject({ count: 20, amount: 2000 });
+    expect(await fill(tag)).toBe(20);
+    expect(await read(tag)).toMatchObject({ count: 21, amount: 2100 });
+  });
+
+  /** Opens eight hourly periods in one remittance, with donors in the given ones. */
+  async function openDay(key: string, donors: number[]) {
+    const { client } = fixture;
+    const { tag, partnershipId } = await openPeriod(key, { live: false });
+    const { remittanceTag } = await read(tag);
+    await client.acknowledgement.deleteMany({ where: { partnershipId } });
+    const { pointId, amounts } = await client.demoJourney.findUniqueOrThrow({ where: { key } });
+    const tags = Array.from(
+      { length: 8 },
+      (_, hour) => `ACK-DAY-${key}-${donors.join('')}-${hour}`,
+    );
+    for (const [hour, periodTag] of tags.entries()) {
+      const createdAt = new Date(PERIOD_START.getTime() + hour * 3_600_000);
+      const closedBy = new Date(createdAt.getTime() + 3_600_000);
+      await client.acknowledgement.create({
+        data: {
+          tag: periodTag,
+          partnershipId,
+          remittanceTag,
+          createdAt,
+          closedBy,
+          closedAt: closedBy,
+          status: 'CLOSED',
+          generationTargetCount: 20,
+        },
+      });
+      if (!donors.includes(hour)) continue;
+      await client.donation.create({
+        data: {
+          tag: `LIVE-${periodTag}`,
+          partnershipId,
+          pointId,
+          amount: amounts[0],
+          acknowledgementTag: periodTag,
+          createdAt,
+          dueRemit: closedBy,
+          dueRelease: closedBy,
+        },
+      });
+    }
+    return tags;
+  }
+
+  async function busyHours(tags: string[]) {
+    const busy: number[] = [];
+    for (const [hour, tag] of tags.entries()) {
+      const { donations, count } = await read(tag);
+      const generated = donations.filter(isGenerated).length;
+      if (generated === 0) continue;
+      expect(generated).toBe(20);
+      expect(count).toBe(donations.length);
+      busy.push(hour);
+    }
+    return busy;
+  }
+
+  it('also fills one or two periods next to the donor in the same remittance', async () => {
+    const tags = await openDay('besco', [4]);
+    // Any period's report completes the whole group, and nothing is added the second time.
+    expect(await fill(tags[0])).toBeGreaterThanOrEqual(40);
+    expect(await fill(tags[4])).toBe(0);
+    const busy = await busyHours(tags);
+    expect(busy).toContain(4);
+    expect([2, 3]).toContain(busy.length);
+    expect(busy.at(-1)! - busy[0]).toBe(busy.length - 1);
+  });
+
+  it('fills every period with a donor, and companions only for the first', async () => {
+    const tags = await openDay('besco', [2, 7]);
+    await fill(tags[2]);
+    const busy = await busyHours(tags);
+    expect(busy).toContain(2);
+    expect(busy).toContain(7);
+    expect([3, 4]).toContain(busy.length);
+    expect(busy).not.toContain(6);
+  });
+
+  it('fills an open period before its remittance is issued', async () => {
+    const { client } = fixture;
+    const { tag, partnershipId } = await openPeriod('besco');
+    const { merchantId } = await client.partnership.findUniqueOrThrow({
+      where: { id: partnershipId },
+    });
+    const issuedAt = new Date('2027-05-01T02:40:00.000Z');
+    const { remittanceTag } = await read(tag);
+    await client.remittance.update({ where: { tag: remittanceTag }, data: { closedBy: issuedAt } });
+    const { body } = await fixture.rpc<{ jobId: string }>({
+      action: 'discover',
+      input: { type: 'issue-merchant-remittance', merchantId },
+      scheduledAt: issuedAt.toISOString(),
+      key: `issue-volume-${merchantId}`,
+    });
+    if (!body.ok) throw new Error(body.error);
+    const { jobId } = body.result;
+    await fixture.rpc({ action: 'prepare', jobId });
+    await fixture.rpc({ action: 'execute', jobId });
+    await fixture.rpc({ action: 'complete', jobId });
+
+    const { donations, remittance } = await read(tag);
+    expect(donations.length).toBeGreaterThan(5);
+    expect(donations.length).toBeLessThan(21);
+    expect(remittance).toMatchObject({ status: 'ISSUED', count: donations.length });
   });
 
   async function rotate(partnershipId: number) {
@@ -219,8 +410,8 @@ describe.sequential('acknowledgement volume', () => {
     expect(next.generationTargetCount).not.toBeNull();
 
     const closed = await read(tag);
-    expect(closed).toMatchObject({ status: 'CLOSED', count: 20, amount: 2000 });
-    expect(closed.donations).toHaveLength(20);
+    expect(closed).toMatchObject({ status: 'CLOSED', count: 21, amount: 2100 });
+    expect(closed.donations).toHaveLength(21);
     expect(closed.donations.every(({ createdAt }) => createdAt <= PERIOD_END)).toBe(true);
   });
 
@@ -228,7 +419,7 @@ describe.sequential('acknowledgement volume', () => {
     const { tag, partnershipId } = await openPeriod('airmalaysia');
     await fill(tag);
     await rotate(partnershipId);
-    expect(await read(tag)).toMatchObject({ status: 'CLOSED', count: 20 });
+    expect(await read(tag)).toMatchObject({ status: 'CLOSED', count: 21 });
   });
 
   async function checkOut(timestamp: string) {
@@ -244,19 +435,19 @@ describe.sequential('acknowledgement volume', () => {
   }
 
   it('fills the period after checkout has already sent the donor to the receipt', async () => {
-    const { tag } = await openPeriod('melodies', { live: false, target: 8 });
+    const { tag } = await openPeriod('melodies', { live: false, target: 600 });
     // Checkout uses the real clock, so the period must still be open by it.
     await fixture.client.acknowledgement.update({
       where: { tag },
       data: {
-        createdAt: new Date(Date.now() - 60_000),
+        createdAt: new Date(Date.now() - 3_600_000),
         closedBy: new Date(Date.now() + 3_600_000),
       },
     });
     await checkOut(new Date().toISOString());
     expect((await read(tag)).donations).toHaveLength(1);
     for (const callback of afterCallbacks) await callback();
-    expect((await read(tag)).donations).toHaveLength(8);
+    expect((await read(tag)).donations.length).toBeGreaterThan(1);
   });
 
   it('logs a failed fill without failing its caller', async () => {

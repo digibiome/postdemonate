@@ -231,9 +231,7 @@ const PIPELINE_RECONCILIATION_TYPES = [
 
 function pipelineDispatchPriority(type: ScheduledJobType) {
   if (
-    PIPELINE_RECONCILIATION_TYPES.includes(
-      type as (typeof PIPELINE_RECONCILIATION_TYPES)[number],
-    )
+    PIPELINE_RECONCILIATION_TYPES.includes(type as (typeof PIPELINE_RECONCILIATION_TYPES)[number])
   ) {
     return 2;
   }
@@ -250,8 +248,7 @@ function compareRecoverableJobsForDispatch(
   const scheduledDiff = left.scheduledAt.getTime() - right.scheduledAt.getTime();
   if (scheduledDiff !== 0) return scheduledDiff;
   if (left.entityKey === right.entityKey) {
-    const priorityDiff =
-      pipelineDispatchPriority(left.type) - pipelineDispatchPriority(right.type);
+    const priorityDiff = pipelineDispatchPriority(left.type) - pipelineDispatchPriority(right.type);
     if (priorityDiff !== 0) return priorityDiff;
   }
   const updatedDiff = left.updatedAt.getTime() - right.updatedAt.getTime();
@@ -688,6 +685,22 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
     }
     case 'issue-merchant-remittance': {
       if (input.type !== plan.type) throw new Error('Remittance input mismatch');
+      // Issuing ends the current periods early, so they get their last donations now.
+      const openAcknowledgements = await tx.acknowledgement.findMany({
+        where: {
+          partnership: { merchantId: input.merchantId },
+          status: AcknowledgementStatus.OPEN,
+        },
+        select: { tag: true },
+      });
+      for (const { tag } of openAcknowledgements) {
+        await fillAcknowledgement({
+          client: tx,
+          tag,
+          trigger: 'remittance',
+          now: new Date(input.scheduledAt),
+        });
+      }
       const remittance = await issueMerchantRemittance(tx, {
         merchantId: input.merchantId,
         scheduled: true,
