@@ -1,14 +1,21 @@
 import QR from '@/components/demo/donation/qr';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
+import { displayAmount } from '@/libraries/money';
 import { publicDemoUrl } from '@/libraries/url';
+
+// McBurger Set, McWhurries and SST, in minor units.
+const ORDER_AMOUNT = 1690 + 460 + 172;
+
 export default function McGyverReceipt({
   className,
   tag,
+  amount,
   invert = false,
 }: {
   className?: string;
   tag: string;
+  amount: number;
   invert?: boolean;
 }) {
   const url = publicDemoUrl(`/donations/${tag}`);
@@ -37,10 +44,11 @@ export default function McGyverReceipt({
           <span className="opacity-80">SST (8%)</span> 1.72
         </p>
         <p>
-          <span className="opacity-80">Donation</span> 0.08
+          <span className="opacity-80">Donation</span> {displayAmount(amount).toFixed(2)}
         </p>
         <p>
-          <span className="opacity-80">Total</span> 23.30
+          <span className="opacity-80">Total</span>{' '}
+          {displayAmount(ORDER_AMOUNT + amount).toFixed(2)}
         </p>
       </div>
       <footer className="grid gap-y-2 px-4 py-2 text-center">

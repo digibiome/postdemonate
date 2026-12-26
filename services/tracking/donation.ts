@@ -113,6 +113,11 @@ export async function readTrackingDonation(tag: string, userId: string) {
   return await readTrackingDonationWithClient(prisma, tag, userId);
 }
 
+export async function readDonationAmount(tag: string) {
+  const donation = await prisma.donation.findUnique({ where: { tag }, select: { amount: true } });
+  return donation?.amount ?? null;
+}
+
 export type TrackingDonation = NonNullable<
   Awaited<ReturnType<typeof readTrackingDonationWithClient>>
 >;

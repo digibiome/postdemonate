@@ -5,10 +5,19 @@ import MelodiesReceipt from '@/components/demo/receipt/site/melodies';
 import BescoReceipt from '@/components/demo/receipt/site/besco';
 import { notFound } from 'next/navigation';
 
-export default function SiteReceipt({ site, tag }: { site: string; tag: string }) {
+export default function SiteReceipt({
+  site,
+  tag,
+  amount,
+}: {
+  site: string;
+  tag: string;
+  amount?: number;
+}) {
   switch (site) {
     case 'mcgyver':
-      return <McGyverReceipt tag={tag} invert={true} />;
+      if (amount === undefined) return notFound();
+      return <McGyverReceipt tag={tag} amount={amount} invert={true} />;
     case 'besco':
       return <BescoReceipt tag={tag} invert={true} />;
     case 'melodies':

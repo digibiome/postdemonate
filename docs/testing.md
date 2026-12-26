@@ -52,7 +52,7 @@ pnpm run db:migrate
 pnpm run test:e2e
 ```
 
-The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and confirms that activation preserves follow intent. Provider-backed OTP delivery is excluded from CI.
+The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and confirms that activation preserves follow intent. A second set checks that the McGyver receipt and printout show each selectable donation amount. Provider-backed OTP delivery is excluded from CI.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.
 
