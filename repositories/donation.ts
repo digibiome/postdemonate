@@ -28,19 +28,7 @@ export async function aggregateRemittedDonationsByCharity(
 }
 export async function aggregateDonationsByRemittance(tx: TransactionClient, remittanceTag: string) {
   const { _count, _sum } = await tx.donation.aggregate({
-    where: {
-      acknowledgement: {
-        OR: [
-          { remittanceTag },
-          {
-            remittance: {
-              tag: remittanceTag,
-              remittanceSupersessionsTo: { some: { toRemittanceTag: remittanceTag } },
-            },
-          },
-        ],
-      },
-    },
+    where: { acknowledgement: { remittanceTag } },
     _sum: { amount: true },
     _count: true,
   });

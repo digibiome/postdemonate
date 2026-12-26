@@ -91,6 +91,61 @@ describe.sequential('manual donation stages', () => {
     await release(second);
   });
 
+  it('pays out the donations of missed evenings with the next payout', async () => {
+    const { client } = fixture;
+    const { partnershipId } = await resolveDemoDonationTargetWithClient(client, 'chris');
+    const { merchantId } = await client.partnership.findUniqueOrThrow({
+      where: { id: partnershipId },
+    });
+    const endEvening = () =>
+      client.remittance.updateMany({
+        where: { merchantId, status: 'OPEN' },
+        data: { closedBy: new Date(Date.now() - 1_000) },
+      });
+
+    // Two evenings pass without a payout: only the hourly rotation runs after each.
+    const tags: string[] = [];
+    for (let evening = 0; evening < 2; evening += 1) {
+      tags.push(await donate('chris'));
+      await endEvening();
+      await finishManualJob(
+        client,
+        await createManualJob(client, { type: 'rotate-acknowledgement', partnershipId }),
+      );
+    }
+    const missed = await client.remittance.findMany({ where: { merchantId, status: 'CLOSED' } });
+    expect(missed).toHaveLength(2);
+    tags.push(await donate('chris'));
+    await endEvening();
+    const { donation } = await runNextStage(client, tags[0]);
+    expect(donation.stages[donation.reached].key).toBe('issued');
+
+    const donations = await client.donation.findMany({
+      where: { tag: { in: tags } },
+      include: { acknowledgement: { include: { remittance: true } } },
+    });
+    const advices = donations.map(({ acknowledgement }) => acknowledgement.remittance!);
+    expect(new Set(advices.map(({ tag }) => tag)).size).toBe(1);
+    const [advice] = advices;
+    const total = await client.donation.aggregate({
+      where: { acknowledgement: { remittanceTag: advice.tag } },
+      _sum: { amount: true },
+      _count: true,
+    });
+    expect(advice).toMatchObject({
+      status: 'ISSUED',
+      amount: total._sum.amount,
+      balance: total._sum.amount,
+      count: total._count,
+    });
+    expect(advice.amount).toBeGreaterThan(missed[0].amount + missed[1].amount);
+
+    await release(tags[0]);
+    for (const tag of tags) {
+      expect((await readDonationStages(client, tag))?.status).toBe('RELEASED');
+    }
+  });
+
   it('never takes a minute the scheduler will use', async () => {
     const { client } = fixture;
     const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
