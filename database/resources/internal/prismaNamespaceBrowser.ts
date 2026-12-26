@@ -79,6 +79,7 @@ export const ModelName = {
   Org: 'Org',
   Partnership: 'Partnership',
   Platform: 'Platform',
+  PushSubscription: 'PushSubscription',
   Remittance: 'Remittance',
   RemittanceSettlement: 'RemittanceSettlement',
   RemittanceSimulation: 'RemittanceSimulation',
@@ -496,6 +497,18 @@ export const PlatformScalarFieldEnum = {
 export type PlatformScalarFieldEnum = (typeof PlatformScalarFieldEnum)[keyof typeof PlatformScalarFieldEnum]
 
 
+export const PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  createdAt: 'createdAt'
+} as const
+
+export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
+
+
 export const RemittanceScalarFieldEnum = {
   id: 'id',
   tag: 'tag',
@@ -694,7 +707,7 @@ export const TrackerProfileScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   serviceId: 'serviceId',
-  whatsappNotificationsEnabled: 'whatsappNotificationsEnabled',
+  notificationsEnabled: 'notificationsEnabled',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

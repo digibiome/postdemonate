@@ -4,7 +4,7 @@ model TrackerProfile {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   serviceId Int
   service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-  whatsappNotificationsEnabled Boolean @default(true)
+  notificationsEnabled Boolean @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

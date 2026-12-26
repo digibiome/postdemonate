@@ -8,11 +8,12 @@ import TrackingGuide from '@/components/tracking/donation/guide';
 import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
+import { accountPath } from '@/components/activate/utilities';
 import Header from '@/components/shared/header';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
-import { whatsappNotificationsEnabled } from '@/services/account/tracker/notification';
+import { receivesNotifications } from '@/services/account/tracker/notification';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
@@ -70,21 +71,14 @@ function Identity({
   );
 }
 
-export default async function Page({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ tag: string }>;
-  searchParams: Promise<{ followed?: string | string[] }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
-  const query = await searchParams;
   const { user } = await ensureSession();
   const donation = await readTrackingDonation(tag, user.id);
   if (!donation) notFound();
-  const notificationsEnabled = user.isAnonymous
-    ? false
-    : await whatsappNotificationsEnabled(user.id, donation.partnership.serviceId);
+  const following = donation.tracking.length > 0;
+  const notified = await receivesNotifications(user.id);
+  const suggestAccount = following && user.isAnonymous;
 
   const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const amount = withCurrency(donation.amount, ['en-MY', donation.currency ?? 'MYR']);
@@ -96,8 +90,6 @@ export default async function Page({
     campaign.slug === 'books'
       ? '/assets/donation/tracking-hero.jpg'
       : `/assets/campaigns/${campaign.slug ?? 'books'}/hero.jpg`;
-  const followed = (Array.isArray(query.followed) ? query.followed[0] : query.followed) === 'true';
-  const activationHref = `/activate?redirect=${encodeURIComponent(`/donations/${tag}`)}&followTag=${encodeURIComponent(tag)}`;
 
   return (
     <div className="min-h-lvh bg-stone-100">
@@ -193,24 +185,23 @@ export default async function Page({
                   className={cn(
                     'relative z-20 flex w-full flex-col gap-3 rounded border-[0.5px] px-3.5 pt-2.5 pb-3.5 sm:pb-2.5',
                     'sm:border-brand-500 border-stone-300 bg-stone-50 sm:bg-stone-100',
-                    user.isAnonymous && '-mb-3',
+                    suggestAccount && '-mb-3',
                   )}
                 >
                   <DonationStatus donation={donation} timezone={timezone} />
                   <FollowControls
                     tag={tag}
-                    anonymous={user.isAnonymous}
-                    initialFollowing={donation.tracking.length > 0}
-                    confirmed={followed}
-                    notificationsEnabled={notificationsEnabled}
+                    following={following}
+                    notified={notified}
+                    vapidPublicKey={process.env.VAPID_PUBLIC_KEY}
                   />
                 </section>
-                {user.isAnonymous && (
+                {suggestAccount && (
                   <Link
-                    href={activationHref}
-                    className="text-brand-700 border-brand-500 relative z-10 rounded-b border-[0.5px] bg-brand-50 px-3.5 pt-5 pb-2 text-xs leading-[1.2] font-normal"
+                    href={accountPath(`/donations/${encodeURIComponent(tag)}`)}
+                    className="text-brand-700 border-brand-500 bg-brand-50 relative z-10 rounded-b border-[0.5px] px-3.5 pt-5 pb-2 text-xs leading-[1.2] font-normal"
                   >
-                    Get notified on the progress of this donation
+                    Your list is saved in this browser only. Create an account to keep it.
                   </Link>
                 )}
               </div>

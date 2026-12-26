@@ -1,5 +1,4 @@
 import { DomainError, DomainErrorCode } from '@/domain/errors';
-import { recordDomainFailure } from '@/system/telemetry';
 import { ActionResult } from '@/domain/types';
 
 export function required<T>(value: T | null | undefined, code: PropertyKey): T {
@@ -20,18 +19,4 @@ export function withDomainResult<T, A extends unknown[]>(
       throw err; // infra / bugs must crash
     }
   };
-}
-export async function safelyNotify<R, C extends Record<string, unknown>>(
-  fn: () => Promise<R>,
-  context: C & { operation: string },
-): Promise<R | undefined> {
-  try {
-    await fn();
-  } catch (err) {
-    if (err instanceof DomainError) {
-      recordDomainFailure(err, context);
-      return;
-    }
-    throw err;
-  }
 }

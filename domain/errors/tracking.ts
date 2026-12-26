@@ -6,7 +6,6 @@ import { DonationErrorCode } from '@/domain/errors/donation';
 
 export enum TrackingErrorCode {
   TRACKER_NOT_FOUND = 'TRACKING_TRACKER_NOT_FOUND',
-  PHONE_MISSING = 'TRACKING_PHONE_MISSING',
   TRACKING_NOT_FOUND = 'TRACKING_NOT_FOUND',
 }
 
@@ -26,14 +25,6 @@ export function mapFollowError(err: DomainError<DomainErrorCode>): ActionResult<
         errorCode: err.code,
         field: 'donationTag',
         message: 'Donation tag not found.',
-      };
-
-    case TrackingErrorCode.PHONE_MISSING:
-      return {
-        ok: false,
-        errorCode: err.code,
-        field: 'phoneNumber',
-        message: 'Add a phone number to receive updates.',
       };
 
     case CharityErrorCode.CHARITY_NAME_MISSING:

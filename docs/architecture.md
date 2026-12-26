@@ -28,7 +28,7 @@ The donor request path is synchronous through donation creation and receipt navi
 | `actions/`             | Validated server-action request boundaries                                          |
 | `components/`          | Demo, tracking, report, authentication, profile, and shared UI                      |
 | `domain/`              | Errors, validation, workflow invariants, and deterministic tag helpers              |
-| `libraries/`           | Authentication, Prisma construction, formatting, time, text, and WhatsApp clients   |
+| `libraries/`           | Authentication, Prisma construction, formatting, time, text, and web push clients   |
 | `repositories/`        | Focused Prisma reads and writes                                                     |
 | `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows |
 | `system/`              | Scheduling, simulation, runtime guards, retries, and telemetry                      |

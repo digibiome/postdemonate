@@ -34,7 +34,7 @@ pnpm run db:migrate
 pnpm dev
 ```
 
-Open `http://localhost:3000`. See [Local Development](docs/local-development.md) to create the local Postgres role and database first. WhatsApp credentials are not required for donation, receipt, tracking, reporting, or ledger development; phone activation and notifications require configured credentials.
+Open `http://localhost:3000`. See [Local Development](docs/local-development.md) to create the local Postgres role and database first. Only browser notifications need extra configuration.
 
 See [Local Development](docs/local-development.md) for runtime choices, database inspection, reset instructions, commands, and troubleshooting. See [CONTRIBUTING.md](CONTRIBUTING.md) before making a change.
 

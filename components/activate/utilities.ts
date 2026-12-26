@@ -1,23 +1,27 @@
-export type ActivationContext = {
-  redirect?: string;
-  followTag?: string;
-};
+export type AccountMode = 'create' | 'signin';
 
-export function activationPath(path: '/activate' | '/activate/otp', context: ActivationContext) {
+export const accountTitle = (mode: AccountMode) =>
+  mode === 'create' ? 'Create account' : 'Sign in';
+
+export function accountPath(redirect?: string, mode: AccountMode = 'create') {
   const params = new URLSearchParams();
-  if (context.redirect) params.set('redirect', context.redirect);
-  if (context.followTag) params.set('followTag', context.followTag);
+  if (mode === 'signin') params.set('mode', mode);
+  if (redirect) params.set('redirect', redirect);
   const query = params.toString();
-  return query ? `${path}?${query}` : path;
+  return query ? `/activate?${query}` : '/activate';
 }
 
-export function finalRedirectPath(redirect: string, followed = false) {
+export function finalRedirectPath(redirect: string) {
   const path = decodeURIComponent(redirect);
-  const destination = path.length === 0 ? '/' : path.startsWith('/') ? path : `/${path}`;
-  if (!followed) return destination;
+  if (path.length === 0) return '/donations';
+  return path.startsWith('/') ? path : `/${path}`;
+}
 
-  const url = new URL(destination, 'https://postdonate.local');
-  url.searchParams.set('details', 'true');
-  url.searchParams.set('followed', 'true');
-  return `${url.pathname}${url.search}${url.hash}`;
+type AccountQuery = { redirect?: string | string[]; mode?: string | string[] };
+
+export function parseAccountQuery({ redirect, mode }: AccountQuery) {
+  return {
+    redirect: Array.isArray(redirect) ? redirect[0] : redirect,
+    mode: (mode === 'signin' ? 'signin' : 'create') as AccountMode,
+  };
 }

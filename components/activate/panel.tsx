@@ -3,15 +3,15 @@ import Image from 'next/image';
 import { LustriaType } from '@/libraries/google-fonts';
 
 export default function ActivationPanel({
-  step,
+  title,
   children,
 }: {
-  step: 'activate' | 'otp';
+  title: string;
   children: ReactNode;
 }) {
   return (
-    <div className="grid min-h-0 overflow-hidden bg-stone-100 pb-7 sm:m-2 sm:h-64 sm:grid-cols-[16.5rem_18.5rem] sm:pb-0">
-      <div className="relative mx-5 mt-5 h-[7.5rem] overflow-hidden rounded sm:m-0 sm:h-64 sm:rounded-none">
+    <div className="grid min-h-0 overflow-hidden bg-stone-100 pb-7 sm:m-2 sm:min-h-64 sm:grid-cols-[16.5rem_18.5rem] sm:pb-0">
+      <div className="relative mx-5 mt-5 h-[7.5rem] overflow-hidden rounded sm:m-0 sm:h-full sm:rounded-none">
         <Image
           src="/assets/postdonate/activation.png"
           alt="A smiling Postdonate supporter"
@@ -21,10 +21,10 @@ export default function ActivationPanel({
           priority
         />
       </div>
-      <div className="grid content-start gap-3 px-5 pt-4 sm:pt-11 sm:pr-4 sm:pl-6">
+      <div className="grid content-start gap-3 px-5 pt-4 sm:py-6 sm:pr-4 sm:pl-6">
         <header>
           <h1 className={`${LustriaType.className} text-xl leading-none tracking-normal`}>
-            {step === 'activate' ? 'Activate account' : 'Verify OTP'}
+            {title}
           </h1>
         </header>
         {children}

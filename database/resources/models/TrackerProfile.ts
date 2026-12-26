@@ -40,7 +40,7 @@ export type TrackerProfileMinAggregateOutputType = {
   id: number | null
   userId: string | null
   serviceId: number | null
-  whatsappNotificationsEnabled: boolean | null
+  notificationsEnabled: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -49,7 +49,7 @@ export type TrackerProfileMaxAggregateOutputType = {
   id: number | null
   userId: string | null
   serviceId: number | null
-  whatsappNotificationsEnabled: boolean | null
+  notificationsEnabled: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,7 +58,7 @@ export type TrackerProfileCountAggregateOutputType = {
   id: number
   userId: number
   serviceId: number
-  whatsappNotificationsEnabled: number
+  notificationsEnabled: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -79,7 +79,7 @@ export type TrackerProfileMinAggregateInputType = {
   id?: true
   userId?: true
   serviceId?: true
-  whatsappNotificationsEnabled?: true
+  notificationsEnabled?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,7 +88,7 @@ export type TrackerProfileMaxAggregateInputType = {
   id?: true
   userId?: true
   serviceId?: true
-  whatsappNotificationsEnabled?: true
+  notificationsEnabled?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -97,7 +97,7 @@ export type TrackerProfileCountAggregateInputType = {
   id?: true
   userId?: true
   serviceId?: true
-  whatsappNotificationsEnabled?: true
+  notificationsEnabled?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,7 +193,7 @@ export type TrackerProfileGroupByOutputType = {
   id: number
   userId: string
   serviceId: number
-  whatsappNotificationsEnabled: boolean
+  notificationsEnabled: boolean
   createdAt: Date
   updatedAt: Date
   _count: TrackerProfileCountAggregateOutputType | null
@@ -225,7 +225,7 @@ export type TrackerProfileWhereInput = {
   id?: Prisma.IntFilter<"TrackerProfile"> | number
   userId?: Prisma.StringFilter<"TrackerProfile"> | string
   serviceId?: Prisma.IntFilter<"TrackerProfile"> | number
-  whatsappNotificationsEnabled?: Prisma.BoolFilter<"TrackerProfile"> | boolean
+  notificationsEnabled?: Prisma.BoolFilter<"TrackerProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"TrackerProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TrackerProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -236,7 +236,7 @@ export type TrackerProfileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
-  whatsappNotificationsEnabled?: Prisma.SortOrder
+  notificationsEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -251,7 +251,7 @@ export type TrackerProfileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.TrackerProfileWhereInput | Prisma.TrackerProfileWhereInput[]
   userId?: Prisma.StringFilter<"TrackerProfile"> | string
   serviceId?: Prisma.IntFilter<"TrackerProfile"> | number
-  whatsappNotificationsEnabled?: Prisma.BoolFilter<"TrackerProfile"> | boolean
+  notificationsEnabled?: Prisma.BoolFilter<"TrackerProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"TrackerProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TrackerProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -262,7 +262,7 @@ export type TrackerProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
-  whatsappNotificationsEnabled?: Prisma.SortOrder
+  notificationsEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TrackerProfileCountOrderByAggregateInput
@@ -279,13 +279,13 @@ export type TrackerProfileScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"TrackerProfile"> | number
   userId?: Prisma.StringWithAggregatesFilter<"TrackerProfile"> | string
   serviceId?: Prisma.IntWithAggregatesFilter<"TrackerProfile"> | number
-  whatsappNotificationsEnabled?: Prisma.BoolWithAggregatesFilter<"TrackerProfile"> | boolean
+  notificationsEnabled?: Prisma.BoolWithAggregatesFilter<"TrackerProfile"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TrackerProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"TrackerProfile"> | Date | string
 }
 
 export type TrackerProfileCreateInput = {
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTrackerProfilesInput
@@ -296,13 +296,13 @@ export type TrackerProfileUncheckedCreateInput = {
   id?: number
   userId: string
   serviceId: number
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type TrackerProfileUpdateInput = {
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTrackerProfilesNestedInput
@@ -313,7 +313,7 @@ export type TrackerProfileUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -322,13 +322,13 @@ export type TrackerProfileCreateManyInput = {
   id?: number
   userId: string
   serviceId: number
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type TrackerProfileUpdateManyMutationInput = {
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,7 +337,7 @@ export type TrackerProfileUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -361,7 +361,7 @@ export type TrackerProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
-  whatsappNotificationsEnabled?: Prisma.SortOrder
+  notificationsEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -375,7 +375,7 @@ export type TrackerProfileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
-  whatsappNotificationsEnabled?: Prisma.SortOrder
+  notificationsEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -384,7 +384,7 @@ export type TrackerProfileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
-  whatsappNotificationsEnabled?: Prisma.SortOrder
+  notificationsEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -483,7 +483,7 @@ export type TrackerProfileUncheckedUpdateManyWithoutUserNestedInput = {
 }
 
 export type TrackerProfileCreateWithoutServiceInput = {
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTrackerProfilesInput
@@ -492,7 +492,7 @@ export type TrackerProfileCreateWithoutServiceInput = {
 export type TrackerProfileUncheckedCreateWithoutServiceInput = {
   id?: number
   userId: string
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -530,13 +530,13 @@ export type TrackerProfileScalarWhereInput = {
   id?: Prisma.IntFilter<"TrackerProfile"> | number
   userId?: Prisma.StringFilter<"TrackerProfile"> | string
   serviceId?: Prisma.IntFilter<"TrackerProfile"> | number
-  whatsappNotificationsEnabled?: Prisma.BoolFilter<"TrackerProfile"> | boolean
+  notificationsEnabled?: Prisma.BoolFilter<"TrackerProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"TrackerProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TrackerProfile"> | Date | string
 }
 
 export type TrackerProfileCreateWithoutUserInput = {
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   service: Prisma.ServiceCreateNestedOneWithoutTrackerProfilesInput
@@ -545,7 +545,7 @@ export type TrackerProfileCreateWithoutUserInput = {
 export type TrackerProfileUncheckedCreateWithoutUserInput = {
   id?: number
   serviceId: number
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -579,13 +579,13 @@ export type TrackerProfileUpdateManyWithWhereWithoutUserInput = {
 export type TrackerProfileCreateManyServiceInput = {
   id?: number
   userId: string
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type TrackerProfileUpdateWithoutServiceInput = {
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTrackerProfilesNestedInput
@@ -594,7 +594,7 @@ export type TrackerProfileUpdateWithoutServiceInput = {
 export type TrackerProfileUncheckedUpdateWithoutServiceInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -602,7 +602,7 @@ export type TrackerProfileUncheckedUpdateWithoutServiceInput = {
 export type TrackerProfileUncheckedUpdateManyWithoutServiceInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -610,13 +610,13 @@ export type TrackerProfileUncheckedUpdateManyWithoutServiceInput = {
 export type TrackerProfileCreateManyUserInput = {
   id?: number
   serviceId: number
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type TrackerProfileUpdateWithoutUserInput = {
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   service?: Prisma.ServiceUpdateOneRequiredWithoutTrackerProfilesNestedInput
@@ -625,7 +625,7 @@ export type TrackerProfileUpdateWithoutUserInput = {
 export type TrackerProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -633,7 +633,7 @@ export type TrackerProfileUncheckedUpdateWithoutUserInput = {
 export type TrackerProfileUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
-  whatsappNotificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notificationsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -644,7 +644,7 @@ export type TrackerProfileSelect<ExtArgs extends runtime.Types.Extensions.Intern
   id?: boolean
   userId?: boolean
   serviceId?: boolean
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -655,7 +655,7 @@ export type TrackerProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   userId?: boolean
   serviceId?: boolean
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -666,7 +666,7 @@ export type TrackerProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   userId?: boolean
   serviceId?: boolean
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -677,12 +677,12 @@ export type TrackerProfileSelectScalar = {
   id?: boolean
   userId?: boolean
   serviceId?: boolean
-  whatsappNotificationsEnabled?: boolean
+  notificationsEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TrackerProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "serviceId" | "whatsappNotificationsEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["trackerProfile"]>
+export type TrackerProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "serviceId" | "notificationsEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["trackerProfile"]>
 export type TrackerProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
@@ -706,7 +706,7 @@ export type $TrackerProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: number
     userId: string
     serviceId: number
-    whatsappNotificationsEnabled: boolean
+    notificationsEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["trackerProfile"]>
@@ -1137,7 +1137,7 @@ export interface TrackerProfileFieldRefs {
   readonly id: Prisma.FieldRef<"TrackerProfile", 'Int'>
   readonly userId: Prisma.FieldRef<"TrackerProfile", 'String'>
   readonly serviceId: Prisma.FieldRef<"TrackerProfile", 'Int'>
-  readonly whatsappNotificationsEnabled: Prisma.FieldRef<"TrackerProfile", 'Boolean'>
+  readonly notificationsEnabled: Prisma.FieldRef<"TrackerProfile", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"TrackerProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"TrackerProfile", 'DateTime'>
 }

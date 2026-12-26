@@ -1,4 +1,4 @@
-import { prepareJobStep, runJobPhaseStep } from './steps';
+import { notifyFollowersStep, prepareJobStep, runJobPhaseStep } from './steps';
 
 /**
  * Runs one persisted scheduled job. Each phase is a durable step whose writes
@@ -11,5 +11,6 @@ export async function donationJob(jobId: string) {
   for (const phase of phases) {
     await runJobPhaseStep(jobId, phase);
   }
+  await notifyFollowersStep();
   return { jobId, status: 'COMPLETED' as const };
 }

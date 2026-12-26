@@ -10,7 +10,7 @@ cp .env.example .env
 
 `DATABASE_URL` points at Postgres. The default targets a local server with a `postdonate` role and database; a [Neon](https://neon.tech) development branch works too. Use Neon's pooled host for `DATABASE_URL` and the direct host for `DATABASE_URL_UNPOOLED`, which Prisma migrations use.
 
-The application URLs default to `http://localhost:3000`. WhatsApp values may remain empty for donation, receipt, tracking, reports, ledger, and most account UI work. Requesting an OTP or sending notifications requires valid provider credentials and an approved test number.
+The application URLs default to `http://localhost:3000`. The VAPID values may remain empty unless you are working on browser notifications.
 
 Environment files other than `.env.example` are ignored by Git. Never commit real credentials.
 
@@ -110,9 +110,13 @@ The lockfile needs pnpm 11, which `package.json#packageManager` pins. Run `corep
 
 Stop the earlier Next.js or Playwright process. Do not silently continue on another port unless `.env` URLs and the test base URL are updated consistently.
 
-### OTP or WhatsApp notification fails
+### Password reset emails do not arrive
 
-Empty WhatsApp credentials are expected for ordinary local work. Configure both provider values only when intentionally testing delivery. Never use a real person’s number without approval.
+Outside production, emails are not sent. They are appended to `.email-outbox.jsonl`, one JSON object per line; open the link from the newest line. To send real ones, set `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_DELIVERY=live`, and restart the server.
+
+### Browser notifications do not arrive
+
+Outside production, notifications are not sent. They are appended to `.push-outbox.jsonl`, one JSON object per line. To receive real ones locally, run `pnpm exec web-push generate-vapid-keys`, set the three `VAPID_*` values and `PUSH_DELIVERY=live`, restart the server, and turn on notifications again. An unrecognised `PUSH_DELIVERY` value is an error rather than a guess.
 
 ### Scheduled jobs do not advance
 

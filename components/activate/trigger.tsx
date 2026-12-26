@@ -13,7 +13,7 @@ export default function ActivationTrigger({
   className?: string;
 }) {
   return (
-    <Link className={className} href="/activate" onClick={callback}>
+    <Link className={className} href="/activate?mode=signin" onClick={callback}>
       {children}
     </Link>
   );
