@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** The server posts to these addresses, so only the browsers' own push services are allowed. */
 const PUSH_HOSTS = [
   'fcm.googleapis.com',
+  // Chromium builds other than stable Chrome subscribe through this Google host.
+  'jmt17.google.com',
   'updates.push.services.mozilla.com',
   'push.apple.com',
   'notify.windows.com',
