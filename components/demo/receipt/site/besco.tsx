@@ -25,15 +25,15 @@ export default function BescoReceipt({
       <ul className="grid gap-y-2 px-4 py-2">
         <li className="flex justify-between">
           <b>Breadwinner Loaf</b>
-          4.50
+          4.49
         </li>
         <li className="flex justify-between">
           <b>Bigg's Butter</b>
-          4.20
+          4.19
         </li>
         <li className="flex justify-between">
           <b>Verdant Drinking Water</b>
-          4.20
+          4.19
         </li>
       </ul>
       <div className="border-b border-dashed border-b-current px-4 py-2 text-end">
@@ -41,10 +41,10 @@ export default function BescoReceipt({
           <span className="opacity-80">SST (8%)</span> 1.03
         </p>
         <p>
-          <span className="opacity-80">Donation</span> 1.00
+          <span className="opacity-80">Total</span> 13.90
         </p>
         <p>
-          <span className="opacity-80">Total</span> 13.90
+          <span className="opacity-80">Donation from Verdant</span> 1.00
         </p>
       </div>
       <footer className="grid gap-y-2 px-4 py-2 text-center">

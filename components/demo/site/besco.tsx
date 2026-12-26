@@ -42,7 +42,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
             <figcaption className="grow">
               <p className="flex justify-between">
                 <b>Breadwinner Loaf</b>
-                4.50
+                4.49
               </p>
               <p className="mt-0.5 text-stone-500">Regular · 500g</p>
             </figcaption>
@@ -60,7 +60,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
             <figcaption className="grow">
               <p className="flex justify-between">
                 <b>Bigg’s Butter</b>
-                4.20
+                4.19
               </p>
               <p className="mt-0.5 text-stone-500">Salted · 250g</p>
             </figcaption>
@@ -78,7 +78,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
             <figcaption className="contents grow">
               <p className="col-2 row-1 flex justify-between self-end lg:contents">
                 <b className="lg:col-2 lg:row-1">Verdant Drinking Water</b>
-                <span className="lg:col-4 lg:row-1">4.20</span>
+                <span className="lg:col-4 lg:row-1">4.19</span>
               </p>
               <p className="col-2 row-2 mt-1 text-stone-500 lg:self-start">
                 <span className="bg-brand-300 inline-block rounded-xs px-2 pt-px pb-0.5 text-white">
