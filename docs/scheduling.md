@@ -57,6 +57,8 @@ The scheduled financial path includes:
 
 Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
 
+An account is reconciled at most once per minute. Every merchant's `collect-overdue-remittances` is due in the same minute, so the scheduler dispatches one at a time, a minute apart. The first reconciles the account and the others use its result. Their records all carry the minute they were due.
+
 ## Running Jobs by Hand
 
 Staff can run any job early from `/ground` ([deployment](deployment.md#staff-controls), [use](demo-guide.md#move-a-donation-along-during-a-live-demo)). These are the scheduler's own jobs and phases, run in the request instead of in a workflow. The code is in `system/operator/manual.ts` for single jobs and `system/operator/stages.ts` for following one donation.

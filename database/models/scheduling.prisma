@@ -79,7 +79,7 @@ model ReconciliationRun {
 model OverdueRun {
   jobId                        String           @id
   job                          ScheduledJobRun  @relation(fields: [jobId], references: [id])
-  preliminaryReconciliationTag String           @unique
+  preliminaryReconciliationTag String
   preliminaryReconciliation    Reconciliation   @relation(fields: [preliminaryReconciliationTag], references: [tag])
   status                       OverdueRunStatus @default(PREPARED)
   planJson                     String
@@ -88,6 +88,8 @@ model OverdueRun {
   completedAt                  DateTime?
   createdAt                    DateTime         @default(now())
   updatedAt                    DateTime         @updatedAt
+
+  @@index([preliminaryReconciliationTag])
 }
 
 /// The single scheduler chain's next unprocessed logical minute. Replaces the

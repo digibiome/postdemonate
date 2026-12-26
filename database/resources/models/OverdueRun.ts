@@ -268,10 +268,10 @@ export type OverdueRunOrderByWithRelationInput = {
 
 export type OverdueRunWhereUniqueInput = Prisma.AtLeast<{
   jobId?: string
-  preliminaryReconciliationTag?: string
   AND?: Prisma.OverdueRunWhereInput | Prisma.OverdueRunWhereInput[]
   OR?: Prisma.OverdueRunWhereInput[]
   NOT?: Prisma.OverdueRunWhereInput | Prisma.OverdueRunWhereInput[]
+  preliminaryReconciliationTag?: Prisma.StringFilter<"OverdueRun"> | string
   status?: Prisma.EnumOverdueRunStatusFilter<"OverdueRun"> | $Enums.OverdueRunStatus
   planJson?: Prisma.StringFilter<"OverdueRun"> | string
   expectedOverdueCount?: Prisma.IntFilter<"OverdueRun"> | number
@@ -281,7 +281,7 @@ export type OverdueRunWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"OverdueRun"> | Date | string
   job?: Prisma.XOR<Prisma.ScheduledJobRunScalarRelationFilter, Prisma.ScheduledJobRunWhereInput>
   preliminaryReconciliation?: Prisma.XOR<Prisma.ReconciliationScalarRelationFilter, Prisma.ReconciliationWhereInput>
-}, "jobId" | "preliminaryReconciliationTag">
+}, "jobId">
 
 export type OverdueRunOrderByWithAggregationInput = {
   jobId?: Prisma.SortOrder
@@ -324,7 +324,7 @@ export type OverdueRunCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   job: Prisma.ScheduledJobRunCreateNestedOneWithoutOverdueRunInput
-  preliminaryReconciliation: Prisma.ReconciliationCreateNestedOneWithoutOverdueRunInput
+  preliminaryReconciliation: Prisma.ReconciliationCreateNestedOneWithoutOverdueRunsInput
 }
 
 export type OverdueRunUncheckedCreateInput = {
@@ -348,7 +348,7 @@ export type OverdueRunUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   job?: Prisma.ScheduledJobRunUpdateOneRequiredWithoutOverdueRunNestedInput
-  preliminaryReconciliation?: Prisma.ReconciliationUpdateOneRequiredWithoutOverdueRunNestedInput
+  preliminaryReconciliation?: Prisma.ReconciliationUpdateOneRequiredWithoutOverdueRunsNestedInput
 }
 
 export type OverdueRunUncheckedUpdateInput = {
@@ -395,6 +395,16 @@ export type OverdueRunUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OverdueRunListRelationFilter = {
+  every?: Prisma.OverdueRunWhereInput
+  some?: Prisma.OverdueRunWhereInput
+  none?: Prisma.OverdueRunWhereInput
+}
+
+export type OverdueRunOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type OverdueRunNullableScalarRelationFilter = {
@@ -446,36 +456,46 @@ export type OverdueRunSumOrderByAggregateInput = {
   expectedOverdueCount?: Prisma.SortOrder
 }
 
-export type OverdueRunCreateNestedOneWithoutPreliminaryReconciliationInput = {
-  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
-  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput
-  connect?: Prisma.OverdueRunWhereUniqueInput
+export type OverdueRunCreateNestedManyWithoutPreliminaryReconciliationInput = {
+  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput> | Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput[] | Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput[]
+  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput | Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput[]
+  createMany?: Prisma.OverdueRunCreateManyPreliminaryReconciliationInputEnvelope
+  connect?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
 }
 
-export type OverdueRunUncheckedCreateNestedOneWithoutPreliminaryReconciliationInput = {
-  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
-  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput
-  connect?: Prisma.OverdueRunWhereUniqueInput
+export type OverdueRunUncheckedCreateNestedManyWithoutPreliminaryReconciliationInput = {
+  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput> | Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput[] | Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput[]
+  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput | Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput[]
+  createMany?: Prisma.OverdueRunCreateManyPreliminaryReconciliationInputEnvelope
+  connect?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
 }
 
-export type OverdueRunUpdateOneWithoutPreliminaryReconciliationNestedInput = {
-  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
-  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput
-  upsert?: Prisma.OverdueRunUpsertWithoutPreliminaryReconciliationInput
-  disconnect?: Prisma.OverdueRunWhereInput | boolean
-  delete?: Prisma.OverdueRunWhereInput | boolean
-  connect?: Prisma.OverdueRunWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.OverdueRunUpdateToOneWithWhereWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUpdateWithoutPreliminaryReconciliationInput>, Prisma.OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput>
+export type OverdueRunUpdateManyWithoutPreliminaryReconciliationNestedInput = {
+  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput> | Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput[] | Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput[]
+  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput | Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput[]
+  upsert?: Prisma.OverdueRunUpsertWithWhereUniqueWithoutPreliminaryReconciliationInput | Prisma.OverdueRunUpsertWithWhereUniqueWithoutPreliminaryReconciliationInput[]
+  createMany?: Prisma.OverdueRunCreateManyPreliminaryReconciliationInputEnvelope
+  set?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  disconnect?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  delete?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  connect?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  update?: Prisma.OverdueRunUpdateWithWhereUniqueWithoutPreliminaryReconciliationInput | Prisma.OverdueRunUpdateWithWhereUniqueWithoutPreliminaryReconciliationInput[]
+  updateMany?: Prisma.OverdueRunUpdateManyWithWhereWithoutPreliminaryReconciliationInput | Prisma.OverdueRunUpdateManyWithWhereWithoutPreliminaryReconciliationInput[]
+  deleteMany?: Prisma.OverdueRunScalarWhereInput | Prisma.OverdueRunScalarWhereInput[]
 }
 
-export type OverdueRunUncheckedUpdateOneWithoutPreliminaryReconciliationNestedInput = {
-  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
-  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput
-  upsert?: Prisma.OverdueRunUpsertWithoutPreliminaryReconciliationInput
-  disconnect?: Prisma.OverdueRunWhereInput | boolean
-  delete?: Prisma.OverdueRunWhereInput | boolean
-  connect?: Prisma.OverdueRunWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.OverdueRunUpdateToOneWithWhereWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUpdateWithoutPreliminaryReconciliationInput>, Prisma.OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput>
+export type OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationNestedInput = {
+  create?: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput> | Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput[] | Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput[]
+  connectOrCreate?: Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput | Prisma.OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput[]
+  upsert?: Prisma.OverdueRunUpsertWithWhereUniqueWithoutPreliminaryReconciliationInput | Prisma.OverdueRunUpsertWithWhereUniqueWithoutPreliminaryReconciliationInput[]
+  createMany?: Prisma.OverdueRunCreateManyPreliminaryReconciliationInputEnvelope
+  set?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  disconnect?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  delete?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  connect?: Prisma.OverdueRunWhereUniqueInput | Prisma.OverdueRunWhereUniqueInput[]
+  update?: Prisma.OverdueRunUpdateWithWhereUniqueWithoutPreliminaryReconciliationInput | Prisma.OverdueRunUpdateWithWhereUniqueWithoutPreliminaryReconciliationInput[]
+  updateMany?: Prisma.OverdueRunUpdateManyWithWhereWithoutPreliminaryReconciliationInput | Prisma.OverdueRunUpdateManyWithWhereWithoutPreliminaryReconciliationInput[]
+  deleteMany?: Prisma.OverdueRunScalarWhereInput | Prisma.OverdueRunScalarWhereInput[]
 }
 
 export type OverdueRunCreateNestedOneWithoutJobInput = {
@@ -541,37 +561,40 @@ export type OverdueRunCreateOrConnectWithoutPreliminaryReconciliationInput = {
   create: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
 }
 
-export type OverdueRunUpsertWithoutPreliminaryReconciliationInput = {
-  update: Prisma.XOR<Prisma.OverdueRunUpdateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput>
-  create: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
-  where?: Prisma.OverdueRunWhereInput
+export type OverdueRunCreateManyPreliminaryReconciliationInputEnvelope = {
+  data: Prisma.OverdueRunCreateManyPreliminaryReconciliationInput | Prisma.OverdueRunCreateManyPreliminaryReconciliationInput[]
+  skipDuplicates?: boolean
 }
 
-export type OverdueRunUpdateToOneWithWhereWithoutPreliminaryReconciliationInput = {
-  where?: Prisma.OverdueRunWhereInput
+export type OverdueRunUpsertWithWhereUniqueWithoutPreliminaryReconciliationInput = {
+  where: Prisma.OverdueRunWhereUniqueInput
+  update: Prisma.XOR<Prisma.OverdueRunUpdateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput>
+  create: Prisma.XOR<Prisma.OverdueRunCreateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedCreateWithoutPreliminaryReconciliationInput>
+}
+
+export type OverdueRunUpdateWithWhereUniqueWithoutPreliminaryReconciliationInput = {
+  where: Prisma.OverdueRunWhereUniqueInput
   data: Prisma.XOR<Prisma.OverdueRunUpdateWithoutPreliminaryReconciliationInput, Prisma.OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput>
 }
 
-export type OverdueRunUpdateWithoutPreliminaryReconciliationInput = {
-  status?: Prisma.EnumOverdueRunStatusFieldUpdateOperationsInput | $Enums.OverdueRunStatus
-  planJson?: Prisma.StringFieldUpdateOperationsInput | string
-  expectedOverdueCount?: Prisma.IntFieldUpdateOperationsInput | number
-  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  job?: Prisma.ScheduledJobRunUpdateOneRequiredWithoutOverdueRunNestedInput
+export type OverdueRunUpdateManyWithWhereWithoutPreliminaryReconciliationInput = {
+  where: Prisma.OverdueRunScalarWhereInput
+  data: Prisma.XOR<Prisma.OverdueRunUpdateManyMutationInput, Prisma.OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationInput>
 }
 
-export type OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput = {
-  jobId?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumOverdueRunStatusFieldUpdateOperationsInput | $Enums.OverdueRunStatus
-  planJson?: Prisma.StringFieldUpdateOperationsInput | string
-  expectedOverdueCount?: Prisma.IntFieldUpdateOperationsInput | number
-  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type OverdueRunScalarWhereInput = {
+  AND?: Prisma.OverdueRunScalarWhereInput | Prisma.OverdueRunScalarWhereInput[]
+  OR?: Prisma.OverdueRunScalarWhereInput[]
+  NOT?: Prisma.OverdueRunScalarWhereInput | Prisma.OverdueRunScalarWhereInput[]
+  jobId?: Prisma.StringFilter<"OverdueRun"> | string
+  preliminaryReconciliationTag?: Prisma.StringFilter<"OverdueRun"> | string
+  status?: Prisma.EnumOverdueRunStatusFilter<"OverdueRun"> | $Enums.OverdueRunStatus
+  planJson?: Prisma.StringFilter<"OverdueRun"> | string
+  expectedOverdueCount?: Prisma.IntFilter<"OverdueRun"> | number
+  verifiedAt?: Prisma.DateTimeNullableFilter<"OverdueRun"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"OverdueRun"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"OverdueRun"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OverdueRun"> | Date | string
 }
 
 export type OverdueRunCreateWithoutJobInput = {
@@ -582,7 +605,7 @@ export type OverdueRunCreateWithoutJobInput = {
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  preliminaryReconciliation: Prisma.ReconciliationCreateNestedOneWithoutOverdueRunInput
+  preliminaryReconciliation: Prisma.ReconciliationCreateNestedOneWithoutOverdueRunsInput
 }
 
 export type OverdueRunUncheckedCreateWithoutJobInput = {
@@ -620,11 +643,55 @@ export type OverdueRunUpdateWithoutJobInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  preliminaryReconciliation?: Prisma.ReconciliationUpdateOneRequiredWithoutOverdueRunNestedInput
+  preliminaryReconciliation?: Prisma.ReconciliationUpdateOneRequiredWithoutOverdueRunsNestedInput
 }
 
 export type OverdueRunUncheckedUpdateWithoutJobInput = {
   preliminaryReconciliationTag?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOverdueRunStatusFieldUpdateOperationsInput | $Enums.OverdueRunStatus
+  planJson?: Prisma.StringFieldUpdateOperationsInput | string
+  expectedOverdueCount?: Prisma.IntFieldUpdateOperationsInput | number
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OverdueRunCreateManyPreliminaryReconciliationInput = {
+  jobId: string
+  status?: $Enums.OverdueRunStatus
+  planJson: string
+  expectedOverdueCount: number
+  verifiedAt?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OverdueRunUpdateWithoutPreliminaryReconciliationInput = {
+  status?: Prisma.EnumOverdueRunStatusFieldUpdateOperationsInput | $Enums.OverdueRunStatus
+  planJson?: Prisma.StringFieldUpdateOperationsInput | string
+  expectedOverdueCount?: Prisma.IntFieldUpdateOperationsInput | number
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  job?: Prisma.ScheduledJobRunUpdateOneRequiredWithoutOverdueRunNestedInput
+}
+
+export type OverdueRunUncheckedUpdateWithoutPreliminaryReconciliationInput = {
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOverdueRunStatusFieldUpdateOperationsInput | $Enums.OverdueRunStatus
+  planJson?: Prisma.StringFieldUpdateOperationsInput | string
+  expectedOverdueCount?: Prisma.IntFieldUpdateOperationsInput | number
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationInput = {
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOverdueRunStatusFieldUpdateOperationsInput | $Enums.OverdueRunStatus
   planJson?: Prisma.StringFieldUpdateOperationsInput | string
   expectedOverdueCount?: Prisma.IntFieldUpdateOperationsInput | number
