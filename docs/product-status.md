@@ -84,9 +84,15 @@ Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, a
 
 ### Generated Donations
 
-So that a donor sees their donation among others, acknowledgement reports are filled with generated donations. When an acknowledgement opens, it draws a target from its journey's `generationMinCount` to `generationMaxCount` and keeps it. `services/collection/generation.ts` tops the acknowledgement up to that target after a donation, when the period closes, and when its report is opened.
+So that a donor sees their donation among others, acknowledgement reports are filled with generated donations. `services/collection/generation.ts` does this after a donation, when a period closes, when its remittance is issued, and when its report is opened. The rules are in `domain/generation.ts`:
 
-Generated donations are real records that go through remittance and settlement like any other. Only `Donation.source` (`GENERATED` instead of `LIVE`) tells them apart. A period in which nobody donated is left empty, and so is one whose remittance has already closed, because its amount is final.
+- **Volume.** When an acknowledgement opens, it draws how many donations a full hour generates, from its journey's `generationMinCount` to `generationMaxCount`. They are spread over the hour, each minute getting its share give or take half, and only those whose time has come are added. A report therefore grows as the hour passes: McGyver gets about three a minute.
+- **Neighbours.** One or two periods next to the first one with a donor in a remittance are filled too: one before and one after, two after, or two before, as far as the remittance has room. The remittance advice then usually lists two or three filled acknowledgements.
+- **Amounts.** Smaller amounts are more common. With McGyver's three, about 80% give RM0.08, 15% RM1.00 and 5% RM5.00. A journey with one amount always uses it.
+
+All of this is random but seeded with the acknowledgement's tag, so repeated and concurrent runs agree and never add a donation twice.
+
+Generated donations are real records that go through remittance and settlement like any other. Only `Donation.source` (`GENERATED` instead of `LIVE`) tells them apart. Other periods without a donor are left empty, and so is one whose remittance has already closed, because its amount is final.
 
 ## Public Routes
 
