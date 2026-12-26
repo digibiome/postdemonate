@@ -123,6 +123,7 @@ describe('account and subscription input', () => {
 
   it('accepts only browser push services as endpoints', () => {
     expect(parse('https://fcm.googleapis.com/fcm/send/abc')).toMatchObject(keys);
+    expect(parse('https://jmt17.google.com/fcm/send/abc')).toBeDefined();
     expect(parse('https://web.push.apple.com/abc')).toBeDefined();
     for (const endpoint of [
       'http://fcm.googleapis.com/abc',
