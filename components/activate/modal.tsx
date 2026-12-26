@@ -2,6 +2,7 @@
 
 import AccountForm, { type AccountFormProps } from '@/components/activate';
 import ActivationPanel from '@/components/activate/panel';
+import { accountTitle } from '@/components/activate/utilities';
 import ResponsiveOverlay from '@/components/shared/responsive-overlay';
 import { useRouter } from 'next/navigation';
 
@@ -14,13 +15,13 @@ export default function ActivationModal({ mode, redirect }: AccountFormProps) {
       onOpenChange={(open) => {
         if (!open) router.back();
       }}
-      title={mode === 'create' ? 'Create account' : 'Sign in'}
+      title={accountTitle(mode)}
       className="overflow-hidden"
       hideHeader
       desktopClassName="sm:w-[36rem] sm:rounded-lg"
       mobileClassName="rounded-none shadow-none"
     >
-      <ActivationPanel mode={mode}>
+      <ActivationPanel title={accountTitle(mode)}>
         <AccountForm key={mode} mode={mode} redirect={redirect} />
       </ActivationPanel>
     </ResponsiveOverlay>

@@ -1,5 +1,8 @@
 export type AccountMode = 'create' | 'signin';
 
+export const accountTitle = (mode: AccountMode) =>
+  mode === 'create' ? 'Create account' : 'Sign in';
+
 export function accountPath(redirect?: string, mode: AccountMode = 'create') {
   const params = new URLSearchParams();
   if (mode === 'signin') params.set('mode', mode);

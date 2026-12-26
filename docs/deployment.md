@@ -22,8 +22,12 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `VAPID_PUBLIC_KEY`      | Browser notifications: key browsers subscribe with                 |
 | `VAPID_PRIVATE_KEY`     | Browser notifications: signs each message; keep secret             |
 | `VAPID_SUBJECT`         | Browser notifications: `mailto:` or `https:` contact address       |
+| `RESEND_API_KEY`        | Password reset: Resend key that may send email; keep secret        |
+| `EMAIL_FROM`            | Password reset: sender, on a domain verified in Resend             |
 
 Generate the VAPID pair once with `pnpm exec web-push generate-vapid-keys` and keep it: changing the keys cuts off everyone already subscribed. Without `VAPID_PUBLIC_KEY`, donors can still follow donations but cannot turn on notifications. Production always sends for real and refuses `PUSH_DELIVERY=local`.
+
+Without `RESEND_API_KEY` and `EMAIL_FROM`, the reset page tells people that email cannot be sent. Before setting them, verify the sending domain in Resend, which needs DNS records at Porkbun, and leave click tracking off so reset links are not rewritten. If Resend refuses an email, the person is not told; look for `Resend refused an email` in the logs. Production refuses `EMAIL_DELIVERY=local`.
 
 Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Preview), they fall back to the deployment's own URL (`NEXT_PUBLIC_VERCEL_URL`), so a preview does not send donors to production.
 
@@ -67,7 +71,7 @@ A successful build is not sufficient release proof. Verify:
 ## Operational Requirements
 
 - Monitor scheduled-job failure counts (`ScheduledJobRun.failureCount`, `FAILED` status) and failed workflow runs.
-- Store Better Auth, cron, and VAPID credentials as encrypted environment variables.
+- Store Better Auth, cron, VAPID, and Resend credentials as encrypted environment variables.
 - Prevent simulation jobs from running in production unless they are explicitly enabled.
 - Keep structured logs and monitoring around scheduled financial workflows.
 - Expand browser end-to-end coverage for donor-facing journeys.

@@ -12,8 +12,8 @@ export async function sendPush(
   { endpoint, p256dh, auth }: PushTarget,
   message: PushMessage,
 ): Promise<'sent' | 'expired'> {
-  if (resolveDeliveryMode() === 'local') {
-    await writeToOutbox({ endpoint, ...message });
+  if (resolveDeliveryMode('PUSH') === 'local') {
+    await writeToOutbox('PUSH', { endpoint, ...message });
     return 'sent';
   }
 

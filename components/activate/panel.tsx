@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import type { AccountMode } from '@/components/activate/utilities';
 import { LustriaType } from '@/libraries/google-fonts';
 
 export default function ActivationPanel({
-  mode,
+  title,
   children,
 }: {
-  mode: AccountMode;
+  title: string;
   children: ReactNode;
 }) {
   return (
@@ -25,7 +24,7 @@ export default function ActivationPanel({
       <div className="grid content-start gap-3 px-5 pt-4 sm:py-6 sm:pr-4 sm:pl-6">
         <header>
           <h1 className={`${LustriaType.className} text-xl leading-none tracking-normal`}>
-            {mode === 'create' ? 'Create account' : 'Sign in'}
+            {title}
           </h1>
         </header>
         {children}
