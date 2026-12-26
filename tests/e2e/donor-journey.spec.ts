@@ -40,3 +40,23 @@ test('donor can check out, inspect tracking and reports, and start activation', 
   await expect(page.getByRole('heading', { name: 'Activate account' })).toBeVisible();
   await expect(page.getByLabel('WhatsApp number')).toBeVisible();
 });
+
+for (const { choice, donation, total } of [
+  { choice: 'Round up RM0.08', donation: '0.08', total: '23.30' },
+  { choice: 'RM1', donation: '1.00', total: '24.22' },
+  { choice: 'RM5', donation: '5.00', total: '28.22' },
+]) {
+  test(`McGyver receipt and printout show the chosen ${choice} donation`, async ({ page }) => {
+    await page.goto('/mcgyver');
+    await page.getByRole('button', { name: choice, exact: true }).click();
+    await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
+
+    const receipt = page.getByRole('article');
+    await expect(receipt.getByText(`Donation ${donation}`, { exact: true })).toBeVisible();
+    await expect(receipt.getByText(`Total ${total}`, { exact: true })).toBeVisible();
+
+    await page.goto(page.url().replace('/receipt/', '/print/'));
+    await expect(receipt.getByText(`Donation ${donation}`, { exact: true })).toBeVisible();
+    await expect(receipt.getByText(`Total ${total}`, { exact: true })).toBeVisible();
+  });
+}

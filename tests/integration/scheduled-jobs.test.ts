@@ -1881,65 +1881,6 @@ describe.sequential('scheduled job state machines on Postgres', () => {
     ]);
   });
 
-  it('runs a due job from the scheduler chain through its job workflow', async () => {
-    const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
-    // Half an hour away, so a minute rollover cannot fire these during later tests.
-    const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 30) % 60} * * * *`;
-    // Mute every cron column so no default schedule is due at the wall-clock minute.
-    await run(
-      'UPDATE Merchant SET acknowledgementFrequency = ?, remittanceAdviceFrequency = ?, overdueRemittanceFrequency = ?',
-      [inactiveSchedule, inactiveSchedule, inactiveSchedule],
-    );
-    await run('UPDATE RemittanceSimulation SET remittanceFrequency = ?', [inactiveSchedule]);
-    await run(
-      'UPDATE BankAccount SET reconciliationFrequency = ?, settlementAdviceFrequency = ?, overdueSettlementFrequency = ?',
-      [inactiveSchedule, inactiveSchedule, inactiveSchedule],
-    );
-    await run('UPDATE SettlementSimulation SET settlementFrequency = ?', [inactiveSchedule]);
-    await run("UPDATE RemittanceSimulation SET remittanceFrequency = '* * * * *' WHERE id = ?", [
-      demos.chris.merchantId,
-    ]);
-
-    const due = await rpc<
-      Array<{ type: string; merchantId?: number; jobId: string; scheduledAt: string }>
-    >({
-      action: 'selectDue',
-      scheduledAt: scheduledAt.toISOString(),
-    });
-    if (!due.body.ok) throw new Error(due.body.error);
-    expect(due.body.result).toEqual([
-      expect.objectContaining({
-        type: 'simulate-merchant-remittance',
-        merchantId: demos.chris.merchantId,
-        scheduledAt: scheduledAt.toISOString(),
-      }),
-    ]);
-    const [{ jobId }] = due.body.result;
-
-    const alarm = await rpc<{ logicalScheduledAt: string }>({
-      action: 'schedulerEnsure',
-      referenceTime: scheduledAt.getTime(),
-    });
-    if (!alarm.body.ok) throw new Error(alarm.body.error);
-    expect(alarm.body.result.logicalScheduledAt).toBe(scheduledAt.toISOString());
-
-    const deadline = Date.now() + 10_000;
-    let persisted: { status: string; resultKey: string | null } | undefined;
-    while (Date.now() < deadline) {
-      [persisted] = await sql<{ status: string; resultKey: string | null }>(
-        'SELECT status, resultKey FROM ScheduledJobRun WHERE id = ?',
-        [jobId],
-      );
-      if (persisted?.status === 'COMPLETED') break;
-      if (persisted?.status === 'FAILED') {
-        throw new Error(`Scheduled job ${jobId} failed during alarm dispatch`);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-
-    expect(persisted).toEqual({ status: 'COMPLETED', resultKey: 'credits:0' });
-  });
-
   it('marks scheduled jobs FAILED after max failures and unblocks the pipeline', async () => {
     const newerAt = '2037-01-01T05:00:00.000Z';
     const olderAt = '2037-01-01T04:00:00.000Z';
@@ -2009,5 +1950,65 @@ describe.sequential('scheduled job state machines on Postgres', () => {
       stuck.body.result.jobId,
       blocked.body.result.jobId,
     ]);
+  });
+
+  // Keep this last: it leaves a live every-minute schedule that a minute rollover fires.
+  it('runs a due job from the scheduler chain through its job workflow', async () => {
+    const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
+    // Half an hour away, so a minute rollover cannot fire these during later tests.
+    const inactiveSchedule = `${(scheduledAt.getUTCMinutes() + 30) % 60} * * * *`;
+    // Mute every cron column so no default schedule is due at the wall-clock minute.
+    await run(
+      'UPDATE Merchant SET acknowledgementFrequency = ?, remittanceAdviceFrequency = ?, overdueRemittanceFrequency = ?',
+      [inactiveSchedule, inactiveSchedule, inactiveSchedule],
+    );
+    await run('UPDATE RemittanceSimulation SET remittanceFrequency = ?', [inactiveSchedule]);
+    await run(
+      'UPDATE BankAccount SET reconciliationFrequency = ?, settlementAdviceFrequency = ?, overdueSettlementFrequency = ?',
+      [inactiveSchedule, inactiveSchedule, inactiveSchedule],
+    );
+    await run('UPDATE SettlementSimulation SET settlementFrequency = ?', [inactiveSchedule]);
+    await run("UPDATE RemittanceSimulation SET remittanceFrequency = '* * * * *' WHERE id = ?", [
+      demos.chris.merchantId,
+    ]);
+
+    const due = await rpc<
+      Array<{ type: string; merchantId?: number; jobId: string; scheduledAt: string }>
+    >({
+      action: 'selectDue',
+      scheduledAt: scheduledAt.toISOString(),
+    });
+    if (!due.body.ok) throw new Error(due.body.error);
+    expect(due.body.result).toEqual([
+      expect.objectContaining({
+        type: 'simulate-merchant-remittance',
+        merchantId: demos.chris.merchantId,
+        scheduledAt: scheduledAt.toISOString(),
+      }),
+    ]);
+    const [{ jobId }] = due.body.result;
+
+    const alarm = await rpc<{ logicalScheduledAt: string }>({
+      action: 'schedulerEnsure',
+      referenceTime: scheduledAt.getTime(),
+    });
+    if (!alarm.body.ok) throw new Error(alarm.body.error);
+    expect(alarm.body.result.logicalScheduledAt).toBe(scheduledAt.toISOString());
+
+    const deadline = Date.now() + 10_000;
+    let persisted: { status: string; resultKey: string | null } | undefined;
+    while (Date.now() < deadline) {
+      [persisted] = await sql<{ status: string; resultKey: string | null }>(
+        'SELECT status, resultKey FROM ScheduledJobRun WHERE id = ?',
+        [jobId],
+      );
+      if (persisted?.status === 'COMPLETED') break;
+      if (persisted?.status === 'FAILED') {
+        throw new Error(`Scheduled job ${jobId} failed during alarm dispatch`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    expect(persisted).toEqual({ status: 'COMPLETED', resultKey: 'credits:0' });
   });
 });
