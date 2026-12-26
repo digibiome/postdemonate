@@ -68,12 +68,7 @@ export async function ensureOpenRemittance(
     });
   }
   if (supersededRemittances.length > 0) {
-    await supersedeRemittances(
-      tx,
-      supersededRemittances.map(({ tag }) => tag),
-      latestRemittance.tag,
-      now,
-    );
+    // Before superseding, which moves the acknowledgements to the latest remittance.
     await Promise.all(
       supersededRemittances.map(({ tag }) =>
         closeAcknowledgementsByRemittanceTag(
@@ -83,6 +78,12 @@ export async function ensureOpenRemittance(
           now,
         ),
       ),
+    );
+    await supersedeRemittances(
+      tx,
+      supersededRemittances.map(({ tag }) => tag),
+      latestRemittance.tag,
+      now,
     );
   }
   return latestRemittance;

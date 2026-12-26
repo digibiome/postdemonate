@@ -54,6 +54,11 @@ export async function closeRemittance(
     },
   });
 }
+/**
+ * Replaces remittances with another one, which takes over their acknowledgements. Payment
+ * matching, reminders and settlement all find donations through the acknowledgement's
+ * remittance, so donations left on a superseded remittance would never move again.
+ */
 export async function supersedeRemittances(
   tx: TransactionClient,
   tags: string[],
@@ -71,6 +76,10 @@ export async function supersedeRemittances(
       update: {},
     });
   }
+  await tx.acknowledgement.updateMany({
+    where: { remittanceTag: { in: tags } },
+    data: { remittanceTag: to },
+  });
   await tx.remittance.updateMany({
     where: { tag: { in: tags } },
     data: {
