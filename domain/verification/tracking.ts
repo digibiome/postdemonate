@@ -12,9 +12,6 @@ export async function verifyTrackerWithClient(client: TransactionClient, userId:
     },
     select: {
       id: true,
-      phoneNumber: true,
-      phoneNumberVerified: true,
-      isAnonymous: true,
     },
   });
   if (user === null) throw new DomainError(TrackingErrorCode.TRACKER_NOT_FOUND);

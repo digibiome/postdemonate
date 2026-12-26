@@ -1,3 +1,4 @@
+import { notifyFollowers } from '@/services/notification/followers';
 import { prepareJob, runJobPhase, type JobPhase } from '@/system/scheduling/phases';
 
 export async function prepareJobStep(jobId: string) {
@@ -11,3 +12,13 @@ export async function runJobPhaseStep(jobId: string, phase: JobPhase) {
   await runJobPhase(jobId, phase);
 }
 runJobPhaseStep.maxRetries = 5;
+
+/** Runs after the job's writes. A notification problem never fails a financial job. */
+export async function notifyFollowersStep() {
+  'use step';
+  try {
+    await notifyFollowers();
+  } catch (error) {
+    console.error('Failed to notify followers', error);
+  }
+}

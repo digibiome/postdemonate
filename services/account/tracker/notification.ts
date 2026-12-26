@@ -1,28 +1,38 @@
 import { prisma } from '@/libraries/prisma';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';
 
-export async function updateWhatsAppNotifications(userId: string, enabled: boolean) {
+type PushSubscriptionInput = { endpoint: string; p256dh: string; auth: string };
+
+export async function updateNotifications(userId: string, enabled: boolean) {
   const profile = await ensureTrackerProfile(userId);
   return await prisma.trackerProfile.update({
     where: { id: profile.id },
-    data: { whatsappNotificationsEnabled: enabled },
-    select: { whatsappNotificationsEnabled: true },
+    data: { notificationsEnabled: enabled },
+    select: { notificationsEnabled: true },
   });
 }
 
-export async function whatsappNotificationsEnabledWithClient(
-  client: TransactionClient,
+/** Stores this browser's subscription. Subscribing also lifts an earlier pause. */
+export async function savePushSubscription(
   userId: string,
-  serviceId: number,
+  { endpoint, p256dh, auth }: PushSubscriptionInput,
 ) {
-  const profile = await client.trackerProfile.findUnique({
-    where: { userId_serviceId: { userId, serviceId } },
-    select: { whatsappNotificationsEnabled: true },
+  await prisma.pushSubscription.upsert({
+    where: { endpoint },
+    update: { userId, p256dh, auth },
+    create: { userId, endpoint, p256dh, auth },
   });
-  return profile?.whatsappNotificationsEnabled ?? false;
+  await updateNotifications(userId, true);
 }
 
-export async function whatsappNotificationsEnabled(userId: string, serviceId: number) {
-  return await whatsappNotificationsEnabledWithClient(prisma, userId, serviceId);
+export async function receivesNotifications(userId: string) {
+  const user = await prisma.user.findFirst({
+    where: {
+      id: userId,
+      pushSubscriptions: { some: {} },
+      trackerProfiles: { none: { notificationsEnabled: false } },
+    },
+    select: { id: true },
+  });
+  return user !== null;
 }

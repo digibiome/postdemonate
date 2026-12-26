@@ -1,6 +1,7 @@
 import NotificationForm from '@/components/profile/notification-form';
 import { auth } from '@/libraries/better-auth/server';
 import { prisma } from '@/libraries/prisma';
+import { hasPassword } from '@/services/account/credentials';
 import { ensureSession } from '@/services/account/session/server';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';
 import { headers } from 'next/headers';
@@ -10,9 +11,10 @@ import { redirect } from 'next/navigation';
 export default async function Profile() {
   const { user } = await ensureSession();
   if (user.isAnonymous) redirect('/activate?redirect=/profile');
-  const [profile, followedDonations] = await Promise.all([
+  const [profile, followedDonations, credentials] = await Promise.all([
     ensureTrackerProfile(user.id),
     prisma.tracking.count({ where: { userId: user.id } }),
+    hasPassword(user.id),
   ]);
 
   async function signOut() {
@@ -27,10 +29,12 @@ export default async function Profile() {
         <h1>Profile</h1>
       </header>
       <dl>
-        <dt>WhatsApp number</dt>
-        <dd>{user.phoneNumber}</dd>
-        <dt>Status</dt>
-        <dd>{user.phoneNumberVerified ? 'Verified' : 'Not verified'}</dd>
+        {credentials && (
+          <>
+            <dt>Email</dt>
+            <dd>{user.email}</dd>
+          </>
+        )}
         <dt>Followed donations</dt>
         <dd>{followedDonations}</dd>
       </dl>
@@ -39,12 +43,14 @@ export default async function Profile() {
           <li>
             <Link href="/donations">View followed donations</Link>
           </li>
-          <li>
-            <Link href="/profile/phone">Change WhatsApp number</Link>
-          </li>
+          {!credentials && (
+            <li>
+              <Link href="/activate?redirect=/profile">Add an email and password</Link>
+            </li>
+          )}
         </ul>
       </nav>
-      <NotificationForm enabled={profile.whatsappNotificationsEnabled} />
+      <NotificationForm enabled={profile.notificationsEnabled} />
       <form action={signOut}>
         <button type="submit">Sign out</button>
       </form>

@@ -18,6 +18,6 @@ export async function ensureTrackerProfile(userId: string) {
 export async function readTrackerProfile(userId: string) {
   return await prisma.trackerProfile.findFirst({
     where: { userId, service: { tag: TRACKER_SERVICE_TAG } },
-    select: { id: true, serviceId: true, whatsappNotificationsEnabled: true },
+    select: { id: true, serviceId: true, notificationsEnabled: true },
   });
 }

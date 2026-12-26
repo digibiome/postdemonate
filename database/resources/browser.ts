@@ -158,6 +158,11 @@ export type Partnership = Prisma.PartnershipModel
  */
 export type Platform = Prisma.PlatformModel
 /**
+ * Model PushSubscription
+ * 
+ */
+export type PushSubscription = Prisma.PushSubscriptionModel
+/**
  * Model Remittance
  * 
  */

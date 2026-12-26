@@ -43,7 +43,6 @@ export default function DonationSummary({
   const campaignSlug = donation.partnership.campaign.slug ?? 'books';
   const charity = displayName(donation.partnership.campaign.charity.name, 'the Charity');
   const charitySlug = donation.partnership.campaign.charity.slug ?? 'charity';
-  const returnTo = `/donations/${encodeURIComponent(donation.tag)}/summary`;
 
   const merchantHref = `/merchants/${encodeURIComponent(merchantSlug)}`;
   const campaignHref = `/campaigns/${encodeURIComponent(campaignSlug)}`;
@@ -55,7 +54,7 @@ export default function DonationSummary({
   const dueRelease = getDateTimeLocale(donation.dueRelease, timezone);
   const acknowledgementHref = reportLink('/ack', donation.acknowledgement.tag, donation.tag);
   const timelineHref = `/donations/${encodeURIComponent(donation.tag)}#timeline-heading`;
-  const notificationHref = `/activate?redirect=${encodeURIComponent(returnTo)}&followTag=${encodeURIComponent(donation.tag)}`;
+  const notificationHref = `/donations/${encodeURIComponent(donation.tag)}`;
 
   return (
     <article className="w-full bg-stone-100 text-stone-500">
@@ -105,7 +104,7 @@ export default function DonationSummary({
                 <p className="min-w-0 grow text-sm leading-[1.35] font-medium tracking-[-0.01em]">
                   {created}
                 </p>
-                <span className="border-brand-500 text-brand-500 rounded-sm border-[0.5px] bg-brand-50 px-1.5 py-[3px] text-xs leading-[1.05] font-medium">
+                <span className="border-brand-500 text-brand-500 bg-brand-50 rounded-sm border-[0.5px] px-1.5 py-[3px] text-xs leading-[1.05] font-medium">
                   Latest
                 </span>
               </div>
@@ -113,15 +112,13 @@ export default function DonationSummary({
                 {merchant} confirmed the donation transaction.
               </p>
               <p className="mt-1.5 text-xs leading-[1.35]">
-                <ActionLink href={acknowledgementHref}>
-                  View Acknowledgement report
-                </ActionLink>
+                <ActionLink href={acknowledgementHref}>View Acknowledgement report</ActionLink>
               </p>
             </div>
-            <div className="border-brand-500 -mt-3 flex h-15 items-end rounded-sm border-[0.5px] bg-brand-50/75 px-3 pt-5 pb-2 text-xs leading-[1.35] tracking-[-0.01em] text-brand-600">
+            <div className="border-brand-500 bg-brand-50/75 text-brand-600 -mt-3 flex h-15 items-end rounded-sm border-[0.5px] px-3 pt-5 pb-2 text-xs leading-[1.35] tracking-[-0.01em]">
               <p>
                 Would you like to have updates on this donation’s progress or delivery?{' '}
-                <ActionLink href={notificationHref}>Notify on WhatsApp</ActionLink>
+                <ActionLink href={notificationHref}>Get notified</ActionLink>
               </p>
             </div>
           </div>
@@ -130,8 +127,8 @@ export default function DonationSummary({
             <p className="text-sm leading-[1.35] tracking-[-0.01em]">
               <strong className="font-semibold text-stone-700">Next</strong> It should appear in{' '}
               {merchant}’s next remittance to the Trustee Clearing account on{' '}
-              <strong className="font-semibold">{dueRemit}</strong>. It should reach the{' '}
-              {charity} on <strong className="font-semibold">{dueRelease}</strong>.
+              <strong className="font-semibold">{dueRemit}</strong>. It should reach the {charity}{' '}
+              on <strong className="font-semibold">{dueRelease}</strong>.
             </p>
             <p className="mt-0.5 text-sm leading-[1.35]">
               <ActionLink href={timelineHref}>Tracking timeline</ActionLink>
@@ -166,9 +163,8 @@ export default function DonationSummary({
             </Link>
           </h2>
           <p className="mt-0.5 text-sm leading-[1.35] tracking-[-0.01em]">
-            Learn more about the campaign by{' '}
-            <InlineLink href={charityHref}>{charity}</InlineLink> and how{' '}
-            <InlineLink href={merchantHref}>{merchant}</InlineLink> is supporting it.
+            Learn more about the campaign by <InlineLink href={charityHref}>{charity}</InlineLink>{' '}
+            and how <InlineLink href={merchantHref}>{merchant}</InlineLink> is supporting it.
           </p>
         </div>
       </footer>

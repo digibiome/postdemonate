@@ -10,17 +10,20 @@ Production is served at `https://demo.postdonate.com` (a CNAME to `cname.vercel-
 
 Set these in the Vercel project for Production (and Preview where noted):
 
-| Variable                            | Purpose                                                            |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| `DATABASE_URL`                      | Neon **pooled** connection string, used at runtime                 |
-| `DATABASE_URL_UNPOOLED`             | Neon **direct** connection string, used by `prisma migrate deploy` |
-| `BETTER_AUTH_SECRET`                | Long random secret                                                 |
-| `CRON_SECRET`                       | Long random secret; Vercel Cron sends it to the watchdog route     |
-| `BETTER_AUTH_URL`                   | Public base URL                                                    |
-| `NEXT_PUBLIC_HOME_URL`              | Public base URL (inlined at build time)                            |
-| `NEXT_PUBLIC_DEMO_URL`              | Public base URL (inlined at build time); receipt QR codes use it   |
-| `WHATSAPP_PHONE_NUMBER_ID`          | Optional; real OTP delivery and notifications only                 |
-| `WHATSAPP_SYSTEM_USER_ACCESS_TOKEN` | Optional; real OTP delivery and notifications only                 |
+| Variable                | Purpose                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `DATABASE_URL`          | Neon **pooled** connection string, used at runtime                 |
+| `DATABASE_URL_UNPOOLED` | Neon **direct** connection string, used by `prisma migrate deploy` |
+| `BETTER_AUTH_SECRET`    | Long random secret                                                 |
+| `CRON_SECRET`           | Long random secret; Vercel Cron sends it to the watchdog route     |
+| `BETTER_AUTH_URL`       | Public base URL                                                    |
+| `NEXT_PUBLIC_HOME_URL`  | Public base URL (inlined at build time)                            |
+| `NEXT_PUBLIC_DEMO_URL`  | Public base URL (inlined at build time); receipt QR codes use it   |
+| `VAPID_PUBLIC_KEY`      | Browser notifications: key browsers subscribe with                 |
+| `VAPID_PRIVATE_KEY`     | Browser notifications: signs each message; keep secret             |
+| `VAPID_SUBJECT`         | Browser notifications: `mailto:` or `https:` contact address       |
+
+Generate the VAPID pair once with `pnpm exec web-push generate-vapid-keys` and keep it: changing the keys cuts off everyone already subscribed. Without `VAPID_PUBLIC_KEY`, donors can still follow donations but cannot turn on notifications. Production always sends for real and refuses `PUSH_DELIVERY=local`.
 
 Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Preview), they fall back to the deployment's own URL (`NEXT_PUBLIC_VERCEL_URL`), so a preview does not send donors to production.
 
@@ -64,7 +67,7 @@ A successful build is not sufficient release proof. Verify:
 ## Operational Requirements
 
 - Monitor scheduled-job failure counts (`ScheduledJobRun.failureCount`, `FAILED` status) and failed workflow runs.
-- Store Better Auth, cron, and WhatsApp credentials as encrypted environment variables.
+- Store Better Auth, cron, and VAPID credentials as encrypted environment variables.
 - Prevent simulation jobs from running in production unless they are explicitly enabled.
 - Keep structured logs and monitoring around scheduled financial workflows.
 - Expand browser end-to-end coverage for donor-facing journeys.

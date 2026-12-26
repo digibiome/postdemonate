@@ -6,7 +6,7 @@ Postdonate Play demonstrates donation traceability. A donor receives a unique do
 
 The main users represented in the product are:
 
-- **Donors**, who donate, keep a receipt, track progress, and optionally follow updates through WhatsApp.
+- **Donors**, who donate, keep a receipt, track progress, and optionally follow updates through browser notifications.
 - **Merchants**, who collect donations and remit the money they owe.
 - **Charities**, which receive settled donation funds.
 - **The trustee**, which reconciles merchant credits, schedules charity payments, and reconciles outgoing debits.
@@ -30,10 +30,11 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 - Expandable timelines linking the donation to available acknowledgement, remittance, reminder, settlement, and reconciliation evidence.
 - Donation summary and tracking-guide overlays for mobile and desktop.
 - Anonymous sessions, secure follow and unfollow actions, and a followed-donations list.
-- Phone-number activation through WhatsApp OTP, including resend cooldown, phone-number changes, and automatic following after verification.
-- Service-scoped tracker profiles, WhatsApp lifecycle controls, and confirmed account deletion.
+- Browser notifications when a followed donation is remitted, delayed, pending payment, or released. No account is needed.
+- Email and password accounts, suggested after a donor follows a donation. Creating one or signing in moves the browser’s followed donations and notifications into the account.
+- Service-scoped tracker profiles, a notification pause control, and confirmed account deletion.
 
-Email/password support exists in the authentication configuration, but Postdonate Play does not currently expose an email/password sign-up or sign-in journey. Phone activation is the shipped account experience.
+Email addresses are not verified, and there is no password reset yet because the application does not send email. Accounts created earlier with a phone number can add an email and password from their profile while still signed in; once signed out, they cannot sign back in.
 
 ### Financial Workflow and Audit
 
@@ -51,7 +52,7 @@ Postdonate Play combines real application behavior with controlled financial sim
 - Donation creation, storage, receipt generation, tracking, reports, account state, and scheduling are application behavior backed by Postgres.
 - Merchant bank credits and trustee bank debits are simulated records; the application does not connect to a bank.
 - Audit reports demonstrate the evidence chain but are not signed financial statements.
-- WhatsApp OTP and notifications call a configured provider and can contact a real number. Use only an approved test number.
+- Browser notifications are sent for real in production, and recorded in a local file everywhere else unless live delivery is requested.
 - The public deployment is a review environment, not a production donation platform.
 - The public deployment can lag the current `main` branch; use local development when a documented route is not present in the deployed version.
 
@@ -59,7 +60,8 @@ Postdonate Play combines real application behavior with controlled financial sim
 
 - Automated Chromium coverage currently exercises the McGyver journey; the other four presentations are not yet covered end to end.
 - Cross-browser coverage is not yet part of the automated suite.
-- Provider-backed OTP delivery is not exercised in CI.
+- Delivery through real browser push services is not exercised in CI.
+- On iPhone and iPad, notifications work only after the site is added to the Home Screen.
 - CI builds the application but intentionally does not apply remote migrations or deploy.
 
 Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](roadmap.md) rather than copying issue status into this document.
@@ -78,23 +80,23 @@ Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, a
 
 ## Public Routes
 
-| Route                                    | Purpose                                                 |
-| ---------------------------------------- | ------------------------------------------------------- |
-| `/`                                      | Demo selector and product walkthrough                   |
-| `/<demo>`                                | Simulated merchant checkout                             |
-| `/<demo>/receipt/[tag]`                  | Merchant-specific receipt preview                       |
-| `/<demo>/print/[tag]`                    | Printable receipt                                       |
-| `/donations`                             | Current user’s followed donations                       |
-| `/donations/[tag]`                       | Donor-facing tracking page                              |
-| `/track/[id]`                            | Redirect numeric tracking ID to its donation tag        |
-| `/ledger`                                | Public trustee accounting ledger                        |
-| `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                          |
-| `/charities` and `/charities/[charity]`  | Charity discovery and details                           |
-| `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                          |
-| `/activate` and `/activate/otp`          | Phone-number OTP activation                             |
-| `/profile`                               | Tracker account, WhatsApp settings, and account actions |
-| `/terms`                                 | Terms and privacy information                           |
-| `/api/auth/[...all]`                     | Better Auth handler                                     |
+| Route                                    | Purpose                                             |
+| ---------------------------------------- | --------------------------------------------------- |
+| `/`                                      | Demo selector and product walkthrough               |
+| `/<demo>`                                | Simulated merchant checkout                         |
+| `/<demo>/receipt/[tag]`                  | Merchant-specific receipt preview                   |
+| `/<demo>/print/[tag]`                    | Printable receipt                                   |
+| `/donations`                             | Current user’s followed donations                   |
+| `/donations/[tag]`                       | Donor-facing tracking page                          |
+| `/track/[id]`                            | Redirect numeric tracking ID to its donation tag    |
+| `/ledger`                                | Public trustee accounting ledger                    |
+| `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                      |
+| `/charities` and `/charities/[charity]`  | Charity discovery and details                       |
+| `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                      |
+| `/activate`                              | Create an account or sign in                        |
+| `/profile`                               | Tracker account, notifications, and account actions |
+| `/terms`                                 | Terms and privacy information                       |
+| `/api/auth/[...all]`                     | Better Auth handler                                 |
 
 ## Audit Report Routes
 

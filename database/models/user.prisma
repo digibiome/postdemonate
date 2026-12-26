@@ -7,6 +7,7 @@ model User {
   image String?  
   createdAt DateTime
   updatedAt DateTime
+  // Unused since phone activation was removed. Kept so no stored data is dropped.
   phoneCallingCode String?
   phoneNumber String?
   phoneNumberVerified Boolean?
@@ -15,6 +16,7 @@ model User {
   accounts Account[]
   trackings Tracking[]
   trackerProfiles TrackerProfile[]
+  pushSubscriptions PushSubscription[]
   @@unique([email])
   @@unique([phoneNumber, isAnonymous])
 }

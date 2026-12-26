@@ -42,7 +42,7 @@ export default function Nav() {
       </button>
       <nav className="flex flex-col bg-stone-200">
         <Suspense fallback={<p>Checking...</p>}>
-          {session ? (
+          {session && !session.user.isAnonymous ? (
             <header
               className={clsx(linkStyle, 'mb-auto flex items-center gap-1 border border-stone-300')}
             >
