@@ -35,8 +35,10 @@ export function splitFailedEntries(
   return [terminalUnmatched, retried];
 }
 
+// Matches every tag the services issue: partner tags of any length, and numbers with or
+// without the `ID` prefix that `domain/tags.ts` gives advices opened outside a scheduled job.
 export const creditConfig: ReconciliationConfig = {
-  regex: /REM-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V0/,
+  regex: /REM-[A-Za-z0-9]+-[A-Za-z0-9]+-(?:ID)?\d{7,12}-V\d+/,
   getEntries: async (tx, bankAccountId) =>
     await tx.credit.findMany({
       where: {
@@ -140,7 +142,7 @@ export const creditConfig: ReconciliationConfig = {
   },
 };
 export const debitConfig: ReconciliationConfig = {
-  regex: /ADV-[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}-\d{7,12}-V\d+/,
+  regex: /ADV-[A-Za-z0-9]+-[A-Za-z0-9]+-(?:ID)?\d{7,12}-V\d+/,
   getEntries: (tx, bankAccountId) =>
     tx.debit.findMany({
       where: {

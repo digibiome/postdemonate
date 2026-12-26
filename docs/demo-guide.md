@@ -68,6 +68,23 @@ The tracking page offers browser notifications, with no account needed. Once a d
 - Choose **Get notified** and allow notifications. The page then shows that you are following the donation.
 - Optionally choose the account suggestion below it, and confirm the donation appears under `/donations`.
 
+## Move a Donation Along During a Live Demo
+
+A donation normally takes about a day to reach the charity. Staff can move it on demand at `/ground`, once it is [switched on](deployment.md#staff-controls).
+
+1. Open `/ground` and sign in. On a local server there is no sign-in.
+2. Choose **Make a donation**, or open one you made in the demo from **Latest donations**.
+3. Press **Next** to run one stage at a time, or **Run the rest** to take it to the charity.
+4. Open the links beside each finished stage to show the reports.
+
+Before using it on the live demo:
+
+- **The data is shared.** Every stage runs a real scheduled job. Other donations at the same merchant move with yours, and the trustee stages move every merchant's.
+- **It can notify real people.** Reconciling tells followers that their donation moved. The page asks first, and says how many people could hear about it.
+- **It uses the current time.** Reports show when you ran each stage, rounded up to the minute, not the evening or morning it would normally happen.
+
+**Run a single job** is for engineers. It runs one job for one merchant or the trustee account, a step at a time or in one go.
+
 ## What This Demonstrates
 
 After this walkthrough, you should be able to explain:

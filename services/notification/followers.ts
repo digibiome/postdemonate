@@ -104,3 +104,14 @@ export async function notifyFollowers(client: PrismaClient = getPrisma()) {
   }
   return { sent };
 }
+
+/** People with notifications on who still have an update to come, so may hear about the next one. */
+export async function countNotifiableFollowers(client: PrismaClient = getPrisma()) {
+  return await client.user.count({
+    where: {
+      pushSubscriptions: { some: {} },
+      trackerProfiles: { none: { notificationsEnabled: false } },
+      trackings: { some: { status: { not: TrackingStatus.RELEASED } } },
+    },
+  });
+}

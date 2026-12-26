@@ -57,6 +57,15 @@ The scheduled financial path includes:
 
 Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
 
+## Running Jobs by Hand
+
+Staff can run any job early from `/ground` ([deployment](deployment.md#staff-controls), [use](demo-guide.md#move-a-donation-along-during-a-live-demo)). These are the scheduler's own jobs and phases, run in the request instead of in a workflow. The code is in `system/operator/manual.ts` for single jobs and `system/operator/stages.ts` for following one donation.
+
+- **Time.** A manual job takes the first minute from now that has no job of its kind and none due. Job IDs contain the minute, so taking a scheduled one would make the scheduler skip its own run.
+- **Ending a period early.** Rotation and issuance only act on periods that have ended, so a manual run first moves the end of the current period to its own minute. The next period opens as usual and ends at its normal time.
+- **Records.** The `key` in a manual job's `inputJson` starts with `ground-`. Each action also logs a `ground action` line.
+- **Unfinished jobs.** The scheduler finishes a manual job that was left part-way, as it does its own.
+
 ## Runtime Testing
 
 `pnpm dev` runs the full scheduler: a donation starts the chain and workflows execute in-process. Sleeps only advance while the dev server runs. `pnpm test` covers orchestration against disposable Postgres databases, including a job run started through the job workflow and a scheduler run that discovers and dispatches a due job.

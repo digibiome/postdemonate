@@ -39,6 +39,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/tracking.test.ts`       | Following, tracking, and account deletion                                                 |
 | `tests/integration/account.test.ts`        | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
 | `tests/integration/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
+| `tests/integration/ground.test.ts`         | Staff controls: stages for every demo, manual jobs, free minutes, and access              |
 | `tests/integration/ledger.test.ts`         | Ledger entry count, ordering, pagination, and bounds                                      |
 
 The scheduled-jobs suite includes production orchestration boundaries: a job run started directly through the job workflow, and a scheduler run that discovers and dispatches a due job.
@@ -59,6 +60,8 @@ The Chromium journey creates a McGyver donation, verifies receipt and tracking, 
 `tests/e2e/demo-journeys.spec.ts` takes a donor through Besco, Melodies, AirMalaysia, and Chris, from the demo home page to checkout, receipt, printout, and tracking. One shared journey runs for all four; each demo lists only its own checkout, receipt lines, amount, campaign, partner, and charity. It also checks that every picture those pages, and the campaign pages, ask for exists. Behavior that does not depend on the demo, such as reports, following, and accounts, stays in the McGyver journeys.
 
 `tests/e2e/donation-errors.spec.ts` submits a duplicate donation from every checkout and from **Skip to QR code**, and checks that the donor sees the returned error.
+
+`tests/e2e/ground.spec.ts` takes a donation to the charity from the staff controls and runs a single job. It uses the open, local mode; sign-in rules are covered by integration tests.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.
 
