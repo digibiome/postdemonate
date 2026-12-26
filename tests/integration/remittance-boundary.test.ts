@@ -1,0 +1,65 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { createDonationWithClient } from '@/services/collection/donation';
+import { issueMerchantRemittance } from '@/services/collection/remittance';
+import { startDatabaseFixture } from '@/tests/integration/fixture';
+
+describe.sequential('donations around remittance issuance', () => {
+  let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
+
+  beforeAll(async () => {
+    fixture = await startDatabaseFixture();
+  });
+
+  afterAll(async () => {
+    await fixture?.dispose();
+  });
+
+  it.each(['mcgyver', 'besco', 'melodies', 'airmalaysia', 'chris'])(
+    'bills a %s donation made just after the remittance of an hour without donations',
+    async (key) => {
+      const { client } = fixture;
+      const { partnershipId, pointId, currency, amounts, partnership } =
+        await client.demoJourney.findUniqueOrThrow({
+          where: { key },
+          include: { partnership: true },
+        });
+      const { merchantId } = partnership;
+      const issue = async () => {
+        await client.remittance.updateMany({
+          where: { merchantId, status: 'OPEN' },
+          data: { closedBy: new Date(Date.now() - 1_000) },
+        });
+        return await issueMerchantRemittance(client, { merchantId, scheduled: true });
+      };
+
+      const { tag: emptyTag } = await ensureOpenAcknowledgement(client, { partnershipId });
+      const first = await issue();
+      expect(first).toMatchObject({ status: 'ISSUED', amount: 0 });
+      expect(
+        await client.acknowledgement.findUniqueOrThrow({ where: { tag: emptyTag } }),
+      ).toMatchObject({ status: 'CLOSED', amount: 0, count: 0 });
+
+      const donated = await createDonationWithClient(client, {
+        partnershipId,
+        pointId,
+        currency,
+        amount: amounts[0],
+      });
+      if (!donated.ok) throw new Error(donated.message);
+      const { remittance } = await client.acknowledgement.findUniqueOrThrow({
+        where: { tag: donated.data.acknowledgementTag },
+        include: { remittance: true },
+      });
+      expect(remittance?.tag).not.toBe(first?.tag);
+      expect(remittance?.status).toBe('OPEN');
+
+      expect(await issue()).toMatchObject({
+        tag: remittance?.tag,
+        status: 'ISSUED',
+        amount: amounts[0],
+        count: 1,
+      });
+    },
+  );
+});

@@ -69,6 +69,12 @@ export async function closeAcknowledgementsByRemittanceTag(
       });
     }),
   );
+  // The ones without donations have no totals to store. Left open, they would take in later
+  // donations, which the remittance no longer counts.
+  await tx.acknowledgement.updateMany({
+    where: { remittanceTag, status: AcknowledgementStatus.OPEN },
+    data: { closedAt, status: AcknowledgementStatus.CLOSED, closeReason },
+  });
 }
 export async function closeSupersededAcknowledgements(
   tx: TransactionClient,
