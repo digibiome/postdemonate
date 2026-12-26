@@ -23,6 +23,9 @@
 /.workflow-data/
 /.workflow-vitest/
 
+# local push delivery
+/.push-outbox.jsonl
+
 # production
 /build
 

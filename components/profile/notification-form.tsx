@@ -18,15 +18,15 @@ export default function NotificationForm({ enabled }: { enabled: boolean }) {
           <input
             key={String(checked)}
             type="checkbox"
-            name="whatsappNotificationsEnabled"
+            name="notificationsEnabled"
             defaultChecked={checked}
             disabled={pending}
             onChange={(event) => event.currentTarget.form?.requestSubmit()}
           />{' '}
-          WhatsApp updates
+          Browser notifications
           {pending && <span role="status"> — Saving…</span>}
         </label>
-        <p>Pause lifecycle updates without removing followed donations.</p>
+        <p>Pause donation updates without removing followed donations.</p>
         {!pending && state?.message && <p role="status">{state.message}</p>}
       </fieldset>
     </form>

@@ -2,7 +2,6 @@ import type { PrismaClient } from '@/database/resources/client';
 import type { Currency, TrackingStatus } from '@/database/resources/enums';
 import type { ScheduledTaskInput } from '@/system/scheduling/types';
 
-
 /** Test and operator entry points run against an explicit Prisma client. */
 export type OperatorBindings = { client: PrismaClient };
 
@@ -50,13 +49,7 @@ export type OperatorRequest =
   | { action: 'trackingRead'; userId: string; donationTag: string }
   | { action: 'trackingList'; userId: string }
   | { action: 'trackerProfileEnsure'; userId: string }
-  | { action: 'notifiableCounts' }
-  | {
-      action: 'activationStagePhone';
-      userId: string;
-      callingCode: string;
-      phone: string;
-    }
+  | { action: 'notifyFollowers' }
   | { action: 'reconciliationRead'; tag: string }
   | { action: 'ledgerAccount' }
   | { action: 'ledgerCount'; bankAccountId: number }

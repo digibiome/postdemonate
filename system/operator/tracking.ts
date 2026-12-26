@@ -1,17 +1,11 @@
 import type { TrackingStatus } from '@/database/resources/enums';
 import {
-  getDelayedRemittanceNotifiables,
-  getPendingSettlementNotifiables,
-  getRemittanceNotifiables,
-  getSettlementNotifiables,
-} from '@/repositories/notifiables';
-import {
   createTrackingWithClient,
   deleteTrackingWithClient,
   updateTrackingStatusWithClient,
 } from '@/repositories/tracking';
-import { setActivationPhoneNumberWithClient } from '@/services/account/activation';
 import { ensureTrackerProfileWithClient } from '@/services/account/tracker/profile';
+import { notifyFollowers } from '@/services/notification/followers';
 import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
 import { getFollowingDonationsWithClient } from '@/services/tracking';
 import { readTrackingDonationWithClient } from '@/services/tracking/donation';
@@ -28,9 +22,7 @@ export async function operatorTrackingCreate(
     timezone: string;
   },
 ) {
-  return await withOperatorClient(env, async (client) =>
-    createTrackingWithClient(client, input),
-  );
+  return await withOperatorClient(env, async (client) => createTrackingWithClient(client, input));
 }
 
 export async function operatorTrackingUpdate(
@@ -64,7 +56,6 @@ export async function operatorTrackingFollow(
       userId,
       donationTag,
       timezone,
-      notify: false,
     }),
   );
 }
@@ -101,22 +92,8 @@ export async function operatorTrackerProfileEnsure(env: OperatorBindings, userId
   );
 }
 
-export async function operatorNotifiableCounts(env: OperatorBindings) {
-  return await withOperatorClient(env, async (client) => ({
-    remittance: (await getRemittanceNotifiables(client)).length,
-    delayed: (await getDelayedRemittanceNotifiables(client)).length,
-    settlement: (await getSettlementNotifiables(client)).length,
-    pending: (await getPendingSettlementNotifiables(client)).length,
-  }));
-}
-
-export async function operatorActivationStagePhone(
-  env: OperatorBindings,
-  input: { userId: string; callingCode: string; phone: string },
-) {
-  return await withOperatorClient(env, async (client) =>
-    setActivationPhoneNumberWithClient(client, input),
-  );
+export async function operatorNotifyFollowers(env: OperatorBindings) {
+  return await withOperatorClient(env, async (client) => notifyFollowers(client));
 }
 
 export async function operatorReconciliationRead(env: OperatorBindings, tag: string) {

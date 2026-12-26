@@ -2,7 +2,7 @@
 
 This walkthrough gives a product manager or new team member a first successful Postdonate Play journey. It works on the [live review deployment](https://demo.postdonate.com) or at `http://localhost:3000` after following [Local Development](local-development.md).
 
-Allow about five minutes. Do not enter a phone number unless you have an approved WhatsApp test number.
+Allow about five minutes.
 
 ## 1. Choose a Donation Journey
 
@@ -63,12 +63,10 @@ Expected result: the page shows the trustee account balance and available credit
 
 ## 7. Understand Optional Account Activation
 
-The tracking page offers WhatsApp updates. Activation verifies a phone number, upgrades the anonymous session, and can automatically follow the current donation.
+The tracking page offers browser notifications, with no account needed. Once a donor turns them on, the page suggests an email and password account to keep the list outside that browser.
 
-- With an approved test number: continue to activation, request the OTP, verify it, and confirm the donation appears under `/donations`.
-- Without an approved test number: stop before submitting the phone form. The preceding journey is complete without activation.
-
-Never use another person’s number or treat live OTP delivery as a routine smoke test.
+- Choose **Get notified** and allow notifications. The page then shows that you are following the donation.
+- Optionally choose the account suggestion below it, and confirm the donation appears under `/donations`.
 
 ## What This Demonstrates
 
@@ -78,6 +76,6 @@ After this walkthrough, you should be able to explain:
 - how the donor moves from receipt to tracking;
 - how status is supported by audit reports;
 - which bank movements are simulated; and
-- why account activation is optional for basic tracking.
+- why an account is optional for tracking and notifications.
 
 For shipped scope and limitations, continue to [Product Status](product-status.md). For planned work, use the [Roadmap Guide](roadmap.md).

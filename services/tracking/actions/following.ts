@@ -2,16 +2,29 @@
 import { DomainError } from '@/domain/errors';
 import { mapFollowError, mapUnfollowError } from '@/domain/errors/tracking';
 import type { ActionResult } from '@/domain/types';
-import { withDomainResult } from '@/domain/utilities';
+import { parsePushSubscription } from '@/domain/push';
 import { followDonation, unfollowDonation } from '@/services/tracking/follow';
+import { savePushSubscription } from '@/services/account/tracker/notification';
 import { ensureSession } from '@/services/account/session/server';
 import { revalidatePath } from 'next/cache';
 
-export async function handleFollow(
-  _prevState: ActionResult<void> | undefined,
+/** Turns on notifications in this browser and follows the donation. No account is needed. */
+export async function handleNotifyMe(
+  _prevState: ActionResult<boolean> | undefined,
   formData: FormData,
-): Promise<ActionResult<void>> {
-  return withDomainResult(follow, mapFollowError)(_prevState, formData);
+): Promise<ActionResult<boolean>> {
+  const subscription = parsePushSubscription(formData.get('subscription'));
+  if (!subscription) {
+    return {
+      ok: false,
+      errorCode: 'PUSH_SUBSCRIPTION_INVALID',
+      message: 'This browser’s notification service is not supported.',
+    };
+  }
+  const { user } = await ensureSession();
+  await savePushSubscription(user.id, subscription);
+  formData.set('following', 'true');
+  return await handleFollowingToggle(undefined, formData);
 }
 
 export async function handleFollowingToggle(
@@ -43,17 +56,4 @@ export async function handleFollowingToggle(
     data: following,
     message: following ? 'Followed successfully' : 'Unfollowed successfully',
   };
-}
-async function follow(
-  _prevState: ActionResult<void> | undefined,
-  formData: FormData,
-): Promise<ActionResult<void>> {
-  const donationTag = String(formData.get('donationTag') ?? '');
-  const timezone = String(formData.get('timezone') ?? 'Asia/Kuala_Lumpur');
-  const { user } = await ensureSession();
-
-  await followDonation({ userId: user.id, donationTag, timezone });
-  revalidatePath('/donations');
-  revalidatePath(`/donations/${donationTag}`);
-  return { ok: true, data: undefined, message: 'Followed successfully' };
 }

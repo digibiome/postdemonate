@@ -1,5 +1,5 @@
 import { AcknowledgementErrorCode } from '@/domain/errors/acknowledgement';
-import { ActivationErrorCode } from '@/domain/errors/activation';
+import { AccountErrorCode } from '@/domain/errors/account';
 import { CharityErrorCode } from '@/domain/errors/charity';
 import { DonationErrorCode } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
@@ -8,7 +8,7 @@ import { RemittanceErrorCode } from '@/domain/errors/remittance';
 import { TrackingErrorCode } from '@/domain/errors/tracking';
 
 export type DomainErrorCode =
-  | ActivationErrorCode
+  | AccountErrorCode
   | RemittanceErrorCode
   | AcknowledgementErrorCode
   | DonationErrorCode

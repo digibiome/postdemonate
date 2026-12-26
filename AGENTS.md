@@ -43,9 +43,8 @@ notes for this environment:
   `corepack prepare pnpm@11.7.0 --activate` before installing.
 - **`.env` is required and git-ignored.** Copy `.env.example` to `.env` and set
   `BETTER_AUTH_SECRET` and `CRON_SECRET` to long random values (e.g.
-  `openssl rand -hex 32`). WhatsApp credentials can stay empty for the
-  donor/receipt/tracking/reports/ledger flows; they are only needed for real OTP
-  delivery and notifications.
+  `openssl rand -hex 32`). The VAPID keys can stay empty unless
+  you are working on browser notifications.
 - **A Postgres server is required.** `DATABASE_URL` defaults to a local
   `postdonate` role and database; the integration tests create and drop databases,
   so that role needs `CREATEDB`. Run `pnpm run db:migrate` once (and after any

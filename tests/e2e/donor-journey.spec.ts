@@ -1,8 +1,29 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('donor can check out, inspect tracking and reports, and start activation', async ({
-  page,
-}) => {
+/** Browsers under test cannot reach a real push service, so stand in for the subscription. */
+async function stubPushSubscription(page: Page) {
+  await page.addInitScript(() => {
+    const subscription = {
+      toJSON: () => ({
+        endpoint: `https://fcm.googleapis.com/fcm/send/${crypto.randomUUID()}`,
+        keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) },
+      }),
+    };
+    PushManager.prototype.getSubscription = async () => null;
+    PushManager.prototype.subscribe = async () => subscription as unknown as PushSubscription;
+  });
+}
+
+async function donate(page: Page) {
+  await page.goto('/mcgyver');
+  await page.getByRole('button', { name: 'Round up RM0.08' }).click();
+  await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
+  const tag = decodeURIComponent(page.url().split('/').pop()!);
+  await page.goto(`/donations/${encodeURIComponent(tag)}`);
+  return tag;
+}
+
+test('donor can check out, and inspect tracking and reports', async ({ page }) => {
   await page.goto('/mcgyver');
 
   await page.getByRole('button', { name: 'Round up RM0.08' }).click();
@@ -24,21 +45,68 @@ test('donor can check out, inspect tracking and reports, and start activation', 
 
   const auditReport = page.locator('a[href^="/ack/"]').first();
   await expect(auditReport).toBeVisible();
-  const trackingUrl = page.url();
   await auditReport.click();
   await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
+});
 
-  await page.goto(trackingUrl);
-  const activationLink = page.getByRole('link', {
-    name: 'Get notified on the progress of this donation',
+test('donor gets notified first, then keeps the list with an account', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['notifications']);
+  await stubPushSubscription(page);
+  const tag = await donate(page);
+
+  const accountPrompt = page.getByRole('link', { name: /saved in this browser only/ });
+  await expect(page.getByRole('button', { name: 'Get notified' })).toBeVisible();
+  await expect(accountPrompt).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Get notified' }).click();
+  await expect(page.getByText('You’ll get a notification when this donation moves.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+
+  await accountPrompt.click();
+  await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
+  const email = `donor-${crypto.randomUUID()}@example.test`;
+  const password = 'correct horse battery';
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
+
+  await expect(accountPrompt).toHaveCount(0);
+  await expect(page).toHaveURL((url) => decodeURIComponent(url.pathname) === `/donations/${tag}`);
+  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+
+  await page.goto('/profile');
+  await expect(page.getByText(email)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Browser notifications' })).toBeChecked();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).not.toHaveURL(/profile/);
+  await page.goto('/donations');
+  await expect(page.getByText('No followed donations.')).toBeVisible();
+
+  await page.goto('/activate?mode=signin');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('wrong password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('The email or password is incorrect.')).toBeVisible();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/donations$/);
+  await expect(page.getByRole('link', { name: tag })).toBeVisible();
+});
+
+test('donor can still follow when notifications are blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Notification.requestPermission = async () => 'denied';
   });
-  await expect(activationLink).toHaveAttribute('href', /\/activate\?.*followTag=/);
-  const activationUrl = await activationLink.getAttribute('href');
-  if (!activationUrl) throw new Error('Activation link is missing its destination');
-  await page.goto(activationUrl);
-  await expect(page).toHaveURL(/\/activate\?.*followTag=/);
-  await expect(page.getByRole('heading', { name: 'Activate account' })).toBeVisible();
-  await expect(page.getByLabel('WhatsApp number')).toBeVisible();
+  await donate(page);
+  await page.getByRole('button', { name: 'Get notified' }).click();
+  await expect(page.getByText(/Notifications are blocked/)).toBeVisible();
+  await page.getByRole('button', { name: 'Follow without notifications' }).click();
+  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /saved in this browser only/ })).toBeVisible();
 });
 
 for (const { choice, donation, total } of [

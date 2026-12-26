@@ -24,8 +24,7 @@ import {
   operatorWorkflowStatus,
 } from '@/system/operator/scheduler';
 import {
-  operatorActivationStagePhone,
-  operatorNotifiableCounts,
+  operatorNotifyFollowers,
   operatorReconciliationRead,
   operatorTrackerProfileEnsure,
   operatorTrackingCreate,
@@ -83,10 +82,8 @@ export async function runOperatorRequest(env: OperatorBindings, input: OperatorR
       return await operatorTrackingList(env, input.userId);
     case 'trackerProfileEnsure':
       return await operatorTrackerProfileEnsure(env, input.userId);
-    case 'notifiableCounts':
-      return await operatorNotifiableCounts(env);
-    case 'activationStagePhone':
-      return await operatorActivationStagePhone(env, input);
+    case 'notifyFollowers':
+      return await operatorNotifyFollowers(env);
     case 'reconciliationRead':
       return await operatorReconciliationRead(env, input.tag);
     case 'ledgerAccount':

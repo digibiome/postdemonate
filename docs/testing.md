@@ -17,12 +17,12 @@ Run only the checks proportionate to the change while iterating, then run every 
 
 These files need no database:
 
-| Test file                                           | Ownership                                                               |
-| --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `tests/integration/activation-intent.test.ts`       | Redirect/follow intent validation, phone-change input, and OTP cooldown |
-| `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion         |
-| `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                 |
-| `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries            |
+| Test file                                           | Ownership                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------ |
+| `tests/integration/delivery.test.ts`                | Push delivery selection, push service allowlist, and account input |
+| `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion    |
+| `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching            |
+| `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries       |
 
 They share the integration Vitest configuration and domain area.
 
@@ -35,7 +35,8 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | Test file                                  | Ownership                                                                                 |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `tests/integration/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors |
-| `tests/integration/tracking.test.ts`       | Following, profiles, preferences, phone guards, tracking, and account deletion            |
+| `tests/integration/tracking.test.ts`       | Following, tracking, and account deletion                                                 |
+| `tests/integration/account.test.ts`        | Accounts, list merging, sign-in limits, and one notification per step                     |
 | `tests/integration/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
 | `tests/integration/ledger.test.ts`         | Ledger entry count, ordering, pagination, and bounds                                      |
 
@@ -52,7 +53,7 @@ pnpm run db:migrate
 pnpm run test:e2e
 ```
 
-The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and confirms that activation preserves follow intent. A second set checks that the McGyver receipt and printout show each selectable donation amount. Provider-backed OTP delivery is excluded from CI.
+The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and opens the tracking page. A second journey turns on notifications without an account, then creates one, signs out, and signs back in to the same list. A third covers blocked notifications. Another set checks that the McGyver receipt and printout show each selectable donation amount. The tests stand in for the browser’s push subscription, and `PUSH_DELIVERY=local` keeps the server from contacting a push service.
 
 `tests/e2e/donation-errors.spec.ts` submits a duplicate donation from every checkout and from **Skip to QR code**, and checks that the donor sees the returned error.
 

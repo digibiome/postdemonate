@@ -41,6 +41,7 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "tailwind-merge": "^3.6.0",
+    "web-push": "4.0.0",
     "workflow": "5.13.1",
     "zod": "^4.4.3",
     "zod-form-data": "^3.0.2"
@@ -51,6 +52,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "@types/web-push": "3.6.4",
     "@workflow/vitest": "^5.0.27",
     "baseline-browser-mapping": "^2.10.38",
     "eslint": "^9.39.4",
