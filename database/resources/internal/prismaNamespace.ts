@@ -4200,6 +4200,7 @@ export const AcknowledgementScalarFieldEnum = {
   remittanceTag: 'remittanceTag',
   amount: 'amount',
   count: 'count',
+  generationTargetCount: 'generationTargetCount',
   closedBy: 'closedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -4432,6 +4433,9 @@ export const DemoJourneyScalarFieldEnum = {
   receipt: 'receipt',
   currency: 'currency',
   defaultAmount: 'defaultAmount',
+  amounts: 'amounts',
+  generationMinCount: 'generationMinCount',
+  generationMaxCount: 'generationMaxCount',
   partnershipId: 'partnershipId',
   pointId: 'pointId'
 } as const
@@ -4463,6 +4467,7 @@ export const DonationScalarFieldEnum = {
   dueRelease: 'dueRelease',
   releasedAt: 'releasedAt',
   status: 'status',
+  source: 'source',
   lastReconciliationTag: 'lastReconciliationTag'
 } as const
 
@@ -5047,6 +5052,20 @@ export type EnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'DonationStatus[]'
  */
 export type ListEnumDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DonationSource'
+ */
+export type EnumDonationSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationSource'>
+    
+
+
+/**
+ * Reference to a field of type 'DonationSource[]'
+ */
+export type ListEnumDonationSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DonationSource[]'>
     
 
 

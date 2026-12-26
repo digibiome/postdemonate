@@ -5,7 +5,14 @@ model DemoJourney {
   description   String
   receipt       String
   currency      Currency    @default(MYR)
-  defaultAmount Int
+  // Superseded by `amounts`. Kept, and no longer read, so that a deployment running the
+  // previous release still works while this migration is applied. Drop it in a later release.
+  defaultAmount Int?
+  // Offered amounts in minor units. The first is the default.
+  amounts       Int[]
+  // Range from which each new acknowledgement draws its generationTargetCount
+  generationMinCount Int
+  generationMaxCount Int
   partnershipId Int
   partnership   Partnership @relation(fields: [partnershipId], references: [id])
   pointId       Int

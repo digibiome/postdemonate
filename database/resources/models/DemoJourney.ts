@@ -29,6 +29,9 @@ export type AggregateDemoJourney = {
 export type DemoJourneyAvgAggregateOutputType = {
   position: number | null
   defaultAmount: number | null
+  amounts: number | null
+  generationMinCount: number | null
+  generationMaxCount: number | null
   partnershipId: number | null
   pointId: number | null
 }
@@ -36,6 +39,9 @@ export type DemoJourneyAvgAggregateOutputType = {
 export type DemoJourneySumAggregateOutputType = {
   position: number | null
   defaultAmount: number | null
+  amounts: number[]
+  generationMinCount: number | null
+  generationMaxCount: number | null
   partnershipId: number | null
   pointId: number | null
 }
@@ -48,6 +54,8 @@ export type DemoJourneyMinAggregateOutputType = {
   receipt: string | null
   currency: $Enums.Currency | null
   defaultAmount: number | null
+  generationMinCount: number | null
+  generationMaxCount: number | null
   partnershipId: number | null
   pointId: number | null
 }
@@ -60,6 +68,8 @@ export type DemoJourneyMaxAggregateOutputType = {
   receipt: string | null
   currency: $Enums.Currency | null
   defaultAmount: number | null
+  generationMinCount: number | null
+  generationMaxCount: number | null
   partnershipId: number | null
   pointId: number | null
 }
@@ -72,6 +82,9 @@ export type DemoJourneyCountAggregateOutputType = {
   receipt: number
   currency: number
   defaultAmount: number
+  amounts: number
+  generationMinCount: number
+  generationMaxCount: number
   partnershipId: number
   pointId: number
   _all: number
@@ -81,6 +94,9 @@ export type DemoJourneyCountAggregateOutputType = {
 export type DemoJourneyAvgAggregateInputType = {
   position?: true
   defaultAmount?: true
+  amounts?: true
+  generationMinCount?: true
+  generationMaxCount?: true
   partnershipId?: true
   pointId?: true
 }
@@ -88,6 +104,9 @@ export type DemoJourneyAvgAggregateInputType = {
 export type DemoJourneySumAggregateInputType = {
   position?: true
   defaultAmount?: true
+  amounts?: true
+  generationMinCount?: true
+  generationMaxCount?: true
   partnershipId?: true
   pointId?: true
 }
@@ -100,6 +119,8 @@ export type DemoJourneyMinAggregateInputType = {
   receipt?: true
   currency?: true
   defaultAmount?: true
+  generationMinCount?: true
+  generationMaxCount?: true
   partnershipId?: true
   pointId?: true
 }
@@ -112,6 +133,8 @@ export type DemoJourneyMaxAggregateInputType = {
   receipt?: true
   currency?: true
   defaultAmount?: true
+  generationMinCount?: true
+  generationMaxCount?: true
   partnershipId?: true
   pointId?: true
 }
@@ -124,6 +147,9 @@ export type DemoJourneyCountAggregateInputType = {
   receipt?: true
   currency?: true
   defaultAmount?: true
+  amounts?: true
+  generationMinCount?: true
+  generationMaxCount?: true
   partnershipId?: true
   pointId?: true
   _all?: true
@@ -222,7 +248,10 @@ export type DemoJourneyGroupByOutputType = {
   description: string
   receipt: string
   currency: $Enums.Currency
-  defaultAmount: number
+  defaultAmount: number | null
+  amounts: number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnershipId: number
   pointId: number
   _count: DemoJourneyCountAggregateOutputType | null
@@ -257,7 +286,10 @@ export type DemoJourneyWhereInput = {
   description?: Prisma.StringFilter<"DemoJourney"> | string
   receipt?: Prisma.StringFilter<"DemoJourney"> | string
   currency?: Prisma.EnumCurrencyFilter<"DemoJourney"> | $Enums.Currency
-  defaultAmount?: Prisma.IntFilter<"DemoJourney"> | number
+  defaultAmount?: Prisma.IntNullableFilter<"DemoJourney"> | number | null
+  amounts?: Prisma.IntNullableListFilter<"DemoJourney">
+  generationMinCount?: Prisma.IntFilter<"DemoJourney"> | number
+  generationMaxCount?: Prisma.IntFilter<"DemoJourney"> | number
   partnershipId?: Prisma.IntFilter<"DemoJourney"> | number
   pointId?: Prisma.IntFilter<"DemoJourney"> | number
   partnership?: Prisma.XOR<Prisma.PartnershipScalarRelationFilter, Prisma.PartnershipWhereInput>
@@ -271,7 +303,10 @@ export type DemoJourneyOrderByWithRelationInput = {
   description?: Prisma.SortOrder
   receipt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
-  defaultAmount?: Prisma.SortOrder
+  defaultAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  amounts?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
   partnership?: Prisma.PartnershipOrderByWithRelationInput
@@ -289,7 +324,10 @@ export type DemoJourneyWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringFilter<"DemoJourney"> | string
   receipt?: Prisma.StringFilter<"DemoJourney"> | string
   currency?: Prisma.EnumCurrencyFilter<"DemoJourney"> | $Enums.Currency
-  defaultAmount?: Prisma.IntFilter<"DemoJourney"> | number
+  defaultAmount?: Prisma.IntNullableFilter<"DemoJourney"> | number | null
+  amounts?: Prisma.IntNullableListFilter<"DemoJourney">
+  generationMinCount?: Prisma.IntFilter<"DemoJourney"> | number
+  generationMaxCount?: Prisma.IntFilter<"DemoJourney"> | number
   partnershipId?: Prisma.IntFilter<"DemoJourney"> | number
   pointId?: Prisma.IntFilter<"DemoJourney"> | number
   partnership?: Prisma.XOR<Prisma.PartnershipScalarRelationFilter, Prisma.PartnershipWhereInput>
@@ -303,7 +341,10 @@ export type DemoJourneyOrderByWithAggregationInput = {
   description?: Prisma.SortOrder
   receipt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
-  defaultAmount?: Prisma.SortOrder
+  defaultAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  amounts?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
   _count?: Prisma.DemoJourneyCountOrderByAggregateInput
@@ -323,7 +364,10 @@ export type DemoJourneyScalarWhereWithAggregatesInput = {
   description?: Prisma.StringWithAggregatesFilter<"DemoJourney"> | string
   receipt?: Prisma.StringWithAggregatesFilter<"DemoJourney"> | string
   currency?: Prisma.EnumCurrencyWithAggregatesFilter<"DemoJourney"> | $Enums.Currency
-  defaultAmount?: Prisma.IntWithAggregatesFilter<"DemoJourney"> | number
+  defaultAmount?: Prisma.IntNullableWithAggregatesFilter<"DemoJourney"> | number | null
+  amounts?: Prisma.IntNullableListFilter<"DemoJourney">
+  generationMinCount?: Prisma.IntWithAggregatesFilter<"DemoJourney"> | number
+  generationMaxCount?: Prisma.IntWithAggregatesFilter<"DemoJourney"> | number
   partnershipId?: Prisma.IntWithAggregatesFilter<"DemoJourney"> | number
   pointId?: Prisma.IntWithAggregatesFilter<"DemoJourney"> | number
 }
@@ -335,7 +379,10 @@ export type DemoJourneyCreateInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnership: Prisma.PartnershipCreateNestedOneWithoutDemoJourneysInput
   point: Prisma.PointCreateNestedOneWithoutDemoJourneysInput
 }
@@ -347,7 +394,10 @@ export type DemoJourneyUncheckedCreateInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnershipId: number
   pointId: number
 }
@@ -359,7 +409,10 @@ export type DemoJourneyUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDemoJourneysNestedInput
   point?: Prisma.PointUpdateOneRequiredWithoutDemoJourneysNestedInput
 }
@@ -371,7 +424,10 @@ export type DemoJourneyUncheckedUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   pointId?: Prisma.IntFieldUpdateOperationsInput | number
 }
@@ -383,7 +439,10 @@ export type DemoJourneyCreateManyInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnershipId: number
   pointId: number
 }
@@ -395,7 +454,10 @@ export type DemoJourneyUpdateManyMutationInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type DemoJourneyUncheckedUpdateManyInput = {
@@ -405,9 +467,20 @@ export type DemoJourneyUncheckedUpdateManyInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   pointId?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type IntNullableListFilter<$PrismaModel = never> = {
+  equals?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
+  has?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  hasEvery?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  hasSome?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type DemoJourneyPartnershipIdPointIdCompoundUniqueInput = {
@@ -423,6 +496,9 @@ export type DemoJourneyCountOrderByAggregateInput = {
   receipt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  amounts?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
 }
@@ -430,6 +506,9 @@ export type DemoJourneyCountOrderByAggregateInput = {
 export type DemoJourneyAvgOrderByAggregateInput = {
   position?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  amounts?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
 }
@@ -442,6 +521,8 @@ export type DemoJourneyMaxOrderByAggregateInput = {
   receipt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
 }
@@ -454,6 +535,8 @@ export type DemoJourneyMinOrderByAggregateInput = {
   receipt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
 }
@@ -461,6 +544,9 @@ export type DemoJourneyMinOrderByAggregateInput = {
 export type DemoJourneySumOrderByAggregateInput = {
   position?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  amounts?: Prisma.SortOrder
+  generationMinCount?: Prisma.SortOrder
+  generationMaxCount?: Prisma.SortOrder
   partnershipId?: Prisma.SortOrder
   pointId?: Prisma.SortOrder
 }
@@ -475,8 +561,17 @@ export type DemoJourneyOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type DemoJourneyCreateamountsInput = {
+  set: number[]
+}
+
 export type EnumCurrencyFieldUpdateOperationsInput = {
   set?: $Enums.Currency
+}
+
+export type DemoJourneyUpdateamountsInput = {
+  set?: number[]
+  push?: number | number[]
 }
 
 export type DemoJourneyCreateNestedManyWithoutPointInput = {
@@ -570,7 +665,10 @@ export type DemoJourneyCreateWithoutPointInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnership: Prisma.PartnershipCreateNestedOneWithoutDemoJourneysInput
 }
 
@@ -581,7 +679,10 @@ export type DemoJourneyUncheckedCreateWithoutPointInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnershipId: number
 }
 
@@ -621,7 +722,10 @@ export type DemoJourneyScalarWhereInput = {
   description?: Prisma.StringFilter<"DemoJourney"> | string
   receipt?: Prisma.StringFilter<"DemoJourney"> | string
   currency?: Prisma.EnumCurrencyFilter<"DemoJourney"> | $Enums.Currency
-  defaultAmount?: Prisma.IntFilter<"DemoJourney"> | number
+  defaultAmount?: Prisma.IntNullableFilter<"DemoJourney"> | number | null
+  amounts?: Prisma.IntNullableListFilter<"DemoJourney">
+  generationMinCount?: Prisma.IntFilter<"DemoJourney"> | number
+  generationMaxCount?: Prisma.IntFilter<"DemoJourney"> | number
   partnershipId?: Prisma.IntFilter<"DemoJourney"> | number
   pointId?: Prisma.IntFilter<"DemoJourney"> | number
 }
@@ -633,7 +737,10 @@ export type DemoJourneyCreateWithoutPartnershipInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   point: Prisma.PointCreateNestedOneWithoutDemoJourneysInput
 }
 
@@ -644,7 +751,10 @@ export type DemoJourneyUncheckedCreateWithoutPartnershipInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   pointId: number
 }
 
@@ -681,7 +791,10 @@ export type DemoJourneyCreateManyPointInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   partnershipId: number
 }
 
@@ -692,7 +805,10 @@ export type DemoJourneyUpdateWithoutPointInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   partnership?: Prisma.PartnershipUpdateOneRequiredWithoutDemoJourneysNestedInput
 }
 
@@ -703,7 +819,10 @@ export type DemoJourneyUncheckedUpdateWithoutPointInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -714,7 +833,10 @@ export type DemoJourneyUncheckedUpdateManyWithoutPointInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -725,7 +847,10 @@ export type DemoJourneyCreateManyPartnershipInput = {
   description: string
   receipt: string
   currency?: $Enums.Currency
-  defaultAmount: number
+  defaultAmount?: number | null
+  amounts?: Prisma.DemoJourneyCreateamountsInput | number[]
+  generationMinCount: number
+  generationMaxCount: number
   pointId: number
 }
 
@@ -736,7 +861,10 @@ export type DemoJourneyUpdateWithoutPartnershipInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   point?: Prisma.PointUpdateOneRequiredWithoutDemoJourneysNestedInput
 }
 
@@ -747,7 +875,10 @@ export type DemoJourneyUncheckedUpdateWithoutPartnershipInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   pointId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -758,7 +889,10 @@ export type DemoJourneyUncheckedUpdateManyWithoutPartnershipInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   receipt?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.EnumCurrencyFieldUpdateOperationsInput | $Enums.Currency
-  defaultAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  amounts?: Prisma.DemoJourneyUpdateamountsInput | number[]
+  generationMinCount?: Prisma.IntFieldUpdateOperationsInput | number
+  generationMaxCount?: Prisma.IntFieldUpdateOperationsInput | number
   pointId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
@@ -772,6 +906,9 @@ export type DemoJourneySelect<ExtArgs extends runtime.Types.Extensions.InternalA
   receipt?: boolean
   currency?: boolean
   defaultAmount?: boolean
+  amounts?: boolean
+  generationMinCount?: boolean
+  generationMaxCount?: boolean
   partnershipId?: boolean
   pointId?: boolean
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
@@ -786,6 +923,9 @@ export type DemoJourneySelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   receipt?: boolean
   currency?: boolean
   defaultAmount?: boolean
+  amounts?: boolean
+  generationMinCount?: boolean
+  generationMaxCount?: boolean
   partnershipId?: boolean
   pointId?: boolean
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
@@ -800,6 +940,9 @@ export type DemoJourneySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   receipt?: boolean
   currency?: boolean
   defaultAmount?: boolean
+  amounts?: boolean
+  generationMinCount?: boolean
+  generationMaxCount?: boolean
   partnershipId?: boolean
   pointId?: boolean
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
@@ -814,11 +957,14 @@ export type DemoJourneySelectScalar = {
   receipt?: boolean
   currency?: boolean
   defaultAmount?: boolean
+  amounts?: boolean
+  generationMinCount?: boolean
+  generationMaxCount?: boolean
   partnershipId?: boolean
   pointId?: boolean
 }
 
-export type DemoJourneyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "position" | "title" | "description" | "receipt" | "currency" | "defaultAmount" | "partnershipId" | "pointId", ExtArgs["result"]["demoJourney"]>
+export type DemoJourneyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "position" | "title" | "description" | "receipt" | "currency" | "defaultAmount" | "amounts" | "generationMinCount" | "generationMaxCount" | "partnershipId" | "pointId", ExtArgs["result"]["demoJourney"]>
 export type DemoJourneyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   point?: boolean | Prisma.PointDefaultArgs<ExtArgs>
@@ -845,7 +991,10 @@ export type $DemoJourneyPayload<ExtArgs extends runtime.Types.Extensions.Interna
     description: string
     receipt: string
     currency: $Enums.Currency
-    defaultAmount: number
+    defaultAmount: number | null
+    amounts: number[]
+    generationMinCount: number
+    generationMaxCount: number
     partnershipId: number
     pointId: number
   }, ExtArgs["result"]["demoJourney"]>
@@ -1280,6 +1429,9 @@ export interface DemoJourneyFieldRefs {
   readonly receipt: Prisma.FieldRef<"DemoJourney", 'String'>
   readonly currency: Prisma.FieldRef<"DemoJourney", 'Currency'>
   readonly defaultAmount: Prisma.FieldRef<"DemoJourney", 'Int'>
+  readonly amounts: Prisma.FieldRef<"DemoJourney", 'Int[]'>
+  readonly generationMinCount: Prisma.FieldRef<"DemoJourney", 'Int'>
+  readonly generationMaxCount: Prisma.FieldRef<"DemoJourney", 'Int'>
   readonly partnershipId: Prisma.FieldRef<"DemoJourney", 'Int'>
   readonly pointId: Prisma.FieldRef<"DemoJourney", 'Int'>
 }

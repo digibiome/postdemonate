@@ -127,6 +127,7 @@ export const AcknowledgementScalarFieldEnum = {
   remittanceTag: 'remittanceTag',
   amount: 'amount',
   count: 'count',
+  generationTargetCount: 'generationTargetCount',
   closedBy: 'closedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -359,6 +360,9 @@ export const DemoJourneyScalarFieldEnum = {
   receipt: 'receipt',
   currency: 'currency',
   defaultAmount: 'defaultAmount',
+  amounts: 'amounts',
+  generationMinCount: 'generationMinCount',
+  generationMaxCount: 'generationMaxCount',
   partnershipId: 'partnershipId',
   pointId: 'pointId'
 } as const
@@ -390,6 +394,7 @@ export const DonationScalarFieldEnum = {
   dueRelease: 'dueRelease',
   releasedAt: 'releasedAt',
   status: 'status',
+  source: 'source',
   lastReconciliationTag: 'lastReconciliationTag'
 } as const
 

@@ -136,7 +136,7 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
               disabled={isPending}
               name="amount"
               type="submit"
-              value={site.defaultAmount}
+              value={site.amounts[0]}
             >
               {isPending ? '...' : 'Donate'}
             </button>

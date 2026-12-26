@@ -28,7 +28,7 @@ export async function readAcknowledgementReport(tag: string) {
       status: true,
       partnership: { select: { merchant: { select: { name: true } } } },
       remittance: { select: { tag: true } },
-      donations: { orderBy: { id: 'asc' }, select: donationSelect },
+      donations: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: donationSelect },
     },
   });
 }

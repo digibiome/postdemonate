@@ -11,7 +11,7 @@ const metadataSelect = {
   description: true,
   receipt: true,
   currency: true,
-  defaultAmount: true,
+  amounts: true,
 } as const;
 
 export async function listDemoJourneys(): Promise<DemoJourneyMetadata[]> {

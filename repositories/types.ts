@@ -2,6 +2,7 @@ import {
   AcknowledgementCloseReason,
   AcknowledgementOpenReason,
   Currency,
+  DonationSource,
   RemittanceCloseReason,
   RemittanceOpenReason,
 } from '@/database/resources/enums';
@@ -22,6 +23,7 @@ export interface OpenRemittanceDTO extends OpenRemittanceDetails {
   scheduledJobId?: string;
 }
 export interface OpenAcknowledgementDetails extends Closeable {
+  generationTargetCount: number | null;
   partnershipId: number;
   remittanceTag: string;
   scheduledJobId?: string;
@@ -57,6 +59,7 @@ export interface RecordDonationDTO {
   createdAt: Date;
   dueRemit: Date;
   dueRelease: Date;
+  source?: DonationSource;
 }
 export interface DonationRequestDTO {
   partnershipId: number;

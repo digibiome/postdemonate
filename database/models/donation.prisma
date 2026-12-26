@@ -22,9 +22,13 @@
   dueRelease DateTime
   releasedAt DateTime?
   status DonationStatus @default(ACKNOWLEDGED)
+  // for inspection only: tells demo volume apart from donations people made
+  source DonationSource @default(LIVE)
   lastReconciliationTag String?
   // tracking
   tracking Tracking[]
+
+  @@index([acknowledgementTag])
  }
  enum DonationStatus {
   ACKNOWLEDGED
@@ -34,4 +38,8 @@
   SCHEDULED
   PENDING
   RELEASED
+ }
+ enum DonationSource {
+  LIVE
+  GENERATED
  }

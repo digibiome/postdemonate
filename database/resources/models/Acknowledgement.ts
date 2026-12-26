@@ -31,6 +31,7 @@ export type AcknowledgementAvgAggregateOutputType = {
   partnershipId: number | null
   amount: number | null
   count: number | null
+  generationTargetCount: number | null
 }
 
 export type AcknowledgementSumAggregateOutputType = {
@@ -38,6 +39,7 @@ export type AcknowledgementSumAggregateOutputType = {
   partnershipId: number | null
   amount: number | null
   count: number | null
+  generationTargetCount: number | null
 }
 
 export type AcknowledgementMinAggregateOutputType = {
@@ -48,6 +50,7 @@ export type AcknowledgementMinAggregateOutputType = {
   remittanceTag: string | null
   amount: number | null
   count: number | null
+  generationTargetCount: number | null
   closedBy: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,6 +68,7 @@ export type AcknowledgementMaxAggregateOutputType = {
   remittanceTag: string | null
   amount: number | null
   count: number | null
+  generationTargetCount: number | null
   closedBy: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -82,6 +86,7 @@ export type AcknowledgementCountAggregateOutputType = {
   remittanceTag: number
   amount: number
   count: number
+  generationTargetCount: number
   closedBy: number
   createdAt: number
   updatedAt: number
@@ -98,6 +103,7 @@ export type AcknowledgementAvgAggregateInputType = {
   partnershipId?: true
   amount?: true
   count?: true
+  generationTargetCount?: true
 }
 
 export type AcknowledgementSumAggregateInputType = {
@@ -105,6 +111,7 @@ export type AcknowledgementSumAggregateInputType = {
   partnershipId?: true
   amount?: true
   count?: true
+  generationTargetCount?: true
 }
 
 export type AcknowledgementMinAggregateInputType = {
@@ -115,6 +122,7 @@ export type AcknowledgementMinAggregateInputType = {
   remittanceTag?: true
   amount?: true
   count?: true
+  generationTargetCount?: true
   closedBy?: true
   createdAt?: true
   updatedAt?: true
@@ -132,6 +140,7 @@ export type AcknowledgementMaxAggregateInputType = {
   remittanceTag?: true
   amount?: true
   count?: true
+  generationTargetCount?: true
   closedBy?: true
   createdAt?: true
   updatedAt?: true
@@ -149,6 +158,7 @@ export type AcknowledgementCountAggregateInputType = {
   remittanceTag?: true
   amount?: true
   count?: true
+  generationTargetCount?: true
   closedBy?: true
   createdAt?: true
   updatedAt?: true
@@ -253,6 +263,7 @@ export type AcknowledgementGroupByOutputType = {
   remittanceTag: string
   amount: number
   count: number
+  generationTargetCount: number | null
   closedBy: Date
   createdAt: Date
   updatedAt: Date
@@ -293,6 +304,7 @@ export type AcknowledgementWhereInput = {
   remittanceTag?: Prisma.StringFilter<"Acknowledgement"> | string
   amount?: Prisma.IntFilter<"Acknowledgement"> | number
   count?: Prisma.IntFilter<"Acknowledgement"> | number
+  generationTargetCount?: Prisma.IntNullableFilter<"Acknowledgement"> | number | null
   closedBy?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
@@ -313,6 +325,7 @@ export type AcknowledgementOrderByWithRelationInput = {
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrderInput | Prisma.SortOrder
   closedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -336,6 +349,7 @@ export type AcknowledgementWhereUniqueInput = Prisma.AtLeast<{
   remittanceTag?: Prisma.StringFilter<"Acknowledgement"> | string
   amount?: Prisma.IntFilter<"Acknowledgement"> | number
   count?: Prisma.IntFilter<"Acknowledgement"> | number
+  generationTargetCount?: Prisma.IntNullableFilter<"Acknowledgement"> | number | null
   closedBy?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
@@ -356,6 +370,7 @@ export type AcknowledgementOrderByWithAggregationInput = {
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrderInput | Prisma.SortOrder
   closedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -381,6 +396,7 @@ export type AcknowledgementScalarWhereWithAggregatesInput = {
   remittanceTag?: Prisma.StringWithAggregatesFilter<"Acknowledgement"> | string
   amount?: Prisma.IntWithAggregatesFilter<"Acknowledgement"> | number
   count?: Prisma.IntWithAggregatesFilter<"Acknowledgement"> | number
+  generationTargetCount?: Prisma.IntNullableWithAggregatesFilter<"Acknowledgement"> | number | null
   closedBy?: Prisma.DateTimeWithAggregatesFilter<"Acknowledgement"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Acknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Acknowledgement"> | Date | string
@@ -395,6 +411,7 @@ export type AcknowledgementCreateInput = {
   scheduledJobId?: string | null
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -415,6 +432,7 @@ export type AcknowledgementUncheckedCreateInput = {
   remittanceTag: string
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -430,6 +448,7 @@ export type AcknowledgementUpdateInput = {
   scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -450,6 +469,7 @@ export type AcknowledgementUncheckedUpdateInput = {
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -468,6 +488,7 @@ export type AcknowledgementCreateManyInput = {
   remittanceTag: string
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -482,6 +503,7 @@ export type AcknowledgementUpdateManyMutationInput = {
   scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -499,6 +521,7 @@ export type AcknowledgementUncheckedUpdateManyInput = {
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -516,6 +539,7 @@ export type AcknowledgementCountOrderByAggregateInput = {
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrder
   closedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -530,6 +554,7 @@ export type AcknowledgementAvgOrderByAggregateInput = {
   partnershipId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrder
 }
 
 export type AcknowledgementMaxOrderByAggregateInput = {
@@ -540,6 +565,7 @@ export type AcknowledgementMaxOrderByAggregateInput = {
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrder
   closedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -557,6 +583,7 @@ export type AcknowledgementMinOrderByAggregateInput = {
   remittanceTag?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrder
   closedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -571,6 +598,7 @@ export type AcknowledgementSumOrderByAggregateInput = {
   partnershipId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  generationTargetCount?: Prisma.SortOrder
 }
 
 export type AcknowledgementScalarRelationFilter = {
@@ -598,6 +626,14 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type IntFieldUpdateOperationsInput = {
   set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -727,6 +763,7 @@ export type AcknowledgementCreateWithoutDonationsInput = {
   scheduledJobId?: string | null
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -746,6 +783,7 @@ export type AcknowledgementUncheckedCreateWithoutDonationsInput = {
   remittanceTag: string
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -776,6 +814,7 @@ export type AcknowledgementUpdateWithoutDonationsInput = {
   scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -795,6 +834,7 @@ export type AcknowledgementUncheckedUpdateWithoutDonationsInput = {
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -809,6 +849,7 @@ export type AcknowledgementCreateWithoutPartnershipInput = {
   scheduledJobId?: string | null
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -827,6 +868,7 @@ export type AcknowledgementUncheckedCreateWithoutPartnershipInput = {
   remittanceTag: string
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -874,6 +916,7 @@ export type AcknowledgementScalarWhereInput = {
   remittanceTag?: Prisma.StringFilter<"Acknowledgement"> | string
   amount?: Prisma.IntFilter<"Acknowledgement"> | number
   count?: Prisma.IntFilter<"Acknowledgement"> | number
+  generationTargetCount?: Prisma.IntNullableFilter<"Acknowledgement"> | number | null
   closedBy?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Acknowledgement"> | Date | string
@@ -888,6 +931,7 @@ export type AcknowledgementCreateWithoutRemittanceInput = {
   scheduledJobId?: string | null
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -906,6 +950,7 @@ export type AcknowledgementUncheckedCreateWithoutRemittanceInput = {
   partnershipId: number
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -949,6 +994,7 @@ export type AcknowledgementCreateManyPartnershipInput = {
   remittanceTag: string
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -963,6 +1009,7 @@ export type AcknowledgementUpdateWithoutPartnershipInput = {
   scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -981,6 +1028,7 @@ export type AcknowledgementUncheckedUpdateWithoutPartnershipInput = {
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -998,6 +1046,7 @@ export type AcknowledgementUncheckedUpdateManyWithoutPartnershipInput = {
   remittanceTag?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1014,6 +1063,7 @@ export type AcknowledgementCreateManyRemittanceInput = {
   partnershipId: number
   amount?: number
   count?: number
+  generationTargetCount?: number | null
   closedBy: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1028,6 +1078,7 @@ export type AcknowledgementUpdateWithoutRemittanceInput = {
   scheduledJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1046,6 +1097,7 @@ export type AcknowledgementUncheckedUpdateWithoutRemittanceInput = {
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1063,6 +1115,7 @@ export type AcknowledgementUncheckedUpdateManyWithoutRemittanceInput = {
   partnershipId?: Prisma.IntFieldUpdateOperationsInput | number
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   count?: Prisma.IntFieldUpdateOperationsInput | number
+  generationTargetCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   closedBy?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1111,6 +1164,7 @@ export type AcknowledgementSelect<ExtArgs extends runtime.Types.Extensions.Inter
   remittanceTag?: boolean
   amount?: boolean
   count?: boolean
+  generationTargetCount?: boolean
   closedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1132,6 +1186,7 @@ export type AcknowledgementSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   remittanceTag?: boolean
   amount?: boolean
   count?: boolean
+  generationTargetCount?: boolean
   closedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1151,6 +1206,7 @@ export type AcknowledgementSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   remittanceTag?: boolean
   amount?: boolean
   count?: boolean
+  generationTargetCount?: boolean
   closedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1170,6 +1226,7 @@ export type AcknowledgementSelectScalar = {
   remittanceTag?: boolean
   amount?: boolean
   count?: boolean
+  generationTargetCount?: boolean
   closedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1179,7 +1236,7 @@ export type AcknowledgementSelectScalar = {
   closeReason?: boolean
 }
 
-export type AcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "scheduledJobId" | "partnershipId" | "remittanceTag" | "amount" | "count" | "closedBy" | "createdAt" | "updatedAt" | "closedAt" | "status" | "openReason" | "closeReason", ExtArgs["result"]["acknowledgement"]>
+export type AcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tag" | "scheduledJobId" | "partnershipId" | "remittanceTag" | "amount" | "count" | "generationTargetCount" | "closedBy" | "createdAt" | "updatedAt" | "closedAt" | "status" | "openReason" | "closeReason", ExtArgs["result"]["acknowledgement"]>
 export type AcknowledgementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   partnership?: boolean | Prisma.PartnershipDefaultArgs<ExtArgs>
   remittance?: boolean | Prisma.Acknowledgement$remittanceArgs<ExtArgs>
@@ -1210,6 +1267,7 @@ export type $AcknowledgementPayload<ExtArgs extends runtime.Types.Extensions.Int
     remittanceTag: string
     amount: number
     count: number
+    generationTargetCount: number | null
     closedBy: Date
     createdAt: Date
     updatedAt: Date
@@ -1650,6 +1708,7 @@ export interface AcknowledgementFieldRefs {
   readonly remittanceTag: Prisma.FieldRef<"Acknowledgement", 'String'>
   readonly amount: Prisma.FieldRef<"Acknowledgement", 'Int'>
   readonly count: Prisma.FieldRef<"Acknowledgement", 'Int'>
+  readonly generationTargetCount: Prisma.FieldRef<"Acknowledgement", 'Int'>
   readonly closedBy: Prisma.FieldRef<"Acknowledgement", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Acknowledgement", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Acknowledgement", 'DateTime'>

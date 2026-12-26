@@ -621,14 +621,6 @@ export type CampaignOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type CampaignCreateNestedOneWithoutFeaturedInput = {
   create?: Prisma.XOR<Prisma.CampaignCreateWithoutFeaturedInput, Prisma.CampaignUncheckedCreateWithoutFeaturedInput>
   connectOrCreate?: Prisma.CampaignCreateOrConnectWithoutFeaturedInput

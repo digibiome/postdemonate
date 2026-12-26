@@ -4,6 +4,11 @@ import type { RecordDonationDTO } from '@/repositories/types';
 export async function recordDonation(tx: TransactionClient, donation: RecordDonationDTO) {
   return await tx.donation.create({ data: { ...donation } });
 }
+/** Donations whose tag is already taken are skipped. Returns how many were recorded. */
+export async function recordDonations(tx: TransactionClient, donations: RecordDonationDTO[]) {
+  const { count } = await tx.donation.createMany({ data: donations, skipDuplicates: true });
+  return count;
+}
 export async function aggregateRemittedDonationsByCharity(
   tx: TransactionClient,
   charityId: number,

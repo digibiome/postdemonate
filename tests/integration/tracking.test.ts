@@ -12,9 +12,9 @@ describe.sequential('isolated donation tracking', () => {
       partnershipId: number;
       pointId: number;
       currency: 'MYR';
-      defaultAmount: number;
+      amounts: number[];
     }>(
-      `SELECT partnershipId, pointId, currency, defaultAmount
+      `SELECT partnershipId, pointId, currency, amounts
        FROM DemoJourney WHERE key = 'mcgyver'`,
     );
     const donation = await fixture.rpc<{
@@ -26,7 +26,7 @@ describe.sequential('isolated donation tracking', () => {
         partnershipId: journey.partnershipId,
         pointId: journey.pointId,
         currency: journey.currency,
-        amount: journey.defaultAmount,
+        amount: journey.amounts[0],
         timezone: 'Asia/Kuala_Lumpur',
         timestamp: '2027-04-01T00:00:00.000Z',
       },

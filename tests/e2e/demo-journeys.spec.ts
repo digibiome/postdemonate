@@ -56,8 +56,13 @@ const journeys: Journey[] = [
       // The donation is offered over the boarding pass. A donor can dismiss it and come back to it.
       const offer = page.getByRole('dialog');
       await expect(offer.getByText('771 airmiles.')).toBeVisible();
-      await offer.getByRole('button', { name: 'Close' }).click({ position: { x: 10, y: 10 } });
-      await expect(offer).toBeHidden();
+      // The offer is already open in the served page, so an early click can come before hydration.
+      await expect(async () => {
+        await offer
+          .getByRole('button', { name: 'Close' })
+          .click({ position: { x: 10, y: 10 }, timeout: 1_000 });
+        await expect(offer).toBeHidden({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
       await expect(page.getByRole('heading', { name: 'Boarding pass' })).toBeVisible();
       await page.getByRole('button', { name: 'Checkout' }).click();
       await expect(offer).toBeVisible();

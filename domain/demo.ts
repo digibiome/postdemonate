@@ -7,7 +7,8 @@ export type DemoJourneyMetadata = {
   description: string;
   receipt: string;
   currency: Currency;
-  defaultAmount: number;
+  /** Offered amounts in minor units. The first is the default. */
+  amounts: number[];
 };
 
 export class DemoConfigurationError extends Error {
@@ -19,9 +20,6 @@ export class DemoConfigurationError extends Error {
     this.name = 'DemoConfigurationError';
   }
 }
-
-/** Fixed amounts, in minor units, that a journey offers besides its `defaultAmount`. */
-export const MCGYVER_FIXED_AMOUNTS = [100, 500] as const;
 
 const MCGYVER_BURGER_SET = 1690;
 const MCGYVER_MCWHURRIES = 460;
@@ -36,16 +34,9 @@ export const MCGYVER_ORDER = {
   total: MCGYVER_SUBTOTAL + MCGYVER_SST,
 } as const;
 
-const ADDITIONAL_AMOUNTS: ReadonlyMap<string, readonly number[]> = new Map([
-  ['mcgyver', MCGYVER_FIXED_AMOUNTS],
-]);
-
 export function isAllowedDemoAmount(
-  journey: Pick<DemoJourneyMetadata, 'key' | 'defaultAmount'>,
+  journey: Pick<DemoJourneyMetadata, 'amounts'>,
   amount: number,
 ): boolean {
-  return (
-    amount === journey.defaultAmount ||
-    (ADDITIONAL_AMOUNTS.get(journey.key)?.includes(amount) ?? false)
-  );
+  return journey.amounts.includes(amount);
 }
