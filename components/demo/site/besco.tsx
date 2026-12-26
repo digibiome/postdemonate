@@ -110,7 +110,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
           disabled={isPending}
           name="amount"
           type="submit"
-          value={site.defaultAmount}
+          value={site.amounts[0]}
         >
           {isPending ? '...' : 'Pay RM 13.90'}
         </button>

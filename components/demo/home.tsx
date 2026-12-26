@@ -183,7 +183,7 @@ function Item({
             </Link>
             <form className="contents" action={formAction}>
               <input type="hidden" name="demoKey" value={site.key} />
-              <input type="hidden" name="amount" value={site.defaultAmount} />
+              <input type="hidden" name="amount" value={site.amounts[0]} />
               <input type="hidden" name="timestamp" value={new Date().toString()} />
               <input
                 type="hidden"

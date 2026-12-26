@@ -1,7 +1,7 @@
 'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
 import DonationForm from '@/components/demo/donation/form';
-import { MCGYVER_FIXED_AMOUNTS, type DemoJourneyMetadata } from '@/domain/demo';
+import type { DemoJourneyMetadata } from '@/domain/demo';
 import { ActionResult } from '@/domain/types';
 import { handleDonate } from '@/actions/collection/donation';
 import { displayAmount } from '@/libraries/money';
@@ -128,14 +128,14 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
                 disabled={isPending}
                 name="amount"
                 type="submit"
-                value={site.defaultAmount}
+                value={site.amounts[0]}
               >
                 {isPending ? '...' : 'Round up RM0.08'}
               </button>
             </fieldset>
             <fieldset className="grid grid-cols-2 gap-x-3">
               <legend className="sr-only">Fixed donation</legend>
-              {MCGYVER_FIXED_AMOUNTS.map((amount) => (
+              {site.amounts.slice(1).map((amount) => (
                 <button
                   key={amount}
                   className="rounded-xl border border-stone-400 px-5 py-3 md:py-4"

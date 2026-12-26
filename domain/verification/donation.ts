@@ -17,7 +17,7 @@ export async function verifyDonationAmountWithClient(
   }
   const journey = await tx.demoJourney.findUnique({
     where: { partnershipId_pointId: { partnershipId, pointId } },
-    select: { key: true, defaultAmount: true },
+    select: { key: true, amounts: true },
   });
   if (journey !== null && !isAllowedDemoAmount(journey, amount)) {
     throw new DomainError(DonationErrorCode.INVALID_AMOUNT, {

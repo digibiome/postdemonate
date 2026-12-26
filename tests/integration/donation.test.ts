@@ -60,9 +60,9 @@ describe.sequential('isolated donation collection', () => {
       partnershipId: number;
       pointId: number;
       currency: 'MYR';
-      defaultAmount: number;
+      amounts: number[];
     }>(
-      `SELECT key, partnershipId, pointId, currency, defaultAmount
+      `SELECT key, partnershipId, pointId, currency, amounts
        FROM DemoJourney ORDER BY position`,
     );
     const tags: string[] = [];
@@ -78,7 +78,7 @@ describe.sequential('isolated donation collection', () => {
           partnershipId: journey.partnershipId,
           pointId: journey.pointId,
           currency: journey.currency,
-          amount: journey.defaultAmount,
+          amount: journey.amounts[0],
           timezone: 'Asia/Kuala_Lumpur',
           timestamp: `2027-03-01T00:0${index}:00.000Z`,
         },
@@ -111,12 +111,12 @@ describe.sequential('isolated donation collection', () => {
       key: string;
       partnershipId: number;
       pointId: number;
-      defaultAmount: number;
+      amounts: number[];
     }[];
 
     beforeAll(async () => {
       journeys = await fixture.sql(
-        'SELECT key, partnershipId, pointId, defaultAmount FROM DemoJourney ORDER BY position',
+        'SELECT key, partnershipId, pointId, amounts FROM DemoJourney ORDER BY position',
       );
     });
 
@@ -219,9 +219,9 @@ describe.sequential('isolated donation collection', () => {
 
     it('rejects amounts that a journey does not offer', async () => {
       const before = await countDonations();
-      for (const { key, partnershipId, pointId, defaultAmount } of journeys) {
+      for (const { key, partnershipId, pointId, amounts: offered } of journeys) {
         // 500 is a McGyver amount, so it must not be accepted by the fixed-amount journeys.
-        const amounts = key === 'mcgyver' ? [9, 101, 7500] : [500, defaultAmount + 1];
+        const amounts = key === 'mcgyver' ? [9, 101, 7500] : [500, offered[0] + 1];
         for (const amount of amounts) {
           expect(
             await attemptDonation({

@@ -46,7 +46,7 @@ If processing a minute keeps failing, the run retries it every minute up to 30 t
 
 The scheduled financial path includes:
 
-1. acknowledgement rotation;
+1. acknowledgement rotation, which first fills the closing period with [generated donations](product-status.md#generated-donations);
 2. remittance advice and reminders;
 3. simulated merchant bank credits;
 4. incoming reconciliation;

@@ -1,5 +1,7 @@
+import ScrollToRow from '@/components/reports/scroll-to-row';
 import { DonationRows, Facts, ReportPage, reportDate } from '@/components/reports/tracking-report';
 import { withCurrency } from '@/libraries/money';
+import { fillAcknowledgement } from '@/services/collection/generation';
 import { readAcknowledgementReport } from '@/services/reporting/tracking';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -15,17 +17,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  const report = await readAcknowledgementReport((await params).report);
+  const { report: tag } = await params;
+  // Covers a donor who opens the report before the fill started by their donation has finished.
+  await fillAcknowledgement({ tag, trigger: 'report-view' });
+  const report = await readAcknowledgementReport(tag);
   if (!report) notFound();
+  // The stored totals stay at zero until the acknowledgement closes.
+  const total = report.donations.reduce((sum, { amount }) => sum + amount, 0);
   const queryTag = (await searchParams).tag;
+  const highlightTag = Array.isArray(queryTag) ? queryTag[0] : queryTag;
   return (
     <ReportPage code="ACK" title="Acknowledgement report" tag={report.tag}>
       <Facts
         items={[
           { label: 'Partner', value: report.partnership.merchant.name },
           { label: 'Status', value: report.status },
-          { label: 'Donations', value: report.count },
-          { label: 'Total', value: withCurrency(report.amount) },
+          { label: 'Donations', value: report.donations.length },
+          { label: 'Total', value: withCurrency(total) },
           { label: 'Opened', value: reportDate(report.createdAt) },
           { label: 'Closed', value: reportDate(report.closedAt) },
           {
@@ -40,10 +48,8 @@ export default async function Page({ params, searchParams }: Props) {
           },
         ]}
       />
-      <DonationRows
-        donations={report.donations}
-        highlightTag={Array.isArray(queryTag) ? queryTag[0] : queryTag}
-      />
+      <DonationRows donations={report.donations} highlightTag={highlightTag} />
+      {highlightTag && <ScrollToRow id={`donation-${highlightTag}`} />}
     </ReportPage>
   );
 }

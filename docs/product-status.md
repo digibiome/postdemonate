@@ -52,6 +52,7 @@ Postdonate Play combines real application behavior with controlled financial sim
 
 - Donation creation, storage, receipt generation, tracking, reports, account state, and scheduling are application behavior backed by Postgres.
 - Merchant bank credits and trustee bank debits are simulated records; the application does not connect to a bank.
+- Most donations in an acknowledgement report are generated; see [Generated Donations](#generated-donations).
 - Audit reports demonstrate the evidence chain but are not signed financial statements.
 - Browser notifications are sent for real in production, and recorded in a local file everywhere else unless live delivery is requested.
 - Password reset emails follow the same rule.
@@ -78,7 +79,13 @@ Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](ro
 | `/airmalaysia` | Membership-points donation                | AirMalaysia        |                    RM7.71 |
 | `/chris`       | Casual fundraiser with delayed remittance | Chris              |                   RM25.00 |
 
-Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`. Donation creation accepts only the amounts listed above: each journey's `defaultAmount`, plus McGyver's fixed amounts from `domain/demo.ts`.
+Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`. Donation creation accepts only the amounts listed above: each journey's `amounts`, where the first is the default.
+
+### Generated Donations
+
+So that a donor sees their donation among others, acknowledgement reports are filled with generated donations. When an acknowledgement opens, it draws a target from its journey's `generationMinCount` to `generationMaxCount` and keeps it. `services/collection/generation.ts` tops the acknowledgement up to that target after a donation, when the period closes, and when its report is opened.
+
+Generated donations are real records that go through remittance and settlement like any other. Only `Donation.source` (`GENERATED` instead of `LIVE`) tells them apart. A period in which nobody donated is left empty, and so is one whose remittance has already closed, because its amount is final.
 
 ## Public Routes
 

@@ -35,6 +35,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | Test file                                  | Ownership                                                                                 |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `tests/integration/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors |
+| `tests/integration/generation.test.ts`     | Generated donations: targets, period bounds, triggers, and concurrent fills               |
 | `tests/integration/tracking.test.ts`       | Following, tracking, and account deletion                                                 |
 | `tests/integration/account.test.ts`        | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
 | `tests/integration/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |

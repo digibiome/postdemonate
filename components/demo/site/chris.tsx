@@ -62,7 +62,7 @@ export default function Chris({ journey: site }: { journey: DemoJourneyMetadata 
           className="rounded-md bg-[#FE8906] px-5 py-3 font-black tracking-[0.1em] text-white uppercase"
           type="submit"
           name="amount"
-          value={site.defaultAmount}
+          value={site.amounts[0]}
         >
           Pay
         </button>

@@ -83,6 +83,14 @@ export const DonationStatus = {
 export type DonationStatus = (typeof DonationStatus)[keyof typeof DonationStatus]
 
 
+export const DonationSource = {
+  LIVE: 'LIVE',
+  GENERATED: 'GENERATED'
+} as const
+
+export type DonationSource = (typeof DonationSource)[keyof typeof DonationSource]
+
+
 export const Currency = {
   BTC: 'BTC',
   MYR: 'MYR',

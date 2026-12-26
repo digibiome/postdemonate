@@ -13,6 +13,7 @@ import type {
   OpenAcknowledgementDetails,
 } from '@/repositories/types';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
+import { drawGenerationTargetCount } from '@/services/collection/generation';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 
 export async function ensureOpenAcknowledgement(
@@ -29,6 +30,7 @@ export async function ensureOpenAcknowledgement(
   const { merchant, campaign } = await verifyPartnershipForAcknowledgement(tx, partnershipId);
   const now = timestamp ?? new Date();
   const closedBy = getNextOccurrence(merchant.acknowledgementFrequency, now);
+  const generationTargetCount = await drawGenerationTargetCount(tx, partnershipId);
   const latestRemittance = await ensureOpenRemittance(tx, {
     merchantId: merchant.id,
     scheduled,
@@ -40,6 +42,7 @@ export async function ensureOpenAcknowledgement(
     remittanceTag: latestRemittance.tag,
     closedBy,
     createdAt: now,
+    generationTargetCount,
     tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${scheduledJobId === undefined ? ID(merchant.acknowledgementCount + 1, 12) : stableID(scheduledJobId)}-V${tagVersion}`,
     scheduledJobId,
   };

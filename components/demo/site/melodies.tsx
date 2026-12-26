@@ -70,7 +70,7 @@ export default function Melodies({ journey: site }: { journey: DemoJourneyMetada
             className="bg-brand-300 mt-3 px-5 py-4 text-[1.15em]/[1] font-medium text-white"
             type="submit"
             name="amount"
-            value={site.defaultAmount}
+            value={site.amounts[0]}
             disabled={isPending}
           >
             {isPending ? '...' : 'Make payment'}

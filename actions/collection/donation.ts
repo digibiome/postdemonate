@@ -3,6 +3,7 @@ import { ActionResult } from '@/domain/types';
 import { DonationRequestDTO } from '@/repositories/types';
 import { ensureSession } from '@/services/account/session/server';
 import { createDonation } from '@/services/collection/donation';
+import { fillAcknowledgement } from '@/services/collection/generation';
 import { DonateResponse } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { ensureScheduler } from '@/system/scheduling/scheduler';
@@ -49,6 +50,12 @@ export async function handleDonate(
     } catch (error) {
       console.error('Scheduler ensure after donation failed', error);
     }
+  });
+
+  // The donor goes straight to the receipt; the report fills up behind them.
+  const { acknowledgementTag } = result.data;
+  after(async () => {
+    await fillAcknowledgement({ tag: acknowledgementTag, trigger: 'post-donation' });
   });
 
   await ensureSession();

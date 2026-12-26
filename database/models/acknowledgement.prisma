@@ -12,6 +12,8 @@ model Acknowledgement {
   // reconciliation
   amount Int @default(0)
   count Int @default(0)
+  // drawn once at open from the demo journey's range; null when no journey applies
+  generationTargetCount Int?
   closedBy DateTime
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

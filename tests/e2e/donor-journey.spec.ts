@@ -48,6 +48,12 @@ test('donor can check out, and inspect tracking and reports', async ({ page }) =
   await expect(auditReport).toBeVisible();
   await auditReport.click();
   await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
+  // The donation sits among generated ones: McGyver periods reach at least 175.
+  const rows = page.locator('tr[id^="donation-"]');
+  const own = page.locator(`[id="donation-${tag}"]`);
+  await expect(own).toHaveClass(/bg-brand-50/);
+  await expect(own).toBeInViewport();
+  expect(await rows.count()).toBeGreaterThanOrEqual(175);
 });
 
 test('donor gets notified first, then keeps the list with an account', async ({

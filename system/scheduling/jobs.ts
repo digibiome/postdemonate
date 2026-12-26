@@ -4,6 +4,7 @@ import {
   ScheduledJobStatus,
   ScheduledJobType,
 } from '@/database/resources/enums';
+import type { PrismaClient } from '@/database/resources/client';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 import {
@@ -16,6 +17,7 @@ import {
 import { prepareReconciliation } from '@/services/banking/reconciliation';
 import type { ReconciliationPlan } from '@/services/banking/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { fillAcknowledgement } from '@/services/collection/generation';
 import { issueMerchantRemittance } from '@/services/collection/remittance';
 import {
   issueCharitySettlements,
@@ -595,7 +597,7 @@ async function setResultKey(tx: TransactionClient, jobId: string, resultKey: str
   if (job.resultKey !== resultKey) throw new Error(`Scheduled job ${jobId} result key changed`);
 }
 
-export async function executeNonReconciliationJob(tx: TransactionClient, jobId: string) {
+export async function executeNonReconciliationJob(tx: PrismaClient, jobId: string) {
   const { job, input } = await loadScheduledJob(tx, jobId);
   if (job.planJson === null) throw new Error(`Scheduled job ${jobId} is not prepared`);
   const plan = parseScheduledJobPlan(job.planJson);
@@ -615,6 +617,15 @@ export async function executeNonReconciliationJob(tx: TransactionClient, jobId: 
   switch (plan.type) {
     case 'rotate-acknowledgement': {
       if (input.type !== plan.type) throw new Error('Acknowledgement input mismatch');
+      // Fill the closing periods first, so that closing them counts the generated donations.
+      for (const tag of plan.priorAcknowledgementTags) {
+        await fillAcknowledgement({
+          client: tx,
+          tag,
+          trigger: 'rotation',
+          now: new Date(input.scheduledAt),
+        });
+      }
       const acknowledgement = await ensureOpenAcknowledgement(tx, {
         partnershipId: input.partnershipId,
         scheduled: true,
