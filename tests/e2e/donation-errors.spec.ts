@@ -13,27 +13,34 @@ const checkouts: Checkout[] = [
   { name: 'Skip to QR code', path: '/', submit: 'Skip to QR code' },
 ];
 
-/** Submits with a fixed timestamp, so a second submission produces the same donation tag. */
-async function donateAt(page: Page, checkout: Checkout, timestamp: string) {
+/**
+ * Gives every submission the same timestamp, and so the same donation tag. Setting the hidden input
+ * instead would race with hydration, which restores the input's rendered value.
+ */
+async function fixDonationTimestamp(page: Page, timestamp: string) {
+  await page.addInitScript((value) => {
+    document.addEventListener('formdata', (event) => event.formData.set('timestamp', value));
+  }, timestamp);
+}
+
+async function donate(page: Page, checkout: Checkout) {
   await page.goto(checkout.path);
   const button = page.getByRole('button', { name: checkout.submit, exact: true }).first();
-  await expect(button).toBeVisible();
-  const form = page.locator('form').filter({ has: button });
-  await form.locator('input[name="timestamp"]').evaluate((input, value) => {
-    (input as HTMLInputElement).value = value;
-  }, timestamp);
   await button.click();
-  return form;
+  return page.locator('form').filter({ has: button });
 }
 
 for (const checkout of checkouts) {
   test(`${checkout.name} shows the donor why a donation failed`, async ({ page }) => {
-    const timestamp = new Date().toISOString();
+    // Leaving a page while `next dev` is optimizing an image can hang every later request for it,
+    // and hung images use up the browser's connections. This test does not need images.
+    await page.route('**/_next/image**', (route) => route.abort());
+    await fixDonationTimestamp(page, new Date().toISOString());
 
-    await donateAt(page, checkout, timestamp);
+    await donate(page, checkout);
     await expect(page).toHaveURL(/\/receipt\/[^/]+$/);
 
-    const form = await donateAt(page, checkout, timestamp);
+    const form = await donate(page, checkout);
     await expect(form.getByRole('status')).toHaveText(DUPLICATE_MESSAGE);
     await expect(form.getByRole('status')).toBeInViewport();
     await expect(form.getByRole('button').first()).toBeEnabled();
