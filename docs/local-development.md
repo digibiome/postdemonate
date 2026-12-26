@@ -110,6 +110,10 @@ The lockfile needs pnpm 11, which `package.json#packageManager` pins. Run `corep
 
 Stop the earlier Next.js or Playwright process. Do not silently continue on another port unless `.env` URLs and the test base URL are updated consistently.
 
+### Password reset emails do not arrive
+
+Outside production, emails are not sent. They are appended to `.email-outbox.jsonl`, one JSON object per line; open the link from the newest line. To send real ones, set `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_DELIVERY=live`, and restart the server.
+
 ### Browser notifications do not arrive
 
 Outside production, notifications are not sent. They are appended to `.push-outbox.jsonl`, one JSON object per line. To receive real ones locally, run `pnpm exec web-push generate-vapid-keys`, set the three `VAPID_*` values and `PUSH_DELIVERY=live`, restart the server, and turn on notifications again. An unrecognised `PUSH_DELIVERY` value is an error rather than a guess.

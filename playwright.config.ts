@@ -27,6 +27,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       PUSH_DELIVERY: 'local',
+      EMAIL_DELIVERY: 'local',
       // A throwaway public key: tests stub the subscription and never reach a push service.
       VAPID_PUBLIC_KEY:
         'BNbxGYNMhEIi9zrneh7mqV4oUanjLUK3m-mYZBc62frMKrEoMk88r3Lk596T0ck9xlT-aok0fO1KXBLV4-XqxYM',

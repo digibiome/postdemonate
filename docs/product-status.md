@@ -32,9 +32,10 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 - Anonymous sessions, secure follow and unfollow actions, and a followed-donations list.
 - Browser notifications when a followed donation is remitted, delayed, pending payment, or released. No account is needed.
 - Email and password accounts, suggested after a donor follows a donation. Creating one or signing in moves the browser’s followed donations and notifications into the account.
+- Password reset by email. The link works once, for one hour, and using it signs the account out everywhere. Production needs a Resend key and sender address before it can send.
 - Service-scoped tracker profiles, a notification pause control, and confirmed account deletion.
 
-Email addresses are not verified, and there is no password reset yet because the application does not send email. Accounts created earlier with a phone number can add an email and password from their profile while still signed in; once signed out, they cannot sign back in.
+Email addresses are not verified. Accounts created earlier with a phone number can add an email and password from their profile while still signed in; once signed out, they cannot sign back in.
 
 ### Financial Workflow and Audit
 
@@ -53,6 +54,7 @@ Postdonate Play combines real application behavior with controlled financial sim
 - Merchant bank credits and trustee bank debits are simulated records; the application does not connect to a bank.
 - Audit reports demonstrate the evidence chain but are not signed financial statements.
 - Browser notifications are sent for real in production, and recorded in a local file everywhere else unless live delivery is requested.
+- Password reset emails follow the same rule.
 - The public deployment is a review environment, not a production donation platform.
 - The public deployment can lag the current `main` branch; use local development when a documented route is not present in the deployed version.
 

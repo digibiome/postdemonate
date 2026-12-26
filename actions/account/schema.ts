@@ -33,15 +33,17 @@ const EmailSchema = zfd.text(
     .pipe(z.email('Enter a valid email address.')),
 );
 
+const NewPasswordSchema = zfd.text(
+  z
+    .string({ error: 'Choose a password.' })
+    .min(8, 'Use at least 8 characters.')
+    .max(128, 'Use no more than 128 characters.'),
+);
+
 export const CreateAccountSchema = zfd.formData({
   redirect: RedirectSchema,
   email: EmailSchema,
-  password: zfd.text(
-    z
-      .string({ error: 'Choose a password.' })
-      .min(8, 'Use at least 8 characters.')
-      .max(128, 'Use no more than 128 characters.'),
-  ),
+  password: NewPasswordSchema,
 });
 
 export const SignInSchema = zfd.formData({
@@ -50,4 +52,11 @@ export const SignInSchema = zfd.formData({
   password: zfd.text(
     z.string({ error: 'Enter your password.' }).max(128, 'Use no more than 128 characters.'),
   ),
+});
+
+export const RequestResetSchema = zfd.formData({ email: EmailSchema });
+
+export const ResetPasswordSchema = zfd.formData({
+  token: zfd.text(z.string().max(128).catch('')),
+  password: NewPasswordSchema,
 });

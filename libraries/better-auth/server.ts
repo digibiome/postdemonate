@@ -1,4 +1,6 @@
 import { prisma } from '@/libraries/prisma';
+import { clearAttempts, signInAttempts } from '@/services/account/attempts';
+import { sendResetEmail } from '@/services/account/reset-email';
 import { betterAuth, BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
@@ -12,9 +14,19 @@ const options = {
   },
   emailAndPassword: {
     enabled: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: ({ user, token }) => sendResetEmail(user.email, token),
+    onPasswordReset: async ({ user }) => {
+      // Reset links store the user id as their value: cancel any others still open.
+      await prisma.verification.deleteMany({ where: { value: user.id } });
+      await clearAttempts(signInAttempts(user.email));
+    },
   },
-  // Accounts go through the server actions, which throttle sign-in attempts.
-  disabledPaths: ['/sign-up/email', '/sign-in/email'],
+  // Reset tokens are stored hashed, so reading the database does not reveal a usable link.
+  verification: { storeIdentifier: 'hashed' },
+  // Accounts go through the server actions, which throttle attempts.
+  disabledPaths: ['/sign-up/email', '/sign-in/email', '/request-password-reset', '/reset-password'],
   database: prismaAdapter(prisma, {
     provider: 'sqlite',
   }),

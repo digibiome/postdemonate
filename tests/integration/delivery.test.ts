@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { finalRedirectPath, parseAccountQuery } from '@/components/activate/utilities';
 import { CreateAccountSchema } from '@/actions/account/schema';
 import { parsePushSubscription } from '@/domain/push';
+import { canSendEmail, sendEmail } from '@/libraries/resend/client';
 import { sendPush } from '@/libraries/web-push/client';
 import { resolveDeliveryMode } from '@/system/delivery';
 
@@ -25,18 +26,20 @@ describe('push delivery selection', () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it('never delivers for real outside production unless asked to', () => {
-    expect(resolveDeliveryMode({})).toBe('local');
-    expect(resolveDeliveryMode({ NODE_ENV: 'development' })).toBe('local');
-    expect(resolveDeliveryMode({ NODE_ENV: 'test', PUSH_DELIVERY: '' })).toBe('local');
-    expect(resolveDeliveryMode({ NODE_ENV: 'development', PUSH_DELIVERY: 'live' })).toBe('live');
+    expect(resolveDeliveryMode('PUSH', {})).toBe('local');
+    expect(resolveDeliveryMode('PUSH', { NODE_ENV: 'development' })).toBe('local');
+    expect(resolveDeliveryMode('PUSH', { NODE_ENV: 'test', PUSH_DELIVERY: '' })).toBe('local');
+    expect(resolveDeliveryMode('PUSH', { NODE_ENV: 'development', PUSH_DELIVERY: 'live' })).toBe(
+      'live',
+    );
   });
 
   it('always delivers for real in production and rejects unsafe values', () => {
-    expect(resolveDeliveryMode({ NODE_ENV: 'production' })).toBe('live');
-    expect(() => resolveDeliveryMode({ NODE_ENV: 'production', PUSH_DELIVERY: 'local' })).toThrow(
-      'not allowed in production',
-    );
-    expect(() => resolveDeliveryMode({ PUSH_DELIVERY: 'Live' })).toThrow('must be');
+    expect(resolveDeliveryMode('PUSH', { NODE_ENV: 'production' })).toBe('live');
+    expect(() =>
+      resolveDeliveryMode('PUSH', { NODE_ENV: 'production', PUSH_DELIVERY: 'local' }),
+    ).toThrow('not allowed in production');
+    expect(() => resolveDeliveryMode('PUSH', { PUSH_DELIVERY: 'Live' })).toThrow('must be');
   });
 
   it('writes to the outbox without contacting a push service, even with live keys present', async () => {
@@ -54,6 +57,7 @@ describe('push delivery selection', () => {
 
   it('uses the push service when live and reports expired subscriptions', async () => {
     vi.stubEnv('PUSH_DELIVERY', 'live');
+    vi.stubEnv('VAPID_SUBJECT', '');
     await expect(sendPush(target, message)).rejects.toThrow('VAPID_SUBJECT');
     vi.stubEnv('VAPID_PUBLIC_KEY', 'public');
     vi.stubEnv('VAPID_PRIVATE_KEY', 'private');
@@ -62,6 +66,54 @@ describe('push delivery selection', () => {
     expect(sendNotification).toHaveBeenCalledOnce();
     vi.mocked(sendNotification).mockRejectedValueOnce({ statusCode: 410 });
     await expect(sendPush(target, message)).resolves.toBe('expired');
+  });
+});
+
+describe('email delivery', () => {
+  const email = { to: 'donor@example.test', subject: 'Subject', text: 'Text', html: '<p>Text</p>' };
+  const request = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    request.mockReset();
+    vi.stubGlobal('fetch', request);
+    vi.stubEnv('RESEND_API_KEY', 'test-key');
+    vi.stubEnv('EMAIL_FROM', 'Postdonate <no-reply@example.test>');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('writes to the outbox without contacting Resend, even with a live key present', async () => {
+    const outbox = join(await mkdtemp(join(tmpdir(), 'outbox-')), 'email.jsonl');
+    vi.stubEnv('EMAIL_OUTBOX_PATH', outbox);
+    vi.stubEnv('EMAIL_DELIVERY', '');
+    await sendEmail(email);
+    expect(request).not.toHaveBeenCalled();
+    expect(JSON.parse(await readFile(outbox, 'utf8'))).toEqual(email);
+  });
+
+  it('uses Resend when live, and reports a refusal without the recipient', async () => {
+    vi.stubEnv('EMAIL_DELIVERY', 'live');
+    request.mockResolvedValueOnce(Response.json({ id: 'sent' }));
+    await sendEmail(email);
+    const [url, init] = request.mock.calls[0];
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(init?.headers).toMatchObject({ Authorization: 'Bearer test-key' });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      from: 'Postdonate <no-reply@example.test>',
+      ...email,
+    });
+
+    request.mockResolvedValueOnce(new Response(email.to, { status: 403 }));
+    await expect(sendEmail(email)).rejects.toThrow(/status 403$/);
+  });
+
+  it('knows when live email is not set up', () => {
+    vi.stubEnv('EMAIL_DELIVERY', 'live');
+    expect(canSendEmail()).toBe(true);
+    vi.stubEnv('EMAIL_FROM', '');
+    expect(canSendEmail()).toBe(false);
   });
 });
 

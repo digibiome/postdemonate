@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 /** Browsers under test cannot reach a real push service, so stand in for the subscription. */
@@ -107,6 +108,48 @@ test('donor can still follow when notifications are blocked', async ({ page }) =
   await page.getByRole('button', { name: 'Follow without notifications' }).click();
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
   await expect(page.getByRole('link', { name: /saved in this browser only/ })).toBeVisible();
+});
+
+test('donor can reset a forgotten password', async ({ page }) => {
+  const email = `forgot-${crypto.randomUUID()}@example.test`;
+  const password = 'a brand new password';
+  await page.goto('/activate');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('soon forgotten');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/donations$/);
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).not.toHaveURL(/profile/);
+
+  await page.goto('/activate?mode=signin');
+  await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send link' }).click();
+  await expect(page.getByText(/a reset link is on its way/)).toBeVisible();
+
+  const emailedLink = async () => {
+    const outbox = await readFile('.email-outbox.jsonl', 'utf8').catch(() => '');
+    const line = outbox.split('\n').find((entry) => entry.includes(email));
+    return line && (JSON.parse(line) as { text: string }).text.match(/https?:\S+/)?.[0];
+  };
+  await expect.poll(emailedLink).toBeTruthy();
+  const link = (await emailedLink())!;
+
+  await page.goto(link);
+  await page.getByLabel('New password').fill(password);
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByText(/Your password is changed/)).toBeVisible();
+
+  await page.goto(link);
+  await expect(page.getByText('This link has expired or was already used.')).toBeVisible();
+
+  await page.goto('/activate?mode=signin');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/donations$/);
 });
 
 for (const { choice, donation, total } of [

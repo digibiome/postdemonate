@@ -9,8 +9,10 @@ describe.sequential('accounts and browser notifications', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
   let auth: typeof import('@/libraries/better-auth/server').auth;
   let credentials: typeof import('@/services/account/credentials');
+  let reset: typeof import('@/services/account/password-reset');
   let notifications: typeof import('@/services/account/tracker/notification');
   let outbox: string;
+  let emailOutbox: string;
   let donationTag: string;
   const password = 'correct horse battery';
 
@@ -44,15 +46,29 @@ describe.sequential('accounts and browser notifications', () => {
     return user?.id;
   }
 
+  async function sentResetTokens(email: string) {
+    const content = await readFile(emailOutbox, 'utf8').catch(() => '');
+    return content
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as { to: string; text: string })
+      .filter(({ to }) => to === email)
+      .map(({ text }) => new URL(text.match(/https?:\S+/)![0]).searchParams.get('token')!);
+  }
+
   beforeAll(async () => {
     fixture = await startDatabaseFixture();
     outbox = join(await mkdtemp(join(tmpdir(), 'outbox-')), 'push.jsonl');
     vi.stubEnv('PUSH_OUTBOX_PATH', outbox);
     vi.stubEnv('PUSH_DELIVERY', '');
+    emailOutbox = join(await mkdtemp(join(tmpdir(), 'outbox-')), 'email.jsonl');
+    vi.stubEnv('EMAIL_OUTBOX_PATH', emailOutbox);
+    vi.stubEnv('EMAIL_DELIVERY', '');
     vi.stubEnv('BETTER_AUTH_SECRET', 'test-only-not-a-secret-test-only-not-a-secret');
     vi.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
     ({ auth } = await import('@/libraries/better-auth/server'));
     credentials = await import('@/services/account/credentials');
+    reset = await import('@/services/account/password-reset');
     notifications = await import('@/services/account/tracker/notification');
 
     const [journey] = await fixture.sql<{ partnershipId: number; pointId: number }>(
@@ -163,8 +179,92 @@ describe.sequential('accounts and browser notifications', () => {
     await credentials.signIn({ email: 'phone@example.test', password }, headers);
   });
 
-  it('does not expose sign-up or sign-in endpoints that skip the attempt limit', async () => {
-    for (const path of ['sign-in/email', 'sign-up/email']) {
+  it('resets a password once, signs out everywhere, and lifts the sign-in limit', async () => {
+    const email = 'forgot@example.test';
+    const next = 'a brand new password';
+    const { headers } = await newBrowser();
+    await credentials.createAccount({ email, password }, headers);
+    const userId = await userIdFor(email);
+    for (let attempt = 0; attempt < 11; attempt += 1) {
+      await credentials.signIn({ email, password: 'wrong' }, headers).catch(() => undefined);
+    }
+
+    await reset.sendResetLink(email);
+    await reset.sendResetLink(email);
+    const [first, second] = await sentResetTokens(email);
+    const stored = await fixture.sql<{ identifier: string }>(
+      'SELECT identifier FROM Verification WHERE value = ?',
+      [userId],
+    );
+    expect(stored).toHaveLength(2);
+    expect(JSON.stringify(stored)).not.toContain(first);
+
+    expect(await reset.isResetTokenValid(second)).toBe(true);
+    await reset.resetPassword(second, next);
+    for (const token of [first, second, 'made-up']) {
+      expect(await reset.isResetTokenValid(token)).toBe(false);
+      await expect(reset.resetPassword(token, next)).rejects.toMatchObject({
+        code: AccountErrorCode.INVALID_RESET_LINK,
+      });
+    }
+    expect(await fixture.sql('SELECT id FROM Session WHERE userId = ?', [userId])).toEqual([]);
+
+    const browser = await newBrowser();
+    await expect(credentials.signIn({ email, password }, browser.headers)).rejects.toMatchObject({
+      code: AccountErrorCode.INVALID_CREDENTIALS,
+    });
+    await credentials.signIn({ email, password: next }, browser.headers);
+  });
+
+  it('refuses an expired reset link', async () => {
+    const email = 'phone@example.test';
+    await reset.sendResetLink(email);
+    const [token] = await sentResetTokens(email);
+    await fixture.run('UPDATE Verification SET expiresAt = ? WHERE value = ?', [
+      '2020-01-01T00:00:00.000Z',
+      'phone-user',
+    ]);
+    expect(await reset.isResetTokenValid(token)).toBe(false);
+    await expect(reset.resetPassword(token, password)).rejects.toMatchObject({
+      code: AccountErrorCode.INVALID_RESET_LINK,
+    });
+  });
+
+  it('sends nothing to unknown or placeholder addresses', async () => {
+    const { userId } = await newBrowser();
+    const [{ email: placeholder }] = await fixture.sql<{ email: string }>(
+      'SELECT email FROM "User" WHERE id = ?',
+      [userId],
+    );
+    for (const email of ['nobody@example.test', placeholder]) {
+      await reset.sendResetLink(email);
+      expect(await sentResetTokens(email)).toEqual([]);
+    }
+  });
+
+  it('allows three reset requests per address, whether or not it has an account', async () => {
+    for (const email of ['donor@example.test', 'nobody@example.test']) {
+      for (let request = 0; request < 3; request += 1) await reset.checkResetRequest(email);
+      for (let request = 0; request < 2; request += 1) {
+        await expect(reset.checkResetRequest(email)).rejects.toMatchObject({
+          code: AccountErrorCode.TOO_MANY_ATTEMPTS,
+        });
+      }
+      // Refused requests are not counted, so they cannot extend the wait.
+      const rows = await fixture.sql('SELECT id FROM Verification WHERE identifier = ?', [
+        `reset-request:${email}`,
+      ]);
+      expect(rows).toHaveLength(3);
+    }
+  });
+
+  it('does not expose account endpoints that skip the attempt limits', async () => {
+    for (const path of [
+      'sign-in/email',
+      'sign-up/email',
+      'request-password-reset',
+      'reset-password',
+    ]) {
       const response = await auth.handler(
         new Request(`http://localhost:3000/api/auth/${path}`, {
           method: 'POST',

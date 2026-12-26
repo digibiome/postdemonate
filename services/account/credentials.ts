@@ -3,13 +3,13 @@ import { DomainError } from '@/domain/errors';
 import { AccountErrorCode } from '@/domain/errors/account';
 import { auth } from '@/libraries/better-auth/server';
 import { prisma } from '@/libraries/prisma';
+import { clearAttempts, recordAttempt, signInAttempts } from '@/services/account/attempts';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';
 import { isAPIError } from 'better-auth/api';
 
 type Credentials = { email: string; password: string };
 
 const MAX_FAILED_SIGN_INS = 10;
-const FAILED_SIGN_IN_WINDOW_MS = 15 * 60_000;
 
 function apiErrorCode(error: unknown) {
   if (!isAPIError(error)) return undefined;
@@ -69,23 +69,8 @@ export async function addCredentials(userId: string, { email, password }: Creden
 
 /** Signs in, allowing a limited number of wrong passwords per email address. */
 export async function signIn({ email, password }: Credentials, requestHeaders: Headers) {
-  const identifier = `sign-in-failure:${email}`;
-  const now = Date.now();
-  await prisma.verification.deleteMany({
-    where: { identifier, expiresAt: { lte: new Date(now) } },
-  });
-  // Count this attempt before checking the password, so parallel guesses cannot slip through.
-  await prisma.verification.create({
-    data: {
-      id: randomUUID(),
-      identifier,
-      value: '',
-      createdAt: new Date(now),
-      expiresAt: new Date(now + FAILED_SIGN_IN_WINDOW_MS),
-    },
-  });
-  const attempts = await prisma.verification.count({ where: { identifier } });
-  if (attempts > MAX_FAILED_SIGN_INS) throw new DomainError(AccountErrorCode.TOO_MANY_ATTEMPTS);
+  const identifier = signInAttempts(email);
+  await recordAttempt(identifier, MAX_FAILED_SIGN_INS);
 
   try {
     await auth.api.signInEmail({ body: { email, password }, headers: requestHeaders });
@@ -95,5 +80,5 @@ export async function signIn({ email, password }: Credentials, requestHeaders: H
     }
     throw error;
   }
-  await prisma.verification.deleteMany({ where: { identifier } });
+  await clearAttempts(identifier);
 }
