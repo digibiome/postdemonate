@@ -1,5 +1,6 @@
 import {
   AcknowledgementStatus,
+  ReconciliationRunStatus,
   RemittanceStatus,
   ScheduledJobStatus,
   ScheduledJobType,
@@ -11,6 +12,7 @@ import {
   assertBankAccountReconciliationAvailable,
   prepareOverdueRemittanceTags,
   prepareOverdueSettlementTags,
+  withoutPaidAdvices,
   type CollectOverdueRemittancesPlan,
   type SettleOverdueSettlementsPlan,
 } from '@/services/banking/overdue';
@@ -290,8 +292,24 @@ export function filterRecoverableJobsForDispatch(
     }
   }
 
+  // Collection jobs of one minute share a reconciliation, so they run one after another: the
+  // one already under way, or else the first by minute and ID. The rest stay recoverable, and
+  // the scheduler comes back for them every minute.
+  const [collection] = jobs
+    .filter(({ type }) => type === ScheduledJobType.REMITTANCE_OVERDUE_COLLECTION)
+    .sort(
+      (left, right) =>
+        Number(left.status === ScheduledJobStatus.DISCOVERED) -
+          Number(right.status === ScheduledJobStatus.DISCOVERED) ||
+        left.scheduledAt.getTime() - right.scheduledAt.getTime() ||
+        left.id.localeCompare(right.id),
+    );
+
   return jobs
     .filter((job) => {
+      if (job.type === ScheduledJobType.REMITTANCE_OVERDUE_COLLECTION) {
+        return job.id === collection.id;
+      }
       if (job.type !== ScheduledJobType.RECONCILIATION) return true;
       const activeJobId = activeReconciliationByEntity.get(job.entityKey);
       return activeJobId === undefined || activeJobId === job.id;
@@ -373,6 +391,40 @@ export async function loadScheduledJob(tx: TransactionClient, jobId: string) {
   const input = parseScheduledJobInput(job.inputJson);
   if (input.jobId !== job.id) throw new Error(`Scheduled job ${jobId} input mismatch`);
   return { job, input };
+}
+
+export function reconciliationPlanFromJob(plan: ScheduledJobPlan) {
+  if (plan.type === 'reconcile-trustee') return plan.reconciliation;
+  if (plan.type === 'collect-overdue-remittances' || plan.type === 'settle-overdue-settlements') {
+    return plan.preliminaryReconciliation;
+  }
+  throw new Error('Not a reconciliation pipeline plan');
+}
+
+/**
+ * Shops that pay into the same account are collected from in the same minute, and an account
+ * is reconciled once a minute at most. The first job reconciles; the others use its result.
+ */
+async function preparePreliminaryReconciliation(
+  tx: TransactionClient,
+  bankAccountId: number,
+  scheduledAt: Date,
+) {
+  const completed = await tx.reconciliationRun.findFirst({
+    where: {
+      status: ReconciliationRunStatus.COMPLETED,
+      reconciliation: { bankAccountId, createdAt: scheduledAt },
+    },
+    select: { planJson: true },
+  });
+  if (completed !== null) {
+    const plan = parseScheduledJobPlan(completed.planJson);
+    return {
+      preliminaryReconciliation: reconciliationPlanFromJob(plan),
+      sharesReconciliation: true,
+    };
+  }
+  return { preliminaryReconciliation: await prepareReconciliation(tx, bankAccountId, scheduledAt) };
 }
 
 async function preparePlan(
@@ -484,34 +536,33 @@ async function preparePlan(
       const bankAccountId = await resolveMerchantTrusteeAccount(tx, input.merchantId);
       await assertBankAccountReconciliationAvailable(tx, bankAccountId, input.jobId);
       await assertPipelineReadyForRemittanceSimulation(tx, input.merchantId, scheduledAt);
-      const overdueRemittanceTags = await prepareOverdueRemittanceTags(
-        tx,
-        input.merchantId,
-        scheduledAt,
-      );
+      const reconciliation = await preparePreliminaryReconciliation(tx, bankAccountId, scheduledAt);
       return {
         version: 1,
         type: input.type,
         bankAccountId,
-        preliminaryReconciliation: await prepareReconciliation(tx, bankAccountId, scheduledAt),
-        overdueRemittanceTags,
+        ...reconciliation,
+        overdueRemittanceTags: withoutPaidAdvices(
+          await prepareOverdueRemittanceTags(tx, input.merchantId, scheduledAt),
+          reconciliation.preliminaryReconciliation.credits.advices,
+        ),
       };
     }
     case 'settle-overdue-settlements': {
       await assertBankAccountReconciliationAvailable(tx, input.bankAccountId, input.jobId);
       await assertPipelineReadyForSettlementSimulation(tx, input.bankAccountId, scheduledAt);
+      const reconciliation = await preparePreliminaryReconciliation(
+        tx,
+        input.bankAccountId,
+        scheduledAt,
+      );
       return {
         version: 1,
         type: input.type,
-        preliminaryReconciliation: await prepareReconciliation(
-          tx,
-          input.bankAccountId,
-          scheduledAt,
-        ),
-        overdueSettlementTags: await prepareOverdueSettlementTags(
-          tx,
-          input.bankAccountId,
-          scheduledAt,
+        ...reconciliation,
+        overdueSettlementTags: withoutPaidAdvices(
+          await prepareOverdueSettlementTags(tx, input.bankAccountId, scheduledAt),
+          reconciliation.preliminaryReconciliation.debits.advices,
         ),
       };
     }

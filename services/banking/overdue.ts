@@ -8,13 +8,15 @@ import {
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { formatTimestamp } from '@/domain/tags';
-import type { ReconciliationPlan } from '@/services/banking/types';
+import type { ReconciliationPlan, ScheduledMatchingAdvice } from '@/services/banking/types';
 
 export type CollectOverdueRemittancesPlan = {
   version: 1;
   type: 'collect-overdue-remittances';
   bankAccountId: number;
   preliminaryReconciliation: ReconciliationPlan;
+  /** Another job of the same minute and account already ran this reconciliation. */
+  sharesReconciliation?: boolean;
   overdueRemittanceTags: string[];
 };
 
@@ -22,6 +24,7 @@ export type SettleOverdueSettlementsPlan = {
   version: 1;
   type: 'settle-overdue-settlements';
   preliminaryReconciliation: ReconciliationPlan;
+  sharesReconciliation?: boolean;
   overdueSettlementTags: string[];
 };
 
@@ -114,6 +117,29 @@ function supplementaryRemittanceTag(remittanceTag: string, scheduledAt: Date) {
 
 function supplementarySettlementTag(settlementTag: string, scheduledAt: Date) {
   return `SMD-${settlementTag}-${formatTimestamp(scheduledAt)}-V0`;
+}
+
+/** Leaves out advices that the plan's reconciliation is about to pay in full. */
+export function withoutPaidAdvices(tags: string[], advices: ScheduledMatchingAdvice[]) {
+  const paid = new Set(advices.filter(({ balance }) => balance === 0).map(({ tag }) => tag));
+  return tags.filter((tag) => !paid.has(tag));
+}
+
+/** Starts a job that uses a reconciliation another job has completed. */
+export async function adoptPreliminaryReconciliation(
+  tx: TransactionClient,
+  plan: ReconciliationPlan,
+  jobId: string,
+) {
+  const { tag } = plan.reconciliation;
+  const run = await tx.reconciliationRun.findUnique({ where: { reconciliationTag: tag } });
+  if (run?.status !== ReconciliationRunStatus.COMPLETED) {
+    throw new Error(`Shared reconciliation ${tag} is not complete`);
+  }
+  await tx.scheduledJobRun.updateMany({
+    where: { id: jobId, status: ScheduledJobStatus.PREPARED },
+    data: { status: ScheduledJobStatus.RUNNING, startedAt: new Date(), resultKey: tag },
+  });
 }
 
 export async function recordOverdueRun(

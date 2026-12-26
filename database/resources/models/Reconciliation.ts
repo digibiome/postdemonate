@@ -264,7 +264,7 @@ export type ReconciliationWhereInput = {
   creditReconciliations?: Prisma.CreditReconciliationListRelationFilter
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
   reconciliationRun?: Prisma.XOR<Prisma.ReconciliationRunNullableScalarRelationFilter, Prisma.ReconciliationRunWhereInput> | null
-  overdueRun?: Prisma.XOR<Prisma.OverdueRunNullableScalarRelationFilter, Prisma.OverdueRunWhereInput> | null
+  overdueRuns?: Prisma.OverdueRunListRelationFilter
 }
 
 export type ReconciliationOrderByWithRelationInput = {
@@ -280,7 +280,7 @@ export type ReconciliationOrderByWithRelationInput = {
   creditReconciliations?: Prisma.CreditReconciliationOrderByRelationAggregateInput
   debitReconciliations?: Prisma.DebitReconciliationOrderByRelationAggregateInput
   reconciliationRun?: Prisma.ReconciliationRunOrderByWithRelationInput
-  overdueRun?: Prisma.OverdueRunOrderByWithRelationInput
+  overdueRuns?: Prisma.OverdueRunOrderByRelationAggregateInput
 }
 
 export type ReconciliationWhereUniqueInput = Prisma.AtLeast<{
@@ -299,7 +299,7 @@ export type ReconciliationWhereUniqueInput = Prisma.AtLeast<{
   creditReconciliations?: Prisma.CreditReconciliationListRelationFilter
   debitReconciliations?: Prisma.DebitReconciliationListRelationFilter
   reconciliationRun?: Prisma.XOR<Prisma.ReconciliationRunNullableScalarRelationFilter, Prisma.ReconciliationRunWhereInput> | null
-  overdueRun?: Prisma.XOR<Prisma.OverdueRunNullableScalarRelationFilter, Prisma.OverdueRunWhereInput> | null
+  overdueRuns?: Prisma.OverdueRunListRelationFilter
 }, "id" | "tag">
 
 export type ReconciliationOrderByWithAggregationInput = {
@@ -343,7 +343,7 @@ export type ReconciliationCreateInput = {
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateInput = {
@@ -358,7 +358,7 @@ export type ReconciliationUncheckedCreateInput = {
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunUncheckedCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationUpdateInput = {
@@ -372,7 +372,7 @@ export type ReconciliationUpdateInput = {
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateInput = {
@@ -387,7 +387,7 @@ export type ReconciliationUncheckedUpdateInput = {
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationCreateManyInput = {
@@ -571,18 +571,18 @@ export type ReconciliationUpdateOneRequiredWithoutReconciliationRunNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReconciliationUpdateToOneWithWhereWithoutReconciliationRunInput, Prisma.ReconciliationUpdateWithoutReconciliationRunInput>, Prisma.ReconciliationUncheckedUpdateWithoutReconciliationRunInput>
 }
 
-export type ReconciliationCreateNestedOneWithoutOverdueRunInput = {
-  create?: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunInput>
-  connectOrCreate?: Prisma.ReconciliationCreateOrConnectWithoutOverdueRunInput
+export type ReconciliationCreateNestedOneWithoutOverdueRunsInput = {
+  create?: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunsInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunsInput>
+  connectOrCreate?: Prisma.ReconciliationCreateOrConnectWithoutOverdueRunsInput
   connect?: Prisma.ReconciliationWhereUniqueInput
 }
 
-export type ReconciliationUpdateOneRequiredWithoutOverdueRunNestedInput = {
-  create?: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunInput>
-  connectOrCreate?: Prisma.ReconciliationCreateOrConnectWithoutOverdueRunInput
-  upsert?: Prisma.ReconciliationUpsertWithoutOverdueRunInput
+export type ReconciliationUpdateOneRequiredWithoutOverdueRunsNestedInput = {
+  create?: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunsInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunsInput>
+  connectOrCreate?: Prisma.ReconciliationCreateOrConnectWithoutOverdueRunsInput
+  upsert?: Prisma.ReconciliationUpsertWithoutOverdueRunsInput
   connect?: Prisma.ReconciliationWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ReconciliationUpdateToOneWithWhereWithoutOverdueRunInput, Prisma.ReconciliationUpdateWithoutOverdueRunInput>, Prisma.ReconciliationUncheckedUpdateWithoutOverdueRunInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReconciliationUpdateToOneWithWhereWithoutOverdueRunsInput, Prisma.ReconciliationUpdateWithoutOverdueRunsInput>, Prisma.ReconciliationUncheckedUpdateWithoutOverdueRunsInput>
 }
 
 export type ReconciliationCreateWithoutBankAccountInput = {
@@ -595,7 +595,7 @@ export type ReconciliationCreateWithoutBankAccountInput = {
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutBankAccountInput = {
@@ -609,7 +609,7 @@ export type ReconciliationUncheckedCreateWithoutBankAccountInput = {
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunUncheckedCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutBankAccountInput = {
@@ -662,7 +662,7 @@ export type ReconciliationCreateWithoutCreditReconciliationsInput = {
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutCreditReconciliationsInput = {
@@ -676,7 +676,7 @@ export type ReconciliationUncheckedCreateWithoutCreditReconciliationsInput = {
   createdAt?: Date | string
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunUncheckedCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutCreditReconciliationsInput = {
@@ -705,7 +705,7 @@ export type ReconciliationUpdateWithoutCreditReconciliationsInput = {
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutCreditReconciliationsInput = {
@@ -719,7 +719,7 @@ export type ReconciliationUncheckedUpdateWithoutCreditReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationCreateWithoutDebitReconciliationsInput = {
@@ -732,7 +732,7 @@ export type ReconciliationCreateWithoutDebitReconciliationsInput = {
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutDebitReconciliationsInput = {
@@ -746,7 +746,7 @@ export type ReconciliationUncheckedCreateWithoutDebitReconciliationsInput = {
   createdAt?: Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunUncheckedCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutDebitReconciliationsInput = {
@@ -775,7 +775,7 @@ export type ReconciliationUpdateWithoutDebitReconciliationsInput = {
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutDebitReconciliationsInput = {
@@ -789,7 +789,7 @@ export type ReconciliationUncheckedUpdateWithoutDebitReconciliationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationCreateWithoutReconciliationRunInput = {
@@ -802,7 +802,7 @@ export type ReconciliationCreateWithoutReconciliationRunInput = {
   bankAccount: Prisma.BankAccountCreateNestedOneWithoutReconciliationsInput
   creditReconciliations?: Prisma.CreditReconciliationCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationCreateNestedManyWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationUncheckedCreateWithoutReconciliationRunInput = {
@@ -816,7 +816,7 @@ export type ReconciliationUncheckedCreateWithoutReconciliationRunInput = {
   createdAt?: Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedCreateNestedManyWithoutReconciliationInput
-  overdueRun?: Prisma.OverdueRunUncheckedCreateNestedOneWithoutPreliminaryReconciliationInput
+  overdueRuns?: Prisma.OverdueRunUncheckedCreateNestedManyWithoutPreliminaryReconciliationInput
 }
 
 export type ReconciliationCreateOrConnectWithoutReconciliationRunInput = {
@@ -845,7 +845,7 @@ export type ReconciliationUpdateWithoutReconciliationRunInput = {
   bankAccount?: Prisma.BankAccountUpdateOneRequiredWithoutReconciliationsNestedInput
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutReconciliationRunInput = {
@@ -859,10 +859,10 @@ export type ReconciliationUncheckedUpdateWithoutReconciliationRunInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
-export type ReconciliationCreateWithoutOverdueRunInput = {
+export type ReconciliationCreateWithoutOverdueRunsInput = {
   tag: string
   reconciledRecords: number
   unreconciledRecords: number
@@ -875,7 +875,7 @@ export type ReconciliationCreateWithoutOverdueRunInput = {
   reconciliationRun?: Prisma.ReconciliationRunCreateNestedOneWithoutReconciliationInput
 }
 
-export type ReconciliationUncheckedCreateWithoutOverdueRunInput = {
+export type ReconciliationUncheckedCreateWithoutOverdueRunsInput = {
   id?: number
   tag: string
   bankAccountId: number
@@ -889,23 +889,23 @@ export type ReconciliationUncheckedCreateWithoutOverdueRunInput = {
   reconciliationRun?: Prisma.ReconciliationRunUncheckedCreateNestedOneWithoutReconciliationInput
 }
 
-export type ReconciliationCreateOrConnectWithoutOverdueRunInput = {
+export type ReconciliationCreateOrConnectWithoutOverdueRunsInput = {
   where: Prisma.ReconciliationWhereUniqueInput
-  create: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunInput>
+  create: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunsInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunsInput>
 }
 
-export type ReconciliationUpsertWithoutOverdueRunInput = {
-  update: Prisma.XOR<Prisma.ReconciliationUpdateWithoutOverdueRunInput, Prisma.ReconciliationUncheckedUpdateWithoutOverdueRunInput>
-  create: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunInput>
+export type ReconciliationUpsertWithoutOverdueRunsInput = {
+  update: Prisma.XOR<Prisma.ReconciliationUpdateWithoutOverdueRunsInput, Prisma.ReconciliationUncheckedUpdateWithoutOverdueRunsInput>
+  create: Prisma.XOR<Prisma.ReconciliationCreateWithoutOverdueRunsInput, Prisma.ReconciliationUncheckedCreateWithoutOverdueRunsInput>
   where?: Prisma.ReconciliationWhereInput
 }
 
-export type ReconciliationUpdateToOneWithWhereWithoutOverdueRunInput = {
+export type ReconciliationUpdateToOneWithWhereWithoutOverdueRunsInput = {
   where?: Prisma.ReconciliationWhereInput
-  data: Prisma.XOR<Prisma.ReconciliationUpdateWithoutOverdueRunInput, Prisma.ReconciliationUncheckedUpdateWithoutOverdueRunInput>
+  data: Prisma.XOR<Prisma.ReconciliationUpdateWithoutOverdueRunsInput, Prisma.ReconciliationUncheckedUpdateWithoutOverdueRunsInput>
 }
 
-export type ReconciliationUpdateWithoutOverdueRunInput = {
+export type ReconciliationUpdateWithoutOverdueRunsInput = {
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   reconciledRecords?: Prisma.IntFieldUpdateOperationsInput | number
   unreconciledRecords?: Prisma.IntFieldUpdateOperationsInput | number
@@ -918,7 +918,7 @@ export type ReconciliationUpdateWithoutOverdueRunInput = {
   reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
 }
 
-export type ReconciliationUncheckedUpdateWithoutOverdueRunInput = {
+export type ReconciliationUncheckedUpdateWithoutOverdueRunsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   tag?: Prisma.StringFieldUpdateOperationsInput | string
   bankAccountId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -952,7 +952,7 @@ export type ReconciliationUpdateWithoutBankAccountInput = {
   creditReconciliations?: Prisma.CreditReconciliationUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateWithoutBankAccountInput = {
@@ -966,7 +966,7 @@ export type ReconciliationUncheckedUpdateWithoutBankAccountInput = {
   creditReconciliations?: Prisma.CreditReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   debitReconciliations?: Prisma.DebitReconciliationUncheckedUpdateManyWithoutReconciliationNestedInput
   reconciliationRun?: Prisma.ReconciliationRunUncheckedUpdateOneWithoutReconciliationNestedInput
-  overdueRun?: Prisma.OverdueRunUncheckedUpdateOneWithoutPreliminaryReconciliationNestedInput
+  overdueRuns?: Prisma.OverdueRunUncheckedUpdateManyWithoutPreliminaryReconciliationNestedInput
 }
 
 export type ReconciliationUncheckedUpdateManyWithoutBankAccountInput = {
@@ -987,11 +987,13 @@ export type ReconciliationUncheckedUpdateManyWithoutBankAccountInput = {
 export type ReconciliationCountOutputType = {
   creditReconciliations: number
   debitReconciliations: number
+  overdueRuns: number
 }
 
 export type ReconciliationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creditReconciliations?: boolean | ReconciliationCountOutputTypeCountCreditReconciliationsArgs
   debitReconciliations?: boolean | ReconciliationCountOutputTypeCountDebitReconciliationsArgs
+  overdueRuns?: boolean | ReconciliationCountOutputTypeCountOverdueRunsArgs
 }
 
 /**
@@ -1018,6 +1020,13 @@ export type ReconciliationCountOutputTypeCountDebitReconciliationsArgs<ExtArgs e
   where?: Prisma.DebitReconciliationWhereInput
 }
 
+/**
+ * ReconciliationCountOutputType without action
+ */
+export type ReconciliationCountOutputTypeCountOverdueRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OverdueRunWhereInput
+}
+
 
 export type ReconciliationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1032,7 +1041,7 @@ export type ReconciliationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   creditReconciliations?: boolean | Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>
   reconciliationRun?: boolean | Prisma.Reconciliation$reconciliationRunArgs<ExtArgs>
-  overdueRun?: boolean | Prisma.Reconciliation$overdueRunArgs<ExtArgs>
+  overdueRuns?: boolean | Prisma.Reconciliation$overdueRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ReconciliationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reconciliation"]>
 
@@ -1077,7 +1086,7 @@ export type ReconciliationInclude<ExtArgs extends runtime.Types.Extensions.Inter
   creditReconciliations?: boolean | Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>
   debitReconciliations?: boolean | Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>
   reconciliationRun?: boolean | Prisma.Reconciliation$reconciliationRunArgs<ExtArgs>
-  overdueRun?: boolean | Prisma.Reconciliation$overdueRunArgs<ExtArgs>
+  overdueRuns?: boolean | Prisma.Reconciliation$overdueRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ReconciliationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ReconciliationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1094,7 +1103,7 @@ export type $ReconciliationPayload<ExtArgs extends runtime.Types.Extensions.Inte
     creditReconciliations: Prisma.$CreditReconciliationPayload<ExtArgs>[]
     debitReconciliations: Prisma.$DebitReconciliationPayload<ExtArgs>[]
     reconciliationRun: Prisma.$ReconciliationRunPayload<ExtArgs> | null
-    overdueRun: Prisma.$OverdueRunPayload<ExtArgs> | null
+    overdueRuns: Prisma.$OverdueRunPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1503,7 +1512,7 @@ export interface Prisma__ReconciliationClient<T, Null = never, ExtArgs extends r
   creditReconciliations<T extends Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$creditReconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debitReconciliations<T extends Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$debitReconciliationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebitReconciliationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reconciliationRun<T extends Prisma.Reconciliation$reconciliationRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$reconciliationRunArgs<ExtArgs>>): Prisma.Prisma__ReconciliationRunClient<runtime.Types.Result.GetResult<Prisma.$ReconciliationRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  overdueRun<T extends Prisma.Reconciliation$overdueRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$overdueRunArgs<ExtArgs>>): Prisma.Prisma__OverdueRunClient<runtime.Types.Result.GetResult<Prisma.$OverdueRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  overdueRuns<T extends Prisma.Reconciliation$overdueRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reconciliation$overdueRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OverdueRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2009,9 +2018,9 @@ export type Reconciliation$reconciliationRunArgs<ExtArgs extends runtime.Types.E
 }
 
 /**
- * Reconciliation.overdueRun
+ * Reconciliation.overdueRuns
  */
-export type Reconciliation$overdueRunArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Reconciliation$overdueRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the OverdueRun
    */
@@ -2025,6 +2034,11 @@ export type Reconciliation$overdueRunArgs<ExtArgs extends runtime.Types.Extensio
    */
   include?: Prisma.OverdueRunInclude<ExtArgs> | null
   where?: Prisma.OverdueRunWhereInput
+  orderBy?: Prisma.OverdueRunOrderByWithRelationInput | Prisma.OverdueRunOrderByWithRelationInput[]
+  cursor?: Prisma.OverdueRunWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OverdueRunScalarFieldEnum | Prisma.OverdueRunScalarFieldEnum[]
 }
 
 /**
