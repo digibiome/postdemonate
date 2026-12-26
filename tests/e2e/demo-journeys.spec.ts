@@ -28,10 +28,12 @@ const journeys: Journey[] = [
     submit: 'Pay RM 13.90',
     receipt: [
       'Besco Sri Alam',
-      'Verdant Drinking Water',
+      'Breadwinner Loaf4.49',
+      "Bigg's Butter4.19",
+      'Verdant Drinking Water4.19',
       'SST (8%) 1.03',
-      'Donation 1.00',
       'Total 13.90',
+      'Donation from Verdant 1.00',
     ],
     tracking: {
       summary: 'RM 1.00→Hopewell',
@@ -50,7 +52,7 @@ const journeys: Journey[] = [
       await expect(page.getByText('Total RM 162.00', { exact: true })).toBeVisible();
     },
     submit: 'Make payment',
-    receipt: ['Table 90', 'Melodies for Meals', 'StarHill Banquet KL'],
+    receipt: ['Table 90', 'Melodies for Meals', 'Charity Gala', 'StarHill Banquet KL'],
     tracking: {
       summary: 'RM 75.00→Charity Gala',
       partner: 'Melodies for Meals',
@@ -73,6 +75,8 @@ const journeys: Journey[] = [
         await expect(offer).toBeHidden({ timeout: 1_000 });
       }).toPass({ timeout: 15_000 });
       await expect(page.getByRole('heading', { name: 'Boarding pass' })).toBeVisible();
+      await expect(page.getByText('SST (8%) 57.11', { exact: true })).toBeVisible();
+      await expect(page.getByText('Total 771.00', { exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Checkout' }).click();
       await expect(offer).toBeVisible();
     },
