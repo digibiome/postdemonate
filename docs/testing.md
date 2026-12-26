@@ -56,6 +56,8 @@ pnpm run test:e2e
 
 The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and opens the tracking page. A second journey turns on notifications without an account, then creates one, signs out, and signs back in to the same list. A third covers blocked notifications. A fourth resets a forgotten password with the link from the local email outbox. Another set checks that the McGyver receipt and printout show each selectable donation amount. The tests stand in for the browser’s push subscription, and `PUSH_DELIVERY=local` keeps the server from contacting a push service. `EMAIL_DELIVERY=local` does the same for email.
 
+`tests/e2e/demo-journeys.spec.ts` takes a donor through Besco, Melodies, AirMalaysia, and Chris, from the demo home page to checkout, receipt, printout, and tracking. One shared journey runs for all four; each demo lists only its own checkout, receipt lines, amount, campaign, partner, and charity. It also checks that every picture those pages ask for exists. Behavior that does not depend on the demo, such as reports, following, and accounts, stays in the McGyver journeys.
+
 `tests/e2e/donation-errors.spec.ts` submits a duplicate donation from every checkout and from **Skip to QR code**, and checks that the donor sees the returned error.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.

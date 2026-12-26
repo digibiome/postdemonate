@@ -165,10 +165,13 @@ for (const { choice, donation, total } of [
 ]) {
   test(`McGyver receipt and printout show the chosen ${choice} donation`, async ({ page }) => {
     await page.goto('/mcgyver');
+    await expect(page.getByText('SST (8%) 1.72', { exact: true })).toBeVisible();
+    await expect(page.getByText('Total 23.22', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: choice, exact: true }).click();
     await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
 
     const receipt = page.getByRole('article');
+    await expect(receipt.getByText('SST (8%) 1.72', { exact: true })).toBeVisible();
     await expect(receipt.getByText(`Donation ${donation}`, { exact: true })).toBeVisible();
     await expect(receipt.getByText(`Total ${total}`, { exact: true })).toBeVisible();
 

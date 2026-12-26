@@ -21,6 +21,19 @@ export class DemoConfigurationError extends Error {
   }
 }
 
+const MCGYVER_BURGER_SET = 1690;
+const MCGYVER_MCWHURRIES = 460;
+const MCGYVER_SUBTOTAL = MCGYVER_BURGER_SET + MCGYVER_MCWHURRIES;
+const MCGYVER_SST = Math.round(MCGYVER_SUBTOTAL * 0.08);
+
+/** The McGyver order before any donation, in minor units, shown at checkout and on the receipt. */
+export const MCGYVER_ORDER = {
+  burgerSet: MCGYVER_BURGER_SET,
+  mcwhurries: MCGYVER_MCWHURRIES,
+  sst: MCGYVER_SST,
+  total: MCGYVER_SUBTOTAL + MCGYVER_SST,
+} as const;
+
 export function isAllowedDemoAmount(
   journey: Pick<DemoJourneyMetadata, 'amounts'>,
   amount: number,

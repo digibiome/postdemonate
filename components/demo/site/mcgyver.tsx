@@ -1,7 +1,7 @@
 'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
 import DonationForm from '@/components/demo/donation/form';
-import type { DemoJourneyMetadata } from '@/domain/demo';
+import { MCGYVER_ORDER, type DemoJourneyMetadata } from '@/domain/demo';
 import { ActionResult } from '@/domain/types';
 import { handleDonate } from '@/actions/collection/donation';
 import { displayAmount } from '@/libraries/money';
@@ -45,7 +45,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
             <figcaption className="grow">
               <p className="flex justify-between">
                 <b>McBurgher Set</b>
-                16.90
+                {displayAmount(MCGYVER_ORDER.burgerSet).toFixed(2)}
               </p>
               <ul className="text-stone-500">
                 <li>McBurgher Deluxe</li>
@@ -67,7 +67,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
             <figcaption className="grow">
               <p className="flex justify-between">
                 <b>Mint McWhurries</b>
-                4.60
+                {displayAmount(MCGYVER_ORDER.mcwhurries).toFixed(2)}
               </p>
               <p className="text-stone-500">Mint ⸱ Medium</p>
             </figcaption>
@@ -75,8 +75,8 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
         </li>
       </ul>
       <p className="p-5 text-center md:grid md:grid-cols-[1fr_auto] md:justify-items-end md:gap-x-4 md:p-10">
-        <span className="md:self-end">SST (8%) 1.92</span>{' '}
-        <b className="md:text-[1.25em]">Total 25.92</b>
+        <span className="md:self-end">SST (8%) {displayAmount(MCGYVER_ORDER.sst).toFixed(2)}</span>{' '}
+        <b className="md:text-[1.25em]">Total {displayAmount(MCGYVER_ORDER.total).toFixed(2)}</b>
         <button
           className="mt-3 block w-full rounded-xl bg-red-600 px-5 py-3 font-bold tracking-wide text-white md:col-2 md:row-[1/3] md:mt-0 md:w-auto md:min-w-[20ch] md:items-end md:py-4"
           type="button"
