@@ -107,11 +107,16 @@ describe.sequential('isolated donation collection', () => {
   });
 
   describe('failed donations', () => {
-    let journeys: { key: string; partnershipId: number; pointId: number }[];
+    let journeys: {
+      key: string;
+      partnershipId: number;
+      pointId: number;
+      defaultAmount: number;
+    }[];
 
     beforeAll(async () => {
       journeys = await fixture.sql(
-        'SELECT key, partnershipId, pointId FROM DemoJourney ORDER BY position LIMIT 2',
+        'SELECT key, partnershipId, pointId, defaultAmount FROM DemoJourney ORDER BY position',
       );
     });
 
@@ -119,6 +124,7 @@ describe.sequential('isolated donation collection', () => {
       partnershipId: number;
       pointId: number;
       timestamp: string;
+      amount?: number;
     }) {
       const response = await fixture.rpc<ActionResult<DonateResponse>>({
         action: 'createDonation',
@@ -190,6 +196,79 @@ describe.sequential('isolated donation collection', () => {
         meta: { modelName: 'Acknowledgement' },
       });
       expect(mapDonateError(collision)).toMatchObject({ ok: false, errorCode: 'UNKNOWN_ERROR' });
+    });
+
+    it.each([0, -100, 8.5])('rejects %d as an amount', async (amount) => {
+      const before = await countDonations();
+      for (const { partnershipId, pointId } of journeys) {
+        expect(
+          await attemptDonation({
+            partnershipId,
+            pointId,
+            amount,
+            timestamp: '2027-03-01T02:00:00.000Z',
+          }),
+        ).toMatchObject({
+          ok: false,
+          errorCode: DonationErrorCode.INVALID_AMOUNT,
+          field: 'amount',
+        });
+      }
+      expect(await countDonations()).toBe(before);
+    });
+
+    it('rejects amounts that a journey does not offer', async () => {
+      const before = await countDonations();
+      for (const { key, partnershipId, pointId, defaultAmount } of journeys) {
+        // 500 is a McGyver amount, so it must not be accepted by the fixed-amount journeys.
+        const amounts = key === 'mcgyver' ? [9, 101, 7500] : [500, defaultAmount + 1];
+        for (const amount of amounts) {
+          expect(
+            await attemptDonation({
+              partnershipId,
+              pointId,
+              amount,
+              timestamp: '2027-03-01T02:01:00.000Z',
+            }),
+            `${key} ${amount}`,
+          ).toMatchObject({ ok: false, errorCode: DonationErrorCode.INVALID_AMOUNT });
+        }
+      }
+      expect(await countDonations()).toBe(before);
+    });
+
+    it.each([8, 100, 500])('accepts the McGyver amount %d', async (amount) => {
+      const { partnershipId, pointId } = journeys.find(({ key }) => key === 'mcgyver')!;
+      expect(
+        await attemptDonation({
+          partnershipId,
+          pointId,
+          amount,
+          timestamp: '2027-03-01T02:02:00.000Z',
+        }),
+      ).toMatchObject({ ok: true });
+    });
+
+    it.each([
+      ['mcgyver', '0'],
+      ['mcgyver', '250'],
+      ['besco', '-100'],
+      ['besco', '500'],
+    ])('returns the amount error from the %s checkout action for %s', async (demoKey, amount) => {
+      const before = await countDonations();
+      const formData = new FormData();
+      formData.set('demoKey', demoKey);
+      formData.set('amount', amount);
+      formData.set('timestamp', '2027-03-01T02:03:00.000Z');
+      formData.set('timezone', 'Asia/Kuala_Lumpur');
+
+      await expect(handleDonate(undefined, formData)).resolves.toMatchObject({
+        ok: false,
+        errorCode: DonationErrorCode.INVALID_AMOUNT,
+        field: 'amount',
+        message: 'Invalid donation amount.',
+      });
+      expect(await countDonations()).toBe(before);
     });
 
     it('returns the duplicate error from the checkout action instead of throwing', async () => {

@@ -74,7 +74,7 @@ Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](ro
 | `/airmalaysia` | Membership-points donation                | AirMalaysia        |                    RM7.71 |
 | `/chris`       | Casual fundraiser with delayed remittance | Chris              |                   RM25.00 |
 
-Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`.
+Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`. Donation creation accepts only the amounts listed above: each journey's `defaultAmount`, plus McGyver's fixed amounts from `domain/demo.ts`.
 
 ## Public Routes
 
