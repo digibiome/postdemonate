@@ -2,6 +2,7 @@ import { DomainError, type DomainErrorCode } from '@/domain/errors';
 import { mapDonateError } from '@/domain/errors/donation';
 import { ActionResult } from '@/domain/types';
 import { formatTimestamp } from '@/domain/tags';
+import { verifyDonationAmountWithClient } from '@/domain/verification/donation';
 import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { displayAmount } from '@/libraries/money';
@@ -43,6 +44,7 @@ async function processDonation(
   tx: TransactionClient,
   data: DonationRequestDTO,
 ): Promise<ActionResult<DonateResponse>> {
+  await verifyDonationAmountWithClient(tx, data);
   const { dues, tags, slug } = await verifyPartnershipForDonationTaggingWithClient(
     tx,
     data.partnershipId,
