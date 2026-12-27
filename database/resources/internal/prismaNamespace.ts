@@ -4561,6 +4561,8 @@ export const PartnershipScalarFieldEnum = {
   serviceId: 'serviceId',
   campaignId: 'campaignId',
   merchantId: 'merchantId',
+  removedDonationCount: 'removedDonationCount',
+  removedDonationAmount: 'removedDonationAmount',
   message: 'message',
   url: 'url',
   cta: 'cta'

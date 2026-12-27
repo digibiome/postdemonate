@@ -1,3 +1,4 @@
+import { RemovedDonations } from '@/components/reports/tracking-report';
 import { readSettlementAdvice } from '@/services/reporting/settlement';
 import { withCurrency } from '@/libraries/money';
 import { getDateTimeLocale } from '@/libraries/temporal';
@@ -121,6 +122,7 @@ export default async function SettlementAdviceReport({ params, searchParams }: P
             </tbody>
           </table>
         </div>
+        <RemovedDonations counted={advice.count} listed={advice.donations.length} />
       </section>
 
       {advice.debitReconciliations.length > 0 && (

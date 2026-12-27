@@ -8,12 +8,6 @@ import Forward from '@/components/graphics/forward';
 export default async function Charities() {
   const featured = await getFeaturedOverview();
   const charities = (await getAllOverviews()).filter((charity) => charity.slug !== featured?.slug);
-  let progressCount = 0;
-  let progressAmount = 0;
-  featured?.campaigns.forEach((campaign) => {
-    progressCount = progressCount + campaign.count;
-    progressAmount = progressAmount + campaign.progress;
-  });
 
   return (
     <main>
@@ -50,7 +44,7 @@ export default async function Charities() {
                 <span className="sr-only">Donation collected</span>
               </dt>
               <dd className="overview__featuredlistitem">
-                {withCurrency(progressAmount)} collected
+                {withCurrency(featured.donationTotal)} collected
               </dd>
             </dl>
           </article>

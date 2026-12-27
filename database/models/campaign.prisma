@@ -16,9 +16,11 @@ model Campaign {
   message String?
   url String?
   cta String?
+  // `progress` and `count` are not used: totals are added up from the donations
   progress Int @default(0)
   target Int?
   count Int @default(0)
+  // the current period, see domain/campaign.ts
   launchedAt DateTime @default(now())
   endedAt DateTime
 }

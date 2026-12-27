@@ -10,12 +10,6 @@ export default async function Merchants() {
   const merchants = (await getAllOverviews()).filter(
     (merchant) => merchant.slug !== featured?.slug,
   );
-  let progressCount = 0;
-  let progressAmount = 0;
-  featured?.partnerships.forEach((partnership) => {
-    progressCount = progressCount + partnership.campaign.count;
-    progressAmount = progressAmount + partnership.campaign.progress;
-  });
 
   return (
     <main>
@@ -52,7 +46,7 @@ export default async function Merchants() {
                 <span className="sr-only">Donation collected</span>
               </dt>
               <dd className="overview__featuredlistitem">
-                {withCurrency(progressAmount)} collected
+                {withCurrency(featured.donationTotal)} collected
               </dd>
             </dl>
           </article>

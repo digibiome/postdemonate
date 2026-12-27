@@ -16,6 +16,7 @@
     "test": "pnpm test:integration",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "cleanup:preview": "tsx scripts/preview-cleanup.ts",
     "typecheck": "tsc --noEmit",
     "start": "next start",
     "lint": "eslint actions app components domain libraries repositories services system tests database/seed.ts eslint.config.mjs next.config.ts playwright.config.ts postcss.config.mjs prisma.config.ts vitest.config.ts workflows --no-error-on-unmatched-pattern",

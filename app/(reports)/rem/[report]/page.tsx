@@ -1,4 +1,11 @@
-import { DonationRows, Facts, ReportPage, reportDate } from '@/components/reports/tracking-report';
+import {
+  DonationRows,
+  Facts,
+  RemovedDonations,
+  ReportPage,
+  reportDate,
+} from '@/components/reports/tracking-report';
+import { RemittanceStatus } from '@/database/resources/enums';
 import { withCurrency } from '@/libraries/money';
 import { readRemittanceReport } from '@/services/reporting/tracking';
 import type { Metadata } from 'next';
@@ -36,6 +43,10 @@ export default async function Page({ params, searchParams }: Props) {
         donations={donations}
         highlightTag={Array.isArray(queryTag) ? queryTag[0] : queryTag}
       />
+      {/* A superseded remittance handed its donations over, so they were not removed. */}
+      {report.status !== RemittanceStatus.SUPERSEDED && (
+        <RemovedDonations counted={report.count} listed={donations.length} />
+      )}
     </ReportPage>
   );
 }

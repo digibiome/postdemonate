@@ -2,15 +2,16 @@
 
 ## People and Organizations
 
-| Term        | Meaning                                                                                            |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| Donor       | The person whose donation is tracked.                                                              |
-| Merchant    | The organization or fundraiser that collects the donation.                                         |
-| Campaign    | The fundraising purpose connected to a charity.                                                    |
-| Charity     | The organization intended to receive the donation funds.                                           |
-| Trustee     | The party that receives merchant remittances, reconciles money, and schedules charity payments.    |
-| Partnership | The configured relationship connecting a service, merchant, campaign, charity, and checkout point. |
-| Point       | The specific checkout, site, application, or collection location where a donation is made.         |
+| Term            | Meaning                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| Donor           | The person whose donation is tracked.                                                              |
+| Merchant        | The organization or fundraiser that collects the donation.                                         |
+| Campaign        | The fundraising purpose connected to a charity.                                                    |
+| Charity         | The organization intended to receive the donation funds.                                           |
+| Trustee         | The party that receives merchant remittances, reconciles money, and schedules charity payments.    |
+| Campaign period | Three months in which a demo campaign collects. A new period starts when one ends.                 |
+| Partnership     | The configured relationship connecting a service, merchant, campaign, charity, and checkout point. |
+| Point           | The specific checkout, site, application, or collection location where a donation is made.         |
 
 ## Donation Lifecycle
 

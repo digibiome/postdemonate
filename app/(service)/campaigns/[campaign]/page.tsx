@@ -80,11 +80,11 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         <ul aria-label="Campaign numbers" className="partner__numbers">
           <li className="partner__number">
             <People className="partner__numbericon" />
-            <p className="partner__numbertext">{`${campaign.count} donations`}</p>
+            <p className="partner__numbertext">{`${campaign.donationCount} donations`}</p>
           </li>
           <li className="partner__number">
             <Money className="partner__numbericon" />
-            <p className="partner__numbertext">{`${withCurrency(campaign.progress)} collected`}</p>
+            <p className="partner__numbertext">{`${withCurrency(campaign.donationTotal)} collected`}</p>
           </li>
           <li className="partner__number">
             <Clock className="partner__numbericon" />

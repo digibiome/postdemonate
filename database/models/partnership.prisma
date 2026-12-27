@@ -11,6 +11,9 @@ model Partnership {
   donations Donation[]
   acknowledgements Acknowledgement[]
   demoJourneys DemoJourney[]
+  // what removed donations came to, see services/campaigns/cleanup.ts
+  removedDonationCount Int @default(0)
+  removedDonationAmount Int @default(0)
   // for public
   message String?
   url String?
