@@ -48,6 +48,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/account.test.ts`                  | Accounts, list merging, password reset, sign-in limits, and one notification per step            |
 | `tests/integration/scheduler.test.ts`                | Scheduler position, due jobs, dispatch order, giving up after failures, and whole workflow runs  |
 | `tests/integration/acknowledgement-rotation.test.ts` | Closing a report period and opening the next                                                     |
+| `tests/integration/saved-plans.test.ts`              | Reading job plans that an earlier version stored                                                 |
 | `tests/integration/simulation.test.ts`               | Simulated bank payments from shops, and damaged job plans                                        |
 | `tests/integration/settlement-issuance.test.ts`      | Paying charities, from planning to released donations                                            |
 | `tests/integration/reconciliation.test.ts`           | Matching bank payments, interrupted steps, partial and excessive payments, and separate accounts |

@@ -1,5 +1,5 @@
 import type { Database } from '@/libraries/prisma';
-import type { ReconciliationPlan } from '@/services/banking/types';
+import type { ReconciliationPlan } from '@/services/banking/plan';
 import {
   completeReconciliationJob,
   recordReconciledCredits,

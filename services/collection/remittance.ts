@@ -194,7 +194,10 @@ export async function issueMerchantRemittance(tx: Transaction, plan: RemittanceI
   return await issueRemittance(tx, superseding.tag, issuedAt);
 }
 
-/** Checks the stored remittances against the plan. `issuedTag` is null when nothing was owed. */
+/**
+ * Checks the stored remittances against the plan, and returns how many it found. `issuedTag` is
+ * null when nothing was owed.
+ */
 export async function verifyMerchantRemittanceIssuance(
   client: Database,
   plan: RemittanceIssuancePlanData,
@@ -272,7 +275,10 @@ export async function verifyMerchantRemittanceIssuance(
   ) {
     throw new Error(`Superseding remittance ${supersedingRemittance.tag} does not match its plan`);
   }
-  if (issuedTag === null) return;
+  const expected = { sources: sourceRemittanceTags.length, issuedRemittances: issuedTag ? 1 : 0 };
+  if (issuedTag === null) {
+    return { expected, actual: { sources: sources.length, issuedRemittances: 0 } };
+  }
 
   const issued = sources.find(({ tag }) => tag === issuedTag) ?? superseding;
   if (issued?.tag !== issuedTag) {
@@ -296,4 +302,5 @@ export async function verifyMerchantRemittanceIssuance(
   ) {
     throw new Error(`Issued remittance ${issuedTag} does not match its donations`);
   }
+  return { expected, actual: { sources: sources.length, issuedRemittances: 1 } };
 }

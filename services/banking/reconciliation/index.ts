@@ -4,7 +4,6 @@ import {
   ReconciliationRunStatus,
   ReconciliationType,
   RemittanceStatus,
-  ScheduledJobStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
@@ -17,12 +16,14 @@ import {
   matchEntriesToAdvices,
   prepareBankingContext,
 } from '@/services/banking/reconciliation/utilities';
-import type {
-  Entry,
-  MatchingAdvice,
-  ReconciliationPlan,
-  ScheduledMatchingAdvice,
-} from '@/services/banking/types';
+import type { ReconciliationPlan, ScheduledMatchingAdvice } from '@/services/banking/plan';
+import type { Entry, MatchingAdvice } from '@/services/banking/types';
+import {
+  completeJob,
+  markJobRunning,
+  markJobVerifying,
+  setJobResult,
+} from '@/repositories/scheduled-job';
 
 function serializeAdvices(advices: Map<string, MatchingAdvice>): ScheduledMatchingAdvice[] {
   return Array.from(advices, ([tag, advice]) => ({
@@ -318,18 +319,8 @@ export async function recordReconciliation(
   ) {
     throw new Error(`Reconciliation run ${jobId} does not match its immutable plan`);
   }
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, status: ScheduledJobStatus.PREPARED },
-    data: { status: ScheduledJobStatus.RUNNING, startedAt: timestamp },
-  });
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, resultKey: null },
-    data: { resultKey: plan.reconciliation.tag },
-  });
-  const scheduledJob = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
-  if (scheduledJob.resultKey !== plan.reconciliation.tag) {
-    throw new Error(`Reconciliation job ${jobId} result key changed`);
-  }
+  await markJobRunning(client, jobId, timestamp);
+  await setJobResult(client, jobId, plan.reconciliation.tag);
 }
 
 export async function verifyReconciledCredits(client: Database, plan: ReconciliationPlan) {
@@ -676,23 +667,6 @@ export async function completeReconciliationJob(
   if (run.status !== ReconciliationRunStatus.COMPLETED) {
     throw new Error(`Reconciliation run ${jobId} did not persist completion`);
   }
-  await verifyReconciliationResult(client, plan, jobId);
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, status: ScheduledJobStatus.RUNNING },
-    data: { status: ScheduledJobStatus.VERIFYING, verifiedAt: completedAt },
-  });
-  await verifyReconciliationResult(client, plan, jobId);
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, status: ScheduledJobStatus.VERIFYING },
-    data: {
-      status: ScheduledJobStatus.COMPLETED,
-      completedAt,
-      lastError: null,
-    },
-  });
-  const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
-  if (job.status !== ScheduledJobStatus.COMPLETED) {
-    throw new Error(`Scheduled reconciliation job ${jobId} did not persist completion`);
-  }
-  await verifyReconciliationResult(client, plan, jobId);
+  await markJobVerifying(client, jobId);
+  await completeJob(client, jobId, () => verifyReconciliationResult(client, plan, jobId));
 }

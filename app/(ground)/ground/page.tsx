@@ -13,7 +13,6 @@ import { getDateTimeLocale } from '@/libraries/temporal';
 import { listDemoJourneys } from '@/services/demo';
 import { readGroundAccess } from '@/services/ground/access';
 import {
-  JOB_TITLES,
   jobResultHref,
   listJobOptions,
   listRecentDonations,
@@ -164,7 +163,7 @@ export default async function Ground({ searchParams }: Props) {
               return (
                 <li key={job.id} className="border-line grid gap-2 border-t pt-3 text-sm">
                   <p>
-                    <span className="font-medium">{JOB_TITLES[job.type]}</span>,{' '}
+                    <span className="font-medium">{job.title}</span>,{' '}
                     {job.status.toLowerCase()}
                     {job.manual && ', by hand'}
                   </p>

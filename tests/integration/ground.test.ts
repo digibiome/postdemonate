@@ -16,7 +16,7 @@ import {
 } from '@/system/operator/manual';
 import { readDonationStages, runNextStage } from '@/system/operator/stages';
 import { selectDueScheduledTasks } from '@/system/scheduling';
-import { discoverScheduledJobs } from '@/system/scheduling/jobs';
+import { discoverScheduledJobs } from '@/system/scheduling/dispatch';
 import type { ScheduledTaskInput } from '@/system/scheduling/types';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 

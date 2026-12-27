@@ -28,6 +28,24 @@ The scheduler is a chain of short runs rather than one endless run, so no run's 
 
 Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. Job runs are keyed by job ID (`scheduled-job:<id>`): a job whose run is still active keeps it, and a job whose run ended without completing gets a new run on the next dispatch. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Issuing a remittance takes several dependent writes, so it runs in one transaction that locks the job's row: a second attempt waits, then finds the first one's result. Steps retry up to five times; failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
 
+## Job Definitions
+
+Each kind of job has one file in `system/scheduling/jobs/`. It holds the job's name, schedule, plan format, planning, work and verification. To add a job, add its type to `ScheduledJobType` in the database, write its file, and add it to the list in `system/scheduling/jobs/index.ts`. Everything else reads that list.
+
+| File in `system/scheduling/` | What it does                                                              |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `definition.ts`              | What a definition contains. `defineJob` is for a job that works in one go |
+| `reconciling.ts`             | The steps shared by the three jobs that reconcile an account              |
+| `readiness.ts`               | Checks that other jobs have finished first                                |
+| `index.ts`, `schedules.ts`   | Which jobs are due, and when the next one is                              |
+| `dispatch.ts`                | Storing due jobs, and choosing which runs next                            |
+| `plans.ts`                   | Storing and reading plans                                                 |
+| `phases.ts`                  | Running one step of a job                                                 |
+
+Job status changes are in `repositories/scheduled-job.ts`.
+
+Plans are stored as JSON and checked by a zod schema. A job may be planned before a deploy and run after it, so a schema must keep reading the plans that are already stored: add fields as optional, and don't rename any. `tests/integration/saved-plans.test.ts` holds a stored plan of every job.
+
 ## Scheduler Position and the Watchdog
 
 `SchedulerState` holds the next unprocessed logical minute. `ensureScheduler()` points the chain at the earlier of that minute and the next due minute, then starts the run that owns it if none does. It never skips a persisted minute, so a stopped chain replays the minutes it missed when restarted; replay is safe because job IDs are deterministic and writes are idempotent. While jobs are still recoverable, the next minute is at most one minute away (`reason: 'recovery'`).

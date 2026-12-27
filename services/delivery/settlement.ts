@@ -183,7 +183,8 @@ export async function verifyCharitySettlementIssuance(
   const payment = plan.paymentSchedule;
   if (payment === null) {
     if (plan.advices.length !== 0) throw new Error('Zero-work settlement plan contains advices');
-    return;
+    const none = { paymentSchedules: 0, advices: 0 };
+    return { expected: none, actual: none };
   }
   const storedPayment = await client.paymentSchedule.findUnique({
     where: { tag: payment.tag },
@@ -251,4 +252,8 @@ export async function verifyCharitySettlementIssuance(
       throw new Error(`Settlement advice ${advice.tag} has incorrect remittance provenance`);
     }
   }
+  return {
+    expected: { paymentSchedules: 1, advices: plan.advices.length },
+    actual: { paymentSchedules: 1, advices: storedPayment.settlements.length },
+  };
 }

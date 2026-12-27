@@ -3,12 +3,18 @@ import {
   OverdueRunStatus,
   ReconciliationRunStatus,
   RemittanceStatus,
-  ScheduledJobStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { formatTimestamp } from '@/domain/tags';
-import type { ReconciliationPlan, ScheduledMatchingAdvice } from '@/services/banking/types';
+import type { ReconciliationPlan, ScheduledMatchingAdvice } from '@/services/banking/plan';
+import {
+  ACTIVE_JOB_STATUSES,
+  completeJob,
+  markJobRunning,
+  markJobVerifying,
+  setJobResult,
+} from '@/repositories/scheduled-job';
 
 export type CollectOverdueRemittancesPlan = {
   version: 1;
@@ -42,8 +48,6 @@ const OPEN_SETTLEMENT_STATUSES = [
   SettlementStatus.INCOMPLETE,
 ] as const;
 
-const ACTIVE_JOB_STATUSES = [ScheduledJobStatus.RUNNING, ScheduledJobStatus.VERIFYING] as const;
-
 export async function assertBankAccountReconciliationAvailable(
   client: Database,
   bankAccountId: number,
@@ -53,7 +57,7 @@ export async function assertBankAccountReconciliationAvailable(
     where: {
       jobId: { not: jobId },
       status: { not: ReconciliationRunStatus.COMPLETED },
-      job: { status: { in: [...ACTIVE_JOB_STATUSES] } },
+      job: { status: { in: ACTIVE_JOB_STATUSES } },
       reconciliation: { bankAccountId },
     },
     select: { jobId: true },
@@ -65,7 +69,7 @@ export async function assertBankAccountReconciliationAvailable(
     where: {
       jobId: { not: jobId },
       status: { not: OverdueRunStatus.COMPLETED },
-      job: { status: { in: [...ACTIVE_JOB_STATUSES] } },
+      job: { status: { in: ACTIVE_JOB_STATUSES } },
       preliminaryReconciliation: { bankAccountId },
     },
     select: { jobId: true },
@@ -136,10 +140,8 @@ export async function adoptPreliminaryReconciliation(
   if (run?.status !== ReconciliationRunStatus.COMPLETED) {
     throw new Error(`Shared reconciliation ${tag} is not complete`);
   }
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, status: ScheduledJobStatus.PREPARED },
-    data: { status: ScheduledJobStatus.RUNNING, startedAt: new Date(), resultKey: tag },
-  });
+  await markJobRunning(client, jobId, new Date());
+  await setJobResult(client, jobId, tag);
 }
 
 export async function recordOverdueRun(
@@ -338,17 +340,6 @@ export async function completeOverduePipelineJob(
       completedAt,
     },
   });
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, status: ScheduledJobStatus.RUNNING },
-    data: { status: ScheduledJobStatus.VERIFYING, verifiedAt: completedAt },
-  });
-  await verifyOverduePipelineResult(client, plan, jobId);
-  await client.scheduledJobRun.updateMany({
-    where: { id: jobId, status: ScheduledJobStatus.VERIFYING },
-    data: {
-      status: ScheduledJobStatus.COMPLETED,
-      completedAt,
-      lastError: null,
-    },
-  });
+  await markJobVerifying(client, jobId);
+  await completeJob(client, jobId, () => verifyOverduePipelineResult(client, plan, jobId));
 }

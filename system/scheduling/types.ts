@@ -1,85 +1,28 @@
-import { ScheduledJobType } from '@/database/resources/enums';
+import { isJobType, jobDefinition, type ScheduledTaskInput } from '@/system/scheduling/jobs';
 
-type ScheduledTaskBase = {
+export type { ScheduledTaskInput } from '@/system/scheduling/jobs';
+
+export type ScheduledTask = ScheduledTaskInput & {
   key: string;
   jobId: string;
   entityKey: string;
   scheduledAt: string;
 };
 
-export type ScheduledTask = ScheduledTaskBase &
-  (
-    | { type: 'rotate-acknowledgement'; partnershipId: number }
-    | { type: 'issue-merchant-remittance'; merchantId: number }
-    | { type: 'simulate-merchant-remittance'; merchantId: number }
-    | { type: 'collect-overdue-remittances'; merchantId: number }
-    | { type: 'reconcile-trustee'; bankAccountId: number }
-    | { type: 'issue-trustee-settlements'; bankAccountId: number }
-    | { type: 'simulate-trustee-settlement'; bankAccountId: number }
-    | { type: 'settle-overdue-settlements'; bankAccountId: number }
-  );
-
-export type ScheduledTaskInput =
-  | { type: 'rotate-acknowledgement'; partnershipId: number }
-  | { type: 'issue-merchant-remittance'; merchantId: number }
-  | { type: 'simulate-merchant-remittance'; merchantId: number }
-  | { type: 'collect-overdue-remittances'; merchantId: number }
-  | { type: 'reconcile-trustee'; bankAccountId: number }
-  | { type: 'issue-trustee-settlements'; bankAccountId: number }
-  | { type: 'simulate-trustee-settlement'; bankAccountId: number }
-  | { type: 'settle-overdue-settlements'; bankAccountId: number };
-
-const jobTypeByTask = {
-  'rotate-acknowledgement': ScheduledJobType.ACKNOWLEDGEMENT_ROTATION,
-  'issue-merchant-remittance': ScheduledJobType.REMITTANCE_ISSUANCE,
-  'simulate-merchant-remittance': ScheduledJobType.REMITTANCE_SIMULATION,
-  'collect-overdue-remittances': ScheduledJobType.REMITTANCE_OVERDUE_COLLECTION,
-  'reconcile-trustee': ScheduledJobType.RECONCILIATION,
-  'issue-trustee-settlements': ScheduledJobType.SETTLEMENT_ISSUANCE,
-  'simulate-trustee-settlement': ScheduledJobType.SETTLEMENT_SIMULATION,
-  'settle-overdue-settlements': ScheduledJobType.SETTLEMENT_OVERDUE_SETTLEMENT,
-} as const;
-
-const jobCodeByTask = {
-  'rotate-acknowledgement': 'ack',
-  'issue-merchant-remittance': 'rem',
-  'simulate-merchant-remittance': 'inbound',
-  'collect-overdue-remittances': 'collect',
-  'reconcile-trustee': 'rec',
-  'issue-trustee-settlements': 'settlement',
-  'simulate-trustee-settlement': 'outbound',
-  'settle-overdue-settlements': 'settler',
-} as const;
-
-export function getTaskEntityId(task: ScheduledTaskInput | ScheduledTask) {
-  switch (task.type) {
-    case 'rotate-acknowledgement':
-      return task.partnershipId;
-    case 'issue-merchant-remittance':
-    case 'simulate-merchant-remittance':
-    case 'collect-overdue-remittances':
-      return task.merchantId;
-    case 'reconcile-trustee':
-    case 'issue-trustee-settlements':
-    case 'simulate-trustee-settlement':
-    case 'settle-overdue-settlements':
-      return task.bankAccountId;
-  }
+export function getTaskEntityId(task: ScheduledTaskInput) {
+  return (task as Record<string, unknown>)[jobDefinition(task.type).target] as number;
 }
 
-export function getScheduledJobType(task: ScheduledTaskInput | ScheduledTask) {
-  return jobTypeByTask[task.type];
+/** The task of a job type for one entity, such as a merchant. */
+export function taskInputFor(type: ScheduledTaskInput['type'], entityId: number) {
+  return { type, [jobDefinition(type).target]: entityId } as ScheduledTaskInput;
 }
 
-export function isPhasedPipelineJob(type: ScheduledTaskInput['type']) {
-  return (
-    type === 'reconcile-trustee' ||
-    type === 'collect-overdue-remittances' ||
-    type === 'settle-overdue-settlements'
-  );
+export function getScheduledJobType(task: ScheduledTaskInput) {
+  return jobDefinition(task.type).recordType;
 }
 
-export function formatUtcMinute(timestamp: Date) {
+function formatUtcMinute(timestamp: Date) {
   return timestamp.toISOString().slice(0, 16).replaceAll('-', '').replace('T', '').replace(':', '');
 }
 
@@ -90,17 +33,16 @@ export function createScheduledTask(
 ): ScheduledTask {
   const entityId = getTaskEntityId(input);
   const utcMinute = new Date(Math.floor(scheduledAt.getTime() / 60_000) * 60_000);
-  const type = input.type;
   return {
     ...input,
     key,
-    jobId: `sj-v1-${jobCodeByTask[type]}-${entityId}-${formatUtcMinute(utcMinute)}`,
+    jobId: `sj-v1-${jobDefinition(input.type).code}-${entityId}-${formatUtcMinute(utcMinute)}`,
     entityKey: String(entityId),
     scheduledAt: utcMinute.toISOString(),
   } as ScheduledTask;
 }
 
-export type ScheduledJobInputV1 = ScheduledTask & { version: 1 };
+type ScheduledJobInputV1 = ScheduledTask & { version: 1 };
 
 export function serializeScheduledJobInput(task: ScheduledTask) {
   return JSON.stringify({ version: 1, ...task } satisfies ScheduledJobInputV1);
@@ -110,7 +52,7 @@ export function parseScheduledJobInput(inputJson: string): ScheduledJobInputV1 {
   const input = JSON.parse(inputJson) as Partial<ScheduledJobInputV1>;
   if (
     input.version !== 1 ||
-    typeof input.type !== 'string' ||
+    !isJobType(input.type) ||
     typeof input.jobId !== 'string' ||
     typeof input.entityKey !== 'string' ||
     typeof input.scheduledAt !== 'string' ||
