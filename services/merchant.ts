@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 import { prisma } from '@/libraries/prisma';
 import { FeaturedMerchantStatus } from '@/database/resources/enums';
 import { totalDonations } from '@/services/totals';

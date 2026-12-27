@@ -1,6 +1,5 @@
 import { TrackingStatus } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { prisma } from '@/libraries/prisma';
 
 interface CreateTrackingDTO {
   userId: string;
@@ -18,9 +17,6 @@ export async function createTrackingWithClient(
     create: { userId, donationTag, status, timezone },
   });
 }
-export async function createTracking(input: CreateTrackingDTO) {
-  return await createTrackingWithClient(prisma, input);
-}
 export async function updateTrackingStatusWithClient(
   tx: TransactionClient,
   ids: number[],
@@ -37,9 +33,6 @@ export async function updateTrackingStatusWithClient(
       status,
     },
   });
-}
-export async function updateTrackingStatus(ids: number[], status: TrackingStatus) {
-  return await updateTrackingStatusWithClient(prisma, ids, status);
 }
 interface DeleteTrackingDTO {
   userId: string;
@@ -60,7 +53,4 @@ export async function deleteTrackingWithClient(
       id: true,
     },
   });
-}
-export async function deleteTracking(input: DeleteTrackingDTO) {
-  return await deleteTrackingWithClient(prisma, input);
 }

@@ -8,7 +8,6 @@ import {
   SettlementStatus,
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { prisma } from '@/libraries/prisma';
 import {
   creditConfig,
   debitConfig,
@@ -692,17 +691,4 @@ export async function completeReconciliationJob(
     throw new Error(`Scheduled reconciliation job ${jobId} did not persist completion`);
   }
   await verifyReconciliationResult(tx, plan, jobId);
-}
-
-export async function reconcile(
-  tx: TransactionClient = prisma,
-  bankAccountId: number,
-  timestamp = new Date(),
-) {
-  const plan = await prepareReconciliation(tx, bankAccountId, timestamp);
-  await recordReconciliation(tx, plan);
-  await recordReconciledCredits(tx, plan);
-  await recordReconciledDebits(tx, plan);
-  await updateReconciledAdvices(tx, plan);
-  await verifyReconciliationResult(tx, plan);
 }

@@ -4,8 +4,6 @@ import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { required } from '@/domain/utilities';
 import { reconcileMerchantAcknowledgementCount } from '@/services/collection/reconciliation';
-import { prisma } from '@/libraries/prisma';
-import { PartnershipToSchedule } from '@/repositories/types';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
 export async function verifyPartnershipForAcknowledgement(
@@ -121,43 +119,4 @@ export async function verifyPartnershipForDonationTaggingWithClient(
     },
     slug: required(merchant.slug, PartnershipErrorCode.MERCHANT_SLUG_MISSING),
   };
-}
-
-export async function verifyPartnershipForDonationTagging(partnershipId: number, pointId: number) {
-  return await verifyPartnershipForDonationTaggingWithClient(prisma, partnershipId, pointId);
-}
-export function verifySchedulablePartnership(partnership: PartnershipToSchedule) {
-  if (!partnership.service?.tag) {
-    throw new DomainError(PartnershipErrorCode.SERVICE_TAG_MISSING, {
-      context: {
-        partnershipId: partnership.id,
-        entity: 'service',
-      },
-      severity: 'ERROR',
-      retryable: false,
-    });
-  }
-
-  if (!partnership.campaign?.charity?.tag) {
-    throw new DomainError(PartnershipErrorCode.CHARITY_TAG_MISSING, {
-      context: {
-        partnershipId: partnership.id,
-        entity: 'charity',
-      },
-      severity: 'ERROR',
-      retryable: false,
-    });
-  }
-
-  if (!partnership.merchant?.tag) {
-    throw new DomainError(PartnershipErrorCode.MERCHANT_TAG_MISSING, {
-      context: {
-        partnershipId: partnership.id,
-        entity: 'merchant',
-      },
-      severity: 'ERROR',
-      retryable: false,
-    });
-  }
-  return partnership;
 }

@@ -1,4 +1,3 @@
-import { SettlementStatus } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
 export type TrusteeSettlementSimulationItem = {
@@ -24,27 +23,4 @@ export async function recordTrusteeOutboundSettlements(
       update: {},
     });
   }
-}
-
-export async function simulateTrusteeOutboundSettlement(
-  tx: TransactionClient,
-  bankAccountId: number,
-) {
-  const settlements = await tx.settlement.findMany({
-    where: {
-      trusteeAccountId: bankAccountId,
-      status: {
-        in: [SettlementStatus.SCHEDULED, SettlementStatus.PENDING, SettlementStatus.INCOMPLETE],
-      },
-    },
-  });
-  await recordTrusteeOutboundSettlements(
-    tx,
-    settlements.map(({ tag, amount }) => ({
-      simulationKey: tag,
-      sourceTag: tag,
-      amount,
-      bankAccountId,
-    })),
-  );
 }

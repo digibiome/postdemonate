@@ -3,8 +3,6 @@ import type { TransactionClient } from '@/database/resources/internal/prismaName
 import { selectDueMerchantTasks } from '@/system/scheduling/merchants';
 import { selectDueTrusteeTasks } from '@/system/scheduling/trustees';
 
-export type { ScheduledTask } from '@/system/scheduling/types';
-
 export async function selectDueScheduledTasks(tx: TransactionClient, scheduledAt: Date) {
   const [merchantTasks, trusteeTasks] = await Promise.all([
     selectDueMerchantTasks(tx, scheduledAt),

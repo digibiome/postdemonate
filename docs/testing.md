@@ -7,8 +7,10 @@ pnpm docs:check
 pnpm exec prisma validate
 pnpm typecheck
 pnpm lint
+pnpm check:unused
 pnpm test
 pnpm build
+pnpm check:actions
 ```
 
 Run only the checks proportionate to the change while iterating, then run every applicable gate before opening a pull request. Do not copy passing test totals or bundle sizes into documentation; use current command and CI output.
@@ -20,6 +22,8 @@ These files need no database:
 | Test file                                           | Ownership                                                                    |
 | --------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `tests/integration/delivery.test.ts`                | Push and email delivery selection, push service allowlist, and account input |
+| `tests/integration/settings.test.ts`                | Missing, half-finished and badly formed environment settings                 |
+| `tests/integration/timezone.test.ts`                | Time zones sent by the page                                                  |
 | `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion              |
 | `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                      |
 | `tests/integration/browser-name.test.ts`            | Browser and device names shown in the notification list                      |

@@ -1,4 +1,5 @@
 import { ensureScheduler } from '@/system/scheduling/scheduler';
+import { readSetting } from '@/system/settings';
 
 /**
  * Weekly watchdog (see vercel.json). Restarts the scheduler chain if it has
@@ -6,7 +7,7 @@ import { ensureScheduler } from '@/system/scheduling/scheduler';
  * `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = readSetting('CRON_SECRET');
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 });
   }

@@ -8,7 +8,7 @@ import { previewOldDonationRemoval } from '@/services/campaigns/cleanup';
 const at = new Date(process.argv[2] ?? Date.now());
 if (Number.isNaN(at.getTime())) throw new Error('Use a date such as 2028-03-22');
 
-const client = createPrismaClient(process.env.DATABASE_URL!);
+const client = createPrismaClient();
 try {
   const { campaigns, jobs } = await previewOldDonationRemoval(client, at);
   console.log(`Removed by ${at.toISOString()}, from the donations there are now:`);

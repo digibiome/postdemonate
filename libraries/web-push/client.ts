@@ -1,6 +1,6 @@
 import { sendNotification } from 'web-push';
 import { resolveDeliveryMode, writeToOutbox } from '@/system/delivery';
-import { requireEnv } from '@/system/guards';
+import { requireSetting } from '@/system/settings';
 
 export type PushTarget = { endpoint: string; p256dh: string; auth: string };
 export type PushMessage = { title: string; body: string; url: string; tag: string };
@@ -20,9 +20,9 @@ export async function sendPush(
   try {
     await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(message), {
       vapidDetails: {
-        subject: requireEnv('VAPID_SUBJECT'),
-        publicKey: requireEnv('VAPID_PUBLIC_KEY'),
-        privateKey: requireEnv('VAPID_PRIVATE_KEY'),
+        subject: requireSetting('VAPID_SUBJECT'),
+        publicKey: requireSetting('VAPID_PUBLIC_KEY'),
+        privateKey: requireSetting('VAPID_PRIVATE_KEY'),
       },
       TTL: ONE_DAY_SECONDS,
       timeout: 10_000,

@@ -13,6 +13,7 @@ import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
 import { readTrackingDonation } from '@/services/tracking/donation';
+import { readSetting } from '@/system/settings';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -181,7 +182,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                 following={following}
                 anonymous={Boolean(user.isAnonymous)}
                 firstVisit={created}
-                vapidPublicKey={process.env.VAPID_PUBLIC_KEY}
+                vapidPublicKey={readSetting('VAPID_PUBLIC_KEY')}
               >
                 <DonationStatus donation={donation} timezone={timezone} />
               </FollowCard>

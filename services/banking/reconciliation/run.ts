@@ -39,18 +39,6 @@ export async function executeReconciliationPhase(
   }
 }
 
-export async function runPreliminaryReconciliation(
-  tx: TransactionClient,
-  plan: ReconciliationPlan,
-  jobId: string,
-  planJson: string,
-) {
-  await executeReconciliationPhase(tx, plan, 'header', jobId, planJson);
-  await executeReconciliationPhase(tx, plan, 'credits', jobId);
-  await executeReconciliationPhase(tx, plan, 'debits', jobId);
-  await executeReconciliationPhase(tx, plan, 'advices', jobId);
-}
-
 export async function finalizePreliminaryReconciliation(
   tx: TransactionClient,
   plan: ReconciliationPlan,
