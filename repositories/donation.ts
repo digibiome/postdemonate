@@ -56,19 +56,6 @@ export async function groupDonationsByAcknowledgements(tx: TransactionClient, id
     _count: true,
   });
 }
-export async function groupDonationsByAcknowledgementsOfRemittance(
-  tx: TransactionClient,
-  remittanceTag: string,
-) {
-  return await tx.donation.groupBy({
-    by: ['acknowledgementTag'],
-    where: { acknowledgement: { remittanceTag } },
-    _sum: {
-      amount: true,
-    },
-    _count: true,
-  });
-}
 export async function updateDonationsByRemittance(
   tx: TransactionClient,
   remittanceTag: string,

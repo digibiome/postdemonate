@@ -6,6 +6,7 @@ import {
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { ID, stableID } from '@/domain/tags';
 import { verifyMerchantForRemittanceAdvice } from '@/domain/verification/merchant';
+import { inTransaction } from '@/libraries/prisma';
 import { closeAcknowledgementsByRemittanceTag } from '@/repositories/acknowledgement';
 import { aggregateDonationsByRemittance } from '@/repositories/donation';
 import {
@@ -15,6 +16,7 @@ import {
   openRemittance,
   findRemittancesToBill,
   issueRemittance,
+  lockRemittances,
   REMITTANCE_TO_ISSUE,
 } from '@/repositories/remittance';
 import {
@@ -72,23 +74,21 @@ export async function ensureOpenRemittance(
     });
   }
   if (supersededRemittances.length > 0) {
-    // Before superseding, which moves the acknowledgements to the latest remittance.
-    await Promise.all(
-      supersededRemittances.map(({ tag }) =>
-        closeAcknowledgementsByRemittanceTag(
-          tx,
+    const supersededTags = supersededRemittances.map(({ tag }) => tag);
+    const { tag: latestTag } = latestRemittance;
+    await inTransaction(tx, async (locked) => {
+      await lockRemittances(locked, supersededTags);
+      // Before superseding, which moves the acknowledgements to the latest remittance.
+      for (const tag of supersededTags) {
+        await closeAcknowledgementsByRemittanceTag(
+          locked,
           tag,
           acknowledgementCloseReason.get(RemittanceCloseReason.SUPERSEDED),
           now,
-        ),
-      ),
-    );
-    await supersedeRemittances(
-      tx,
-      supersededRemittances.map(({ tag }) => tag),
-      latestRemittance.tag,
-      now,
-    );
+        );
+      }
+      await supersedeRemittances(locked, supersededTags, latestTag, now);
+    });
   }
   return latestRemittance;
 }
@@ -135,9 +135,7 @@ export async function issueMerchantRemittance(
   const { merchantId, scheduledJobId, sourceRemittanceTags, supersedingRemittance } = plan;
   const issuedAt = new Date(plan.issuedAt);
   // Another job may have planned the same remittances. Whichever comes second finds them billed.
-  await tx.$queryRaw`
-    SELECT 1 FROM "Remittance" WHERE "tag" = ANY(${sourceRemittanceTags})
-    ORDER BY "tag" FOR NO KEY UPDATE`;
+  await lockRemittances(tx, sourceRemittanceTags);
   const owed = await tx.remittance.findMany({
     where: { tag: { in: sourceRemittanceTags }, ...REMITTANCE_TO_ISSUE },
     select: { tag: true },

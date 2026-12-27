@@ -13,7 +13,6 @@ export default function DonationForm(props: {
   return (
     <form className={props.className} action={props.action}>
       <input type="hidden" name="demoKey" value={props.demoKey} />
-      <input type="hidden" name="timestamp" value={new Date().toString()} />
       <input
         type="hidden"
         name="timezone"

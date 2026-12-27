@@ -4,6 +4,7 @@ import { Prisma } from '@/database/resources/client';
 import { DonationErrorCode, mapDonateError } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
+import { formatTimestamp } from '@/domain/tags';
 import type { ActionResult } from '@/domain/types';
 import type { DonateResponse } from '@/services/collection/types';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
@@ -259,7 +260,6 @@ describe.sequential('isolated donation collection', () => {
       const formData = new FormData();
       formData.set('demoKey', demoKey);
       formData.set('amount', amount);
-      formData.set('timestamp', '2027-03-01T02:03:00.000Z');
       formData.set('timezone', 'Asia/Kuala_Lumpur');
 
       await expect(handleDonate(undefined, formData)).resolves.toMatchObject({
@@ -275,17 +275,43 @@ describe.sequential('isolated donation collection', () => {
       const formData = new FormData();
       formData.set('demoKey', journeys[0].key);
       formData.set('amount', '100');
-      formData.set('timestamp', '2027-03-01T01:03:00.000Z');
       formData.set('timezone', 'Asia/Kuala_Lumpur');
 
-      await expect(handleDonate(undefined, formData)).rejects.toThrow(
-        `REDIRECT /${journeys[0].key}/receipt/`,
-      );
-      await expect(handleDonate(undefined, formData)).resolves.toMatchObject({
-        ok: false,
-        errorCode: DonationErrorCode.DONATION_DUPLICATE,
-        message: 'This donation has already been recorded.',
-      });
+      vi.useFakeTimers({ now: new Date('2027-03-01T01:03:00.000Z'), toFake: ['Date'] });
+      try {
+        await expect(handleDonate(undefined, formData)).rejects.toThrow(
+          `REDIRECT /${journeys[0].key}/receipt/`,
+        );
+        await expect(handleDonate(undefined, formData)).resolves.toMatchObject({
+          ok: false,
+          errorCode: DonationErrorCode.DONATION_DUPLICATE,
+          message: 'This donation has already been recorded.',
+        });
+      } finally {
+        vi.useRealTimers();
+      }
     });
+  });
+
+  it('dates a checkout donation when the server receives it, whatever the form says', async () => {
+    const formData = new FormData();
+    formData.set('demoKey', 'mcgyver');
+    formData.set('amount', '100');
+    formData.set('timestamp', '2020-01-01T00:00:00.000Z');
+    formData.set('timezone', 'Asia/Tokyo');
+
+    const before = new Date();
+    const error = await handleDonate(undefined, formData).then(
+      () => null,
+      (redirect: Error) => redirect,
+    );
+    const after = new Date();
+    const tag = error?.message.split('/receipt/')[1];
+    const donation = await fixture.client.donation.findUniqueOrThrow({ where: { tag } });
+    expect(donation.createdAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    expect(donation.createdAt.getTime()).toBeLessThanOrEqual(after.getTime());
+    expect(donation.dueRemit.getTime()).toBeGreaterThan(before.getTime());
+    // The tag shows the time in the donor's own timezone.
+    expect(tag).toContain(formatTimestamp(donation.createdAt, 'Asia/Tokyo'));
   });
 });

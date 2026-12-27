@@ -85,6 +85,8 @@ The scheduled financial path includes:
 
 Remittance advices and settlement advices are both issued in three steps: prepare a plan, apply it, and verify the stored records against it (`services/collection/remittance.ts` and `services/delivery/settlement.ts`). A remittance plan names the remittances to bill and the one that replaces them if several are owed. It has no amounts, because the current period can still receive donations when the plan is made. Verification compares the issued amount with the donations instead. A remittance that closes after the plan was made is left to the next job.
 
+A donation and a closing period lock the same rows, the remittance first and then the acknowledgement. A donation that arrives while its period closes is therefore either part of the stored totals or goes into the next period.
+
 A merchant without donations has nothing to pay. Its remittance is closed but never issued, so no advice, bank credit, or reminder follows.
 
 Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.

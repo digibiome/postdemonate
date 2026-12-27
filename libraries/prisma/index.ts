@@ -1,5 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@/database/resources/client';
+import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 
 type PrismaGlobal = typeof globalThis & { __postdonatePrisma?: PrismaClient };
 
@@ -22,6 +23,17 @@ export function getPrisma() {
   const global = globalThis as PrismaGlobal;
   global.__postdonatePrisma ??= createPrismaClient();
   return global.__postdonatePrisma;
+}
+
+/**
+ * Runs `work` in a transaction, so that the row locks it takes hold until it is done. Inside a
+ * transaction, Prisma nests it as a savepoint, although `TransactionClient` hides the method.
+ */
+export async function inTransaction<T>(
+  client: TransactionClient,
+  work: (tx: TransactionClient) => Promise<T>,
+): Promise<T> {
+  return await (client as PrismaClient).$transaction(work, { maxWait: 10_000, timeout: 20_000 });
 }
 
 /** Retains the `prisma.model` API while connecting lazily on first use. */

@@ -38,7 +38,6 @@ export async function handleDonate(
   const result = await createDonation({
     ...target,
     amount: parsed.data.amount,
-    timestamp: parsed.data.timestamp,
     timezone: parsed.data.timezone,
   });
   if (!result.ok) return result;
@@ -63,7 +62,7 @@ export async function handleDonate(
   redirect(`/${parsed.data.demoKey}/receipt/${result.data.tag}`);
 }
 
-type DemoDonationRequest = Pick<DonationRequestDTO, 'amount' | 'timestamp' | 'timezone'> & {
+type DemoDonationRequest = Pick<DonationRequestDTO, 'amount' | 'timezone'> & {
   demoKey: string;
 };
 
@@ -71,7 +70,6 @@ function parseDonationForm(formData: FormData): ActionResult<DemoDonationRequest
   const DonationRequestSchema = zfd.formData({
     demoKey: zfd.text().pipe(z.string().min(1)),
     amount: zfd.numeric(),
-    timestamp: zfd.text().pipe(z.coerce.date()),
     timezone: zfd.text(),
   });
 
@@ -79,7 +77,6 @@ function parseDonationForm(formData: FormData): ActionResult<DemoDonationRequest
     DonationRequestSchema.safeParse({
       demoKey: formData.get('demoKey'),
       amount: formData.get('amount'),
-      timestamp: formData.get('timestamp'),
       timezone: formData.get('timezone'),
     });
 
