@@ -18,3 +18,24 @@ for (const path of ['/', '/mcgyver', '/campaigns', '/ack/none']) {
     expect(await context.cookies()).toEqual([]);
   });
 }
+
+test('one visitor reaching the session limit does not block another', async ({ request }) => {
+  test.skip(process.env.E2E_SERVER !== 'production', '`pnpm dev` has no limit.');
+
+  const visit = async (address: string, extra: Record<string, string> = {}) => {
+    const response = await request.get('/api/auth/get-session', {
+      headers: { 'x-forwarded-for': address, ...extra },
+    });
+    return response.status();
+  };
+  const [first, second] = ['198.51.100.1', '198.51.100.2'];
+
+  // A made-up address in another header must not buy more requests.
+  const statuses: number[] = [];
+  for (let count = 0; count < 101; count += 1) {
+    statuses.push(await visit(first, { 'cf-connecting-ip': `203.0.113.${count}` }));
+  }
+  expect(statuses.slice(0, 100).every((status) => status === 200)).toBe(true);
+  expect(statuses[100]).toBe(429);
+  expect(await visit(second)).toBe(200);
+});

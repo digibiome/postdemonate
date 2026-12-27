@@ -10,7 +10,9 @@ import { anonymous, customSession } from 'better-auth/plugins';
 const options = {
   advanced: {
     ipAddress: {
-      ipAddressHeaders: ['cf-connecting-ip'],
+      // Vercel replaces this header, so a visitor cannot choose the address their requests count
+      // against. Behind another proxy, check that this still holds the visitor's own address.
+      ipAddressHeaders: ['x-forwarded-for'],
     },
   },
   emailAndPassword: {
