@@ -11,6 +11,7 @@
 | Trustee         | The party that receives merchant remittances, reconciles money, and schedules charity payments.    |
 | Campaign period | Three months in which a demo campaign collects. A new period starts when one ends.                 |
 | Partnership     | The configured relationship connecting a service, merchant, campaign, charity, and checkout point. |
+| Private code    | The part of a donation tag that keeps others from guessing it. Public reports leave it out.        |
 | Point           | The specific checkout, site, application, or collection location where a donation is made.         |
 
 ## Donation Lifecycle
