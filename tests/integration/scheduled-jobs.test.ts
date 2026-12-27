@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { createClosedRemittance } from '@/tests/integration/remittances';
 
 describe.sequential('scheduled job state machines on Postgres', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
@@ -398,22 +399,13 @@ describe.sequential('scheduled job state machines on Postgres', () => {
       'REM-KUL-VERDANT-7100001-V0',
       'REM-KUL-VERDANT-7100002-V0',
     ].entries()) {
-      await run(
-        `INSERT INTO Remittance
-         (tag, merchantId, amount, balance, count, closedBy, dueBy, createdAt, updatedAt, closedAt, status, openReason)
-         VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, 'CLOSED', 'SCHEDULED_ROTATION')`,
-        [
-          tag,
-          demos.besco.merchantId,
-          5_000 + index,
-          5_000 + index,
-          '2027-01-01T00:00:00.000Z',
-          '2027-01-02T00:00:00.000Z',
-          `2027-01-01T00:0${index}:00.000Z`,
-          `2027-01-01T00:0${index}:00.000Z`,
-          '2027-01-01T00:00:00.000Z',
-        ],
-      );
+      await createClosedRemittance(fixture.client, {
+        tag,
+        journey: 'besco',
+        amount: 5_000 + index,
+        createdAt: new Date(`2027-01-01T00:0${index}:00.000Z`),
+        dueBy: new Date('2027-01-02T00:00:00.000Z'),
+      });
     }
     const { body } = await rpc<{ jobId: string }>({
       action: 'discover',

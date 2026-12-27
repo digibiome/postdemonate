@@ -100,10 +100,19 @@ export async function supersedeRemittances(
  */
 export const REMITTANCE_TO_ISSUE = { status: RemittanceStatus.CLOSED, amount: { gt: 0 } };
 
-export async function findRemittancesToIssue(tx: TransactionClient, merchantId: number) {
+/** The remittances to bill once the periods that end by `endedBy` have closed. */
+export async function findRemittancesToBill(
+  tx: TransactionClient,
+  merchantId: number,
+  endedBy: Date,
+) {
   return await tx.remittance.findMany({
-    where: { merchantId, ...REMITTANCE_TO_ISSUE },
-    orderBy: { createdAt: 'desc' },
+    where: {
+      merchantId,
+      OR: [REMITTANCE_TO_ISSUE, { status: RemittanceStatus.OPEN, closedBy: { lte: endedBy } }],
+    },
+    orderBy: [{ createdAt: 'asc' }, { tag: 'asc' }],
+    select: { tag: true },
   });
 }
 export async function issueRemittance(tx: TransactionClient, tag: string, issuedAt = new Date()) {

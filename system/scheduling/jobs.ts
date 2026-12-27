@@ -8,7 +8,6 @@ import {
 import type { PrismaClient } from '@/database/resources/client';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
-import { REMITTANCE_TO_ISSUE } from '@/repositories/remittance';
 import {
   assertBankAccountReconciliationAvailable,
   prepareOverdueRemittanceTags,
@@ -21,7 +20,13 @@ import { prepareReconciliation } from '@/services/banking/reconciliation';
 import type { ReconciliationPlan } from '@/services/banking/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
 import { fillAcknowledgement } from '@/services/collection/generation';
-import { ensureOpenRemittance, issueMerchantRemittance } from '@/services/collection/remittance';
+import {
+  ensureOpenRemittance,
+  issueMerchantRemittance,
+  prepareMerchantRemittanceIssuance,
+  verifyMerchantRemittanceIssuance,
+} from '@/services/collection/remittance';
+import type { RemittanceIssuancePlanData } from '@/services/collection/types';
 import {
   issueCharitySettlements,
   prepareCharitySettlementIssuance,
@@ -51,11 +56,12 @@ export type AcknowledgementRotationPlan = {
   priorRemittanceTags: string[];
 };
 
-export type RemittanceIssuancePlan = {
-  version: 1;
-  type: 'issue-merchant-remittance';
-  sourceRemittanceTags: string[];
-};
+/** Jobs prepared before the plan described the whole issuance recorded only the sources. */
+export type RemittanceIssuancePlan = Pick<RemittanceIssuancePlanData, 'sourceRemittanceTags'> &
+  Partial<RemittanceIssuancePlanData> & {
+    version: 1;
+    type: 'issue-merchant-remittance';
+  };
 
 export type MerchantSimulationPlan = {
   version: 1;
@@ -111,7 +117,15 @@ function assertPlanShape(plan: Partial<ScheduledJobPlan>): asserts plan is Sched
       }
       return;
     case 'issue-merchant-remittance':
-      if (!Array.isArray(plan.sourceRemittanceTags)) {
+      if (
+        !Array.isArray(plan.sourceRemittanceTags) ||
+        (plan.supersedingRemittance !== undefined &&
+          (typeof plan.supersedingRemittance?.tag !== 'string' ||
+            typeof plan.supersedingRemittance.dueBy !== 'string' ||
+            typeof plan.issuedAt !== 'string' ||
+            typeof plan.scheduledJobId !== 'string' ||
+            !Number.isInteger(plan.merchantId)))
+      ) {
         throw new Error('Invalid remittance issuance plan');
       }
       return;
@@ -454,24 +468,16 @@ async function preparePlan(
         priorRemittanceTags: remittances.map(({ tag }) => tag),
       };
     }
-    case 'issue-merchant-remittance': {
-      const remittances = await tx.remittance.findMany({
-        where: {
-          merchantId: input.merchantId,
-          OR: [
-            REMITTANCE_TO_ISSUE,
-            { status: RemittanceStatus.OPEN, closedBy: { lte: scheduledAt } },
-          ],
-        },
-        orderBy: [{ createdAt: 'asc' }, { tag: 'asc' }],
-        select: { tag: true },
-      });
+    case 'issue-merchant-remittance':
       return {
         version: 1,
         type: input.type,
-        sourceRemittanceTags: remittances.map(({ tag }) => tag),
+        ...(await prepareMerchantRemittanceIssuance(tx, {
+          merchantId: input.merchantId,
+          timestamp: scheduledAt,
+          scheduledJobId: input.jobId,
+        })),
       };
-    }
     case 'simulate-merchant-remittance': {
       const bankAccountId = await resolveMerchantTrusteeAccount(tx, input.merchantId);
       const items = await tx.remittance.findMany({
@@ -647,6 +653,32 @@ async function setResultKey(tx: TransactionClient, jobId: string, resultKey: str
   if (job.resultKey !== resultKey) throw new Error(`Scheduled job ${jobId} result key changed`);
 }
 
+async function completeRemittancePlan(
+  tx: TransactionClient,
+  plan: RemittanceIssuancePlan,
+  { merchantId, scheduledAt, jobId }: { merchantId: number; scheduledAt: string; jobId: string },
+): Promise<RemittanceIssuancePlanData> {
+  const { supersedingRemittance, issuedAt, sourceRemittanceTags } = plan;
+  if (supersedingRemittance === undefined || issuedAt === undefined) {
+    return await prepareMerchantRemittanceIssuance(tx, {
+      merchantId,
+      timestamp: new Date(scheduledAt),
+      scheduledJobId: jobId,
+      sourceRemittanceTags,
+    });
+  }
+  if (plan.merchantId !== merchantId || plan.scheduledJobId !== jobId || issuedAt !== scheduledAt) {
+    throw new Error(`Remittance issuance plan of ${jobId} belongs to another job`);
+  }
+  return {
+    merchantId,
+    scheduledJobId: jobId,
+    issuedAt,
+    sourceRemittanceTags,
+    supersedingRemittance,
+  };
+}
+
 /**
  * Issues what the merchant owes and stores the result in one transaction. The job's row is
  * locked meanwhile, so a second attempt waits and then finds the result of the first.
@@ -654,19 +686,14 @@ async function setResultKey(tx: TransactionClient, jobId: string, resultKey: str
 async function issueRemittanceOnce(
   client: PrismaClient,
   jobId: string,
-  { merchantId, scheduledAt }: { merchantId: number; scheduledAt: string },
+  plan: RemittanceIssuancePlanData,
 ) {
   await client.$transaction(
     async (tx) => {
       await tx.$queryRaw`SELECT 1 FROM "ScheduledJobRun" WHERE "id" = ${jobId} FOR UPDATE`;
       const { resultKey } = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
       if (resultKey !== null) return;
-      const remittance = await issueMerchantRemittance(tx, {
-        merchantId,
-        scheduled: false,
-        timestamp: new Date(scheduledAt),
-        scheduledJobId: jobId,
-      });
+      const remittance = await issueMerchantRemittance(tx, plan);
       await setResultKey(tx, jobId, remittance?.tag ?? 'zero-work');
     },
     { maxWait: 10_000, timeout: 20_000 },
@@ -736,7 +763,7 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
         scheduled: true,
         timestamp: new Date(input.scheduledAt),
       });
-      await issueRemittanceOnce(tx, jobId, input);
+      await issueRemittanceOnce(tx, jobId, await completeRemittancePlan(tx, plan, input));
       break;
     }
     case 'simulate-merchant-remittance':
@@ -829,30 +856,17 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
       return;
     }
     case 'issue-merchant-remittance': {
-      const pending = await tx.remittance.count({
-        where: {
-          tag: { in: plan.sourceRemittanceTags },
-          OR: [REMITTANCE_TO_ISSUE, { status: RemittanceStatus.OPEN }],
-        },
-      });
-      assertExactCount(pending, 0, 'pending planned remittances');
-      if (plan.sourceRemittanceTags.length === 0 && job.resultKey !== 'zero-work') {
-        throw new Error('Zero-work remittance plan has a non-empty result');
+      if (input.type !== plan.type || job.resultKey === null) {
+        throw new Error('Missing remittance issuance result');
       }
-      if (job.resultKey !== null && job.resultKey !== 'zero-work') {
-        const result = await tx.remittance.findUnique({ where: { tag: job.resultKey } });
-        if (result === null || result.status !== RemittanceStatus.ISSUED) {
-          throw new Error(`Issued remittance ${job.resultKey} is missing`);
-        }
-        if (!plan.sourceRemittanceTags.includes(result.tag) && result.scheduledJobId !== jobId) {
-          throw new Error(`Issued remittance ${result.tag} is missing its scheduled job marker`);
-        }
-      }
-      logJobVerification(
-        job,
-        { terminalSources: plan.sourceRemittanceTags.length, pendingSources: 0 },
-        { terminalSources: plan.sourceRemittanceTags.length - pending, pendingSources: pending },
+      const issued = job.resultKey === 'zero-work' ? 0 : 1;
+      await verifyMerchantRemittanceIssuance(
+        tx,
+        await completeRemittancePlan(tx, plan, input),
+        issued === 0 ? null : job.resultKey,
       );
+      const counts = { sources: plan.sourceRemittanceTags.length, issuedRemittances: issued };
+      logJobVerification(job, counts, counts);
       return;
     }
     case 'simulate-merchant-remittance': {

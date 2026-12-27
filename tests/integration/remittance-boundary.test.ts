@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
 import { createDonationWithClient } from '@/services/collection/donation';
-import { issueMerchantRemittance } from '@/services/collection/remittance';
+import {
+  ensureOpenRemittance,
+  issueMerchantRemittance,
+  prepareMerchantRemittanceIssuance,
+  verifyMerchantRemittanceIssuance,
+} from '@/services/collection/remittance';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('donations around remittance issuance', () => {
@@ -30,7 +35,16 @@ describe.sequential('donations around remittance issuance', () => {
           where: { merchantId, status: 'OPEN' },
           data: { closedBy: new Date(Date.now() - 1_000) },
         });
-        return await issueMerchantRemittance(client, { merchantId, scheduled: true });
+        const timestamp = new Date();
+        const plan = await prepareMerchantRemittanceIssuance(client, {
+          merchantId,
+          timestamp,
+          scheduledJobId: `boundary-${key}-${timestamp.getTime()}`,
+        });
+        await ensureOpenRemittance(client, { merchantId, timestamp });
+        const issued = await client.$transaction((tx) => issueMerchantRemittance(tx, plan));
+        await verifyMerchantRemittanceIssuance(client, plan, issued?.tag ?? null);
+        return issued;
       };
 
       const { tag: emptyTag } = await ensureOpenAcknowledgement(client, { partnershipId });
