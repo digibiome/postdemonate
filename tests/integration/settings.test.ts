@@ -30,6 +30,7 @@ describe('settings', () => {
   it('accepts features that are off, and features that are fully set up', () => {
     expect(findSettingProblems(working)).toEqual([]);
     expect(findSettingProblems({ ...working, VAPID_PUBLIC_KEY: '', EMAIL_FROM: '' })).toEqual([]);
+    expect(findSettingProblems({ ...working, VAPID_SUBJECT: live.VAPID_SUBJECT })).toEqual([]);
     expect(findSettingProblems({ ...working, ...live })).toEqual([]);
   });
 

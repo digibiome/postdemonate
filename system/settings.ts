@@ -96,7 +96,11 @@ export function findSettingProblems(env: Environment = process.env): string[] {
     if (production && env[mode] === 'local') problems.push(`${mode} cannot be local in production`);
     const live = env[mode] === 'live' || (production && !env[mode]);
     const missing = LIVE_DELIVERY[mode].filter(isMissing);
-    if (live && missing.length > 0 && missing.length < LIVE_DELIVERY[mode].length) {
+    // The example file fills in the subject, so on its own it does not turn the feature on.
+    const started = LIVE_DELIVERY[mode].some(
+      (name) => name !== 'VAPID_SUBJECT' && !isMissing(name),
+    );
+    if (live && started && missing.length > 0) {
       problems.push(
         ...missing.map((name) => `${name} is missing, and the settings beside it are set`),
       );

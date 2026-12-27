@@ -38,6 +38,7 @@ import {
 import type { OperatorBindings, OperatorRequest } from '@/system/operator/types';
 
 export type { OperatorBindings, OperatorRequest } from '@/system/operator/types';
+export { withOperatorClient } from '@/system/operator/client';
 
 export async function runOperatorRequest(env: OperatorBindings, input: OperatorRequest) {
   switch (input.action) {
