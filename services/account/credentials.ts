@@ -24,7 +24,10 @@ export async function hasPassword(userId: string) {
   return account !== null;
 }
 
-/** Creates an account; Better Auth's link hook moves the anonymous browser's list into it. */
+/**
+ * Creates an account and returns its id. Better Auth's link hook moves the anonymous browser's
+ * list into it.
+ */
 export async function createAccount({ email, password }: Credentials, requestHeaders: Headers) {
   try {
     const { user } = await auth.api.signUpEmail({
@@ -32,6 +35,7 @@ export async function createAccount({ email, password }: Credentials, requestHea
       headers: requestHeaders,
     });
     await ensureTrackerProfile(user.id);
+    return user.id;
   } catch (error) {
     if (apiErrorCode(error)?.startsWith('USER_ALREADY_EXISTS')) {
       throw new DomainError(AccountErrorCode.EMAIL_TAKEN);

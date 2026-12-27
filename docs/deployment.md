@@ -22,15 +22,15 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `VAPID_PUBLIC_KEY`      | Browser notifications: key browsers subscribe with                 |
 | `VAPID_PRIVATE_KEY`     | Browser notifications: signs each message; keep secret             |
 | `VAPID_SUBJECT`         | Browser notifications: `mailto:` or `https:` contact address       |
-| `RESEND_API_KEY`        | Password reset: Resend key that may send email; keep secret        |
-| `EMAIL_FROM`            | Password reset: sender, on a domain verified in Resend             |
+| `RESEND_API_KEY`        | Account emails: Resend key that may send email; keep secret        |
+| `EMAIL_FROM`            | Account emails: sender, on a domain verified in Resend             |
 | `GROUND_ENABLED`        | Staff controls: `true` turns `/ground` on. Production only         |
 
 The server checks these settings when it starts and logs `Check the environment settings` with the name of each one that is missing or badly formed. It keeps running, and only what needs that setting fails. Add new settings to `system/settings.ts`, or to `libraries/public-settings.ts` when browser code reads them.
 
 Generate the VAPID pair once with `pnpm exec web-push generate-vapid-keys` and keep it: changing the keys cuts off everyone already subscribed. Without `VAPID_PUBLIC_KEY`, donors can still follow donations but cannot turn on notifications. Production always sends for real and refuses `PUSH_DELIVERY=local`.
 
-Without `RESEND_API_KEY` and `EMAIL_FROM`, the reset page tells people that email cannot be sent. Before setting them, verify the sending domain in Resend, which needs DNS records at Porkbun, and leave click tracking off so reset links are not rewritten. If Resend refuses an email, the person is not told; look for `Resend refused an email` in the logs. Production refuses `EMAIL_DELIVERY=local`.
+Without `RESEND_API_KEY` and `EMAIL_FROM`, the reset page tells people that email cannot be sent, and so does the button that confirms an address on the profile page. Before setting them, verify the sending domain in Resend, which needs DNS records at Porkbun, and leave click tracking off so the links are not rewritten. If Resend refuses an email, the person is not told; look for `Resend refused an email` in the logs. Production refuses `EMAIL_DELIVERY=local`.
 
 Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Preview), they fall back to the deployment's own URL (`NEXT_PUBLIC_VERCEL_URL`), so a preview does not send donors to production.
 

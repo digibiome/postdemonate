@@ -26,7 +26,10 @@ export default function AccountForm({ mode, redirect }: AccountFormProps) {
   return (
     <form className="grid gap-3" action={formAction}>
       {creating && (
-        <p className="text-sm">Keep your followed donations and open them on any device.</p>
+        <p className="text-sm">
+          Keep your followed donations and open them on any device. We’ll email you a link to
+          confirm your address.
+        </p>
       )}
       {message && !emailError && !passwordError && (
         <p className="text-danger text-sm" role="alert">
