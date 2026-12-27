@@ -150,7 +150,7 @@ export default function FollowCard({
           data-longest={describeBlocked(following, LONGEST_UNBLOCK_STEPS)}
           className="grid *:[grid-area:1/1] before:invisible before:content-[attr(data-longest)] before:[grid-area:1/1]"
         >
-          <div className="grid content-start gap-1">
+          <div className="grid content-center gap-1">
             <p role="status">{describe(following, state)}</p>
             {following && notified && (
               <form action={notifications.test}>
