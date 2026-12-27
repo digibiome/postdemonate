@@ -21,7 +21,7 @@ import type {
 import { openCurrentRemittance } from '@/services/collection/remittance';
 import { drawGenerationTargetCount } from '@/services/collection/generation';
 import { verifyPartnershipForAcknowledgement } from '@/services/collection/verification';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
 
 /**
  * Returns the acknowledgement that takes in donations now, and closes the ones before it. Opens

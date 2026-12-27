@@ -11,12 +11,6 @@ export function accountPath(redirect?: string, mode: AccountMode = 'create') {
   return query ? `/activate?${query}` : '/activate';
 }
 
-export function finalRedirectPath(redirect: string) {
-  const path = decodeURIComponent(redirect);
-  if (path.length === 0) return '/donations';
-  return path.startsWith('/') ? path : `/${path}`;
-}
-
 type AccountQuery = { redirect?: string | string[]; mode?: string | string[] };
 
 export function parseAccountQuery({ redirect, mode }: AccountQuery) {

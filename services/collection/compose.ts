@@ -3,7 +3,7 @@ import { formatTimestamp } from '@/domain/tags';
 import type { verifyPartnershipForDonationTaggingWithClient } from '@/services/collection/verification';
 import { displayAmount } from '@/libraries/money';
 import type { RecordDonationDTO } from '@/repositories/types';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
 
 type TaggablePartnership = Awaited<
   ReturnType<typeof verifyPartnershipForDonationTaggingWithClient>

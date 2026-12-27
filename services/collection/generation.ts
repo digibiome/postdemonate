@@ -11,7 +11,7 @@ import { verifyPartnershipForDonationTaggingWithClient } from '@/services/collec
 import { getPrisma } from '@/libraries/prisma';
 import { aggregateDonationsByAcknowledgement, recordDonations } from '@/repositories/donation';
 import { composeDonation } from '@/services/collection/compose';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
 
 export type GenerationTrigger = 'post-donation' | 'rotation' | 'remittance' | 'report-view';
 

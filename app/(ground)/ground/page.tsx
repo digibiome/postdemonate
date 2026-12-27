@@ -12,7 +12,7 @@ import { getPrisma } from '@/libraries/prisma';
 import { getDateTimeLocale } from '@/libraries/temporal';
 import { listDemoJourneys } from '@/services/demo';
 import { readGroundAccess } from '@/services/ground/access';
-import { jobResultHref, listJobOptions, listRecentDonations } from '@/services/ground/options';
+import { jobResultHref, listJobOptions, listRecentDonations } from '@/system/operator/options';
 import { listRecentJobs } from '@/system/operator/manual';
 import { readDonationStages, type DonationStages } from '@/system/operator/stages';
 import Link from 'next/link';

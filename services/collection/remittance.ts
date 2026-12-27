@@ -28,7 +28,7 @@ import {
 import type { RemittanceIssuancePlanData } from '@/services/collection/types';
 import { verifyMerchantForRemittanceAdvice } from '@/services/collection/verification';
 import { equalStrings } from '@/services/delivery/utilities';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
 
 /**
  * Returns the remittance that takes in donations now, and closes the ones before it. Opens one

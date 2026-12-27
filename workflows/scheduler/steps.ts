@@ -1,4 +1,4 @@
-import { processSchedulerMinute, schedulerRunToken } from '@/system/scheduling/scheduler';
+import { processSchedulerMinute, schedulerRunToken } from '@/system/scheduling/minute';
 import { readSetting } from '@/system/settings';
 
 export async function processSchedulerMinuteStep(scheduledAt: string) {

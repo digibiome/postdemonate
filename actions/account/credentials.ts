@@ -1,7 +1,6 @@
 'use server';
-import { CreateAccountSchema, SignInSchema } from '@/actions/account/schema';
+import { CreateAccountSchema, finalRedirectPath, SignInSchema } from '@/actions/account/schema';
 import { mapSchemaError } from '@/actions/form';
-import { finalRedirectPath } from '@/components/activate/utilities';
 import { DomainError } from '@/domain/errors';
 import { AccountErrorCode } from '@/domain/errors/account';
 import type { ActionError, ActionState } from '@/domain/types';
