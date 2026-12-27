@@ -10,7 +10,7 @@ export default function ActivationPanel({
   children: ReactNode;
 }) {
   return (
-    <div className="grid min-h-0 overflow-hidden bg-stone-100 pb-7 sm:m-2 sm:min-h-64 sm:grid-cols-[16.5rem_18.5rem] sm:pb-0">
+    <div className="bg-panel grid min-h-0 overflow-hidden pb-7 sm:m-2 sm:min-h-64 sm:grid-cols-[16.5rem_18.5rem] sm:pb-0">
       <div className="relative mx-5 mt-5 h-[7.5rem] overflow-hidden rounded sm:m-0 sm:h-full sm:rounded-none">
         <Image
           src="/assets/postdonate/activation.png"

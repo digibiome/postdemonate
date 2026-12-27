@@ -37,6 +37,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/donation.test.ts`            | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors |
 | `tests/integration/generation.test.ts`          | Generated donations: targets, period bounds, triggers, and concurrent fills               |
 | `tests/integration/tracking.test.ts`            | Following, tracking, and account deletion                                                 |
+| `tests/integration/partner-totals.test.ts`      | Donation counts and totals shown on merchant and charity pages                            |
 | `tests/integration/account.test.ts`             | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
 | `tests/integration/scheduled-jobs.test.ts`      | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
 | `tests/integration/ground.test.ts`              | Staff controls: stages for every demo, manual jobs, free minutes, and access              |
@@ -61,6 +62,8 @@ The Chromium journey creates a McGyver donation, verifies receipt and tracking, 
 `tests/e2e/demo-journeys.spec.ts` takes a donor through Besco, Melodies, AirMalaysia, and Chris, from the demo home page to checkout, receipt, printout, and tracking. One shared journey runs for all four; each demo lists only its own checkout, receipt lines, amount, campaign, partner, and charity. It also checks that every picture those pages, and the campaign pages, ask for exists. Behavior that does not depend on the demo, such as reports, following, and accounts, stays in the McGyver journeys.
 
 `tests/e2e/donation-errors.spec.ts` submits a duplicate donation from every checkout and from **Skip to QR code**, and checks that the donor sees the returned error.
+
+`tests/e2e/dark-mode.spec.ts` opens the main pages in light and dark mode, checks the background, and checks that print stays black on white.
 
 `tests/e2e/ground.spec.ts` takes a donation to the charity from the staff controls and runs a single job. It uses the open, local mode; sign-in rules are covered by integration tests.
 

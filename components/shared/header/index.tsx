@@ -14,11 +14,11 @@ export default function Header({
 }) {
   return (
     <header
-      className={cn('flex items-center justify-between rounded-tr-xl bg-stone-200 p-5', className)}
+      className={cn('bg-page flex items-center justify-between rounded-tr-xl p-5', className)}
     >
-      <h2 className="flex rounded-t bg-stone-200">
+      <h2 className="bg-page flex rounded-t">
         <Link
-          className="text-brand-500 flex items-baseline gap-x-[0.2em] text-[1.25rem] font-bold xl:text-[2rem]"
+          className="text-brand flex items-baseline gap-x-[0.2em] text-[1.25rem] font-bold xl:text-[2rem]"
           href="/"
         >
           Postdonate

@@ -22,7 +22,7 @@ import { useActionState, useEffect, useState, useTransition, type ReactNode } fr
 type FollowState = ActionResult<boolean> | undefined;
 
 const buttonStyle =
-  'rounded border-[0.5px] border-stone-400 bg-white px-3 py-1.5 text-sm leading-[1.1] font-normal text-stone-700 disabled:opacity-50';
+  'rounded border-[0.5px] border-line-strong bg-control px-3 py-1.5 text-sm leading-[1.1] font-normal text-ink disabled:opacity-50';
 
 function describe(following: boolean, state: NotificationState | undefined) {
   if (state === 'blocked') {
@@ -144,13 +144,13 @@ export default function FollowCard({
         aria-labelledby="current-status"
         className={cn(
           'relative z-20 -mb-3 flex w-full flex-col gap-3 rounded border-[0.5px] px-3.5 pt-2.5 pb-3.5 sm:pb-2.5',
-          'sm:border-brand-500 border-stone-300 bg-stone-50 sm:bg-stone-100',
+          'sm:border-brand border-line bg-field sm:bg-panel',
         )}
       >
         {children}
         <div className="grid gap-2">
           {error?.ok === false && (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-danger text-xs" role="alert">
               {error.message}
             </p>
           )}
@@ -180,7 +180,7 @@ export default function FollowCard({
                   disabled={notifyPending || state === undefined}
                   aria-label={bellLabel}
                   title={bellLabel}
-                  className={cn(buttonStyle, 'px-1.5', notified && 'text-brand-700')}
+                  className={cn(buttonStyle, 'px-1.5', notified && 'text-brand-deep')}
                 >
                   <BellIcon className="size-4" strokeWidth={1.25} aria-hidden="true" />
                 </button>
@@ -188,7 +188,7 @@ export default function FollowCard({
             )}
             <Link
               href={`/donations/${encodeURIComponent(tag)}/summary`}
-              className="text-brand-700 flex items-center text-sm leading-[1.1] font-medium tracking-[-0.02em]"
+              className="text-brand-deep flex items-center text-sm leading-[1.1] font-medium tracking-[-0.02em]"
             >
               Donation summary
               <Next className="size-2" strokeWidth={2} />
@@ -196,7 +196,7 @@ export default function FollowCard({
           </div>
         </div>
       </section>
-      <div className="text-brand-700 border-brand-500 bg-brand-50 relative z-10 grid gap-1 rounded-b border-[0.5px] px-3.5 pt-5 pb-2 text-xs leading-[1.2] font-normal">
+      <div className="text-brand-deep border-brand bg-brand-tint relative z-10 grid gap-1 rounded-b border-[0.5px] px-3.5 pt-5 pb-2 text-xs leading-[1.2] font-normal">
         <p role="status">{describe(following, state)}</p>
         {following && notified && (
           <form action={test}>

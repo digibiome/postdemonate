@@ -14,7 +14,7 @@ export default function GroundSignIn() {
   return (
     <form className="grid max-w-sm gap-3" action={formAction}>
       {message && (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-danger-deep text-sm" role="alert">
           {message}
         </p>
       )}
