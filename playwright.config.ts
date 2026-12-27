@@ -1,10 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// `pnpm test:e2e:production` runs the tests tagged @production against an existing `pnpm build`.
+// `pnpm test:e2e:production` runs against an existing `pnpm build`. CI does this because `next dev`
+// grows past 6 GB of memory over the whole suite, and GitHub's runner has 8 GB.
 const production = process.env.E2E_SERVER === 'production';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Local delivery and the open staff controls exist only in development, so @dev tests need `pnpm dev`.
+  grepInvert: production ? /@dev/ : undefined,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,

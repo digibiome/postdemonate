@@ -58,17 +58,6 @@ jobs:
       - run: pnpm test:integration
       - run: pnpm build
       - run: pnpm check:actions
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm db:migrate
-      - run: pnpm test:e2e:production
-      - name: Upload browser report
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report-production
-          path: playwright-report/
-          if-no-files-found: ignore
-          retention-days: 7
 
   browser:
     name: browser (${{ matrix.browser }})
@@ -107,7 +96,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm db:migrate
-      - run: pnpm test:e2e --project=${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm test:e2e:production --project=${{ matrix.browser }}
+      - name: Run the tests that need the dev server
+        if: ${{ !cancelled() }}
+        run: pnpm test:e2e:dev --project=${{ matrix.browser }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/dev
       - name: Upload browser report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

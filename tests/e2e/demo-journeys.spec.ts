@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '@/tests/e2e/visitor';
 
 type Journey = {
   name: string;
@@ -131,7 +132,8 @@ async function expectImageFiles(page: Page, minimum = 1) {
     ]);
   expect(sources.length).toBeGreaterThanOrEqual(minimum);
   for (const source of sources) {
-    const response = await page.request.head(source);
+    // A connection kept from an earlier check may be closed by the server just as this one uses it.
+    const response = await page.request.head(source, { headers: { connection: 'close' } });
     expect(response.status(), source).toBe(200);
   }
 }
