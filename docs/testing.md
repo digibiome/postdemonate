@@ -32,15 +32,16 @@ Vitest's global setup migrates a template database once per run. Each integratio
 
 Workflows run in-process through `@workflow/vitest`, which builds the workflow bundles and uses an isolated Local World.
 
-| Test file                                  | Ownership                                                                                 |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `tests/integration/donation.test.ts`       | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors |
-| `tests/integration/generation.test.ts`     | Generated donations: targets, period bounds, triggers, and concurrent fills               |
-| `tests/integration/tracking.test.ts`       | Following, tracking, and account deletion                                                 |
-| `tests/integration/account.test.ts`        | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
-| `tests/integration/scheduled-jobs.test.ts` | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
-| `tests/integration/ground.test.ts`         | Staff controls: stages for every demo, manual jobs, free minutes, and access              |
-| `tests/integration/ledger.test.ts`         | Ledger entry count, ordering, pagination, and bounds                                      |
+| Test file                                       | Ownership                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `tests/integration/donation.test.ts`            | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors |
+| `tests/integration/generation.test.ts`          | Generated donations: targets, period bounds, triggers, and concurrent fills               |
+| `tests/integration/tracking.test.ts`            | Following, tracking, and account deletion                                                 |
+| `tests/integration/account.test.ts`             | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
+| `tests/integration/scheduled-jobs.test.ts`      | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
+| `tests/integration/ground.test.ts`              | Staff controls: stages for every demo, manual jobs, free minutes, and access              |
+| `tests/integration/remittance-boundary.test.ts` | Donations made just after a remittance is issued                                          |
+| `tests/integration/ledger.test.ts`              | Ledger entry count, ordering, pagination, and bounds                                      |
 
 The scheduled-jobs suite includes production orchestration boundaries: a job run started directly through the job workflow, and a scheduler run that discovers and dispatches a due job.
 

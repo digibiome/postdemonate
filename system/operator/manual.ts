@@ -150,7 +150,7 @@ export function nextJobStep(job: JobProgress): ManualJobStep | null {
  * Ends the current collection period at the job's minute. Rotation and issuance only act on
  * periods that have ended, so without this they would find nothing to do before the evening.
  */
-async function endPeriodEarly(client: PrismaClient, jobId: string, now: Date) {
+async function endPeriodEarly(client: PrismaClient, jobId: string) {
   const { inputJson } = await loadManualJob(client, jobId);
   const input = parseScheduledJobInput(inputJson);
   const minute = new Date(input.scheduledAt);
@@ -166,16 +166,6 @@ async function endPeriodEarly(client: PrismaClient, jobId: string, now: Date) {
   }
   if (input.type === 'issue-merchant-remittance') {
     const { merchantId } = input;
-    // Acknowledgements without donations stay open when their remittance closes. Ending them
-    // now makes the next donation open a new one instead of joining an issued remittance.
-    await client.acknowledgement.updateMany({
-      where: {
-        partnership: { merchantId },
-        status: AcknowledgementStatus.OPEN,
-        closedBy: { gt: now },
-      },
-      data: { closedBy: now },
-    });
     await client.remittance.updateMany({
       where: { merchantId, status: RemittanceStatus.OPEN, closedBy: { gt: minute } },
       data: { closedBy: minute },
@@ -184,11 +174,11 @@ async function endPeriodEarly(client: PrismaClient, jobId: string, now: Date) {
 }
 
 /** Runs the job's next step and returns it, or null when nothing is left to run. */
-export async function runNextJobStep(client: PrismaClient, jobId: string, now = new Date()) {
+export async function runNextJobStep(client: PrismaClient, jobId: string) {
   const step = nextJobStep(await loadManualJob(client, jobId));
   if (step === null) return null;
   if (step === 'prepare') {
-    await endPeriodEarly(client, jobId, now);
+    await endPeriodEarly(client, jobId);
     await prepareJob(jobId, client);
   } else {
     await runJobPhase(jobId, step, client);
@@ -197,10 +187,10 @@ export async function runNextJobStep(client: PrismaClient, jobId: string, now = 
 }
 
 /** Runs every remaining step. Scheduled runs use the same steps, so either can finish a job. */
-export async function finishManualJob(client: PrismaClient, jobId: string, now = new Date()) {
+export async function finishManualJob(client: PrismaClient, jobId: string) {
   let previous: ManualJobStep | null = null;
   for (;;) {
-    const step = await runNextJobStep(client, jobId, now);
+    const step = await runNextJobStep(client, jobId);
     if (step === null) break;
     if (step === previous) throw new Error(`Job ${jobId} did not get past ${step}`);
     previous = step;
