@@ -1,0 +1,4 @@
+# Generated.
+/app/.well-known/
+/database/resources/
+pnpm-lock.yaml
