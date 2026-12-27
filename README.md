@@ -76,3 +76,9 @@ See [Testing and CI](docs/testing.md) for suite ownership and when each check ap
 | [Deployment](docs/deployment.md)               | Release operators            | Vercel and Neon setup, deploys, and release verification |
 
 Code, configuration, Prisma models, and numbered SQL migrations remain authoritative. Documentation explains product intent, ownership, and operating procedures without copying values that tooling reports directly.
+
+## Licence
+
+The code is available under the [MIT Licence](LICENSE).
+
+The photos and illustrations in `public/assets` belong to their owners and are not covered by it. Do not reuse them without permission or a licence of your own.
