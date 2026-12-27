@@ -72,7 +72,6 @@ Every browser test runs in all three projects, at desktop size. Playwright's Web
 Known differences:
 
 - WebKit: the tests add a stand-in for the Push API, which Playwright's build lacks and Safari has.
-- Firefox and WebKit: the tests wait for the page to refresh after turning on the bell, because leaving sooner can return to the same page ([issue 73](https://github.com/digibiome/postdemonate/issues/73)).
 
 ### What the Tests Cover
 
