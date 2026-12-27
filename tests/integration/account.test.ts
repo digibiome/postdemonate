@@ -10,7 +10,7 @@ import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('accounts and browser notifications', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
-  let auth: typeof import('@/libraries/better-auth/server').auth;
+  let auth: typeof import('@/services/account/auth').auth;
   let credentials: typeof import('@/services/account/credentials');
   let reset: typeof import('@/services/account/password-reset');
   let notifications: typeof import('@/services/account/tracker/notification');
@@ -67,7 +67,7 @@ describe.sequential('accounts and browser notifications', () => {
     vi.stubEnv('EMAIL_DELIVERY', '');
     vi.stubEnv('BETTER_AUTH_SECRET', 'test-only-not-a-secret-test-only-not-a-secret');
     vi.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
-    ({ auth } = await import('@/libraries/better-auth/server'));
+    ({ auth } = await import('@/services/account/auth'));
     credentials = await import('@/services/account/credentials');
     reset = await import('@/services/account/password-reset');
     notifications = await import('@/services/account/tracker/notification');

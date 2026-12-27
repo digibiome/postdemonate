@@ -19,7 +19,7 @@ describe('unused profile dates', () => {
 
 describe.sequential('unused profiles', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
-  let auth: typeof import('@/libraries/better-auth/server').auth;
+  let auth: typeof import('@/services/account/auth').auth;
   let credentials: typeof import('@/services/account/credentials');
   let donationTag: string;
   let serviceId: number;
@@ -33,7 +33,7 @@ describe.sequential('unused profiles', () => {
     fixture = await startDatabaseFixture();
     vi.stubEnv('BETTER_AUTH_SECRET', 'test-only-not-a-secret-test-only-not-a-secret');
     vi.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
-    ({ auth } = await import('@/libraries/better-auth/server'));
+    ({ auth } = await import('@/services/account/auth'));
     credentials = await import('@/services/account/credentials');
 
     const { client } = fixture;

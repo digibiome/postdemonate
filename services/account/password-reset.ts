@@ -1,6 +1,6 @@
 import { DomainError } from '@/domain/errors';
 import { AccountErrorCode } from '@/domain/errors/account';
-import { auth } from '@/libraries/better-auth/server';
+import { auth } from '@/services/account/auth';
 import { prisma } from '@/libraries/prisma';
 import { canSendEmail } from '@/libraries/resend/client';
 import { recordAttempt } from '@/services/account/attempts';

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { DomainError } from '@/domain/errors';
 import { AccountErrorCode } from '@/domain/errors/account';
-import { auth } from '@/libraries/better-auth/server';
+import { auth } from '@/services/account/auth';
 import { prisma } from '@/libraries/prisma';
 import { clearAttempts, recordAttempt, signInAttempts } from '@/services/account/attempts';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';

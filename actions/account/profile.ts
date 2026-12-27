@@ -1,7 +1,7 @@
 'use server';
 
 import type { ActionResult, ActionState } from '@/domain/types';
-import { auth } from '@/libraries/better-auth/server';
+import { auth } from '@/services/account/auth';
 import { ensureSession } from '@/services/account/session/server';
 import { updateNotifications } from '@/services/account/tracker/notification';
 import { isAPIError } from 'better-auth/api';
