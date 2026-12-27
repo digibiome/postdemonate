@@ -243,10 +243,11 @@ test('donor can still follow when notifications are blocked', async ({ page }) =
 
 test('the timeline stays in place when the browser turns out to block notifications', async ({
   page,
+  browser,
 }) => {
   const tag = await donate(page);
-  const top = () =>
-    page
+  const timelineTop = (view: Page) =>
+    view
       .getByRole('heading', { name: 'Timeline' })
       .evaluate((heading) => heading.getBoundingClientRect().top + window.scrollY);
   await page.addInitScript(() => {
@@ -257,18 +258,23 @@ test('the timeline stays in place when the browser turns out to block notificati
       await page.getByRole('button', { name: 'Follow', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
     }
+    // Without scripts, the page stays as it is first shown.
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      storageState: await page.context().storageState(),
+    });
+    const first = await context.newPage();
+    await skipImages(first);
     for (const width of [320, 390, 820, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      // Without scripts, the page stays as it is first shown.
-      await page.route('**/*.js*', (route) => route.abort());
-      await page.goto(`/donations/${encodeURIComponent(tag)}`);
-      await expect(page.getByText(/blocked in this browser/)).toHaveCount(0);
-      const before = await top();
-      await page.unroute('**/*.js*');
-      await page.reload();
+      for (const view of [first, page]) {
+        await view.setViewportSize({ width, height: 900 });
+        await view.goto(`/donations/${encodeURIComponent(tag)}`);
+      }
       await expect(page.getByText(/blocked in this browser/)).toBeVisible();
-      expect(await top(), `${width} pixels wide`).toBe(before);
+      await expect(first.getByText(/blocked in this browser/)).toHaveCount(0);
+      expect(await timelineTop(page), `${width} pixels wide`).toBe(await timelineTop(first));
     }
+    await context.close();
   }
 });
 
