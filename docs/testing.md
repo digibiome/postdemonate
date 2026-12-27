@@ -29,6 +29,7 @@ These files need no database:
 | `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion              |
 | `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                      |
 | `tests/integration/browser-name.test.ts`            | Browser and device names shown in the notification list                      |
+| `tests/integration/log.test.ts`                     | The shape of a log line, private values kept out of it, and trying again     |
 | `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries                 |
 
 They share the integration Vitest configuration and domain area.
@@ -146,4 +147,4 @@ The validation job checks:
 - pure and integration tests; and
 - the Next.js build, including workflow bundles, and which functions it makes callable.
 
-The browser job runs once per supported browser, side by side, each with its own database. Each run installs its browser, applies all migrations, builds the site, runs that Playwright project against the build, then runs the `@dev` tests against the dev server. It retains the HTML reports as `playwright-report-<browser>`, with the `@dev` report in its `dev` folder. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.
+The browser job runs once per supported browser, side by side, each with its own database. A new push to a pull request cancels the checks on its older commits; runs on `main` always finish. Each run installs its browser, applies all migrations, builds the site, runs that Playwright project against the build, then runs the `@dev` tests against the dev server. It retains the HTML reports as `playwright-report-<browser>`, with the `@dev` report in its `dev` folder. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.

@@ -6,6 +6,7 @@ import {
   RemittanceStatus,
   ScheduledJobStatus,
 } from '@/database/resources/enums';
+import { getPrisma } from '@/libraries/prisma';
 import { selectDueScheduledTasks } from '@/system/scheduling';
 import type { JobPhase } from '@/system/scheduling/definition';
 import { discoverScheduledJobs } from '@/system/scheduling/dispatch';
@@ -79,8 +80,8 @@ async function findFreeMinute(client: PrismaClient, input: ScheduledTaskInput, n
 
 /** Records a job to run by hand, or returns the one that was started and not finished. */
 export async function createManualJob(
-  client: PrismaClient,
   input: ScheduledTaskInput,
+  client: PrismaClient = getPrisma(),
   now = new Date(),
 ) {
   const unfinished = await client.scheduledJobRun.findFirst({
@@ -174,7 +175,7 @@ async function endPeriodEarly(client: PrismaClient, jobId: string) {
 }
 
 /** Runs the job's next step and returns it, or null when nothing is left to run. */
-export async function runNextJobStep(client: PrismaClient, jobId: string) {
+export async function runNextJobStep(jobId: string, client: PrismaClient = getPrisma()) {
   const step = nextJobStep(await loadManualJob(client, jobId));
   if (step === null) return null;
   if (step === 'prepare') {
@@ -187,10 +188,10 @@ export async function runNextJobStep(client: PrismaClient, jobId: string) {
 }
 
 /** Runs every remaining step. Scheduled runs use the same steps, so either can finish a job. */
-export async function finishManualJob(client: PrismaClient, jobId: string) {
+export async function finishManualJob(jobId: string, client: PrismaClient = getPrisma()) {
   let previous: ManualJobStep | null = null;
   for (;;) {
-    const step = await runNextJobStep(client, jobId);
+    const step = await runNextJobStep(jobId, client);
     if (step === null) break;
     if (step === previous) throw new Error(`Job ${jobId} did not get past ${step}`);
     previous = step;
@@ -202,13 +203,13 @@ export async function finishManualJob(client: PrismaClient, jobId: string) {
   return job;
 }
 
-export async function readManualJob(client: PrismaClient, jobId: string) {
+export async function readManualJob(jobId: string, client: PrismaClient = getPrisma()) {
   const job = await loadManualJob(client, jobId);
   return { type: parseScheduledJobInput(job.inputJson).type, nextStep: nextJobStep(job) };
 }
 
 /** The latest jobs, whoever started them, with the step each manual one is waiting for. */
-export async function listRecentJobs(client: PrismaClient, take = 20) {
+export async function listRecentJobs(client: PrismaClient = getPrisma(), take = 20) {
   const jobs = await client.scheduledJobRun.findMany({
     orderBy: { createdAt: 'desc' },
     take,

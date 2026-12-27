@@ -1,7 +1,7 @@
 'use server';
+import type { ActionResult } from '@/actions/result';
 import { parseBrowserName } from '@/domain/browser';
 import { DomainError } from '@/domain/errors';
-import type { ActionResult } from '@/domain/types';
 import { ensureSession } from '@/services/account/session/server';
 import {
   namePushSubscription,
@@ -10,6 +10,7 @@ import {
   sendTestNotification,
 } from '@/services/account/tracker/notification';
 import { revalidatePath } from 'next/cache';
+import { log } from '@/system/telemetry';
 
 export async function handleBrowserCheck(endpoint: string, name: string) {
   const { user } = await ensureSession();
@@ -44,7 +45,7 @@ export async function handleTestNotification(
         message: 'That’s enough tests for now. Try again in 15 minutes.',
       };
     }
-    console.error('Failed to send a test notification', error);
+    log.error('Failed to send a test notification', error);
     return {
       ok: false,
       errorCode: 'TEST_NOTIFICATION_FAILED',

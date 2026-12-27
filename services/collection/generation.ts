@@ -7,11 +7,12 @@ import {
 } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
-import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
+import { verifyPartnershipForDonationTagging } from '@/services/collection/verification';
 import { getPrisma } from '@/libraries/prisma';
 import { aggregateDonationsByAcknowledgement, recordDonations } from '@/repositories/donation';
 import { composeDonation } from '@/services/collection/compose';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
+import { log } from '@/system/telemetry';
 
 export type GenerationTrigger = 'post-donation' | 'rotation' | 'remittance' | 'report-view';
 
@@ -162,11 +163,7 @@ async function fillPeriod({ tag, trigger, now, client }: Required<FillRequest>) 
       ).slice(acknowledgement._count.donations);
       if (missing.length === 0) return 0;
 
-      const partnership = await verifyPartnershipForDonationTaggingWithClient(
-        tx,
-        partnershipId,
-        pointId,
-      );
+      const partnership = await verifyPartnershipForDonationTagging(tx, partnershipId, pointId);
       const created = await recordDonations(
         tx,
         missing.map((planned) =>
@@ -187,7 +184,7 @@ async function fillPeriod({ tag, trigger, now, client }: Required<FillRequest>) 
           data: await aggregateDonationsByAcknowledgement(tx, acknowledgement.id),
         });
       }
-      console.dir({ message: 'acknowledgement filled', tag, trigger, created });
+      log.info('acknowledgement filled', { acknowledgementTag: tag, trigger, created });
       return created;
     },
     { maxWait: 10_000, timeout: 20_000 },
@@ -217,10 +214,9 @@ export async function fillAcknowledgement(request: FillRequest) {
   try {
     await ensureAcknowledgementVolume(request);
   } catch (error) {
-    console.error('Failed to fill acknowledgement', {
-      tag: request.tag,
+    log.error('Failed to fill acknowledgement', error, {
+      acknowledgementTag: request.tag,
       trigger: request.trigger,
-      error,
     });
   }
 }

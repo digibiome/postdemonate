@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@/database/resources/client';
+import { getPrisma } from '@/libraries/prisma';
 import { JOB_DEFINITIONS, type JobTarget } from '@/system/scheduling/jobs';
 
 /** Every job staff can start, with who it can run for. Values are `<job type>:<entity id>`. */
-export async function listJobOptions(client: PrismaClient) {
+export async function listJobOptions(client: PrismaClient = getPrisma()) {
   const [partnerships, merchants, accounts] = await Promise.all([
     client.partnership.findMany({
       orderBy: { id: 'asc' },
@@ -47,7 +48,7 @@ export function jobResultHref(resultKey: string | null) {
 }
 
 /** Latest donations people made, to pick one without knowing its tag. */
-export async function listRecentDonations(client: PrismaClient, take = 8) {
+export async function listRecentDonations(client: PrismaClient = getPrisma(), take = 8) {
   return await client.donation.findMany({
     where: { source: 'LIVE' },
     orderBy: { id: 'desc' },

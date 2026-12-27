@@ -8,7 +8,7 @@ export async function getDonationTag(trackingId: number) {
     select: { donationTag: true },
   });
 }
-export async function getFollowingDonationsWithClient(client: Database, userId: string) {
+export async function getFollowingDonations(userId: string, client: Database = prisma) {
   return await client.donation.findMany({
     where: { tracking: { some: { userId } } },
     // take: 10,
@@ -21,6 +21,6 @@ export async function getFollowingDonationsWithClient(client: Database, userId: 
   });
 }
 
-export async function getFollowingDonations(userId: string) {
-  return await getFollowingDonationsWithClient(prisma, userId);
+export async function countFollowedDonations(userId: string) {
+  return await prisma.tracking.count({ where: { userId } });
 }

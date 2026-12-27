@@ -1,5 +1,6 @@
 'use client';
-import type { GroundState } from '@/actions/ground/operate';
+import { selectFormMessage } from '@/actions/form';
+import type { GroundResult } from '@/actions/ground/types';
 import { useActionState, type ReactNode } from 'react';
 
 const buttonStyle = 'rounded px-3 py-2 text-sm leading-none disabled:opacity-50';
@@ -7,7 +8,7 @@ const primaryStyle = `${buttonStyle} bg-brand-500 text-white`;
 const secondaryStyle = `${buttonStyle} border border-line-strong bg-control`;
 
 type Props = {
-  action: (previous: GroundState, formData: FormData) => Promise<GroundState>;
+  action: (previous: GroundResult | undefined, formData: FormData) => Promise<GroundResult>;
   /** The first button is the main one. A `mode` tells the action which was pressed. */
   buttons: { label: string; mode?: string }[];
   children?: ReactNode;
@@ -15,8 +16,12 @@ type Props = {
 
 /** A staff form: shows what the action did, or asks again when it could notify real people. */
 export default function GroundForm({ action, buttons, children }: Props) {
-  const [state, formAction, isPending] = useActionState<GroundState, FormData>(action, undefined);
-  const confirm = !isPending && state && 'confirm' in state ? state.confirm : undefined;
+  const [state, formAction, isPending] = useActionState<GroundResult | undefined, FormData>(
+    action,
+    undefined,
+  );
+  const confirm = !isPending && state?.ok ? state.data?.confirm : undefined;
+  const error = isPending ? undefined : selectFormMessage(state);
 
   return (
     <form className="grid gap-3" action={formAction}>
@@ -57,11 +62,11 @@ export default function GroundForm({ action, buttons, children }: Props) {
         </div>
       )}
       <p className="text-sm empty:hidden" aria-live="polite">
-        {isPending ? 'Working…' : state && 'message' in state ? state.message : null}
+        {isPending ? 'Working…' : state?.ok ? state.message : null}
       </p>
-      {!isPending && state && 'error' in state && (
+      {error && (
         <p className="text-danger-deep text-sm break-words" role="alert">
-          {state.error}
+          {error}
         </p>
       )}
     </form>

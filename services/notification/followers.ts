@@ -4,6 +4,7 @@ import { statusesTrackedAs } from '@/domain/donation-status';
 import { withCurrency } from '@/libraries/money';
 import { getPrisma } from '@/libraries/prisma';
 import { sendPush, type PushMessage } from '@/libraries/web-push/client';
+import { log } from '@/system/telemetry';
 
 type Names = { amount: string; partner: string; charity: string };
 
@@ -96,7 +97,9 @@ export async function notifyFollowers(client: PrismaClient = getPrisma()) {
       );
       for (const result of results) {
         if (result.status === 'rejected') {
-          console.error('Failed to send a donation update', donation.tag, result.reason);
+          log.error('Failed to send a donation update', result.reason, {
+            donationTag: donation.tag,
+          });
         } else if (result.value) sent += 1;
       }
     }

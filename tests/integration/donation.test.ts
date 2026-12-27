@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { handleDonate } from '@/actions/collection/donation';
+import { describeDonationFailure } from '@/actions/collection/errors';
 import { Prisma } from '@/database/resources/client';
-import { DonationErrorCode, mapDonateError } from '@/domain/errors/donation';
+import { DonationErrorCode } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { formatTimestamp } from '@/domain/tags';
-import { createDonationWithClient } from '@/services/collection/donation';
-import { resolveDemoDonationTargetWithClient } from '@/services/demo';
+import { createDonation } from '@/services/collection/donation';
+import { resolveDemoDonationTarget } from '@/services/demo';
+import { isUniqueConflict } from '@/system/guards/prisma';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -48,13 +50,13 @@ describe.sequential('isolated donation collection', () => {
     const { client } = fixture;
     const journeys = await client.demoJourney.findMany({ orderBy: { position: 'asc' } });
     for (const { key, partnershipId, pointId } of journeys) {
-      expect(await resolveDemoDonationTargetWithClient(client, key)).toEqual({
+      expect(await resolveDemoDonationTarget(key, client)).toEqual({
         partnershipId,
         pointId,
         currency: 'MYR',
       });
     }
-    await expect(resolveDemoDonationTargetWithClient(client, 'missing-demo')).rejects.toThrow(
+    await expect(resolveDemoDonationTarget('missing-demo', client)).rejects.toThrow(
       'does not exist',
     );
 
@@ -63,9 +65,7 @@ describe.sequential('isolated donation collection', () => {
       client.demoJourney.update({ where: { key }, data: { pointId: id } });
     await setPoint(other.pointId);
     try {
-      await expect(resolveDemoDonationTargetWithClient(client, key)).rejects.toThrow(
-        'different merchants',
-      );
+      await expect(resolveDemoDonationTarget(key, client)).rejects.toThrow('different merchants');
     } finally {
       await setPoint(pointId);
     }
@@ -114,13 +114,17 @@ describe.sequential('isolated donation collection', () => {
       amount?: number;
     }) {
       const { timestamp, ...rest } = data;
-      return await createDonationWithClient(fixture.client, {
-        currency: 'MYR',
-        amount: 100,
-        timezone: 'Asia/Kuala_Lumpur',
-        timestamp: new Date(timestamp),
-        ...rest,
-      });
+      const attempt = createDonation(
+        {
+          currency: 'MYR',
+          amount: 100,
+          timezone: 'Asia/Kuala_Lumpur',
+          timestamp: new Date(timestamp),
+          ...rest,
+        },
+        fixture.client,
+      );
+      return await attempt.then((data) => ({ ok: true as const, data }), describeDonationFailure);
     }
 
     async function countDonations() {
@@ -176,12 +180,18 @@ describe.sequential('isolated donation collection', () => {
     });
 
     it('does not report other unique constraint failures as a duplicate donation', () => {
-      const collision = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
-        code: 'P2002',
-        clientVersion: 'test',
-        meta: { modelName: 'Acknowledgement' },
+      const collision = (modelName: string) =>
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: 'test',
+          meta: { modelName },
+        });
+      expect(isUniqueConflict(collision('Donation'), 'Donation')).toBe(true);
+      expect(isUniqueConflict(collision('Acknowledgement'), 'Donation')).toBe(false);
+      expect(describeDonationFailure(collision('Acknowledgement'))).toMatchObject({
+        ok: false,
+        errorCode: 'UNKNOWN_ERROR',
       });
-      expect(mapDonateError(collision)).toMatchObject({ ok: false, errorCode: 'UNKNOWN_ERROR' });
     });
 
     it.each([0, -100, 8.5])('rejects %d as an amount', async (amount) => {

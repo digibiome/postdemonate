@@ -1,8 +1,7 @@
 'use server';
+import type { ActionResult } from '@/actions/result';
+import { describeFollowRefusal, describeUnfollowRefusal } from '@/actions/tracking/errors';
 import { parseBrowserName } from '@/domain/browser';
-import { DomainError } from '@/domain/errors';
-import { mapFollowError, mapUnfollowError } from '@/domain/errors/tracking';
-import type { ActionResult } from '@/domain/types';
 import { parsePushSubscription } from '@/domain/push';
 import { parseTimezone } from '@/domain/timezone';
 import { followDonation, unfollowDonation } from '@/services/tracking/follow';
@@ -58,10 +57,7 @@ async function setFollowing(
       await unfollowDonation({ userId, donationTag });
     }
   } catch (error) {
-    if (!(error instanceof DomainError)) throw error;
-    const mapped = following ? mapFollowError(error) : mapUnfollowError(error);
-    if (mapped.ok) throw new Error('Tracking error mapper returned success.');
-    return mapped;
+    return following ? describeFollowRefusal(error) : describeUnfollowRefusal(error);
   }
 
   revalidatePath('/donations');

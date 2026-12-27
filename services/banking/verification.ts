@@ -1,5 +1,5 @@
 import { DomainError } from '@/domain/errors';
-import { BankingErrorcode } from '@/domain/errors/banking';
+import { BankingErrorCode } from '@/domain/errors/banking';
 import type { Database } from '@/libraries/prisma';
 
 export async function resolveMerchantTrusteeAccount(client: Database, merchantId: number) {
@@ -70,9 +70,9 @@ export async function verifyBankAccountForReconciliation(client: Database, bankA
       },
     },
   });
-  if (bankAccount === null) throw new DomainError(BankingErrorcode.BANK_ACCOUNT_MISSING);
+  if (bankAccount === null) throw new DomainError(BankingErrorCode.BANK_ACCOUNT_MISSING);
   const [trusteeship] = bankAccount.trusteeships;
-  if (trusteeship === undefined) throw new DomainError(BankingErrorcode.TRUSTEESHIP_MISSING);
+  if (trusteeship === undefined) throw new DomainError(BankingErrorCode.TRUSTEESHIP_MISSING);
   return {
     account: {
       id: bankAccount.id,

@@ -15,6 +15,13 @@ function isSafeRedirectPath(redirect: string) {
   }
 }
 
+/** Where to go once signed in. */
+export function finalRedirectPath(redirect: string) {
+  const path = decodeURIComponent(redirect);
+  if (path.length === 0) return '/donations';
+  return path.startsWith('/') ? path : `/${path}`;
+}
+
 const RedirectSchema = zfd.text(
   z
     .string()

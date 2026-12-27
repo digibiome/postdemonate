@@ -1,42 +1,32 @@
-import { AcknowledgementErrorCode } from '@/domain/errors/acknowledgement';
-import { AccountErrorCode } from '@/domain/errors/account';
-import { CharityErrorCode } from '@/domain/errors/charity';
-import { DonationErrorCode } from '@/domain/errors/donation';
-import { MerchantErrorCode } from '@/domain/errors/merchant';
-import { PartnershipErrorCode } from '@/domain/errors/partnership';
-import { RemittanceErrorCode } from '@/domain/errors/remittance';
-import { TrackingErrorCode } from '@/domain/errors/tracking';
+import type { AccountErrorCode } from '@/domain/errors/account';
+import type { AcknowledgementErrorCode } from '@/domain/errors/acknowledgement';
+import type { BankingErrorCode } from '@/domain/errors/banking';
+import type { CharityErrorCode } from '@/domain/errors/charity';
+import type { DonationErrorCode } from '@/domain/errors/donation';
+import type { MerchantErrorCode } from '@/domain/errors/merchant';
+import type { PartnershipErrorCode } from '@/domain/errors/partnership';
+import type { TrackingErrorCode } from '@/domain/errors/tracking';
 
 export type DomainErrorCode =
   | AccountErrorCode
-  | RemittanceErrorCode
   | AcknowledgementErrorCode
-  | DonationErrorCode
-  | PartnershipErrorCode
-  | MerchantErrorCode
+  | BankingErrorCode
   | CharityErrorCode
+  | DonationErrorCode
+  | MerchantErrorCode
+  | PartnershipErrorCode
   | TrackingErrorCode;
 
-export class DomainError<C extends PropertyKey> extends Error {
-  readonly code: C;
-  readonly context?: Record<string, unknown>;
-  readonly severity: 'WARN' | 'ERROR' | 'FATAL';
-  readonly retryable: boolean;
-
+/**
+ * A rule refused the request. It carries only a code: the text that people see is chosen beside
+ * the form, in `actions/`. `context` is for the log.
+ */
+export class DomainError extends Error {
   constructor(
-    code: C,
-    options?: {
-      message?: string;
-      context?: Record<string, unknown>;
-      severity?: 'WARN' | 'ERROR' | 'FATAL';
-      retryable?: boolean;
-    },
+    readonly code: DomainErrorCode,
+    readonly context?: Record<string, unknown>,
   ) {
-    super(options?.message ?? String(code));
-
-    this.code = code;
-    this.context = options?.context;
-    this.severity = options?.severity ?? 'ERROR';
-    this.retryable = options?.retryable ?? false;
+    super(code);
+    this.name = 'DomainError';
   }
 }

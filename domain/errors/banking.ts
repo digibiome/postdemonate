@@ -1,4 +1,4 @@
-export enum BankingErrorcode {
+export enum BankingErrorCode {
   BANK_ACCOUNT_MISSING = 'BANKING_BANK_ACCOUNT_MISSING',
   TRUSTEESHIP_MISSING = 'BANKING_TRUSTEESHIP_MISSING',
 }

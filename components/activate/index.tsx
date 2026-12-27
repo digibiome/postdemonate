@@ -5,7 +5,7 @@ import Field, { submitStyle } from '@/components/activate/field';
 import { useActionRedirect } from '@/components/activate/hooks';
 import AccountLink from '@/components/activate/link';
 import { accountPath, type AccountMode } from '@/components/activate/utilities';
-import type { ActionState } from '@/domain/types';
+import type { ActionResult, Redirection } from '@/actions/result';
 import Link from 'next/link';
 import { useActionState } from 'react';
 
@@ -13,10 +13,10 @@ export type AccountFormProps = { mode: AccountMode; redirect?: string };
 
 export default function AccountForm({ mode, redirect }: AccountFormProps) {
   const creating = mode === 'create';
-  const [status, formAction, isPending] = useActionState<ActionState, FormData>(
-    creating ? handleCreateAccount : handleSignIn,
-    undefined,
-  );
+  const [status, formAction, isPending] = useActionState<
+    ActionResult<Redirection> | undefined,
+    FormData
+  >(creating ? handleCreateAccount : handleSignIn, undefined);
   // A full navigation, so every part of the page picks up the new session.
   useActionRedirect(status, false);
   const emailError = selectFieldMessage(status, 'email');

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SystemError } from '@/system/errors';
+import { log } from '@/system/telemetry';
 
 type Environment = Record<string, string | undefined>;
 
@@ -115,6 +116,5 @@ export function findSettingProblems(env: Environment = process.env): string[] {
  */
 export function reportSettingProblems() {
   const problems = findSettingProblems();
-  if (problems.length > 0)
-    console.error(`Check the environment settings:\n- ${problems.join('\n- ')}`);
+  if (problems.length > 0) log.error('Check the environment settings', undefined, { problems });
 }

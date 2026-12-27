@@ -1,7 +1,7 @@
 import { DonationStatus } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { stableID } from '@/domain/tags';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
 import { correctSettlementCount } from '@/repositories/advice-count';
 import type { SettlementIssuancePlanData } from '@/services/delivery/types';
 import { equalNumbers, equalStrings } from '@/services/delivery/utilities';

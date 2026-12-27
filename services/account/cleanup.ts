@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@/database/resources/client';
 import type { UserWhereInput } from '@/database/resources/models/User';
 import { unusedProfileCutoff } from '@/domain/profile';
+import { log } from '@/system/telemetry';
 
 // Per scheduler minute, so that a large backlog is spread over many short deletions.
 const PROFILES_PER_RUN = 1000;
@@ -38,10 +39,10 @@ export async function keepProfilesCurrent(client: PrismaClient, at: Date) {
   try {
     const removed = await removeUnusedProfiles(client, at);
     if (removed > 0) {
-      console.dir({ message: 'unused profiles removed', at: at.toISOString(), removed });
+      log.info('unused profiles removed', { at, removed });
     }
   } catch (error) {
-    console.error('Removing unused profiles failed', error);
+    log.error('Removing unused profiles failed', error);
   }
 }
 

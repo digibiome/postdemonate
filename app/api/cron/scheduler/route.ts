@@ -1,5 +1,6 @@
 import { ensureScheduler } from '@/system/scheduling/scheduler';
 import { readSetting } from '@/system/settings';
+import { log } from '@/system/telemetry';
 
 /**
  * Weekly watchdog (see vercel.json). Restarts the scheduler chain if it has
@@ -13,6 +14,6 @@ export async function GET(request: Request) {
   }
 
   const scheduler = await ensureScheduler();
-  console.dir({ message: 'scheduler watchdog completed', scheduler });
+  log.info('scheduler watchdog completed', { scheduler });
   return Response.json({ ok: true, scheduler });
 }

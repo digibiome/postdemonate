@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createDonationWithClient } from '@/services/collection/donation';
+import { createDonation } from '@/services/collection/donation';
 import { ensureAcknowledgementVolume } from '@/services/collection/generation';
-import { resolveDemoDonationTargetWithClient } from '@/services/demo';
+import { resolveDemoDonationTarget } from '@/services/demo';
 import {
   createGroundToken,
   groundMode,
@@ -35,22 +35,21 @@ describe.sequential('manual donation stages', () => {
 
   async function donate(key: string) {
     const { client } = fixture;
-    const target = await resolveDemoDonationTargetWithClient(client, key);
+    const target = await resolveDemoDonationTarget(key, client);
     const { amounts } = await client.demoJourney.findUniqueOrThrow({ where: { key } });
-    const result = await createDonationWithClient(client, { ...target, amount: amounts[0] });
-    if (!result.ok) throw new Error(result.message);
+    const result = await createDonation({ ...target, amount: amounts[0] }, client);
     await ensureAcknowledgementVolume({
-      tag: result.data.acknowledgementTag,
+      tag: result.acknowledgementTag,
       trigger: 'post-donation',
       client,
     });
-    return result.data.tag;
+    return result.tag;
   }
 
   async function release(tag: string) {
     const reached: string[] = [];
     for (;;) {
-      const { donation } = await runNextStage(fixture.client, tag);
+      const { donation } = await runNextStage(tag, fixture.client);
       reached.push(donation.stages[donation.reached].key);
       if (donation.next === null) return reached;
     }
@@ -68,7 +67,7 @@ describe.sequential('manual donation stages', () => {
         'settled',
         'released',
       ]);
-      const journey = await readDonationStages(fixture.client, tag);
+      const journey = await readDonationStages(tag, fixture.client);
       expect(journey?.status).toBe('RELEASED');
       expect(journey?.stages.every(({ evidence }) => evidence.length > 0)).toBe(true);
     }
@@ -77,8 +76,8 @@ describe.sequential('manual donation stages', () => {
   it('leaves the next donation in a new, open period', async () => {
     const { client } = fixture;
     const first = await donate('besco');
-    await runNextStage(client, first);
-    await runNextStage(client, first);
+    await runNextStage(first, client);
+    await runNextStage(first, client);
     const second = await donate('besco');
     const { acknowledgement } = await client.donation.findUniqueOrThrow({
       where: { tag: second },
@@ -87,13 +86,13 @@ describe.sequential('manual donation stages', () => {
     expect(acknowledgement.status).toBe('OPEN');
     expect(acknowledgement.remittance?.status).toBe('OPEN');
     await release(first);
-    expect((await readDonationStages(client, second))?.status).toBe('ACKNOWLEDGED');
+    expect((await readDonationStages(second, client))?.status).toBe('ACKNOWLEDGED');
     await release(second);
   });
 
   it('pays out the donations of missed evenings with the next payout', async () => {
     const { client } = fixture;
-    const { partnershipId } = await resolveDemoDonationTargetWithClient(client, 'chris');
+    const { partnershipId } = await resolveDemoDonationTarget('chris', client);
     const { merchantId } = await client.partnership.findUniqueOrThrow({
       where: { id: partnershipId },
     });
@@ -109,8 +108,8 @@ describe.sequential('manual donation stages', () => {
       tags.push(await donate('chris'));
       await endEvening();
       await finishManualJob(
+        await createManualJob({ type: 'rotate-acknowledgement', partnershipId }, client),
         client,
-        await createManualJob(client, { type: 'rotate-acknowledgement', partnershipId }),
       );
     }
     // An empty one can be left from the tests before, when they run around 7 PM.
@@ -120,7 +119,7 @@ describe.sequential('manual donation stages', () => {
     expect(missed).toHaveLength(2);
     tags.push(await donate('chris'));
     await endEvening();
-    const { donation } = await runNextStage(client, tags[0]);
+    const { donation } = await runNextStage(tags[0], client);
     expect(donation.stages[donation.reached].key).toBe('issued');
 
     const donations = await client.donation.findMany({
@@ -145,19 +144,19 @@ describe.sequential('manual donation stages', () => {
 
     await release(tags[0]);
     for (const tag of tags) {
-      expect((await readDonationStages(client, tag))?.status).toBe('RELEASED');
+      expect((await readDonationStages(tag, client))?.status).toBe('RELEASED');
     }
   });
 
   it('asks for no payment after evenings without donations, and still bills the next one', async () => {
     const { client } = fixture;
-    const { partnershipId } = await resolveDemoDonationTargetWithClient(client, 'airmalaysia');
+    const { partnershipId } = await resolveDemoDonationTarget('airmalaysia', client);
     const { merchantId } = await client.partnership.findUniqueOrThrow({
       where: { id: partnershipId },
     });
     const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
-    const runJob = async (input: Parameters<typeof createManualJob>[1]) =>
-      await finishManualJob(client, await createManualJob(client, input));
+    const runJob = async (input: Parameters<typeof createManualJob>[0]) =>
+      await finishManualJob(await createManualJob(input, client), client);
     // Settle what earlier tests left behind, so that the coming evenings start empty.
     await runJob({ type: 'issue-merchant-remittance', merchantId });
     await runJob({ type: 'simulate-merchant-remittance', merchantId });
@@ -177,7 +176,7 @@ describe.sequential('manual donation stages', () => {
 
     const tag = await donate('airmalaysia');
     await release(tag);
-    expect((await readDonationStages(client, tag))?.status).toBe('RELEASED');
+    expect((await readDonationStages(tag, client))?.status).toBe('RELEASED');
     expect(await client.credit.count({ where: { amount: 0 } })).toBe(0);
   });
 
@@ -186,7 +185,7 @@ describe.sequential('manual donation stages', () => {
     const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
     // The trustee account reconciles at 00:00 UTC every day.
     const now = new Date('2035-01-01T23:59:30.000Z');
-    const jobId = await createManualJob(client, { type: 'reconcile-trustee', bankAccountId }, now);
+    const jobId = await createManualJob({ type: 'reconcile-trustee', bankAccountId }, client, now);
     const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
     expect(job.scheduledAt.toISOString()).toBe('2035-01-02T00:01:00.000Z');
 
@@ -213,11 +212,11 @@ describe.sequential('manual donation stages', () => {
     ];
     const steps: Record<string, string[]> = {};
     for (const input of inputs) {
-      const jobId = await createManualJob(client, input);
-      steps[input.type] = [String(await runNextJobStep(client, jobId))];
-      expect(await createManualJob(client, input)).toBe(jobId);
+      const jobId = await createManualJob(input, client);
+      steps[input.type] = [String(await runNextJobStep(jobId, client))];
+      expect(await createManualJob(input, client)).toBe(jobId);
       for (;;) {
-        const step = await runNextJobStep(client, jobId);
+        const step = await runNextJobStep(jobId, client);
         if (step === null) break;
         steps[input.type].push(step);
       }
@@ -245,26 +244,32 @@ describe.sequential('manual donation stages', () => {
     const { client } = fixture;
     const { merchantId } = await client.partnership.findFirstOrThrow();
     const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
-    const payment = await createManualJob(client, {
-      type: 'simulate-merchant-remittance',
-      merchantId,
-    });
-    const reconciliation = await createManualJob(client, {
-      type: 'reconcile-trustee',
-      bankAccountId,
-    });
-    await expect(finishManualJob(client, reconciliation)).rejects.toThrow(
+    const payment = await createManualJob(
+      {
+        type: 'simulate-merchant-remittance',
+        merchantId,
+      },
+      client,
+    );
+    const reconciliation = await createManualJob(
+      {
+        type: 'reconcile-trustee',
+        bankAccountId,
+      },
+      client,
+    );
+    await expect(finishManualJob(reconciliation, client)).rejects.toThrow(
       'must complete before reconciliation',
     );
-    await finishManualJob(client, payment);
-    expect((await finishManualJob(client, reconciliation)).status).toBe('COMPLETED');
+    await finishManualJob(payment, client);
+    expect((await finishManualJob(reconciliation, client)).status).toBe('COMPLETED');
   });
 
   it('does not run jobs that belong to the scheduler', async () => {
     const { client } = fixture;
     const [task] = await selectDueScheduledTasks(client, new Date('2036-01-01T00:00:00.000Z'));
     await discoverScheduledJobs(client, [task]);
-    await expect(runNextJobStep(client, task.jobId)).rejects.toThrow('belongs to the scheduler');
+    await expect(runNextJobStep(task.jobId, client)).rejects.toThrow('belongs to the scheduler');
     await client.scheduledJobRun.delete({ where: { id: task.jobId } });
   });
 });

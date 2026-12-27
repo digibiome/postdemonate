@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as acknowledgements from '@/services/collection/acknowledgement';
-import { createDonationWithClient } from '@/services/collection/donation';
+import { createDonation } from '@/services/collection/donation';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -52,14 +52,15 @@ describe.sequential('donations made while a period closes', () => {
   async function donate() {
     lastDonation = Math.max(Date.now(), lastDonation + 1);
     const { partnershipId, pointId, amounts } = journey;
-    const result = await createDonationWithClient(fixture.client, {
-      partnershipId,
-      pointId,
-      amount: amounts[0],
-      timestamp: new Date(lastDonation),
-    });
-    if (!result.ok) throw new Error(result.message);
-    return result.data;
+    return await createDonation(
+      {
+        partnershipId,
+        pointId,
+        amount: amounts[0],
+        timestamp: new Date(lastDonation),
+      },
+      fixture.client,
+    );
   }
 
   /** Ends the open remittance now, as the evening job does. */

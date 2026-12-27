@@ -1,6 +1,6 @@
 import { BankRecordStatus, ReconciliationType } from '@/database/resources/enums';
 import { formatTimestamp } from '@/domain/tags';
-import { verifyBankAccountForReconciliation } from '@/domain/verification/banking';
+import { verifyBankAccountForReconciliation } from '@/services/banking/verification';
 import type { Database } from '@/libraries/prisma';
 import type {
   ReconciliationPlan,

@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AccountErrorCode } from '@/domain/errors/account';
 import { notifyFollowers } from '@/services/notification/followers';
-import { followDonationWithClient } from '@/services/tracking/follow';
+import { followDonation } from '@/services/tracking/follow';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('accounts and browser notifications', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
-  let auth: typeof import('@/libraries/better-auth/server').auth;
+  let auth: typeof import('@/services/account/auth').auth;
   let credentials: typeof import('@/services/account/credentials');
   let reset: typeof import('@/services/account/password-reset');
   let notifications: typeof import('@/services/account/tracker/notification');
@@ -31,7 +31,7 @@ describe.sequential('accounts and browser notifications', () => {
 
   async function follow(userId: string, endpoint: string) {
     await notifications.savePushSubscription(userId, { endpoint, p256dh: 'key', auth: 'auth' });
-    await followDonationWithClient(fixture.client, { userId, donationTag, timezone: 'UTC' });
+    await followDonation({ userId, donationTag, timezone: 'UTC' }, fixture.client);
   }
 
   async function sentMessages() {
@@ -67,7 +67,7 @@ describe.sequential('accounts and browser notifications', () => {
     vi.stubEnv('EMAIL_DELIVERY', '');
     vi.stubEnv('BETTER_AUTH_SECRET', 'test-only-not-a-secret-test-only-not-a-secret');
     vi.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
-    ({ auth } = await import('@/libraries/better-auth/server'));
+    ({ auth } = await import('@/services/account/auth'));
     credentials = await import('@/services/account/credentials');
     reset = await import('@/services/account/password-reset');
     notifications = await import('@/services/account/tracker/notification');

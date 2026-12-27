@@ -3,7 +3,7 @@ import { DonationErrorCode } from '@/domain/errors/donation';
 import { TrackingErrorCode } from '@/domain/errors/tracking';
 import type { Database } from '@/libraries/prisma';
 
-export async function verifyTrackerWithClient(client: Database, userId: string) {
+export async function verifyTracker(client: Database, userId: string) {
   const user = await client.user.findFirst({
     where: {
       id: userId,
@@ -15,7 +15,7 @@ export async function verifyTrackerWithClient(client: Database, userId: string) 
   if (user === null) throw new DomainError(TrackingErrorCode.TRACKER_NOT_FOUND);
   return user;
 }
-export async function verifyDonationForTrackingWithClient(client: Database, donationTag: string) {
+export async function verifyDonationForTracking(client: Database, donationTag: string) {
   const donation = await client.donation.findFirst({
     where: {
       tag: donationTag,
