@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  // `next dev` can stall on an optimized image when the browser leaves the page mid-load.
+  await page.route('**/_next/image**', (route) => route.abort());
+});
+
+for (const path of ['/merchants/nope', '/charities/nope', '/campaigns/nope']) {
+  test(`${path} shows the not found page`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByText('This page could not be found.')).toBeVisible();
+  });
+}
+
+// The labels that only screen readers use.
+for (const { path, list, link } of [
+  { path: '/merchants', list: 'Merchants', link: 'Visit Merchant' },
+  { path: '/charities', list: 'Charities', link: 'Visit Charity' },
+  { path: '/campaigns', list: 'Campaigns', link: 'Visit Campaign' },
+]) {
+  test(`${path} labels its list, links and amounts correctly`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: list, exact: true })).toHaveCount(1);
+    const links = page.getByRole('main').getByRole('link');
+    expect(await links.count()).toBeGreaterThan(1);
+    for (const name of await links.allTextContents()) expect(name).toBe(link);
+    for (const label of await page.locator('dt').allTextContents()) {
+      expect(label).toBe('Donation collected');
+    }
+  });
+}
+
+// One page for each kind of layout that sets the name; the donation does not need to exist.
+for (const path of ['/', '/besco', '/campaigns', '/ack/none']) {
+  test(`${path} names the home screen icon`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
+      'content',
+      'Postdonate',
+    );
+  });
+}

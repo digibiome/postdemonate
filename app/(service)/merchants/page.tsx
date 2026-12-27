@@ -54,7 +54,7 @@ export default async function Merchants() {
       )}
 
       <section>
-        <h2 className="sr-only">Charities</h2>
+        <h2 className="sr-only">Merchants</h2>
         <ul className="grid grid-cols-1 gap-2 px-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-14">
           {merchants.map((merchant) => (
             <li

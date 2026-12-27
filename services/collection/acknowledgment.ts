@@ -1,4 +1,8 @@
-import { AcknowledgementCloseReason, AcknowledgementOpenReason } from '@/database/resources/enums';
+import {
+  AcknowledgementCloseReason,
+  AcknowledgementOpenReason,
+  RemittanceStatus,
+} from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { ID, stableID } from '@/domain/tags';
 import { verifyPartnershipForAcknowledgement } from '@/domain/verification/partnership';
@@ -65,7 +69,12 @@ export async function ensureOpenAcknowledgement(
       now,
     );
   }
-  if (latestAcknowledgement.closedBy <= now && latestAcknowledgement.closedAt === null) {
+  // Its remittance can close in the moment between finding that remittance and opening this.
+  const stranded = latestAcknowledgement.remittance?.status !== RemittanceStatus.OPEN;
+  if (
+    stranded ||
+    (latestAcknowledgement.closedBy <= now && latestAcknowledgement.closedAt === null)
+  ) {
     await closeAcknowledgement(
       tx,
       latestAcknowledgement.id,

@@ -74,7 +74,7 @@ export default async function Charities() {
                     {charity.name}
                     <Link href={`/charities/${charity.slug}`}>
                       <span className="absolute inset-0 rounded-xl"></span>
-                      <span className="sr-only">Visit Merchant</span>
+                      <span className="sr-only">Visit Charity</span>
                       <Forward className="hidden size-3" />
                     </Link>
                   </h3>

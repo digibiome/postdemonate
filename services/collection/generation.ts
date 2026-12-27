@@ -124,7 +124,18 @@ async function findBusyPeriods(client: PrismaClient, tag: string) {
 async function fillPeriod({ tag, trigger, now, client }: Required<FillRequest>) {
   return await client.$transaction(
     async (tx) => {
-      // Serializes concurrent fills and closing, but not the insertion of live donations.
+      // Keeps the remittance from closing until these donations are part of it. Once it has
+      // closed its amount is fixed, and more donations would leave the books unbalanced.
+      const { remittanceTag } = await tx.acknowledgement.findUniqueOrThrow({
+        where: { tag },
+        select: { remittanceTag: true },
+      });
+      const [remittance] = await tx.$queryRaw<{ status: RemittanceStatus }[]>`
+        SELECT "status" FROM "Remittance" WHERE "tag" = ${remittanceTag} FOR SHARE`;
+      if (remittance?.status !== RemittanceStatus.OPEN) return 0;
+
+      // Serializes concurrent fills and closing. After the remittance, like every other lock on
+      // both (see `holdOpenPeriod`).
       await tx.$queryRaw`SELECT 1 FROM "Acknowledgement" WHERE "tag" = ${tag} FOR NO KEY UPDATE`;
       const acknowledgement = await tx.acknowledgement.findUniqueOrThrow({
         where: { tag },
@@ -135,6 +146,8 @@ async function fillPeriod({ tag, trigger, now, client }: Required<FillRequest>) 
       });
       const { partnershipId, createdAt, closedAt, closedBy, generationTargetCount } =
         acknowledgement;
+      // Moved to another remittance in the meantime, which is not locked.
+      if (acknowledgement.remittanceTag !== remittanceTag) return 0;
       if (generationTargetCount === null) return 0;
       const journey = await findPartnershipJourney(tx, partnershipId);
       if (journey === null) return 0;
@@ -148,13 +161,6 @@ async function fillPeriod({ tag, trigger, now, client }: Required<FillRequest>) 
         closedAt ?? (now < closedBy ? now : closedBy),
       ).slice(acknowledgement._count.donations);
       if (missing.length === 0) return 0;
-
-      // Keeps the remittance from closing until these donations are part of it. Once it has
-      // closed its amount is fixed, and more donations would leave the books unbalanced.
-      const [remittance] = await tx.$queryRaw<{ status: RemittanceStatus }[]>`
-        SELECT "status" FROM "Remittance"
-        WHERE "tag" = ${acknowledgement.remittanceTag} FOR SHARE`;
-      if (remittance?.status !== RemittanceStatus.OPEN) return 0;
 
       const partnership = await verifyPartnershipForDonationTaggingWithClient(
         tx,

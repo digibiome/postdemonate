@@ -337,3 +337,36 @@ test('the account pop-up switches between creating an account and signing in', a
   await popUp.getByRole('link', { name: 'Create an account' }).click();
   await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
 });
+
+test('the full account page switches in place, without a pop-up', async ({ page }) => {
+  await page.goto('/activate?redirect=/profile');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText('Create account');
+  await page.getByRole('link', { name: 'I have an account' }).click();
+  await expect(page).toHaveURL('/activate?mode=signin&redirect=%2Fprofile');
+  // One heading and one form: a pop-up would add its own.
+  await expect(heading).toHaveText('Sign in');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCount(1);
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(heading).toHaveText('Create account');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('a donation is dated when the donor pays, not when the page opened', async ({ page }) => {
+  await page.goto('/mcgyver');
+  await page.waitForTimeout(3_000);
+  const paidAt = new Date();
+  await page.getByRole('button', { name: 'Round up RM0.08' }).click();
+  await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
+  const tag = decodeURIComponent(page.url().split('/').pop()!);
+
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  const { rows } = await client.query(
+    // The column holds UTC without saying so.
+    `SELECT "createdAt" AT TIME ZONE 'UTC' AS "createdAt" FROM "Donation" WHERE "tag" = $1`,
+    [tag],
+  );
+  await client.end();
+  expect(rows[0].createdAt.getTime()).toBeGreaterThanOrEqual(paidAt.getTime());
+});

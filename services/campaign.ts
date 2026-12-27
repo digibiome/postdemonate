@@ -38,7 +38,7 @@ export async function getAllOverviews() {
   );
 }
 export async function getDetails(slug: string) {
-  const campaign = await prisma.campaign.findFirstOrThrow({
+  const campaign = await prisma.campaign.findFirst({
     where: {
       slug: slug,
     },
@@ -68,5 +68,6 @@ export async function getDetails(slug: string) {
       },
     },
   });
+  if (!campaign) return null;
   return { ...campaign, ...(await totalCampaignPeriod(campaign)) };
 }

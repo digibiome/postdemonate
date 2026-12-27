@@ -6,12 +6,14 @@ import { getMonthYear } from '@/libraries/temporal';
 import { getDetails } from '@/services/campaign';
 import Image from 'next/image';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import News from '@/components/graphics/news';
 import Shop from '@/components/graphics/shop';
 
 export default async function Campaign({ params }: { params: Promise<{ campaign: string }> }) {
   const campaignSlug = decodeURIComponent((await params).campaign);
   const campaign = await getDetails(campaignSlug);
+  if (!campaign) notFound();
 
   return (
     <main className="partner__profile group" aria-labelledby="hero">

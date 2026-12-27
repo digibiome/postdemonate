@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const DUPLICATE_MESSAGE = 'This donation has already been recorded.';
+const AMOUNT_MESSAGE = 'Invalid donation amount.';
 
 type Checkout = { name: string; path: string; submit: string };
 
@@ -14,13 +14,13 @@ const checkouts: Checkout[] = [
 ];
 
 /**
- * Gives every submission the same timestamp, and so the same donation tag. Setting the hidden input
- * instead would race with hydration, which restores the input's rendered value.
+ * Sends an amount that no demo offers. Setting the input instead would race with hydration, which
+ * restores its rendered value.
  */
-async function fixDonationTimestamp(page: Page, timestamp: string) {
-  await page.addInitScript((value) => {
-    document.addEventListener('formdata', (event) => event.formData.set('timestamp', value));
-  }, timestamp);
+async function spoilAmount(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener('formdata', (event) => event.formData.set('amount', '1'));
+  });
 }
 
 async function donate(page: Page, checkout: Checkout) {
@@ -35,13 +35,10 @@ for (const checkout of checkouts) {
     // Leaving a page while `next dev` is optimizing an image can hang every later request for it,
     // and hung images use up the browser's connections. This test does not need images.
     await page.route('**/_next/image**', (route) => route.abort());
-    await fixDonationTimestamp(page, new Date().toISOString());
-
-    await donate(page, checkout);
-    await expect(page).toHaveURL(/\/receipt\/[^/]+$/);
+    await spoilAmount(page);
 
     const form = await donate(page, checkout);
-    await expect(form.getByRole('status')).toHaveText(DUPLICATE_MESSAGE);
+    await expect(form.getByRole('status')).toHaveText(AMOUNT_MESSAGE);
     await expect(form.getByRole('status')).toBeInViewport();
     await expect(form.getByRole('button').first()).toBeEnabled();
   });
