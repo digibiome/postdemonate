@@ -76,7 +76,7 @@ export async function readRemittanceReminder(tag: string) {
   });
 }
 
-export async function readReconciliationReportWithClient(client: Database, tag: string) {
+export async function readReconciliationReport(tag: string, client: Database = prisma) {
   return await client.reconciliation.findUnique({
     where: { tag },
     select: {
@@ -121,8 +121,4 @@ export async function readReconciliationReportWithClient(client: Database, tag: 
       },
     },
   });
-}
-
-export async function readReconciliationReport(tag: string) {
-  return await readReconciliationReportWithClient(prisma, tag);
 }

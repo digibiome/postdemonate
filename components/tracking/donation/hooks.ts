@@ -8,8 +8,8 @@ import {
   thisBrowserName,
   type NotificationState,
 } from '@/components/notifications/browser';
-import type { ActionResult } from '@/domain/types';
-import { handleNotifyMe } from '@/services/tracking/actions/following';
+import type { ActionResult } from '@/actions/result';
+import { handleNotifyMe } from '@/actions/tracking/following';
 import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useState, useTransition } from 'react';
 

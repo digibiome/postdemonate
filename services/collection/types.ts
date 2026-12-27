@@ -1,4 +1,16 @@
-export type DonateResponse = { tag: string; slug: string; acknowledgementTag: string };
+import type { Currency } from '@/database/resources/enums';
+
+/** What someone asks for when they donate. */
+export type DonationRequest = {
+  partnershipId: number;
+  pointId: number;
+  currency?: Currency;
+  amount: number;
+  timezone?: string;
+  timestamp?: Date;
+};
+
+export type RecordedDonation = { tag: string; acknowledgementTag: string };
 
 /**
  * What one job may bill a merchant for, and how. Remittances that turn out to have no donations

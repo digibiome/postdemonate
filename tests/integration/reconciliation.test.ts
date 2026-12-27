@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { readReconciliationReportWithClient } from '@/services/reporting/tracking';
+import { readReconciliationReport } from '@/services/reporting/tracking';
 import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 import { addTrusteeAccount, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
@@ -126,7 +126,7 @@ describe.sequential('reconciliation', () => {
       credits: await client.creditReconciliation.count({ where: { creditId } }),
       debits: await client.debitReconciliation.count({ where: { debitId } }),
     }).toEqual({ credits: 1, debits: 1 });
-    const report = await readReconciliationReportWithClient(client, reconciliationTag);
+    const report = await readReconciliationReport(reconciliationTag, client);
     expect(report?.creditReconciliations).toHaveLength(1);
     expect(report?.debitReconciliations).toHaveLength(1);
   });

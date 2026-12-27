@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // `pnpm test:e2e:production` runs against an existing `pnpm build`. CI does this because `next dev`
-// grows past 6 GB of memory over the whole suite, and GitHub's runner has 8 GB.
+// grows past 6 GB of memory over the whole suite, more than a small CI runner can spare.
 const production = process.env.E2E_SERVER === 'production';
 
 export default defineConfig({

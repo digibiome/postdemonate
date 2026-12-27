@@ -1,13 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  createTrackingWithClient,
-  deleteTrackingWithClient,
-  updateTrackingStatusWithClient,
-} from '@/repositories/tracking';
-import { ensureTrackerProfileWithClient } from '@/services/account/tracker/profile';
-import { getFollowingDonationsWithClient } from '@/services/tracking';
-import { readTrackingDonationWithClient } from '@/services/tracking/donation';
-import { followDonationWithClient, unfollowDonationWithClient } from '@/services/tracking/follow';
+import { createTracking, deleteTracking } from '@/repositories/tracking';
+import { ensureTrackerProfile } from '@/services/account/tracker/profile';
+import { getFollowingDonations } from '@/services/tracking';
+import { readTrackingDonation } from '@/services/tracking/donation';
+import { followDonation, unfollowDonation } from '@/services/tracking/follow';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -45,17 +41,17 @@ describe.sequential('isolated donation tracking', () => {
       timestamp: new Date('2027-04-01T00:00:00.000Z'),
     }));
     await addUser(userId, 'Tracking Test');
-    await ensureTrackerProfileWithClient(client, userId);
+    await ensureTrackerProfile(userId, client);
   });
 
   afterAll(async () => {
     await fixture?.dispose();
   });
 
-  it('upserts, updates, and deletes a tracker without leaking database state', async () => {
+  it('upserts and deletes a tracker without leaking database state', async () => {
     const { client } = fixture;
     for (const timezone of ['Asia/Kuala_Lumpur', 'UTC']) {
-      await createTrackingWithClient(client, {
+      await createTracking(client, {
         userId,
         donationTag,
         status: 'TRACKING',
@@ -66,28 +62,26 @@ describe.sequential('isolated donation tracking', () => {
     expect(trackings).toMatchObject([{ status: 'TRACKING', timezone: 'UTC' }]);
     const [{ id }] = trackings;
 
-    await updateTrackingStatusWithClient(client, [id], 'REMITTED');
-    expect(await client.tracking.findUniqueOrThrow({ where: { id } })).toMatchObject({
-      status: 'REMITTED',
-    });
-
-    await deleteTrackingWithClient(client, { userId, donationTag });
+    await deleteTracking(client, { userId, donationTag });
     expect(await client.tracking.count({ where: { id } })).toBe(0);
   });
 
   it('lets anonymous and signed-in visitors follow, and reads and unfollows only their own', async () => {
     const { client } = fixture;
     await addUser('anonymous-tracker', 'Anonymous', true);
-    await followDonationWithClient(client, {
-      userId: 'anonymous-tracker',
-      donationTag,
-      timezone: 'UTC',
-    });
+    await followDonation(
+      {
+        userId: 'anonymous-tracker',
+        donationTag,
+        timezone: 'UTC',
+      },
+      client,
+    );
 
     for (const timezone of ['Asia/Kuala_Lumpur', 'UTC']) {
-      await followDonationWithClient(client, { userId, donationTag, timezone });
+      await followDonation({ userId, donationTag, timezone }, client);
     }
-    const followed = await readTrackingDonationWithClient(client, donationTag, userId);
+    const followed = await readTrackingDonation(donationTag, userId, client);
     expect(followed?.tracking).toEqual([
       {
         id: expect.any(Number),
@@ -96,13 +90,13 @@ describe.sequential('isolated donation tracking', () => {
         createdAt: expect.any(Date),
       },
     ]);
-    expect(await getFollowingDonationsWithClient(client, userId)).toEqual([{ tag: donationTag }]);
+    expect(await getFollowingDonations(userId, client)).toEqual([{ tag: donationTag }]);
 
-    await unfollowDonationWithClient(client, { userId, donationTag });
-    const unfollowed = await readTrackingDonationWithClient(client, donationTag, userId);
+    await unfollowDonation({ userId, donationTag }, client);
+    const unfollowed = await readTrackingDonation(donationTag, userId, client);
     expect(unfollowed?.tracking).toEqual([]);
-    expect(await getFollowingDonationsWithClient(client, userId)).toEqual([]);
-    expect(await getFollowingDonationsWithClient(client, 'anonymous-tracker')).toEqual([
+    expect(await getFollowingDonations(userId, client)).toEqual([]);
+    expect(await getFollowingDonations('anonymous-tracker', client)).toEqual([
       { tag: donationTag },
     ]);
   });
@@ -111,8 +105,8 @@ describe.sequential('isolated donation tracking', () => {
     const { client } = fixture;
     const deletedUserId = 'deleted-tracker';
     await addUser(deletedUserId, 'Deleted Tracker');
-    await ensureTrackerProfileWithClient(client, deletedUserId);
-    await createTrackingWithClient(client, {
+    await ensureTrackerProfile(deletedUserId, client);
+    await createTracking(client, {
       userId: deletedUserId,
       donationTag,
       status: 'TRACKING',

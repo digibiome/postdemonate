@@ -1,9 +1,10 @@
+import { isAllowedDemoAmount } from '@/domain/demo';
 import { DomainError } from '@/domain/errors';
 import { CharityErrorCode } from '@/domain/errors/charity';
+import { DonationErrorCode } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { required } from '@/domain/utilities';
-import { correctAcknowledgementCount } from '@/repositories/advice-count';
 import type { Database } from '@/libraries/prisma';
 
 export async function verifyPartnershipForAcknowledgement(client: Database, partnershipId: number) {
@@ -33,23 +34,18 @@ export async function verifyPartnershipForAcknowledgement(client: Database, part
   if (merchant.tag === null) throw new DomainError(MerchantErrorCode.MERCHANT_TAG_MISSING);
   if (campaign.tag === null) throw new DomainError(CharityErrorCode.CAMPAIGN_TAG_MISSING);
   if (campaign.charity.tag === null) throw new DomainError(CharityErrorCode.CHARITY_TAG_MISSING);
-  const reconciledAcknowledgementCount = await correctAcknowledgementCount(
-    client,
-    merchant.id,
-    merchant.acknowledgementCount,
-  );
   // new object to remove null in type
   return {
     merchant: {
       id: merchant.id,
       tag: merchant.tag,
       acknowledgementFrequency: merchant.acknowledgementFrequency,
-      acknowledgementCount: reconciledAcknowledgementCount,
+      acknowledgementCount: merchant.acknowledgementCount,
     },
     campaign: { tag: campaign.tag, charity: { tag: campaign.charity.tag } },
   };
 }
-export async function verifyPartnershipForDonationTaggingWithClient(
+export async function verifyPartnershipForDonationTagging(
   client: Database,
   partnershipId: number,
   pointId: number,
@@ -116,4 +112,41 @@ export async function verifyPartnershipForDonationTaggingWithClient(
     },
     slug: required(merchant.slug, PartnershipErrorCode.MERCHANT_SLUG_MISSING),
   };
+}
+
+export async function verifyMerchantForRemittanceAdvice(client: Database, merchantId: number) {
+  const merchant = await client.merchant.findFirst({
+    where: { id: merchantId },
+    select: {
+      id: true,
+      tag: true,
+      remittanceDue: true,
+      remittanceAdviceFrequency: true,
+      remittanceAdviceCount: true,
+    },
+  });
+  if (merchant === null) throw new DomainError(MerchantErrorCode.MERCHANT_ID_INVALID);
+  if (merchant.tag === null) throw new DomainError(MerchantErrorCode.MERCHANT_TAG_MISSING);
+  return merchant;
+}
+
+/**
+ * Amounts must be positive integer minor units. A partnership and point that belong
+ * to a demo journey also accept only the amounts that journey offers.
+ */
+export async function verifyDonationAmount(
+  client: Database,
+  data: { partnershipId: number; pointId: number; amount: number },
+) {
+  const { partnershipId, pointId, amount } = data;
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new DomainError(DonationErrorCode.INVALID_AMOUNT, { amount });
+  }
+  const journey = await client.demoJourney.findUnique({
+    where: { partnershipId_pointId: { partnershipId, pointId } },
+    select: { key: true, amounts: true },
+  });
+  if (journey !== null && !isAllowedDemoAmount(journey, amount)) {
+    throw new DomainError(DonationErrorCode.INVALID_AMOUNT, { amount, demoKey: journey.key });
+  }
 }

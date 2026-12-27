@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { isDevelopment, readSetting, requireSetting } from '@/system/settings';
+import { log } from '@/system/telemetry';
 
 const COOKIE = 'ground-session';
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -26,7 +27,7 @@ export function groundMode(): GroundMode {
   const username = readSetting('GROUND_USERNAME');
   const password = readSetting('GROUND_PASSWORD');
   if (!username || !password || password.length < MIN_PASSWORD_LENGTH) {
-    console.error(
+    log.error(
       `/ground stays off: set GROUND_USERNAME and a GROUND_PASSWORD of at least ${MIN_PASSWORD_LENGTH} characters`,
     );
     return { mode: 'off' };

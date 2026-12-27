@@ -1,13 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { start } from 'workflow/api';
-import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
+import { scheduledJobRunToken } from '@/system/scheduling/minute';
 import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
-import {
-  ensureScheduler,
-  inspectScheduler,
-  scheduledJobRunToken,
-} from '@/system/scheduling/scheduler';
+import { ensureScheduler, inspectScheduler } from '@/system/scheduling/scheduler';
 import { addTrusteeAccount, loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { dispatchableJobIds, readJob, runPhases, scheduleJob } from '@/tests/integration/jobs';

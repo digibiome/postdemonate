@@ -4,7 +4,7 @@ import nextTypescript from 'eslint-config-next/typescript';
 
 /**
  * What each folder may import from, besides itself. docs/architecture.md explains the layers.
- * Files that still break a rule are counted in eslint-suppressions.json, which may only shrink.
+ * No file breaks a rule. eslint-suppressions.json is empty, and CI keeps it that way.
  *
  * `database` stands for the Prisma client and its types. Every folder may use the generated
  * enums, and `libraries/prisma` counts as `database`.
@@ -72,6 +72,12 @@ const eslintConfig = defineConfig([
       'import/no-cycle': 'error',
       'import/no-restricted-paths': ['error', { zones }],
     },
+  },
+  {
+    // The server's log goes through `log`, which keeps private values out of it.
+    files: ['{app,actions,domain,libraries,repositories,services,system,workflows}/**/*.{ts,tsx}'],
+    ignores: ['system/telemetry/index.ts'],
+    rules: { 'no-console': 'error' },
   },
 ]);
 

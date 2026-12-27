@@ -1,13 +1,11 @@
 import type { Currency, DonationSource } from '@/database/resources/enums';
 import { formatTimestamp } from '@/domain/tags';
-import type { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
+import type { verifyPartnershipForDonationTagging } from '@/services/collection/verification';
 import { displayAmount } from '@/libraries/money';
 import type { RecordDonationDTO } from '@/repositories/types';
-import { getNextOccurrence } from '@/system/scheduling/cron';
+import { getNextOccurrence } from '@/libraries/cron';
 
-type TaggablePartnership = Awaited<
-  ReturnType<typeof verifyPartnershipForDonationTaggingWithClient>
->;
+type TaggablePartnership = Awaited<ReturnType<typeof verifyPartnershipForDonationTagging>>;
 
 /** Composes the tag and due dates that every donation carries, live or generated. */
 export function composeDonation(

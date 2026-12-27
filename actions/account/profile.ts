@@ -1,7 +1,7 @@
 'use server';
 
-import type { ActionResult, ActionState } from '@/domain/types';
-import { auth } from '@/libraries/better-auth/server';
+import type { ActionResult } from '@/actions/result';
+import { auth } from '@/services/account/auth';
 import { ensureSession } from '@/services/account/session/server';
 import { updateNotifications } from '@/services/account/tracker/notification';
 import { isAPIError } from 'better-auth/api';
@@ -31,9 +31,9 @@ export async function handleNotificationPreference(
 }
 
 export async function handleDeleteAccount(
-  _previous: ActionState | undefined,
+  _previous: ActionResult | undefined,
   _formData: FormData,
-): Promise<ActionState> {
+): Promise<ActionResult> {
   void _previous;
   void _formData;
   await requireActivatedUser();
@@ -42,6 +42,7 @@ export async function handleDeleteAccount(
   } catch (error) {
     if (isAPIError(error)) {
       return {
+        ok: false,
         errorCode: 'ACCOUNT_DELETE_FAILED',
         message: 'Unable to delete this account. Sign out, sign in, and try again.',
       };

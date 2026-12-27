@@ -1,6 +1,7 @@
 import { notifyFollowers } from '@/services/notification/followers';
 import type { JobPhase } from '@/system/scheduling/definition';
 import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { log } from '@/system/telemetry';
 
 export async function prepareJobStep(jobId: string) {
   'use step';
@@ -20,6 +21,6 @@ export async function notifyFollowersStep() {
   try {
     await notifyFollowers();
   } catch (error) {
-    console.error('Failed to notify followers', error);
+    log.error('Failed to notify followers', error);
   }
 }

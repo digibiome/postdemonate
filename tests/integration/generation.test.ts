@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
 import { handleDonate } from '@/actions/collection/donation';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
-import { createDonationWithClient } from '@/services/collection/donation';
+import { createDonation } from '@/services/collection/donation';
 import { ensureAcknowledgementVolume, fillAcknowledgement } from '@/services/collection/generation';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { prepareJobPlan, runJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
@@ -122,16 +122,18 @@ describe.sequential('acknowledgement volume', () => {
     });
     let liveTag: string | undefined;
     if (live) {
-      const result = await createDonationWithClient(client, {
-        partnershipId,
-        pointId,
-        currency,
-        amount: amounts[0],
-        timestamp: new Date('2027-05-01T02:30:00.000Z'),
-      });
-      if (!result.ok) throw new Error(result.message);
-      expect(result.data.acknowledgementTag).toBe(tag);
-      liveTag = result.data.tag;
+      const result = await createDonation(
+        {
+          partnershipId,
+          pointId,
+          currency,
+          amount: amounts[0],
+          timestamp: new Date('2027-05-01T02:30:00.000Z'),
+        },
+        client,
+      );
+      expect(result.acknowledgementTag).toBe(tag);
+      liveTag = result.tag;
     }
     await client.acknowledgement.update({
       where: { tag },
@@ -446,17 +448,20 @@ describe.sequential('acknowledgement volume', () => {
   it('logs a failed fill without failing its caller', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const client = {
-      $transaction: async () => {
-        throw new Error('database unavailable');
+      acknowledgement: {
+        findUnique: () => Promise.reject(new Error('database unavailable')),
       },
     } as unknown as typeof fixture.client;
     await expect(
       fillAcknowledgement({ client, tag: 'ACK-ANY', trigger: 'post-donation' }),
     ).resolves.toBeUndefined();
-    expect(error).toHaveBeenCalledWith(
-      'Failed to fill acknowledgement',
-      expect.objectContaining({ trigger: 'post-donation' }),
-    );
+    expect(JSON.parse(error.mock.calls[0][0])).toMatchObject({
+      level: 'error',
+      message: 'Failed to fill acknowledgement',
+      acknowledgementTag: 'ACK-ANY',
+      trigger: 'post-donation',
+      error: { message: 'database unavailable' },
+    });
     error.mockRestore();
   });
 });

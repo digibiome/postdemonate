@@ -3,7 +3,7 @@ import { handleRequestReset, handleResetPassword } from '@/actions/account/passw
 import { selectFieldMessage, selectFormMessage } from '@/actions/form';
 import Field, { submitStyle } from '@/components/activate/field';
 import { accountPath } from '@/components/activate/utilities';
-import type { ActionResult } from '@/domain/types';
+import type { ActionResult } from '@/actions/result';
 import Link from 'next/link';
 import { useActionState } from 'react';
 
@@ -25,14 +25,14 @@ export function RequestResetForm() {
       </div>
     );
   }
-  const error = state && !state.ok ? state : undefined;
-  const emailError = selectFieldMessage(error, 'email');
+  const message = selectFormMessage(state);
+  const emailError = selectFieldMessage(state, 'email');
   return (
     <form className="grid gap-3" action={action}>
       <p className="text-sm">Enter your email and we’ll send you a link to choose a new one.</p>
-      {error && !emailError && (
+      {message && !emailError && (
         <p className="text-danger text-sm" role="alert">
-          {selectFormMessage(error)}
+          {message}
         </p>
       )}
       <Field
@@ -67,7 +67,7 @@ export function ExpiredLink() {
 }
 
 export function NewPasswordForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState<ActionResult<null> | undefined, FormData>(
+  const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(
     handleResetPassword,
     undefined,
   );
@@ -81,9 +81,8 @@ export function NewPasswordForm({ token }: { token: string }) {
       </div>
     );
   }
-  const error = state && !state.ok ? state : undefined;
-  const passwordError = selectFieldMessage(error, 'password');
-  if (error && !passwordError) return <ExpiredLink />;
+  const passwordError = selectFieldMessage(state, 'password');
+  if (state && !passwordError) return <ExpiredLink />;
   return (
     <form className="grid gap-3" action={action}>
       <input type="hidden" name="token" value={token} />
