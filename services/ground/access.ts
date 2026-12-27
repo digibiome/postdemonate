@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 const COOKIE = 'ground-session';
 const SESSION_SECONDS = 12 * 60 * 60;
-const MIN_PASSWORD_LENGTH = 16;
+const MIN_PASSWORD_LENGTH = 13;
 
 type Credentials = { username: string; password: string };
 

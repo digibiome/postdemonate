@@ -27,7 +27,7 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `EMAIL_FROM`            | Password reset: sender, on a domain verified in Resend             |
 | `GROUND_ENABLED`        | Staff controls: `true` turns `/ground` on. Production only         |
 | `GROUND_USERNAME`       | Staff controls: username                                           |
-| `GROUND_PASSWORD`       | Staff controls: password, at least 16 characters; keep secret      |
+| `GROUND_PASSWORD`       | Staff controls: password, at least 13 characters; keep secret      |
 
 Generate the VAPID pair once with `pnpm exec web-push generate-vapid-keys` and keep it: changing the keys cuts off everyone already subscribed. Without `VAPID_PUBLIC_KEY`, donors can still follow donations but cannot turn on notifications. Production always sends for real and refuses `PUSH_DELIVERY=local`.
 
@@ -37,7 +37,7 @@ Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Prev
 
 ## Staff Controls
 
-`/ground` lets staff move donations along by hand during a live demo; the [Product Walkthrough](demo-guide.md#move-a-donation-along-during-a-live-demo) describes using it. It returns 404 until `GROUND_ENABLED` is `true` and both `GROUND_USERNAME` and a `GROUND_PASSWORD` of at least 16 characters are set. Like every setting, a change takes effect on the next deployment.
+`/ground` lets staff move donations along by hand during a live demo; the [Product Walkthrough](demo-guide.md#move-a-donation-along-during-a-live-demo) describes using it. It returns 404 until `GROUND_ENABLED` is `true` and both `GROUND_USERNAME` and a `GROUND_PASSWORD` of at least 13 characters are set. Like every setting, a change takes effect on the next deployment.
 
 A sign-in lasts 12 hours, and changing the username or password ends every sign-in. After ten wrong passwords in 15 minutes, an address has to wait.
 
