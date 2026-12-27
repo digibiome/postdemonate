@@ -2,6 +2,8 @@ import '@/app/globals.css';
 import type { Metadata } from 'next';
 import Head from 'next/head';
 
+export { viewport } from '@/libraries/viewport';
+
 export const metadata: Metadata = {
   title: 'Besco | Receipt',
   description:

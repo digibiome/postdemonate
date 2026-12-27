@@ -19,7 +19,7 @@ export default function Melodies({ journey: site }: { journey: DemoJourneyMetada
     <main className="grid grid-cols-1 grid-rows-1 text-center md:text-[1.15rem]">
       <header className="col-1 row-[1/3] grid min-h-[40vh] lg:col-[1/3] lg:row-1">
         <Image
-          className="col-1 row-1 h-0 min-h-full w-full object-cover"
+          className="col-1 row-1 h-0 min-h-full w-full object-cover dark:brightness-[0.35]"
           src="/assets/sites/melodies/gala-hero.jpg"
           alt=""
           width={1080}
@@ -32,15 +32,15 @@ export default function Melodies({ journey: site }: { journey: DemoJourneyMetada
           <p className="text-[0.75em]/[1] tracking-[0.25em] opacity-75">Charity Gala</p>
         </hgroup>
       </header>
-      <article className="col-1 row-[2/4] grid p-5 md:p-10 lg:col-[2/4] lg:row-1 lg:max-w-[36ch] lg:self-center-safe">
-        <aside className="relative bg-stone-800 p-5 text-white md:px-10 lg:text-[0.85em]">
+      <article className="relative col-1 row-[2/4] grid p-5 md:p-10 lg:col-[2/4] lg:row-1 lg:max-w-[36ch] lg:self-center-safe">
+        <aside className="bg-callout relative p-5 text-white md:px-10 lg:text-[0.85em]">
           <p>
             The organisers are committing to send RM 75 to the orchestra fund, for every table sold
           </p>
           <div className="absolute inset-x-0 top-full mx-auto size-2.5 -translate-y-1/2 -rotate-45 rounded-bl-xs bg-inherit"></div>
         </aside>
-        <div className="grid bg-stone-100">
-          <h2 className="border-b border-b-stone-300/50 px-5 py-3 text-[0.8em]/3 tracking-[0.25em] uppercase md:px-10 md:py-5">
+        <div className="bg-panel grid">
+          <h2 className="border-b-line/50 border-b px-5 py-3 text-[0.8em]/3 tracking-[0.25em] uppercase md:px-10 md:py-5">
             Order summary
           </h2>
           <p className="flex justify-between px-5 pt-4 pb-1 md:px-10">
@@ -67,7 +67,7 @@ export default function Melodies({ journey: site }: { journey: DemoJourneyMetada
           className="grid"
         >
           <button
-            className="bg-brand-300 mt-3 px-5 py-4 text-[1.15em]/[1] font-medium text-white"
+            className="bg-brand-300 mt-3 px-5 py-4 text-[1.15em]/[1] font-medium text-white dark:text-black"
             type="submit"
             name="amount"
             value={site.amounts[0]}

@@ -25,44 +25,44 @@ export default async function SettlementAdviceReport({ params, searchParams }: P
   if (advice === null) notFound();
 
   return (
-    <main className="flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
-      <header className="border-b border-stone-300 pb-6">
-        <p className="text-brand-500 text-sm font-semibold tracking-widest uppercase">ADV</p>
+    <main className="dark:bg-page flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
+      <header className="border-line border-b pb-6">
+        <p className="text-brand text-sm font-semibold tracking-widest uppercase">ADV</p>
         <h1 className="mt-2 text-2xl font-semibold">Settlement advice</h1>
-        <p className="mt-3 text-sm break-all text-stone-500">{advice.tag}</p>
+        <p className="text-ink-muted mt-3 text-sm break-all">{advice.tag}</p>
       </header>
 
       <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
         <div>
-          <dt className="text-sm text-stone-500">Charity</dt>
+          <dt className="text-ink-muted text-sm">Charity</dt>
           <dd className="mt-1 font-semibold">{advice.charity.name}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Status</dt>
+          <dt className="text-ink-muted text-sm">Status</dt>
           <dd className="mt-1 font-semibold">{advice.status}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Donations</dt>
+          <dt className="text-ink-muted text-sm">Donations</dt>
           <dd className="mt-1 font-semibold">{advice.count}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Total</dt>
+          <dt className="text-ink-muted text-sm">Total</dt>
           <dd className="mt-1 font-semibold">{withCurrency(advice.amount)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Issued</dt>
+          <dt className="text-ink-muted text-sm">Issued</dt>
           <dd className="mt-1">{getDateTimeLocale(advice.createdAt)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Due</dt>
+          <dt className="text-ink-muted text-sm">Due</dt>
           <dd className="mt-1">{getDateTimeLocale(advice.dueBy)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Balance</dt>
+          <dt className="text-ink-muted text-sm">Balance</dt>
           <dd className="mt-1">{withCurrency(advice.balance)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">PAY schedule</dt>
+          <dt className="text-ink-muted text-sm">PAY schedule</dt>
           <dd className="mt-1 break-all">
             {advice.paymentSchedule === null ? (
               'Legacy advice'
@@ -80,7 +80,7 @@ export default async function SettlementAdviceReport({ params, searchParams }: P
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">Source remittances</h2>
-        <ul className="divide-y divide-stone-200 border-y border-stone-200">
+        <ul className="divide-line-soft border-line-soft divide-y border-y">
           {advice.remittanceSettlements.map(({ remittance }) => (
             <li className="flex justify-between gap-4 py-3" key={remittance.tag}>
               <span>{remittance.merchant.name}</span>
@@ -95,7 +95,7 @@ export default async function SettlementAdviceReport({ params, searchParams }: P
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-stone-300">
+              <tr className="border-line border-b">
                 <th className="py-3 pr-4">Donation</th>
                 <th className="py-3 pr-4">Merchant</th>
                 <th className="py-3 pr-4">Campaign</th>
@@ -105,7 +105,7 @@ export default async function SettlementAdviceReport({ params, searchParams }: P
             <tbody>
               {advice.donations.map((donation) => (
                 <tr
-                  className={`border-b border-stone-200 ${donation.tag === highlightTag ? 'bg-brand-50 ring-brand-200 ring-1 ring-inset' : ''}`}
+                  className={`border-line-soft border-b ${donation.tag === highlightTag ? 'bg-brand-tint ring-brand-edge ring-1 ring-inset' : ''}`}
                   key={donation.tag}
                 >
                   <td className="py-3 pr-4">
@@ -126,7 +126,7 @@ export default async function SettlementAdviceReport({ params, searchParams }: P
       {advice.debitReconciliations.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-semibold">Reconciliation proof</h2>
-          <ul className="divide-y divide-stone-200 border-y border-stone-200">
+          <ul className="divide-line-soft border-line-soft divide-y border-y">
             {advice.debitReconciliations.map(({ reconciliation, debit }) => (
               <li className="flex justify-between py-3" key={reconciliation.tag}>
                 <Link

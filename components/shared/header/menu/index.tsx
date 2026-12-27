@@ -16,7 +16,7 @@ export default function Menu({ className }: { className?: string }) {
   return (
     <nav
       className={cn(
-        'text-stone-700',
+        'text-ink',
         open
           ? 'fixed inset-0 isolate z-50 grid w-full grid-rows-[auto_1fr] self-stretch overflow-y-auto lg:grid-cols-[1fr_calc(1rem+50%)]'
           : 'pointer-events-none',
@@ -24,10 +24,10 @@ export default function Menu({ className }: { className?: string }) {
     >
       <button
         className={cn(
-          'pointer-events-auto z-10 col-1 row-1 flex items-center gap-1.5 self-start justify-self-end rounded border border-stone-300 bg-stone-200 px-3.5 py-2',
+          'border-line-control bg-page pointer-events-auto z-10 col-1 row-1 flex items-center gap-1.5 self-start justify-self-end rounded border px-3.5 py-2',
           'lg:col-2 xl:text-xl',
           className,
-          open ? 'me-5 mt-3.5 bg-stone-200 text-stone-700 md:me-10 md:mt-10' : '',
+          open ? 'bg-page text-ink me-5 mt-3.5 md:me-10 md:mt-10' : '',
         )}
         onClick={() => {
           setOpen(!open);
@@ -41,18 +41,18 @@ export default function Menu({ className }: { className?: string }) {
       <h2
         hidden={!open}
         className={cn(
-          'col-1 row-1 items-baseline gap-x-[0.2em] bg-stone-200 text-[1.25rem]',
+          'bg-page col-1 row-1 items-baseline gap-x-[0.2em] text-[1.25rem]',
           'px-5 pt-5 pb-3 md:px-10 md:pt-10 lg:px-13 lg:pt-12 xl:px-15 xl:pt-14 xl:pb-7 xl:text-[2rem]',
           open ? 'inline-flex opacity-100' : 'hidden opacity-0',
         )}
       >
-        <b className="text-brand-500">Postdonate</b>
+        <b className="text-brand">Postdonate</b>
         <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
         Menu
       </h2>
       <ul
         hidden={!open}
-        className={cn('col-1 row-2 bg-stone-200', open ? 'block opacity-100' : 'hidden opacity-0')}
+        className={cn('bg-page col-1 row-2', open ? 'block opacity-100' : 'hidden opacity-0')}
       >
         {items.map((item) => (
           <li
@@ -61,9 +61,9 @@ export default function Menu({ className }: { className?: string }) {
             onMouseEnter={() => setHoveredItem(item.id)}
             onClick={() => setOpen(false)}
             className={cn(
-              'relative border-stone-300 transition-[opacity,transform] not-first:border-t',
+              'border-line relative transition-[opacity,transform] not-first:border-t',
               'px-5 py-6 md:px-10 md:first:pt-4 lg:px-13 lg:first:pt-2 xl:px-15 xl:py-9',
-              'hover:bg-linear-0 hover:from-stone-300/25 hover:to-stone-300/25 first:hover:from-stone-300/50 first:hover:to-stone-300/0 last:hover:from-stone-300/0 last:hover:to-stone-300/50',
+              'hover:from-hover/25 hover:to-hover/25 first:hover:from-hover/50 first:hover:to-hover/0 last:hover:from-hover/0 last:hover:to-hover/50 hover:bg-linear-0',
             )}
           >
             <h3
@@ -77,7 +77,7 @@ export default function Menu({ className }: { className?: string }) {
                 <Forward className="inline-block w-[0.5em]" />
               </Link>
             </h3>
-            <p className="pt-1.5 leading-snug tracking-[0.0025em] text-stone-500 xl:text-lg">
+            <p className="text-ink-muted pt-1.5 leading-snug tracking-[0.0025em] xl:text-lg">
               {item.description}
             </p>
           </li>
@@ -85,7 +85,7 @@ export default function Menu({ className }: { className?: string }) {
       </ul>
       <picture
         className={cn(
-          '-z-10 col-2 row-[1/3] grid-cols-1 grid-rows-1 place-items-center bg-stone-300 text-center *:col-1 *:row-1',
+          'dark:bg-panel -z-10 col-2 row-[1/3] grid-cols-1 grid-rows-1 place-items-center bg-stone-300 text-center *:col-1 *:row-1',
           open ? 'hidden lg:grid' : 'hidden opacity-0',
         )}
       >

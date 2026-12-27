@@ -4,6 +4,8 @@ import { WorkSansType } from '@/libraries/google-fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
 
+export { viewport } from '@/libraries/viewport';
+
 export const metadata: Metadata = {
   title: 'Postdonate | Donation tracking & audit',
   description: 'Postdonate: Donation tracking and audit',
@@ -20,7 +22,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Postdonate" />
       </Head>
       <body
-        className={`${WorkSansType.className} mx-auto flex min-h-lvh w-full max-w-3xl flex-col bg-stone-200 leading-none text-stone-700 tabular-nums antialiased`}
+        className={`${WorkSansType.className} bg-page text-ink mx-auto flex min-h-lvh w-full max-w-3xl flex-col leading-none tabular-nums antialiased`}
       >
         <Provider>{children}</Provider>
       </body>

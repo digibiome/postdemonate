@@ -20,7 +20,7 @@ export default function DonationForm(props: {
         value={Intl.DateTimeFormat().resolvedOptions().timeZone}
       />
       {props.children}
-      <output className="text-center text-red-700">
+      <output className="text-danger-deep text-center">
         {!props.isPending && props.status?.message}
       </output>
     </form>

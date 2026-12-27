@@ -25,28 +25,28 @@ export default async function PaymentScheduleReport({ params, searchParams }: Pr
   if (schedule === null) notFound();
 
   return (
-    <main className="flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
-      <header className="border-b border-stone-300 pb-6">
-        <p className="text-brand-500 text-sm font-semibold tracking-widest uppercase">PAY</p>
+    <main className="dark:bg-page flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
+      <header className="border-line border-b pb-6">
+        <p className="text-brand text-sm font-semibold tracking-widest uppercase">PAY</p>
         <h1 className="mt-2 text-2xl font-semibold">Trustee payment schedule</h1>
-        <p className="mt-3 text-sm break-all text-stone-500">{schedule.tag}</p>
+        <p className="text-ink-muted mt-3 text-sm break-all">{schedule.tag}</p>
       </header>
 
       <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
         <div>
-          <dt className="text-sm text-stone-500">Trustee account</dt>
+          <dt className="text-ink-muted text-sm">Trustee account</dt>
           <dd className="mt-1 font-semibold">{schedule.trusteeAccount.tag}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Issued</dt>
+          <dt className="text-ink-muted text-sm">Issued</dt>
           <dd className="mt-1">{getDateTimeLocale(schedule.createdAt)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Donations</dt>
+          <dt className="text-ink-muted text-sm">Donations</dt>
           <dd className="mt-1 font-semibold">{schedule.count}</dd>
         </div>
         <div>
-          <dt className="text-sm text-stone-500">Total</dt>
+          <dt className="text-ink-muted text-sm">Total</dt>
           <dd className="mt-1 font-semibold">{withCurrency(schedule.amount)}</dd>
         </div>
       </dl>
@@ -56,7 +56,7 @@ export default async function PaymentScheduleReport({ params, searchParams }: Pr
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-stone-300">
+              <tr className="border-line border-b">
                 <th className="py-3 pr-4">Advice</th>
                 <th className="py-3 pr-4">Charity</th>
                 <th className="py-3 pr-4">Status</th>
@@ -67,7 +67,7 @@ export default async function PaymentScheduleReport({ params, searchParams }: Pr
             <tbody>
               {schedule.settlements.map((advice) => (
                 <tr
-                  className={`border-b border-stone-200 ${highlightTag && advice.donations.some((donation) => donation.tag === highlightTag) ? 'bg-brand-50 ring-brand-200 ring-1 ring-inset' : ''}`}
+                  className={`border-line-soft border-b ${highlightTag && advice.donations.some((donation) => donation.tag === highlightTag) ? 'bg-brand-tint ring-brand-edge ring-1 ring-inset' : ''}`}
                   key={advice.tag}
                 >
                   <td className="py-3 pr-4">

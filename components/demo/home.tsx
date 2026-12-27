@@ -22,18 +22,18 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
   return (
     <>
       <header className="z-20 col-span-full row-1 grid grid-cols-2 gap-x-[inherit]">
-        <h2 className="col-span-full flex grow rounded-t bg-stone-200 px-5 pt-5 pb-3 md:px-10 md:pt-10 lg:col-1 lg:px-7 lg:pt-6 xl:px-9 xl:pt-8 xl:pb-7">
+        <h2 className="bg-page col-span-full flex grow rounded-t px-5 pt-5 pb-3 md:px-10 md:pt-10 lg:col-1 lg:px-7 lg:pt-6 xl:px-9 xl:pt-8 xl:pb-7">
           <Link
             className="flex items-baseline gap-x-[0.2em] text-[1.25rem] xl:text-[2rem]"
             href="/"
           >
-            <b className="text-brand-500">Postdonate</b>
+            <b className="text-brand">Postdonate</b>
             <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
           </Link>
         </h2>
         <Menu className="self-start justify-self-end" />
       </header>
-      <main className="z-10 col-span-full row-2 flex flex-col overflow-hidden rounded-b bg-stone-200 lg:col-1">
+      <main className="bg-page z-10 col-span-full row-2 flex flex-col overflow-hidden rounded-b lg:col-1">
         <h1
           className={`${LustriaType.className} px-5 text-[1.5rem] text-balance md:px-10 md:text-[1.75rem] lg:px-7 xl:px-9 xl:text-[2.5rem]`}
         >
@@ -43,27 +43,27 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
         <ol className="flex gap-2 overflow-x-auto px-5 pt-4 pb-6 text-[0.625rem] leading-none md:gap-4 md:px-10 md:pb-10 md:text-xs lg:px-7 xl:px-9 xl:pt-8 xl:pb-8 xl:text-base">
           <li className="flex items-center gap-3">
             <figure className="flex items-center gap-2 xl:gap-3">
-              <Click className="text-brand-500 size-5 xl:size-7" />
+              <Click className="text-brand size-5 xl:size-7" />
               <figcaption>
                 Checkout
                 <br />& donate
               </figcaption>
             </figure>
-            <Next className="size-4 text-stone-400" />
+            <Next className="text-ink-faint size-4" />
           </li>
           <li className="flex items-center gap-3">
             <figure className="flex items-center gap-2 xl:gap-3">
-              <QRCode className="text-brand-500 size-5 xl:size-7" />
+              <QRCode className="text-brand size-5 xl:size-7" />
               <figcaption>
                 Receive
                 <br />a QR tag
               </figcaption>
             </figure>
-            <Next className="size-4 text-stone-400" />
+            <Next className="text-ink-faint size-4" />
           </li>
           <li className="flex items-center gap-3">
             <figure className="flex items-center gap-2 xl:gap-3">
-              <Table className="text-brand-500 size-5 xl:size-7" />
+              <Table className="text-brand size-5 xl:size-7" />
               <figcaption>
                 Track
                 <br />
@@ -140,8 +140,8 @@ function Item({
     <li className={cn('grid', isActive ? 'flex-1' : '')}>
       <details
         className={cn(
-          'demo-journey-details group grid grid-rows-[auto_1fr] border-t border-t-stone-300',
-          'hover:bg-linear-180 hover:from-stone-300/25',
+          'demo-journey-details group border-t-line grid grid-rows-[auto_1fr] border-t',
+          'hover:from-hover/25 hover:bg-linear-180',
           'px-5 py-3 md:px-10 md:py-5 lg:px-7 xl:px-9 xl:py-6',
           !isActive && 'cursor-pointer',
         )}
@@ -154,7 +154,7 @@ function Item({
           }}
           className={cn(
             'flex list-none items-center justify-between text-lg md:text-[1.25rem] xl:text-[1.45rem]',
-            isActive ? 'font-medium' : 'text-stone-500',
+            isActive ? 'font-medium' : 'text-ink-muted',
           )}
         >
           {site.title}
@@ -165,7 +165,7 @@ function Item({
           )}
         </summary>
         <div className="grid grid-rows-[auto_1fr] self-stretch pt-2 xl:pt-4">
-          <p className="grid pb-3 leading-snug text-stone-500 md:pb-5 xl:pt-0 xl:pb-5 xl:text-lg">
+          <p className="text-ink-muted grid pb-3 leading-snug md:pb-5 xl:pt-0 xl:pb-5 xl:text-lg">
             {site.description}
           </p>
           <picture className="grid min-h-0 self-stretch overflow-hidden lg:hidden">
@@ -190,10 +190,12 @@ function Item({
                 name="timezone"
                 value={Intl.DateTimeFormat().resolvedOptions().timeZone}
               />
-              <button className="text-stone-500" disabled={isPending} type="submit">
+              <button className="text-ink-muted" disabled={isPending} type="submit">
                 {isPending ? 'Processing' : 'Skip to QR code'}
               </button>
-              <output className="basis-full text-red-700">{!isPending && status?.message}</output>
+              <output className="text-danger-deep basis-full">
+                {!isPending && status?.message}
+              </output>
             </form>
           </nav>
         </div>

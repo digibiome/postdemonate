@@ -28,7 +28,7 @@ export default function AccountForm({ mode, redirect }: AccountFormProps) {
         <p className="text-sm">Keep your followed donations and open them on any device.</p>
       )}
       {message && !emailError && !passwordError && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-danger text-sm" role="alert">
           {message}
         </p>
       )}
@@ -56,7 +56,7 @@ export default function AccountForm({ mode, redirect }: AccountFormProps) {
         </Link>
       )}
       {creating && (
-        <p className="text-[0.6875rem] leading-[1.35] tracking-normal text-stone-500 italic">
+        <p className="text-ink-muted text-[0.6875rem] leading-[1.35] tracking-normal italic">
           By creating an account, you agree to the{' '}
           <Link className="underline underline-offset-2" href="/terms">
             Terms &amp; Conditions

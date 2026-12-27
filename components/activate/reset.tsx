@@ -31,7 +31,7 @@ export function RequestResetForm() {
     <form className="grid gap-3" action={action}>
       <p className="text-sm">Enter your email and we’ll send you a link to choose a new one.</p>
       {error && !emailError && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-danger text-sm" role="alert">
           {selectFormMessage(error)}
         </p>
       )}

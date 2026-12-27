@@ -55,17 +55,17 @@ export default function ResponsiveOverlay({
 
   const panel = (
     <div
-      className={`relative min-h-0 overflow-y-auto bg-stone-100 text-stone-700 ${snapPoints ? 'h-full' : ''} ${className}`}
+      className={`bg-panel text-ink relative min-h-0 overflow-y-auto ${snapPoints ? 'h-full' : ''} ${className}`}
     >
       {!hideHeader && (
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-300 bg-stone-100/95 px-5 py-3 backdrop-blur">
+        <div className="border-line bg-panel/95 sticky top-0 z-10 flex items-center justify-between border-b px-5 py-3 backdrop-blur">
           <div>
             <h2 className="font-semibold">{title}</h2>
-            {description && <p className="mt-0.5 text-xs text-stone-500">{description}</p>}
+            {description && <p className="text-ink-muted mt-0.5 text-xs">{description}</p>}
           </div>
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-full border border-stone-300"
+            className="border-line-control grid size-9 place-items-center rounded-full border"
             aria-label={`Close ${title}`}
             onClick={() => onOpenChange(false)}
           >
@@ -112,7 +112,7 @@ export default function ResponsiveOverlay({
         <Drawer.Backdrop className="fixed inset-0 z-40 bg-stone-900/60 transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end">
           <Drawer.Popup
-            className={`responsive-drawer-popup relative w-full overflow-hidden rounded-t-3xl bg-stone-100 shadow-2xl transition-transform outline-none data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full ${snapPoints ? 'responsive-drawer-popup--snap h-[calc(100dvh-0.75rem)]' : 'max-h-[calc(100dvh-0.75rem)]'} ${mobileClassName}`}
+            className={`responsive-drawer-popup bg-panel relative w-full overflow-hidden rounded-t-3xl shadow-2xl transition-transform outline-none data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full ${snapPoints ? 'responsive-drawer-popup--snap h-[calc(100dvh-0.75rem)]' : 'max-h-[calc(100dvh-0.75rem)]'} ${mobileClassName}`}
           >
             {snapPoints ? (
               <button

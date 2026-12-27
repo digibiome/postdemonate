@@ -30,11 +30,11 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
         </svg>
         <span className="sr-only">AirMalaysia</span>
       </h1>
-      <article className="mx-4 mt-16 self-start rounded bg-stone-100 text-[0.85em]/[1] uppercase md:col-span-2 md:my-16 md:max-w-[60ch] md:place-self-center-safe lg:flex">
-        <h2 className="rounded-t-[inherit] bg-gray-300 px-4 py-2.5 text-center font-black tracking-wide lg:[writing-mode:sideways-lr]">
+      <article className="bg-panel mx-4 mt-16 self-start rounded text-[0.85em]/[1] uppercase md:col-span-2 md:my-16 md:max-w-[60ch] md:place-self-center-safe lg:flex">
+        <h2 className="dark:bg-callout rounded-t-[inherit] bg-gray-300 px-4 py-2.5 text-center font-black tracking-wide lg:[writing-mode:sideways-lr]">
           Boarding pass
         </h2>
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-b-stone-200 lg:items-stretch">
+        <div className="border-b-line-soft grid grid-cols-[1fr_auto_1fr] items-center border-b lg:items-stretch">
           <p className="grid py-4 ps-4 lg:grid-rows-[auto_1fr]">
             <span>From</span>
             <span className="flex items-center gap-1">
@@ -52,30 +52,30 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
           </p>
         </div>
         <dl>
-          <div className="flex justify-between border-b border-b-stone-200 px-4 py-3">
+          <div className="border-b-line-soft flex justify-between border-b px-4 py-3">
             <dt className="font-black">Passenger</dt>
             <dd>Donald Aiden</dd>
           </div>
-          <div className="grid grid-cols-[repeat(3,1fr)] border-b border-b-stone-200">
-            <div className="grid gap-y-1 border-r border-r-stone-200 px-4 py-3">
+          <div className="border-b-line-soft grid grid-cols-[repeat(3,1fr)] border-b">
+            <div className="border-r-line-soft grid gap-y-1 border-r px-4 py-3">
               <dt className="font-black">Flight</dt>
               <dd>A707</dd>
             </div>
-            <div className="grid gap-y-1 border-r border-r-stone-200 px-4 py-3 text-center">
+            <div className="border-r-line-soft grid gap-y-1 border-r px-4 py-3 text-center">
               <dt className="font-black">Seat</dt>
               <dd>12A</dd>
             </div>
-            <div className="grid gap-y-1 border-r border-r-stone-200 px-4 py-3 text-end">
+            <div className="border-r-line-soft grid gap-y-1 border-r px-4 py-3 text-end">
               <dt className="font-black">Gate</dt>
               <dd>A12</dd>
             </div>
           </div>
           <div className="grid grid-cols-[repeat(2,1fr)]">
-            <div className="grid gap-y-1 border-r border-r-stone-200 px-4 py-3">
+            <div className="border-r-line-soft grid gap-y-1 border-r px-4 py-3">
               <dt className="font-black">Terminal</dt>
               <dd>1C</dd>
             </div>
-            <div className="grid gap-y-1 border-r border-r-stone-200 px-4 py-3 text-end">
+            <div className="border-r-line-soft grid gap-y-1 border-r px-4 py-3 text-end">
               <dt className="font-black">Class</dt>
               <dd>Economy</dd>
             </div>
@@ -105,7 +105,7 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
         >
           <span className="md:sr-only">Close</span>
         </button>
-        <aside className="pointer-events-none absolute inset-x-0 col-[1/2] row-[1/2] self-end bg-stone-800 p-5 text-center text-stone-200 md:col-[2/3] lg:text-[0.9em]">
+        <aside className="bg-callout pointer-events-none absolute inset-x-0 col-[1/2] row-[1/2] self-end p-5 text-center text-stone-200 md:col-[2/3] lg:text-[0.9em]">
           <p>
             The airline is supporting its partner charity, and gives the passenger the option to
             donate airmiles. On the airline app, or its website, the passenger confirms the
@@ -115,12 +115,12 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
         </aside>
         <section
           aria-labelledby="donate-title"
-          className="grid bg-stone-200 p-5 text-center md:col-[2/3] md:row-[2/3] md:max-w-[36ch] md:pt-5 md:pb-3"
+          className="dark:bg-panel grid bg-stone-200 p-5 text-center md:col-[2/3] md:row-[2/3] md:max-w-[36ch] md:pt-5 md:pb-3"
         >
           <h2 id="donate-title" className="text-[1.15em] font-black tracking-[0.15] uppercase">
             Points donation
           </h2>
-          <p className="pt-3 pb-5 text-[1em] text-stone-500">
+          <p className="text-ink-muted pt-3 pb-5 text-[1em]">
             You have earned <b>771 airmiles.</b> Would you like to donate them to{' '}
             <b>School Breakfast Programme</b> by Penang Orphanage?
           </p>

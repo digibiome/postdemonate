@@ -75,7 +75,7 @@ test('donor can check out, and inspect tracking and reports', async ({ page }) =
   await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
   const rows = page.locator('tr[id^="donation-"]');
   const own = page.locator(`[id="donation-${tag}"]`);
-  await expect(own).toHaveClass(/bg-brand-50/);
+  await expect(own).toHaveClass(/bg-brand-tint/);
   await expect(own).toBeInViewport();
   expect(await rows.count()).toBeGreaterThanOrEqual(175);
 });

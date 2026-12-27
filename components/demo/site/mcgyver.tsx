@@ -34,7 +34,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
       </header>
       <ul>
         <li>
-          <figure className="flex gap-x-5 border-t border-t-stone-300 p-5 md:p-10">
+          <figure className="border-t-line flex gap-x-5 border-t p-5 md:p-10">
             <Image
               className="h-24 w-24"
               src="/assets/sites/mcgyver/mcburgher.png"
@@ -47,7 +47,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
                 <b>McBurgher Set</b>
                 {displayAmount(MCGYVER_ORDER.burgerSet).toFixed(2)}
               </p>
-              <ul className="text-stone-500">
+              <ul className="text-ink-muted">
                 <li>McBurgher Deluxe</li>
                 <li>McGee Fries</li>
                 <li>Cola Xero</li>
@@ -56,7 +56,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
           </figure>
         </li>
         <li>
-          <figure className="flex gap-x-5 border-t border-t-stone-300 p-5 md:p-10">
+          <figure className="border-t-line flex gap-x-5 border-t p-5 md:p-10">
             <Image
               className="h-24 w-24"
               src="/assets/sites/mcgyver/mcwhurries.png"
@@ -69,7 +69,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
                 <b>Mint McWhurries</b>
                 {displayAmount(MCGYVER_ORDER.mcwhurries).toFixed(2)}
               </p>
-              <p className="text-stone-500">Mint ⸱ Medium</p>
+              <p className="text-ink-muted">Mint ⸱ Medium</p>
             </figcaption>
           </figure>
         </li>
@@ -97,7 +97,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
         >
           <span className="md:sr-only">Close</span>
         </button>
-        <aside className="pointer-events-none absolute inset-x-0 col-[1/2] row-[1/2] self-end bg-stone-800 p-5 text-center text-stone-200 md:col-[2/3]">
+        <aside className="bg-callout pointer-events-none absolute inset-x-0 col-[1/2] row-[1/2] self-end p-5 text-center text-stone-200 md:col-[2/3]">
           <p>
             At the checkout stage, they’re invited to donate. Try it now. Choose the amount you want
             to donate
@@ -106,12 +106,12 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
         </aside>
         <section
           aria-labelledby="donate-title"
-          className="grid bg-stone-200 p-5 text-center md:col-[2/3] md:row-[2/3] md:max-w-[36ch] md:pt-5 md:pb-3"
+          className="dark:bg-panel grid bg-stone-200 p-5 text-center md:col-[2/3] md:row-[2/3] md:max-w-[36ch] md:pt-5 md:pb-3"
         >
           <h2 id="donate-title" className="text-[1.25em] font-medium">
             Help babies on the lifeline
           </h2>
-          <p className="pt-3 pb-5 text-[1em] text-stone-500">
+          <p className="text-ink-muted pt-3 pb-5 text-[1em]">
             We're raising $2.5 million to fund life support devices for the tiniest heroes.
           </p>
           <DonationForm
@@ -138,7 +138,7 @@ export default function McGyver({ journey: site }: { journey: DemoJourneyMetadat
               {site.amounts.slice(1).map((amount) => (
                 <button
                   key={amount}
-                  className="rounded-xl border border-stone-400 px-5 py-3 md:py-4"
+                  className="border-line-strong rounded-xl border px-5 py-3 md:py-4"
                   disabled={isPending}
                   name="amount"
                   type="submit"
