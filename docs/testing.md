@@ -86,7 +86,15 @@ pnpm run test:e2e                     # every browser
 pnpm run test:e2e --project=chromium  # one browser
 ```
 
-The dev server can hide faults that only a production build has. `pnpm test:e2e:production` runs the tests tagged `@production` in Chromium against `pnpm start`. Run `pnpm build` first. The tag is on the main donor journey and on the account pop-up, which once broke only in production. Add it to a test when the behavior depends on the build.
+The dev server can hide faults that only a production build has, and it grows past 6 GB of memory over the whole suite. CI therefore tests the build, in two steps:
+
+```bash
+pnpm build
+pnpm test:e2e:production  # every test except those tagged @dev, against `pnpm start`
+pnpm test:e2e:dev         # the tests tagged @dev, against `pnpm dev`
+```
+
+Tag a test `@dev` only when it needs something that production refuses: the local email or push outbox, or staff controls without a sign-in. Both commands accept `--project`.
 
 ### Supported Browsers
 
@@ -130,8 +138,7 @@ The validation job checks:
 - source formatting;
 - lint, including which folder may import from which, and that no exceptions were added;
 - unused files, exports and packages;
-- pure and integration tests;
-- the Next.js build, including workflow bundles, and which functions it makes callable; and
-- the browser tests tagged `@production`, against that build. Its report is kept as `playwright-report-production` when the job fails.
+- pure and integration tests; and
+- the Next.js build, including workflow bundles, and which functions it makes callable.
 
-The browser job runs against the dev server, once per supported browser, side by side, each with its own database. Each run installs its browser, applies all migrations, runs that Playwright project, and retains its HTML report as `playwright-report-<browser>`. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.
+The browser job runs once per supported browser, side by side, each with its own database. Each run installs its browser, applies all migrations, builds the site, runs that Playwright project against the build, then runs the `@dev` tests against the dev server. It retains the HTML reports as `playwright-report-<browser>`, with the `@dev` report in its `dev` folder. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.

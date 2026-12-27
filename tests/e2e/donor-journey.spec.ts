@@ -73,45 +73,41 @@ async function donate(page: Page) {
   return tag;
 }
 
-test(
-  'donor can check out, and inspect tracking and reports',
-  { tag: '@production' },
-  async ({ page }) => {
-    // Headless Chromium blocks notifications. The tracking page then explains that in a longer note,
-    // which moves the report link just as the test clicks it.
-    await stubPushSubscription(page);
-    await page.goto('/mcgyver');
+test('donor can check out, and inspect tracking and reports', async ({ page }) => {
+  // Headless Chromium blocks notifications. The tracking page then explains that in a longer note,
+  // which moves the report link just as the test clicks it.
+  await stubPushSubscription(page);
+  await page.goto('/mcgyver');
 
-    await page.getByRole('button', { name: 'Round up RM0.08' }).click();
-    await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
-    await expect(page.getByRole('link', { name: 'View tracking' })).toBeVisible();
-    // The receipt's QR tracking link points at the configured demo host, not a hardcoded one.
-    const tag = decodeURIComponent(page.url().split('/').pop()!);
-    await expect(page.getByRole('link', { name: tag, exact: true }).first()).toHaveAttribute(
-      'href',
-      new RegExp(
-        `^${(process.env.NEXT_PUBLIC_DEMO_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/donations/`,
-      ),
-    );
+  await page.getByRole('button', { name: 'Round up RM0.08' }).click();
+  await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
+  await expect(page.getByRole('link', { name: 'View tracking' })).toBeVisible();
+  // The receipt's QR tracking link points at the configured demo host, not a hardcoded one.
+  const tag = decodeURIComponent(page.url().split('/').pop()!);
+  await expect(page.getByRole('link', { name: tag, exact: true }).first()).toHaveAttribute(
+    'href',
+    new RegExp(
+      `^${(process.env.NEXT_PUBLIC_DEMO_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/donations/`,
+    ),
+  );
 
-    await page.getByRole('link', { name: 'View tracking' }).click();
-    await expect(page).toHaveURL(/\/donations\/[^/]+$/);
-    await expect(page.getByRole('heading', { name: 'Tracking', level: 1 })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
+  await page.getByRole('link', { name: 'View tracking' }).click();
+  await expect(page).toHaveURL(/\/donations\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: 'Tracking', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
 
-    const auditReport = page.locator('a[href^="/ack/"]').first();
-    await expect(auditReport).toBeVisible();
-    // Reports fill up over the hour, so give this one the whole previous hour: McGyver reaches at least 175.
-    await ageAcknowledgement(tag);
-    await auditReport.click();
-    await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
-    const rows = page.locator('tr[id^="donation-"]');
-    const own = page.locator(`[id="donation-${tag}"]`);
-    await expect(own).toHaveClass(/bg-brand-tint/);
-    await expect(own).toBeInViewport();
-    expect(await rows.count()).toBeGreaterThanOrEqual(175);
-  },
-);
+  const auditReport = page.locator('a[href^="/ack/"]').first();
+  await expect(auditReport).toBeVisible();
+  // Reports fill up over the hour, so give this one the whole previous hour: McGyver reaches at least 175.
+  await ageAcknowledgement(tag);
+  await auditReport.click();
+  await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
+  const rows = page.locator('tr[id^="donation-"]');
+  const own = page.locator(`[id="donation-${tag}"]`);
+  await expect(own).toHaveClass(/bg-brand-tint/);
+  await expect(own).toBeInViewport();
+  expect(await rows.count()).toBeGreaterThanOrEqual(175);
+});
 
 test('the donation summary has a QR code for the full tracking address', async ({ page }) => {
   const tag = await donate(page);
@@ -131,104 +127,105 @@ test('the donation summary has a QR code for the full tracking address', async (
   await expect(page.getByRole('article').locator(`svg path[d="${modules}"]`)).toBeVisible();
 });
 
-test('donor gets notified first, then keeps the list with an account', async ({
-  page,
-  browser,
-}) => {
-  await stubPushSubscription(page);
-  const tag = await donate(page);
+test(
+  'donor gets notified first, then keeps the list with an account',
+  { tag: '@dev' },
+  async ({ page, browser }) => {
+    await stubPushSubscription(page);
+    const tag = await donate(page);
 
-  const accountPrompt = page.getByRole('link', { name: /saved in this browser only/ });
-  await expect(page.getByRole('button', { name: 'Get notified' })).toBeVisible();
-  await expect(accountPrompt).toHaveCount(0);
+    const accountPrompt = page.getByRole('link', { name: /saved in this browser only/ });
+    await expect(page.getByRole('button', { name: 'Get notified' })).toBeVisible();
+    await expect(accountPrompt).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Get notified' }).click();
-  const bellOn = page.getByRole('button', { name: 'Turn off notifications' });
-  const bellOff = page.getByRole('button', { name: 'Turn on notifications' });
-  const notifiedHere = /You’ll get a notification in this browser/;
-  const offHere = /Notifications are off in this browser/;
-  await expect(page.getByText(notifiedHere)).toBeVisible();
+    await page.getByRole('button', { name: 'Get notified' }).click();
+    const bellOn = page.getByRole('button', { name: 'Turn off notifications' });
+    const bellOff = page.getByRole('button', { name: 'Turn on notifications' });
+    const notifiedHere = /You’ll get a notification in this browser/;
+    const offHere = /Notifications are off in this browser/;
+    await expect(page.getByText(notifiedHere)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Send me a test' }).click();
-  await expect(page.getByText(/^Test sent/)).toBeVisible();
+    await page.getByRole('button', { name: 'Send me a test' }).click();
+    await expect(page.getByText(/^Test sent/)).toBeVisible();
 
-  // The bell turns off without unfollowing, survives a reload, and turns back on.
-  await bellOn.click();
-  await expect(page.getByText(offHere)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(offHere)).toBeVisible();
-  await bellOff.click();
-  await expect(bellOn).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+    // The bell turns off without unfollowing, survives a reload, and turns back on.
+    await bellOn.click();
+    await expect(page.getByText(offHere)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(offHere)).toBeVisible();
+    await bellOff.click();
+    await expect(bellOn).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
 
-  await accountPrompt.click();
-  await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
-  const email = `donor-${crypto.randomUUID()}@example.test`;
-  const password = 'correct horse battery';
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Create account' }).click();
+    await accountPrompt.click();
+    await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
+    const email = `donor-${crypto.randomUUID()}@example.test`;
+    const password = 'correct horse battery';
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Create account' }).click();
 
-  await expect(accountPrompt).toHaveCount(0);
-  await expect(page).toHaveURL((url) => decodeURIComponent(url.pathname) === `/donations/${tag}`);
-  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+    await expect(accountPrompt).toHaveCount(0);
+    await expect(page).toHaveURL((url) => decodeURIComponent(url.pathname) === `/donations/${tag}`);
+    await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
 
-  await expect(bellOn).toBeVisible();
+    await expect(bellOn).toBeVisible();
 
-  // A second signed-in browser follows the same list but has its own bell.
-  const other = await browser.newContext();
-  const second = await other.newPage();
-  await skipImages(second);
-  await stubPushSubscription(second);
-  await second.goto('/activate?mode=signin');
-  await second.getByLabel('Email').fill(email);
-  await second.getByLabel('Password').fill(password);
-  await second.getByRole('button', { name: 'Sign in' }).click();
-  await expect(second).toHaveURL(/\/donations$/);
-  await second.goto(`/donations/${encodeURIComponent(tag)}`);
-  await expect(second.getByText(offHere)).toBeVisible();
-  await second.getByRole('button', { name: 'Turn on notifications' }).click();
-  await expect(second.getByText(notifiedHere)).toBeVisible();
-  // The account lists both browsers and can turn off the other one.
-  await second.goto('/profile');
-  const turnOff = second.getByRole('button', { name: /^Turn off notifications on / });
-  await expect(turnOff).toHaveCount(2);
-  await expect(second.getByText('(this browser)')).toHaveCount(1);
-  await second
-    .getByRole('listitem')
-    .filter({ hasText: 'added' })
-    .filter({ hasNotText: '(this browser)' })
-    .getByRole('button')
-    .click();
-  await expect(turnOff).toHaveCount(1);
-  await other.close();
-  await page.reload();
-  await expect(page.getByText(offHere)).toBeVisible();
-  await bellOff.click();
-  await expect(bellOn).toBeVisible();
+    // A second signed-in browser follows the same list but has its own bell.
+    const other = await browser.newContext();
+    const second = await other.newPage();
+    await skipImages(second);
+    await stubPushSubscription(second);
+    await second.goto('/activate?mode=signin');
+    await second.getByLabel('Email').fill(email);
+    await second.getByLabel('Password').fill(password);
+    await second.getByRole('button', { name: 'Sign in' }).click();
+    await expect(second).toHaveURL(/\/donations$/);
+    await second.goto(`/donations/${encodeURIComponent(tag)}`);
+    await expect(second.getByText(offHere)).toBeVisible();
+    await second.getByRole('button', { name: 'Turn on notifications' }).click();
+    await expect(second.getByText(notifiedHere)).toBeVisible();
+    // The account lists both browsers and can turn off the other one.
+    await second.goto('/profile');
+    const turnOff = second.getByRole('button', { name: /^Turn off notifications on / });
+    await expect(turnOff).toHaveCount(2);
+    await expect(second.getByText('(this browser)')).toHaveCount(1);
+    await second
+      .getByRole('listitem')
+      .filter({ hasText: 'added' })
+      .filter({ hasNotText: '(this browser)' })
+      .getByRole('button')
+      .click();
+    await expect(turnOff).toHaveCount(1);
+    await other.close();
+    await page.reload();
+    await expect(page.getByText(offHere)).toBeVisible();
+    await bellOff.click();
+    await expect(bellOn).toBeVisible();
 
-  await page.goto('/profile');
-  await expect(page.getByText(email)).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Browser notifications' })).toBeChecked();
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page).not.toHaveURL(/profile/);
-  await page.goto('/donations');
-  await expect(page.getByText('No followed donations.')).toBeVisible();
+    await page.goto('/profile');
+    await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Browser notifications' })).toBeChecked();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).not.toHaveURL(/profile/);
+    await page.goto('/donations');
+    await expect(page.getByText('No followed donations.')).toBeVisible();
 
-  await page.goto('/activate?mode=signin');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('wrong password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText('The email or password is incorrect.')).toBeVisible();
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/donations$/);
-  await page.getByRole('link', { name: tag }).click();
-  // Signing out stopped this browser's updates, so the bell is off until turned on again.
-  await expect(page.getByText(offHere)).toBeVisible();
-});
+    await page.goto('/activate?mode=signin');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill('wrong password');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('The email or password is incorrect.')).toBeVisible();
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).toHaveURL(/\/donations$/);
+    await page.getByRole('link', { name: tag }).click();
+    // Signing out stopped this browser's updates, so the bell is off until turned on again.
+    await expect(page.getByText(offHere)).toBeVisible();
+  },
+);
 
 test('donor can still follow when notifications are blocked', async ({ page }) => {
   await ensurePushManager(page);
@@ -266,7 +263,7 @@ test('someone opening a shared tracking link can follow on their first visit', a
   }
 });
 
-test('donor can reset a forgotten password', async ({ page }) => {
+test('donor can reset a forgotten password', { tag: '@dev' }, async ({ page }) => {
   const email = `forgot-${crypto.randomUUID()}@example.test`;
   const password = 'a brand new password';
   await page.goto('/activate');
@@ -331,20 +328,16 @@ for (const { choice, donation, total } of [
   });
 }
 
-test(
-  'the account pop-up switches between creating an account and signing in',
-  { tag: '@production' },
-  async ({ page }) => {
-    await page.goto('/terms');
-    await page.getByRole('link', { name: 'Terms & Conditions' }).first().click();
-    const popUp = page.getByRole('dialog');
-    await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
-    await popUp.getByRole('link', { name: 'I have an account' }).click();
-    await expect(popUp.getByRole('button', { name: 'Sign in' })).toBeVisible();
-    await popUp.getByRole('link', { name: 'Create an account' }).click();
-    await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
-  },
-);
+test('the account pop-up switches between creating an account and signing in', async ({ page }) => {
+  await page.goto('/terms');
+  await page.getByRole('link', { name: 'Terms & Conditions' }).first().click();
+  const popUp = page.getByRole('dialog');
+  await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
+  await popUp.getByRole('link', { name: 'I have an account' }).click();
+  await expect(popUp.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await popUp.getByRole('link', { name: 'Create an account' }).click();
+  await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
+});
 
 test('the full account page switches in place, without a pop-up', async ({ page }) => {
   await page.goto('/activate?redirect=/profile');

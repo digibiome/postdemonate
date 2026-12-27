@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // `pnpm dev` with GROUND_ENABLED=true (playwright.config.ts): open, with no shared-data warning.
-test('staff take a new donation to the charity from /ground', async ({ page }) => {
+test('staff take a new donation to the charity from /ground', { tag: '@dev' }, async ({ page }) => {
   await page.goto('/ground');
   await expect(page.getByRole('heading', { name: 'Staff controls' })).toBeVisible();
   await expect(page.getByText('Shared environment')).toHaveCount(0);
@@ -49,7 +49,7 @@ test('staff take a new donation to the charity from /ground', async ({ page }) =
   await expectReport();
 });
 
-test('staff add a single job and finish it', async ({ page }) => {
+test('staff add a single job and finish it', { tag: '@dev' }, async ({ page }) => {
   await page.goto('/ground');
   await page.getByLabel('Job', { exact: true }).selectOption('simulate-trustee-settlement:1');
   await page.getByRole('button', { name: 'Add job' }).click();
