@@ -1,6 +1,12 @@
 import { readReportAddress, reportMetadata, type ReportProps } from '@/components/reports/address';
 import ScrollToRow from '@/components/reports/scroll-to-row';
-import { DonationRows, Facts, ReportPage, reportDate } from '@/components/reports/tracking-report';
+import {
+  donationRowId,
+  DonationRows,
+  Facts,
+  ReportPage,
+  reportDate,
+} from '@/components/reports/tracking-report';
 import { withCurrency } from '@/libraries/money';
 import { fillAcknowledgement } from '@/services/collection/generation';
 import { readAcknowledgementReport } from '@/services/reporting/tracking';
@@ -41,7 +47,7 @@ export default async function Page(props: ReportProps) {
         ]}
       />
       <DonationRows donations={report.donations} highlightTag={highlightTag} />
-      {highlightTag && <ScrollToRow id={`donation-${highlightTag}`} />}
+      {highlightTag && <ScrollToRow id={donationRowId(highlightTag)} />}
     </ReportPage>
   );
 }

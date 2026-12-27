@@ -29,6 +29,7 @@ These files need no database:
 | `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion              |
 | `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                      |
 | `tests/integration/browser-name.test.ts`            | Browser and device names shown in the notification list                      |
+| `tests/integration/donation-tag.test.ts`            | The private code in donation tags, and what public pages show                |
 | `tests/integration/log.test.ts`                     | The shape of a log line, private values kept out of it, and trying again     |
 | `tests/integration/database-address.test.ts`        | How strictly the database's certificate is checked                           |
 | `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries                 |
