@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { supersedeRemittances } from '@/repositories/remittance';
 import type { RemittanceIssuancePlanData } from '@/services/collection/types';
-import {
-  completeScheduledJob,
-  discoverScheduledJobs,
-  executeNonReconciliationJob,
-  prepareScheduledJob,
-} from '@/system/scheduling/jobs';
-import { createScheduledTask } from '@/system/scheduling/types';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import {
+  prepareJobPlan,
+  readJob,
+  runPhases,
+  runPhaseTwiceAtOnce,
+  scheduleJob,
+} from '@/tests/integration/jobs';
 import { createClosedRemittance } from '@/tests/integration/remittances';
 
 const SCHEDULED_AT = new Date('2036-03-01T11:00:00.000Z');
@@ -50,19 +51,19 @@ describe.sequential('the remittance issuance plan', () => {
 
   async function prepare(scheduledAt = SCHEDULED_AT) {
     const { client } = fixture;
-    const task = createScheduledTask(
+    const jobId = await scheduleJob(
+      client,
       { type: 'issue-merchant-remittance', merchantId },
       scheduledAt,
-      'plan',
     );
-    await discoverScheduledJobs(client, [task]);
-    const plan = (await prepareScheduledJob(client, task.jobId)) as RemittanceIssuancePlanData;
-    return { jobId: task.jobId, plan };
+    const plan = await prepareJobPlan(client, jobId, 'issue-merchant-remittance');
+    // Only jobs planned by an earlier version lack the rest of the plan.
+    return { jobId, plan: plan as RemittanceIssuancePlanData };
   }
 
   async function finish(jobId: string) {
-    await executeNonReconciliationJob(fixture.client, jobId);
-    return await completeScheduledJob(fixture.client, jobId);
+    await runPhases(fixture.client, jobId, ['execute', 'complete']);
+    return await readJob(fixture.client, jobId);
   }
 
   const read = (tag: string) =>
@@ -107,6 +108,24 @@ describe.sequential('the remittance issuance plan', () => {
       expect(status).toBe('SUPERSEDED');
       expect(remittanceSupersessionsFrom).toMatchObject([{ toRemittanceTag: tag }]);
     }
+  });
+
+  it('issues and replaces only once, however often its steps repeat', async () => {
+    const { client } = fixture;
+    await close(FIRST, 300, 2);
+    await close(SECOND, 500, 1);
+    const { jobId } = await prepare();
+    await runPhaseTwiceAtOnce(client, jobId, 'execute');
+    await finish(jobId);
+    expect({
+      supersessions: await client.remittanceSupersession.count({
+        where: { fromRemittanceTag: { in: [FIRST, SECOND] } },
+      }),
+      issued: await client.remittance.count({ where: { scheduledJobId: jobId } }),
+      pending: await client.remittance.count({
+        where: { tag: { in: [FIRST, SECOND] }, status: { in: ['OPEN', 'CLOSED'] } },
+      }),
+    }).toEqual({ supersessions: 2, issued: 1, pending: 0 });
   });
 
   it('leaves a remittance that closes after planning to the next job', async () => {
@@ -169,7 +188,7 @@ describe.sequential('the remittance issuance plan', () => {
         }),
       },
     });
-    await prepareScheduledJob(fixture.client, jobId);
+    await prepareJob(jobId, fixture.client);
     expect((await finish(jobId)).resultKey).toBe(count === 1 ? FIRST : supersedingRemittance.tag);
   });
 
@@ -178,14 +197,14 @@ describe.sequential('the remittance issuance plan', () => {
       await close(FIRST, 300, 2);
       await close(SECOND, 500, 1);
       const { jobId, plan } = await prepare();
-      await executeNonReconciliationJob(fixture.client, jobId);
+      await runPhases(fixture.client, jobId, ['execute']);
       return { jobId, tag: plan.supersedingRemittance.tag };
     }
 
     it('the amount differs from the donations', async () => {
       const { jobId, tag } = await issueBoth();
       await fixture.client.remittance.update({ where: { tag }, data: { amount: 900 } });
-      await expect(completeScheduledJob(fixture.client, jobId)).rejects.toThrow(
+      await expect(runJobPhase(jobId, 'complete', fixture.client)).rejects.toThrow(
         'does not match its donations',
       );
     });
@@ -193,7 +212,7 @@ describe.sequential('the remittance issuance plan', () => {
     it('the due time differs from the plan', async () => {
       const { jobId, tag } = await issueBoth();
       await fixture.client.remittance.update({ where: { tag }, data: { dueBy: SCHEDULED_AT } });
-      await expect(completeScheduledJob(fixture.client, jobId)).rejects.toThrow(
+      await expect(runJobPhase(jobId, 'complete', fixture.client)).rejects.toThrow(
         'does not match its plan',
       );
     });
@@ -201,7 +220,7 @@ describe.sequential('the remittance issuance plan', () => {
     it('a replaced remittance lost its link to the new one', async () => {
       const { jobId } = await issueBoth();
       await fixture.client.remittanceSupersession.delete({ where: { fromRemittanceTag: FIRST } });
-      await expect(completeScheduledJob(fixture.client, jobId)).rejects.toThrow(
+      await expect(runJobPhase(jobId, 'complete', fixture.client)).rejects.toThrow(
         'has no replacement',
       );
     });
@@ -213,7 +232,7 @@ describe.sequential('the remittance issuance plan', () => {
         where: { id: jobId },
         data: { resultKey: 'zero-work' },
       });
-      await expect(completeScheduledJob(fixture.client, jobId)).rejects.toThrow(
+      await expect(runJobPhase(jobId, 'complete', fixture.client)).rejects.toThrow(
         'is owed but not issued',
       );
     });

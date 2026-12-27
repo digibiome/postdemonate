@@ -5,6 +5,7 @@ import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment'
 import { createDonationWithClient } from '@/services/collection/donation';
 import { ensureAcknowledgementVolume, fillAcknowledgement } from '@/services/collection/generation';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { prepareJobPlan, runJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
 
 const { afterCallbacks } = vi.hoisted(() => ({
   afterCallbacks: [] as (() => Promise<void>)[],
@@ -366,17 +367,12 @@ describe.sequential('acknowledgement volume', () => {
     const issuedAt = new Date('2027-05-01T02:40:00.000Z');
     const { remittanceTag } = await read(tag);
     await client.remittance.update({ where: { tag: remittanceTag }, data: { closedBy: issuedAt } });
-    const { body } = await fixture.rpc<{ jobId: string }>({
-      action: 'discover',
-      input: { type: 'issue-merchant-remittance', merchantId },
-      scheduledAt: issuedAt.toISOString(),
-      key: `issue-volume-${merchantId}`,
-    });
-    if (!body.ok) throw new Error(body.error);
-    const { jobId } = body.result;
-    await fixture.rpc({ action: 'prepare', jobId });
-    await fixture.rpc({ action: 'execute', jobId });
-    await fixture.rpc({ action: 'complete', jobId });
+    const jobId = await scheduleJob(
+      client,
+      { type: 'issue-merchant-remittance', merchantId },
+      issuedAt,
+    );
+    await runJob(client, jobId);
 
     const { donations, remittance } = await read(tag);
     expect(donations.length).toBeGreaterThan(5);
@@ -385,18 +381,15 @@ describe.sequential('acknowledgement volume', () => {
   });
 
   async function rotate(partnershipId: number) {
-    const { body } = await fixture.rpc<{ jobId: string }>({
-      action: 'discover',
-      input: { type: 'rotate-acknowledgement', partnershipId },
-      scheduledAt: PERIOD_END.toISOString(),
-      key: `ack-volume-${partnershipId}`,
-    });
-    if (!body.ok) throw new Error(body.error);
-    const { jobId } = body.result;
-    await fixture.rpc({ action: 'prepare', jobId });
-    await fixture.rpc({ action: 'execute', jobId, repeat: 2 });
-    await fixture.rpc({ action: 'complete', jobId });
-    return await fixture.client.acknowledgement.findUniqueOrThrow({
+    const { client } = fixture;
+    const jobId = await scheduleJob(
+      client,
+      { type: 'rotate-acknowledgement', partnershipId },
+      PERIOD_END,
+    );
+    await prepareJobPlan(client, jobId, 'rotate-acknowledgement');
+    await runPhases(client, jobId, ['execute', 'execute', 'complete']);
+    return await client.acknowledgement.findUniqueOrThrow({
       where: { scheduledJobId: jobId },
       include: { donations: true },
     });

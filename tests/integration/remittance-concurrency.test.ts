@@ -1,12 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  completeScheduledJob,
-  discoverScheduledJobs,
-  executeNonReconciliationJob,
-  prepareScheduledJob,
-} from '@/system/scheduling/jobs';
-import { createScheduledTask } from '@/system/scheduling/types';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { readJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
 import { createClosedRemittance } from '@/tests/integration/remittances';
 
 const ROUNDS = 40;
@@ -52,20 +47,18 @@ describe.sequential('simultaneous attempts at one remittance job', () => {
           });
         }
 
-        const task = createScheduledTask(
+        const jobId = await scheduleJob(
+          client,
           { type: 'issue-merchant-remittance', merchantId },
           scheduledAt,
-          `concurrent-${round}`,
         );
-        const { jobId } = task;
-        await discoverScheduledJobs(client, [task]);
-        await prepareScheduledJob(client, jobId);
+        await prepareJob(jobId, client);
         // An attempt may fail and be retried, but none may spoil the result.
         await Promise.allSettled(
-          Array.from({ length: ATTEMPTS }, () => executeNonReconciliationJob(client, jobId)),
+          Array.from({ length: ATTEMPTS }, () => runJobPhase(jobId, 'execute', client)),
         );
-        await executeNonReconciliationJob(client, jobId);
-        const job = await completeScheduledJob(client, jobId);
+        await runPhases(client, jobId, ['execute', 'complete']);
+        const job = await readJob(client, jobId);
         expect(job.status).toBe('COMPLETED');
 
         const issued = await client.remittance.findMany({
