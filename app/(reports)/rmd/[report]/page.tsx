@@ -11,11 +11,11 @@ type Props = {
 };
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `${(await params).report} | Remittance reminder` };
+  return { title: `${decodeURIComponent((await params).report)} | Remittance reminder` };
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  const reminder = await readRemittanceReminder((await params).report);
+  const reminder = await readRemittanceReminder(decodeURIComponent((await params).report));
   if (!reminder) notFound();
   const queryTag = (await searchParams).tag;
   const donations = reminder.remittance.acknowledgements.flatMap((ack) => ack.donations);

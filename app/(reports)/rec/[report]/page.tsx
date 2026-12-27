@@ -7,10 +7,10 @@ import { notFound } from 'next/navigation';
 
 type Props = { params: Promise<{ report: string }>; searchParams: Promise<{ tag?: string | string[] }> };
 export const dynamic = 'force-dynamic';
-export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: `${(await params).report} | Reconciliation report` }; }
+export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: `${decodeURIComponent((await params).report)} | Reconciliation report` }; }
 
 export default async function Page({ params, searchParams }: Props) {
-  const report = await readReconciliationReport((await params).report);
+  const report = await readReconciliationReport(decodeURIComponent((await params).report));
   if (!report) notFound();
   const query = (await searchParams).tag;
   const donationTag = Array.isArray(query) ? query[0] : query;

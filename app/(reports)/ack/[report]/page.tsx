@@ -13,11 +13,11 @@ type Props = {
 };
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `${(await params).report} | Acknowledgement report` };
+  return { title: `${decodeURIComponent((await params).report)} | Acknowledgement report` };
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  const { report: tag } = await params;
+  const tag = decodeURIComponent((await params).report);
   // Covers a donor who opens the report before the fill started by their donation has finished.
   await fillAcknowledgement({ tag, trigger: 'report-view' });
   const report = await readAcknowledgementReport(tag);

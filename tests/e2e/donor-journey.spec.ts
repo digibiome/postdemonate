@@ -2,6 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import 'dotenv/config';
 import { Client } from 'pg';
+import { QRCodeSVG } from 'qrcode.react';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 /** Browsers under test cannot reach a real push service, so stand in for the subscription. */
 async function stubPushSubscription(page: Page) {
@@ -78,6 +81,24 @@ test('donor can check out, and inspect tracking and reports', async ({ page }) =
   await expect(own).toHaveClass(/bg-brand-50/);
   await expect(own).toBeInViewport();
   expect(await rows.count()).toBeGreaterThanOrEqual(175);
+});
+
+test('the donation summary has a QR code for the full tracking address', async ({ page }) => {
+  const tag = await donate(page);
+  await page.goto(`/donations/${encodeURIComponent(tag)}/summary`);
+
+  // The same address always draws the same code, so compare it with one drawn here.
+  const base = (process.env.NEXT_PUBLIC_DEMO_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+  const expected = renderToStaticMarkup(
+    createElement(QRCodeSVG, {
+      value: `${base}/donations/${encodeURIComponent(tag)}`,
+      size: 128,
+      level: 'H',
+      imageSettings: { src: '/logo.svg', width: 32, height: 32, excavate: true },
+    }),
+  );
+  const modules = [...expected.matchAll(/ d="([^"]+)"/g)].at(-1)![1];
+  await expect(page.getByRole('article').locator(`svg path[d="${modules}"]`)).toBeVisible();
 });
 
 test('donor gets notified first, then keeps the list with an account', async ({
