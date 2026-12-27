@@ -40,25 +40,30 @@ export async function getAllOverviews() {
 }
 
 export async function getDetails(slug: string) {
-  return await prisma.merchant.findFirst({
-    where: {
-      slug: slug,
-    },
-    select: {
-      name: true,
-      slug: true,
-      url: true,
-      about: true,
-      partnerships: {
-        select: {
-          donations: {
-            select: {
-              id: true,
-              amount: true,
-            },
-          },
-        },
+  const [merchant, donations] = await Promise.all([
+    prisma.merchant.findUnique({
+      where: { slug },
+      select: {
+        name: true,
+        slug: true,
+        url: true,
+        about: true,
+        _count: { select: { partnerships: true } },
       },
-    },
-  });
+    }),
+    prisma.donation.aggregate({
+      where: { partnership: { merchant: { slug } } },
+      _count: true,
+      _sum: { amount: true },
+    }),
+  ]);
+  if (!merchant) return null;
+
+  const { _count, ...details } = merchant;
+  return {
+    ...details,
+    campaignCount: _count.partnerships,
+    donationCount: donations._count,
+    donationTotal: donations._sum.amount ?? 0,
+  };
 }
