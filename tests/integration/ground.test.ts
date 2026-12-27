@@ -113,7 +113,10 @@ describe.sequential('manual donation stages', () => {
         await createManualJob(client, { type: 'rotate-acknowledgement', partnershipId }),
       );
     }
-    const missed = await client.remittance.findMany({ where: { merchantId, status: 'CLOSED' } });
+    // An empty one can be left from the tests before, when they run around 7 PM.
+    const missed = await client.remittance.findMany({
+      where: { merchantId, status: 'CLOSED', amount: { gt: 0 } },
+    });
     expect(missed).toHaveLength(2);
     tags.push(await donate('chris'));
     await endEvening();
