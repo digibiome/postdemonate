@@ -19,7 +19,7 @@ export function matchEntriesToAdvices(
   }[],
   advices: Advice[],
   regex: RegExp,
-): [MatchedEntries, UnmatchedEntries, Map<string, MatchingAdvice>, number] {
+): [MatchedEntries, UnmatchedEntries, Map<string, MatchingAdvice>] {
   const matchingAdvices = new Map(
     advices.map(({ tag, ...advice }) => [
       tag,
@@ -28,9 +28,7 @@ export function matchEntriesToAdvices(
   );
   const unmatchedEntries = new Set<number>();
   const matchedEntries = new Map<number, string>();
-  let columnTotal = 0;
   for (const entry of entries) {
-    columnTotal += entry.amount;
     const bankDetail = (entry.detailOne || '') + (entry.detailTwo || '');
     const tagMatches = bankDetail.match(regex);
     if (tagMatches === null) {
@@ -52,7 +50,7 @@ export function matchEntriesToAdvices(
     adviceMatch.latestTransactionAt = entry.createdAt;
     matchingAdvices.set(adviceTag, adviceMatch);
   }
-  return [matchedEntries, unmatchedEntries, matchingAdvices, columnTotal];
+  return [matchedEntries, unmatchedEntries, matchingAdvices];
 }
 export async function prepareBankingContext(
   tx: TransactionClient,

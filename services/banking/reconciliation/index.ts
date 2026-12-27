@@ -19,6 +19,7 @@ import {
   prepareBankingContext,
 } from '@/services/banking/reconciliation/utilities';
 import type {
+  Entry,
   MatchingAdvice,
   ReconciliationPlan,
   ScheduledMatchingAdvice,
@@ -106,8 +107,14 @@ function adviceMap(advices: { tag: string; amount: number; balance: number; dueB
   );
 }
 
-function entryColumnTotal(entries: { amount: number }[]) {
-  return entries.reduce((sum, entry) => sum + entry.amount, 0);
+/**
+ * Totals the entries that the account balance does not include yet. Money counts from the first
+ * reconciliation that sees it, matched or not, so an entry being retried is already included.
+ */
+function newEntryTotal(entries: Entry[]) {
+  return entries
+    .filter(({ matchAttemptCount }) => matchAttemptCount === 0)
+    .reduce((sum, entry) => sum + entry.amount, 0);
 }
 
 function uniqueSortedAdviceTags(matched: Array<[number, string]>) {
@@ -138,22 +145,20 @@ export async function prepareReconciliation(
     debitConfig.getEntries(tx, bankAccount.id),
     debitConfig.getAdvices(tx, bankAccount.id),
   ]);
-  const [matchedCredits, unmatchedCredits, remittances, totalCredited] =
+  const [matchedCredits, unmatchedCredits, remittances] =
     bankAccount.reconciliationType === ReconciliationType.MANUAL
       ? ([
           new Map<number, string>(),
           new Set<number>(),
           adviceMap(unreconciledRemittances),
-          entryColumnTotal(unreconciledCredits),
         ] as const)
       : matchEntriesToAdvices(unreconciledCredits, unreconciledRemittances, creditConfig.regex);
-  const [matchedDebits, unmatchedDebits, settlements, totalDebited] =
+  const [matchedDebits, unmatchedDebits, settlements] =
     bankAccount.reconciliationType === ReconciliationType.MANUAL
       ? ([
           new Map<number, string>(),
           new Set<number>(),
           adviceMap(unreconciledSettlements),
-          entryColumnTotal(unreconciledDebits),
         ] as const)
       : matchEntriesToAdvices(unreconciledDebits, unreconciledSettlements, debitConfig.regex);
   const creditsById = new Map(unreconciledCredits.map((entry) => [entry.id, entry]));
@@ -200,7 +205,9 @@ export async function prepareReconciliation(
     bankAccount: {
       id: bankAccount.id,
       openingBalance: bankAccount.balance,
-      closingBalance: bankAccount.balance + totalCredited - totalDebited,
+      closingBalance: bankAccount.balance +
+        newEntryTotal(unreconciledCredits) -
+        newEntryTotal(unreconciledDebits),
     },
     reconciliation: {
       tag: reconciliation.tag,
