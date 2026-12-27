@@ -71,7 +71,7 @@ function Identity({
 
 export default async function Page({ params }: { params: Promise<{ tag: string }> }) {
   const tag = decodeURIComponent((await params).tag);
-  const { user } = await ensureSession();
+  const { user, created } = await ensureSession();
   const donation = await readTrackingDonation(tag, user.id);
   if (!donation) notFound();
   const following = donation.tracking.length > 0;
@@ -180,6 +180,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                 tag={tag}
                 following={following}
                 anonymous={Boolean(user.isAnonymous)}
+                firstVisit={created}
                 vapidPublicKey={process.env.VAPID_PUBLIC_KEY}
               >
                 <DonationStatus donation={donation} timezone={timezone} />
