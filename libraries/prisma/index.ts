@@ -14,9 +14,23 @@ export type Database = PrismaClient | Transaction;
 
 type PrismaGlobal = typeof globalThis & { __postdonatePrisma?: PrismaClient };
 
+/**
+ * Neon's addresses ask for `sslmode=require`. The driver checks the server's certificate in full for
+ * it today, but its next major version will not, and it warns about that in every new process. This
+ * asks for the full check by name.
+ */
+export function withCheckedCertificate(connectionString: string) {
+  return connectionString.replace(
+    /([?&]sslmode=)(?:prefer|require|verify-ca)(?=&|$)/,
+    '$1verify-full',
+  );
+}
+
 /** Creates a Prisma client with its own connection pool. Callers own `$disconnect()`. */
 export function createPrismaClient(connectionString: string = requireSetting('DATABASE_URL')) {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString: withCheckedCertificate(connectionString) }),
+  });
 }
 
 /**

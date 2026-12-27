@@ -27,7 +27,12 @@ export default defineConfig({
     },
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices['Desktop Firefox'],
+        // Firefox opens a list of remembered entries just after a test fills in a field, and a
+        // press outside an open list only closes it. The button then never gets the click.
+        launchOptions: { firefoxUserPrefs: { 'browser.formfill.enable': false } },
+      },
     },
     {
       name: 'webkit',

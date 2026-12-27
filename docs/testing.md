@@ -31,6 +31,7 @@ These files need no database:
 | `tests/integration/browser-name.test.ts`            | Browser and device names shown in the notification list                      |
 | `tests/integration/donation-tag.test.ts`            | The private code in donation tags, and what public pages show                |
 | `tests/integration/log.test.ts`                     | The shape of a log line, private values kept out of it, and trying again     |
+| `tests/integration/database-address.test.ts`        | How strictly the database's certificate is checked                           |
 | `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries                 |
 
 They share the integration Vitest configuration and domain area.
@@ -117,6 +118,7 @@ Every browser test runs in all three projects, at desktop size. Playwright's Web
 Known differences:
 
 - WebKit: the tests add a stand-in for the Push API, which Playwright's build lacks and Safari has.
+- Firefox: form history is off. Its list of remembered entries opens just after a test fills in a field, and swallows the next click.
 
 ### What the Tests Cover
 
