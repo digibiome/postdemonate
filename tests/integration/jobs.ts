@@ -4,10 +4,11 @@ import {
   discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
-  parseScheduledJobPlan,
-  type ScheduledJobPlan,
-} from '@/system/scheduling/jobs';
-import { prepareJob, runJobPhase, type JobPhase } from '@/system/scheduling/phases';
+} from '@/system/scheduling/dispatch';
+import type { JobPhase } from '@/system/scheduling/definition';
+import type { ScheduledJobPlan } from '@/system/scheduling/jobs';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { parseScheduledJobPlan } from '@/system/scheduling/plans';
 import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/types';
 
 // These helpers only call what the live workflow and scheduler call. Keep job steps out of them.

@@ -71,11 +71,13 @@ describe.sequential('simulated bank payments', () => {
     );
     const planJson = '{"version":1,"type":"simulate-trustee-settlement"}';
     await client.scheduledJobRun.update({ where: { id: jobId }, data: { planJson } });
-    await expect(prepareJob(jobId, client)).rejects.toThrow('Invalid simulation plan');
+    await expect(prepareJob(jobId, client)).rejects.toThrow(
+      'Invalid simulate-trustee-settlement plan',
+    );
     expect(await readJob(client, jobId)).toMatchObject({
       planJson,
       failureCount: 1,
-      lastError: 'Invalid simulation plan',
+      lastError: expect.stringContaining('Invalid simulate-trustee-settlement plan'),
     });
   });
 });

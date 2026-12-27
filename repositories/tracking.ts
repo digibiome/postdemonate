@@ -1,5 +1,5 @@
 import { TrackingStatus } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 interface CreateTrackingDTO {
   userId: string;
@@ -8,22 +8,22 @@ interface CreateTrackingDTO {
   timezone: string;
 }
 export async function createTrackingWithClient(
-  tx: TransactionClient,
+  client: Database,
   { userId, donationTag, status, timezone }: CreateTrackingDTO,
 ) {
-  return await tx.tracking.upsert({
+  return await client.tracking.upsert({
     where: { tracker: { userId, donationTag } },
     update: { status, timezone },
     create: { userId, donationTag, status, timezone },
   });
 }
 export async function updateTrackingStatusWithClient(
-  tx: TransactionClient,
+  client: Database,
   ids: number[],
   status: TrackingStatus,
 ) {
   if (ids.length === 0) return;
-  await tx.tracking.updateMany({
+  await client.tracking.updateMany({
     where: {
       id: {
         in: ids,
@@ -39,10 +39,10 @@ interface DeleteTrackingDTO {
   donationTag: string;
 }
 export async function deleteTrackingWithClient(
-  tx: TransactionClient,
+  client: Database,
   { userId, donationTag }: DeleteTrackingDTO,
 ) {
-  return await tx.tracking.delete({
+  return await client.tracking.delete({
     where: {
       tracker: {
         userId: userId,

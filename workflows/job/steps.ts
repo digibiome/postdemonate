@@ -1,5 +1,6 @@
 import { notifyFollowers } from '@/services/notification/followers';
-import { prepareJob, runJobPhase, type JobPhase } from '@/system/scheduling/phases';
+import type { JobPhase } from '@/system/scheduling/definition';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 
 export async function prepareJobStep(jobId: string) {
   'use step';

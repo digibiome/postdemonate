@@ -3,20 +3,19 @@ import {
   RemittanceStatus,
   RemittanceSupersessionReason,
 } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { inTransaction } from '@/libraries/prisma';
+import type { Database, Transaction } from '@/libraries/prisma';
 import { closeAcknowledgementsByRemittanceTag } from '@/repositories/acknowledgement';
 import { aggregateDonationsByRemittance } from '@/repositories/donation';
 import { acknowledgementCloseReason, type OpenRemittanceDTO } from '@/repositories/types';
 
-export async function findOpenRemittancesByMerchantId(tx: TransactionClient, merchantId: number) {
-  return await tx.remittance.findMany({
+export async function findOpenRemittancesByMerchantId(client: Database, merchantId: number) {
+  return await client.remittance.findMany({
     where: { merchantId, status: RemittanceStatus.OPEN },
     orderBy: { createdAt: 'desc' },
   });
 }
-export async function openRemittance(tx: TransactionClient, openRemittanceDTO: OpenRemittanceDTO) {
-  // Not an upsert, which fails when a donation and a job open the same remittance at once.
+export async function openRemittance(tx: Transaction, openRemittanceDTO: OpenRemittanceDTO) {
+  // A repeated job finds the remittance that it opened before.
   await tx.remittance.createMany({
     data: { status: RemittanceStatus.OPEN, ...openRemittanceDTO },
     skipDuplicates: true,
@@ -38,39 +37,37 @@ export async function openRemittance(tx: TransactionClient, openRemittanceDTO: O
  * repeated call cannot reopen the way to issuing it again.
  */
 export async function closeRemittance(
-  client: TransactionClient,
+  tx: Transaction,
   tag: string,
   closeReason: RemittanceCloseReason = RemittanceCloseReason.SCHEDULED_ROTATION,
   closedAt = new Date(),
 ) {
-  return await inTransaction(client, async (tx) => {
-    await lockRemittances(tx, [tag]);
-    await closeAcknowledgementsByRemittanceTag(
-      tx,
-      tag,
-      acknowledgementCloseReason.get(closeReason),
+  await lockRemittances(tx, [tag]);
+  await closeAcknowledgementsByRemittanceTag(
+    tx,
+    tag,
+    acknowledgementCloseReason.get(closeReason),
+    closedAt,
+  );
+  const { amount, count } = await aggregateDonationsByRemittance(tx, tag);
+  await tx.remittance.updateMany({
+    where: { tag, status: RemittanceStatus.OPEN },
+    data: {
+      amount,
+      balance: amount,
+      count,
+      status: RemittanceStatus.CLOSED,
       closedAt,
-    );
-    const { amount, count } = await aggregateDonationsByRemittance(tx, tag);
-    await tx.remittance.updateMany({
-      where: { tag, status: RemittanceStatus.OPEN },
-      data: {
-        amount,
-        balance: amount,
-        count,
-        status: RemittanceStatus.CLOSED,
-        closedAt,
-        closeReason,
-      },
-    });
-    return await tx.remittance.findUniqueOrThrow({ where: { tag } });
+      closeReason,
+    },
   });
+  return await tx.remittance.findUniqueOrThrow({ where: { tag } });
 }
 /**
  * Waits for donations that are being recorded, and keeps new ones out until the transaction ends.
  * See `holdOpenPeriod`.
  */
-export async function lockRemittances(tx: TransactionClient, tags: string[]) {
+export async function lockRemittances(tx: Transaction, tags: string[]) {
   await tx.$queryRaw`
     SELECT 1 FROM "Remittance" WHERE "tag" = ANY(${tags})
     ORDER BY "tag" FOR NO KEY UPDATE`;
@@ -81,7 +78,7 @@ export async function lockRemittances(tx: TransactionClient, tags: string[]) {
  * remittance, so donations left on a superseded remittance would never move again.
  */
 export async function supersedeRemittances(
-  tx: TransactionClient,
+  tx: Transaction,
   tags: string[],
   to: string,
   closedAt = new Date(),
@@ -117,12 +114,8 @@ export async function supersedeRemittances(
 export const REMITTANCE_TO_ISSUE = { status: RemittanceStatus.CLOSED, amount: { gt: 0 } };
 
 /** The remittances to bill once the periods that end by `endedBy` have closed. */
-export async function findRemittancesToBill(
-  tx: TransactionClient,
-  merchantId: number,
-  endedBy: Date,
-) {
-  return await tx.remittance.findMany({
+export async function findRemittancesToBill(client: Database, merchantId: number, endedBy: Date) {
+  return await client.remittance.findMany({
     where: {
       merchantId,
       OR: [REMITTANCE_TO_ISSUE, { status: RemittanceStatus.OPEN, closedBy: { lte: endedBy } }],
@@ -131,7 +124,7 @@ export async function findRemittancesToBill(
     select: { tag: true },
   });
 }
-export async function issueRemittance(tx: TransactionClient, tag: string, issuedAt = new Date()) {
+export async function issueRemittance(tx: Transaction, tag: string, issuedAt = new Date()) {
   return await tx.remittance.update({
     where: { tag },
     data: { issuedAt, status: RemittanceStatus.ISSUED },
