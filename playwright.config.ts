@@ -25,6 +25,8 @@ export default defineConfig({
     },
     {
       name: 'webkit',
+      // The slowest browser in CI: its longest test comes close to the default limit.
+      timeout: 120_000,
       use: { ...devices['Desktop Safari'] },
     },
   ],

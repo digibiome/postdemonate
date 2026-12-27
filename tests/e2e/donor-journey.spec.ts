@@ -41,8 +41,8 @@ async function stubPushSubscription(page: Page) {
 }
 
 /**
- * Turns on the bell and waits for the refresh that follows. In Firefox, a full page load that
- * interrupts the refresh returns to the current page instead (#73).
+ * Turns on the bell and waits for the refresh that follows. In Firefox and WebKit, a full page
+ * load that interrupts the refresh can return to the current page instead (#73).
  */
 async function turnOnBell(page: Page) {
   const { pathname } = new URL(page.url());
