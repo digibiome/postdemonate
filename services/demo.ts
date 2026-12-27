@@ -1,7 +1,7 @@
 import type { DemoJourneyMetadata } from '@/domain/demo';
 import { DemoConfigurationError } from '@/domain/demo';
 import { prisma } from '@/libraries/prisma';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { connection } from 'next/server';
 
 const metadataSelect = {
@@ -30,8 +30,8 @@ export async function getDemoJourney(key: string): Promise<DemoJourneyMetadata |
   });
 }
 
-export async function resolveDemoDonationTargetWithClient(tx: TransactionClient, key: string) {
-  const journey = await tx.demoJourney.findUnique({
+export async function resolveDemoDonationTargetWithClient(client: Database, key: string) {
+  const journey = await client.demoJourney.findUnique({
     where: { key },
     select: {
       key: true,

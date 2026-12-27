@@ -1,10 +1,9 @@
-import { DonationStatus, TrackingStatus } from '@/database/resources/enums';
 import { DomainError } from '@/domain/errors';
 import { DonationErrorCode } from '@/domain/errors/donation';
 import { TrackingErrorCode } from '@/domain/errors/tracking';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
-export async function verifyTrackerWithClient(client: TransactionClient, userId: string) {
+export async function verifyTrackerWithClient(client: Database, userId: string) {
   const user = await client.user.findFirst({
     where: {
       id: userId,
@@ -16,10 +15,7 @@ export async function verifyTrackerWithClient(client: TransactionClient, userId:
   if (user === null) throw new DomainError(TrackingErrorCode.TRACKER_NOT_FOUND);
   return user;
 }
-export async function verifyDonationForTrackingWithClient(
-  client: TransactionClient,
-  donationTag: string,
-) {
+export async function verifyDonationForTrackingWithClient(client: Database, donationTag: string) {
   const donation = await client.donation.findFirst({
     where: {
       tag: donationTag,
@@ -73,19 +69,4 @@ export async function verifyDonationForTrackingWithClient(
       charity: partnership.campaign.charity.name,
     },
   };
-}
-export function getTrackingStatus(donationStatus: DonationStatus) {
-  switch (donationStatus) {
-    case DonationStatus.RELEASED:
-      return TrackingStatus.RELEASED;
-    case DonationStatus.PENDING:
-      return TrackingStatus.PENDING;
-    case DonationStatus.SCHEDULED:
-    case DonationStatus.REMITTED:
-      return TrackingStatus.REMITTED;
-    case DonationStatus.DELAYED:
-      return TrackingStatus.DELAYED;
-    default:
-      return TrackingStatus.TRACKING;
-  }
 }

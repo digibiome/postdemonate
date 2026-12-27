@@ -21,18 +21,16 @@ export class DemoConfigurationError extends Error {
   }
 }
 
-const MCGYVER_BURGER_SET = 1690;
-const MCGYVER_MCWHURRIES = 460;
-const MCGYVER_SUBTOTAL = MCGYVER_BURGER_SET + MCGYVER_MCWHURRIES;
-const MCGYVER_SST = Math.round(MCGYVER_SUBTOTAL * 0.08);
+/** Adds the tax and total to a shop's prices, all in minor units. */
+function order<Prices extends Record<string, number>>(prices: Prices) {
+  const subtotal = Object.values(prices).reduce((sum, price) => sum + price, 0);
+  const sst = Math.round(subtotal * 0.08);
+  return { ...prices, sst, total: subtotal + sst };
+}
 
-/** The McGyver order before any donation, in minor units, shown at checkout and on the receipt. */
-export const MCGYVER_ORDER = {
-  burgerSet: MCGYVER_BURGER_SET,
-  mcwhurries: MCGYVER_MCWHURRIES,
-  sst: MCGYVER_SST,
-  total: MCGYVER_SUBTOTAL + MCGYVER_SST,
-} as const;
+/** What each shop sells before any donation, shown at its checkout and on its receipt. */
+export const MCGYVER_ORDER = order({ burgerSet: 1690, mcwhurries: 460 });
+export const BESCO_ORDER = order({ loaf: 449, butter: 419, water: 419 });
 
 export function isAllowedDemoAmount(
   journey: Pick<DemoJourneyMetadata, 'amounts'>,

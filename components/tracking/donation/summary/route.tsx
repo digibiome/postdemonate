@@ -17,9 +17,8 @@ export default async function DonationSummaryRoute({
   const donation = await readTrackingDonation(tag, user.id);
   if (!donation) notFound();
 
-  const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const amount = withCurrency(donation.amount, ['en-MY', donation.currency ?? 'MYR']);
-  const content = <DonationSummary donation={donation} amount={amount} timezone={timezone} />;
+  const content = <DonationSummary donation={donation} amount={amount} />;
 
   if (intercepted) return <DonationSummaryDialog>{content}</DonationSummaryDialog>;
 

@@ -1,10 +1,10 @@
+import { statusRules } from '@/domain/donation-status';
 import {
-  getTrackingStatus,
   verifyDonationForTrackingWithClient,
   verifyTrackerWithClient,
 } from '@/domain/verification/tracking';
 import { createTrackingWithClient, deleteTrackingWithClient } from '@/repositories/tracking';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';
 
 type FollowDonationInput = {
@@ -14,7 +14,7 @@ type FollowDonationInput = {
 };
 
 export async function followDonationWithClient(
-  client: TransactionClient,
+  client: Database,
   { userId, donationTag, timezone }: FollowDonationInput,
 ) {
   const tracker = await verifyTrackerWithClient(client, userId);
@@ -22,7 +22,7 @@ export async function followDonationWithClient(
   return await createTrackingWithClient(client, {
     userId: tracker.id,
     donationTag: donation.details.tag,
-    status: getTrackingStatus(donation.details.status),
+    status: statusRules(donation.details.status).tracking,
     timezone,
   });
 }
@@ -32,7 +32,7 @@ export async function followDonation(input: FollowDonationInput) {
 }
 
 export async function unfollowDonationWithClient(
-  client: TransactionClient,
+  client: Database,
   { userId, donationTag }: Pick<FollowDonationInput, 'userId' | 'donationTag'>,
 ) {
   const tracker = await verifyTrackerWithClient(client, userId);

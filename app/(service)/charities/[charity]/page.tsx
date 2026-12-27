@@ -1,84 +1,26 @@
+import Flag from '@/components/graphics/flag';
+import Money from '@/components/graphics/money';
+import QRCode from '@/components/graphics/qrCode';
+import PartnerProfile from '@/components/partners/profile';
 import { withCurrency } from '@/libraries/money';
 import { getDetails } from '@/services/charity';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import Money from '@/components/graphics/money';
-import News from '@/components/graphics/news';
-import QRCode from '@/components/graphics/qrCode';
-import Flag from '@/components/graphics/flag';
 
 export default async function Charity({ params }: { params: Promise<{ charity: string }> }) {
-  const charitySlug = decodeURIComponent((await params).charity);
-  const charity = await getDetails(charitySlug);
+  const charity = await getDetails(decodeURIComponent((await params).charity));
   if (!charity) notFound();
   return (
-    <main className="partner__profile group" aria-labelledby="hero">
-      <header className="partner__header">
-        <hgroup className="grid grow gap-2">
-          <h1 className="text-xs leading-none">Charity</h1>
-          <h2 className="inline-flex items-center gap-2 text-xl leading-none sm:text-3xl">
-            <Image
-              className="border-line rounded-xl border bg-white p-1"
-              src={`/assets/charities/${charity.slug}/logo.png`}
-              alt=""
-              width={32}
-              height={32}
-            />
-            {charity.name}
-          </h2>
-        </hgroup>
-      </header>
-
-      <nav className="partner__tabs">
-        <fieldset className="me-4 flex shrink-0 gap-4">
-          <label className="inline-flex items-center gap-2">
-            <input className="peer sr-only" type="radio" name="menu" id="overview" defaultChecked />
-            <span className="text-ink-muted peer-checked:border-b-ink peer-checked:text-ink inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 peer-checked:font-medium">
-              <News className="size-3.5" />
-              Overview
-            </span>
-          </label>
-        </fieldset>
-        <a
-          className="border-line-control my-1 ms-auto me-1 shrink-0 rounded-xl border px-3 py-1"
-          href="mailto:campaign@postdonate.com"
-        >
-          Contact
-        </a>
-        <a
-          className="border-line-control my-1 shrink-0 rounded-xl border px-3 py-1"
-          href={`https://${charity.url}` || undefined}
-        >
-          Visit site
-        </a>
-      </nav>
-
-      <article className="partner__content group-[:has(#overview:checked)]:grid">
-        <picture className="partner__bg">
-          <Image
-            className="partner__img"
-            src={`/assets/charities/${charity.slug}/hero.jpg`}
-            alt=""
-            width={720}
-            height={240}
-          />
-        </picture>
-        <p className="partner__desc">{`${charity.about}`}</p>
-        <ul aria-label="Campaign numbers" className="partner__numbers">
-          <li className="partner__number">
-            <QRCode className="partner__numbericon" />
-            <p className="partner__numbertext">{`${charity.donationCount} donations`}</p>
-          </li>
-          <li className="partner__number">
-            <Money className="partner__numbericon" />
-            <p className="partner__numbertext">{`${withCurrency(charity.donationTotal)} collected`}</p>
-          </li>
-          <li className="partner__number">
-            <Flag className="partner__numbericon" />
-            <p className="partner__numbertext">{charity.campaignCount} campaigns</p>
-          </li>
-        </ul>
-      </article>
-    </main>
+    <PartnerProfile
+      path="charities"
+      name="Charity"
+      partner={charity}
+      logo
+      contact="campaign@postdonate.com"
+      numbers={[
+        { icon: QRCode, text: `${charity.donationCount} donations` },
+        { icon: Money, text: `${withCurrency(charity.donationTotal)} collected` },
+        { icon: Flag, text: `${charity.campaignCount} campaigns` },
+      ]}
+    />
   );
 }

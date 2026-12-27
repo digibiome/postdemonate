@@ -4,12 +4,12 @@ import { mapDonateError } from '@/domain/errors/donation';
 import { ActionResult } from '@/domain/types';
 import { verifyDonationAmountWithClient } from '@/domain/verification/donation';
 import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { PrismaClient } from '@/database/resources/client';
 import { inTransaction, prisma } from '@/libraries/prisma';
 import { holdOpenPeriod } from '@/repositories/acknowledgement';
 import { recordDonation } from '@/repositories/donation';
 import { DonationRequestDTO } from '@/repositories/types';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { composeDonation } from '@/services/collection/compose';
 import { DonateResponse } from '@/services/collection/types';
 import { retry } from '@/system/retry';
@@ -19,15 +19,16 @@ import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
 const PERIOD_ATTEMPTS = 5;
 
 /**
- * Creates a donation, returning any failure as an `ActionResult`.
- * Failures do not throw, so do not call this inside a transaction that must roll back.
+ * Creates a donation, returning any failure as an `ActionResult`. Opening its period and
+ * recording the donation are two transactions: stopped in between, it leaves an open period that
+ * the next donation uses.
  */
 export async function createDonationWithClient(
-  tx: TransactionClient,
+  client: PrismaClient,
   data: DonationRequestDTO,
 ): Promise<ActionResult<DonateResponse>> {
   try {
-    return await processDonation(tx, data);
+    return await processDonation(client, data);
   } catch (error) {
     const context = {
       operation: 'createDonation',
@@ -44,7 +45,7 @@ export async function createDonationWithClient(
 }
 
 async function processDonation(
-  client: TransactionClient,
+  client: PrismaClient,
   data: DonationRequestDTO,
 ): Promise<ActionResult<DonateResponse>> {
   await verifyDonationAmountWithClient(client, data);

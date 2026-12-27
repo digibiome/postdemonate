@@ -72,7 +72,7 @@
       "count": 3
     }
   },
-  "services/collection/acknowledgment.ts": {
+  "services/collection/acknowledgement.ts": {
     "import/no-restricted-paths": {
       "count": 1
     }

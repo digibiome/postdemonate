@@ -1,11 +1,12 @@
-import { trackingRole } from '@/components/tracking/donation/status/functions';
-import type { TrackingRole } from '@/components/tracking/donation/status/types';
+import { timelineNodes } from '@/components/tracking/donation/timeline/functions';
+import { DonationStatus, TrackingStatus } from '@/database/resources/enums';
 import {
-  selectCurrentTrackingCode,
-  timelineNodes,
-} from '@/components/tracking/donation/timeline/functions';
-import type { TrackingTimelineCode } from '@/components/tracking/donation/timeline/types';
-import { DonationStatus } from '@/database/resources/enums';
+  DONATION_STATUSES,
+  statusesTrackedAs,
+  statusRules,
+  type DonationHolder,
+  type DonationStageCode,
+} from '@/domain/donation-status';
 import type { TrackingDonation } from '@/services/tracking/donation';
 import { describe, expect, it } from 'vitest';
 
@@ -101,33 +102,42 @@ function donation(
 }
 
 describe('donation tracking presentation', () => {
-  const cases: Array<[DonationStatus, TrackingRole, TrackingTimelineCode]> = [
-    [DonationStatus.ACKNOWLEDGED, 'partner', 'DON'],
-    [DonationStatus.ISSUED, 'partner', 'DON'],
-    [DonationStatus.DELAYED, 'partner', 'DON'],
-    [DonationStatus.REMITTED, 'trustee', 'REM'],
-    [DonationStatus.SCHEDULED, 'trustee', 'REM'],
-    [DonationStatus.PENDING, 'trustee', 'DLV'],
-    [DonationStatus.RELEASED, 'charity', 'DLV'],
-  ];
+  const cases: Array<[DonationStatus, DonationHolder, DonationStageCode, boolean, TrackingStatus]> =
+    [
+      [DonationStatus.ACKNOWLEDGED, 'partner', 'DON', false, TrackingStatus.TRACKING],
+      [DonationStatus.ISSUED, 'partner', 'DON', false, TrackingStatus.TRACKING],
+      [DonationStatus.DELAYED, 'partner', 'DON', false, TrackingStatus.DELAYED],
+      [DonationStatus.REMITTED, 'trustee', 'REM', true, TrackingStatus.REMITTED],
+      [DonationStatus.SCHEDULED, 'trustee', 'REM', true, TrackingStatus.REMITTED],
+      [DonationStatus.PENDING, 'trustee', 'DLV', true, TrackingStatus.PENDING],
+      [DonationStatus.RELEASED, 'charity', 'DLV', true, TrackingStatus.RELEASED],
+    ];
 
-  it.each(cases)('maps %s to its owner and default node', (status, role, currentCode) => {
-    const value = donation(status, { delayed: status === DonationStatus.DELAYED });
-    expect(trackingRole(status)).toBe(role);
-    expect(selectCurrentTrackingCode(status)).toBe(currentCode);
-    expect(
-      timelineNodes(value)
-        .filter((node) => node.defaultOpen)
-        .map((node) => node.code),
-    ).toEqual([currentCode]);
+  it('lists every status in the order that a donation moves through them', () => {
+    expect(DONATION_STATUSES).toEqual(cases.map(([status]) => status));
+    expect([...DONATION_STATUSES].sort()).toEqual(Object.values(DonationStatus).sort());
+    expect(statusesTrackedAs(TrackingStatus.REMITTED)).toEqual(['REMITTED', 'SCHEDULED']);
   });
+
+  it.each(cases)(
+    'gives %s its rules and default node',
+    (status, holder, stage, remitted, tracking) => {
+      const value = donation(status, { delayed: status === DonationStatus.DELAYED });
+      expect(statusRules(status)).toEqual({ holder, stage, remitted, tracking });
+      const nodes = timelineNodes(value);
+      expect(nodes.filter((node) => node.defaultOpen).map((node) => node.code)).toEqual([stage]);
+      expect(nodes.find((node) => node.code === 'REM')!.title).toBe(
+        remitted ? 'Donation remitted' : 'Expected remittance',
+      );
+    },
+  );
 
   it('keeps issued advice in the donation stage and moves REM after reconciliation', () => {
     const issued = timelineNodes(donation(DonationStatus.ISSUED)).find(
       (node) => node.code === 'DON',
     )!;
     expect(issued.details.map((detail) => detail.link?.label)).toEqual([
-      'Acknowledgment report',
+      'Acknowledgement report',
       'Remittance advice',
     ]);
     const expected = timelineNodes(donation(DonationStatus.ISSUED)).find(

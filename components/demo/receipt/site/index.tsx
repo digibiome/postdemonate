@@ -1,32 +1,21 @@
 import AirMalaysiaReceipt from '@/components/demo/receipt/site/airmalaysia';
+import BescoReceipt from '@/components/demo/receipt/site/besco';
 import ChrisReceipt from '@/components/demo/receipt/site/chris';
+import type { ReceiptProps } from '@/components/demo/receipt/site/frame';
 import McGyverReceipt from '@/components/demo/receipt/site/mcgyver';
 import MelodiesReceipt from '@/components/demo/receipt/site/melodies';
-import BescoReceipt from '@/components/demo/receipt/site/besco';
-import { notFound } from 'next/navigation';
+import type { ShopKey } from '@/components/demo/shops';
+import type { ComponentType } from 'react';
 
-export default function SiteReceipt({
-  site,
-  tag,
-  amount,
-}: {
-  site: string;
-  tag: string;
-  amount?: number;
-}) {
-  switch (site) {
-    case 'mcgyver':
-      if (amount === undefined) return notFound();
-      return <McGyverReceipt tag={tag} amount={amount} invert={true} />;
-    case 'besco':
-      return <BescoReceipt tag={tag} invert={true} />;
-    case 'melodies':
-      return <MelodiesReceipt tag={tag} invert={true} />;
-    case 'airmalaysia':
-      return <AirMalaysiaReceipt tag={tag} invert={true} />;
-    case 'chris':
-      return <ChrisReceipt tag={tag} invert={true} />;
-    default:
-      return notFound();
-  }
+const RECEIPTS: Record<ShopKey, ComponentType<ReceiptProps>> = {
+  mcgyver: McGyverReceipt,
+  airmalaysia: AirMalaysiaReceipt,
+  besco: BescoReceipt,
+  melodies: MelodiesReceipt,
+  chris: ChrisReceipt,
+};
+
+export default function SiteReceipt({ shop, ...props }: ReceiptProps & { shop: ShopKey }) {
+  const Receipt = RECEIPTS[shop];
+  return <Receipt {...props} />;
 }

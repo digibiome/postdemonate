@@ -3,32 +3,29 @@
 import { accountPath } from '@/components/activate/utilities';
 import Next from '@/components/graphics/next';
 import {
-  readNotificationState,
-  removeBrowser,
-  subscribeBrowser,
-  testBrowser,
-  thisBrowserName,
+  LONGEST_UNBLOCK_STEPS,
   unblockSteps,
   type NotificationState,
 } from '@/components/notifications/browser';
-import type { ActionResult } from '@/domain/types';
-import { handleFollowingToggle, handleNotifyMe } from '@/services/tracking/actions/following';
+import { useNotifications, type FollowState } from '@/components/tracking/donation/hooks';
+import { DEFAULT_TIMEZONE } from '@/domain/timezone';
+import { handleFollowingToggle } from '@/services/tracking/actions/following';
 import { cn } from '@sglara/cn';
 import { Bell, BellOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect, useState, useTransition, type ReactNode } from 'react';
-
-type FollowState = ActionResult<boolean> | undefined;
+import { useActionState, type ReactNode } from 'react';
 
 const buttonStyle =
   'rounded border-[0.5px] border-line-strong bg-control px-3 py-1.5 text-sm leading-[1.1] font-normal text-ink disabled:opacity-50';
 
+function describeBlocked(following: boolean, steps: string) {
+  const intro = following ? 'You’re following this donation, but notifications' : 'Notifications';
+  return `${intro} are blocked in this browser. ${steps}`;
+}
+
 function describe(following: boolean, state: NotificationState | undefined) {
-  if (state === 'blocked') {
-    const intro = following ? 'You’re following this donation, but notifications' : 'Notifications';
-    return `${intro} are blocked in this browser. ${unblockSteps()}`;
-  }
+  if (state === 'blocked') return describeBlocked(following, unblockSteps());
   if (!following) {
     return 'Get notified when this donation moves, or follow it to keep it in your list.';
   }
@@ -59,59 +56,9 @@ export default function FollowCard({
   children: ReactNode;
 }) {
   const router = useRouter();
-  // Only the browser knows its own subscription, so this is undefined until it has been checked.
-  const [state, setState] = useState<NotificationState>();
+  const notifications = useNotifications({ tag, following, firstVisit, vapidPublicKey });
+  const { state, toggle: notify, pending: notifyPending, testMessage } = notifications;
   const notified = state === 'on';
-  useEffect(() => {
-    readNotificationState()
-      .catch((error): NotificationState => {
-        console.error('Failed to check notifications', error);
-        return 'off';
-      })
-      .then((result) => setState((current) => current ?? result));
-  }, []);
-
-  const [testMessage, setTestMessage] = useState<string>();
-  const [notifyState, notify, notifyPending] = useActionState<FollowState, FormData>(
-    async (previous, formData) => {
-      setTestMessage(undefined);
-      if (following && notified) {
-        try {
-          await removeBrowser();
-        } catch (error) {
-          console.error('Failed to turn off notifications', error);
-          const message = 'Notifications could not be turned off. Try again.';
-          return { ok: false, errorCode: 'NOTIFICATIONS', message };
-        }
-        setState('off');
-        return undefined;
-      }
-      const subscribed = await subscribeBrowser(vapidPublicKey);
-      if (!subscribed.ok) {
-        if (subscribed.blocked) {
-          setState('blocked');
-          return undefined;
-        }
-        return { ok: false, errorCode: 'NOTIFICATIONS', message: subscribed.message };
-      }
-      formData.set('subscription', JSON.stringify(subscribed.subscription));
-      formData.set('browser', thisBrowserName());
-      const result = await handleNotifyMe(previous, formData);
-      if (result.ok) {
-        setState('on');
-        if (firstVisit) router.refresh();
-      }
-      return result;
-    },
-    undefined,
-  );
-  const [testPending, startTest] = useTransition();
-  const test = () =>
-    startTest(async () => {
-      const result = await testBrowser(tag);
-      if (result.ok && !result.data) setState('off');
-      setTestMessage(result.message);
-    });
   const [toggleState, toggle, togglePending] = useActionState<FollowState, FormData>(
     async (previous, formData) => {
       const result = await handleFollowingToggle(previous, formData);
@@ -122,7 +69,7 @@ export default function FollowCard({
     },
     undefined,
   );
-  const error = [notifyState, toggleState].find((state) => state?.ok === false);
+  const error = [notifications.result, toggleState].find((state) => state?.ok === false);
   const bellLabel = notified ? 'Turn off notifications' : 'Turn on notifications';
   const BellIcon = notified ? Bell : BellOff;
   const context = (
@@ -132,7 +79,7 @@ export default function FollowCard({
       <input
         type="hidden"
         name="timezone"
-        value={Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuala_Lumpur'}
+        value={Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIMEZONE}
         suppressHydrationWarning
       />
     </>
@@ -197,15 +144,28 @@ export default function FollowCard({
         </div>
       </section>
       <div className="text-brand-deep border-brand bg-brand-tint relative z-10 grid gap-1 rounded-b border-[0.5px] px-3.5 pt-5 pb-2 text-xs leading-[1.2] font-normal">
-        <p role="status">{describe(following, state)}</p>
-        {following && notified && (
-          <form action={test}>
-            <button type="submit" disabled={testPending} className="underline disabled:opacity-50">
-              {testPending ? 'Sending…' : 'Send me a test'}
-            </button>
-          </form>
-        )}
-        {following && testMessage && <p role="status">{testMessage}</p>}
+        {/* Only the browser knows that it blocks notifications, and saying so takes the most lines.
+            The hidden copy keeps that room from the start, so the timeline below never moves. */}
+        <div
+          data-longest={describeBlocked(following, LONGEST_UNBLOCK_STEPS)}
+          className="grid *:[grid-area:1/1] before:invisible before:content-[attr(data-longest)] before:[grid-area:1/1]"
+        >
+          <div className="grid content-center gap-1">
+            <p role="status">{describe(following, state)}</p>
+            {following && notified && (
+              <form action={notifications.test}>
+                <button
+                  type="submit"
+                  disabled={notifications.testPending}
+                  className="underline disabled:opacity-50"
+                >
+                  {notifications.testPending ? 'Sending…' : 'Send me a test'}
+                </button>
+              </form>
+            )}
+            {following && testMessage && <p role="status">{testMessage}</p>}
+          </div>
+        </div>
         {following && anonymous && (
           <Link href={accountPath(`/donations/${encodeURIComponent(tag)}`)} className="underline">
             Your list is saved in this browser only. Create an account to keep it.

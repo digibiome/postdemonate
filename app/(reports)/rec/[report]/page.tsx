@@ -1,24 +1,17 @@
+import { readReportAddress, reportMetadata, type ReportProps } from '@/components/reports/address';
 import { Facts, ReportPage, reportDate } from '@/components/reports/tracking-report';
 import { withCurrency } from '@/libraries/money';
 import { readReconciliationReport } from '@/services/reporting/tracking';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-type Props = {
-  params: Promise<{ report: string }>;
-  searchParams: Promise<{ tag?: string | string[] }>;
-};
 export const dynamic = 'force-dynamic';
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `${decodeURIComponent((await params).report)} | Reconciliation report` };
-}
+export const generateMetadata = reportMetadata('Reconciliation report');
 
-export default async function Page({ params, searchParams }: Props) {
-  const report = await readReconciliationReport(decodeURIComponent((await params).report));
+export default async function Page(props: ReportProps) {
+  const { report: tag, highlightTag } = await readReportAddress(props);
+  const report = await readReconciliationReport(tag);
   if (!report) notFound();
-  const query = (await searchParams).tag;
-  const donationTag = Array.isArray(query) ? query[0] : query;
   return (
     <ReportPage code="REC" title="Reconciliation report" tag={report.tag}>
       <Facts
@@ -41,9 +34,9 @@ export default async function Page({ params, searchParams }: Props) {
           report: entry.remittance.tag,
           href: `/rem/${entry.remittance.tag}`,
           highlighted: Boolean(
-            donationTag &&
+            highlightTag &&
             entry.remittance.acknowledgements.some((ack) =>
-              ack.donations.some((donation) => donation.tag === donationTag),
+              ack.donations.some((donation) => donation.tag === highlightTag),
             ),
           ),
         }))}
@@ -58,8 +51,8 @@ export default async function Page({ params, searchParams }: Props) {
           report: entry.settlement.tag,
           href: `/adv/${entry.settlement.tag}`,
           highlighted: Boolean(
-            donationTag &&
-            entry.settlement.donations.some((donation) => donation.tag === donationTag),
+            highlightTag &&
+            entry.settlement.donations.some((donation) => donation.tag === highlightTag),
           ),
         }))}
       />

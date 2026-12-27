@@ -1,18 +1,5 @@
 import type { PrismaClient } from '@/database/resources/client';
-import type { ScheduledTaskInput } from '@/system/scheduling/types';
-
-type JobType = ScheduledTaskInput['type'];
-
-export const JOB_TITLES: Record<JobType, string> = {
-  'rotate-acknowledgement': 'Close the acknowledgement',
-  'issue-merchant-remittance': 'Issue the remittance advice',
-  'simulate-merchant-remittance': 'Simulate the merchant paying',
-  'collect-overdue-remittances': 'Chase overdue remittances',
-  'reconcile-trustee': 'Reconcile the trustee account',
-  'issue-trustee-settlements': 'Schedule payments to charities',
-  'simulate-trustee-settlement': 'Simulate the trustee paying',
-  'settle-overdue-settlements': 'Flag overdue payments to charities',
-};
+import { JOB_DEFINITIONS, type JobTarget } from '@/system/scheduling/jobs';
 
 /** Every job staff can start, with who it can run for. Values are `<job type>:<entity id>`. */
 export async function listJobOptions(client: PrismaClient) {
@@ -42,19 +29,14 @@ export async function listJobOptions(client: PrismaClient) {
   }));
   const merchantTargets = merchants.map(({ id, name }) => ({ id, name: name ?? `Merchant ${id}` }));
   const accountTargets = accounts.map(({ id, tag }) => ({ id, name: tag }));
-  const targets: Record<JobType, { id: number; name: string }[]> = {
-    'rotate-acknowledgement': partnershipTargets,
-    'issue-merchant-remittance': merchantTargets,
-    'simulate-merchant-remittance': merchantTargets,
-    'collect-overdue-remittances': merchantTargets,
-    'reconcile-trustee': accountTargets,
-    'issue-trustee-settlements': accountTargets,
-    'simulate-trustee-settlement': accountTargets,
-    'settle-overdue-settlements': accountTargets,
+  const targets: Record<JobTarget, { id: number; name: string }[]> = {
+    partnershipId: partnershipTargets,
+    merchantId: merchantTargets,
+    bankAccountId: accountTargets,
   };
-  return (Object.keys(targets) as JobType[]).map((type) => ({
-    title: JOB_TITLES[type],
-    options: targets[type].map(({ id, name }) => ({ value: `${type}:${id}`, name })),
+  return JOB_DEFINITIONS.map(({ type, title, target }) => ({
+    title,
+    options: targets[target].map(({ id, name }) => ({ value: `${type}:${id}`, name })),
   }));
 }
 

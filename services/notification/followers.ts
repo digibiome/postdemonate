@@ -1,37 +1,33 @@
 import type { PrismaClient } from '@/database/resources/client';
-import { DonationStatus, TrackingStatus } from '@/database/resources/enums';
+import { TrackingStatus } from '@/database/resources/enums';
+import { statusesTrackedAs } from '@/domain/donation-status';
 import { withCurrency } from '@/libraries/money';
 import { getPrisma } from '@/libraries/prisma';
 import { sendPush, type PushMessage } from '@/libraries/web-push/client';
 
 type Names = { amount: string; partner: string; charity: string };
 
-/** The donation statuses worth an update, and what the update says. */
+/** The tracking statuses worth an update, and what the update says. */
 const UPDATES: {
   status: TrackingStatus;
-  from: DonationStatus[];
   body: (names: Names) => string;
 }[] = [
   {
     status: TrackingStatus.DELAYED,
-    from: [DonationStatus.DELAYED],
     body: ({ amount, charity }) => `Your ${amount} donation to ${charity} is running late.`,
   },
   {
     status: TrackingStatus.REMITTED,
-    from: [DonationStatus.REMITTED, DonationStatus.SCHEDULED],
     body: ({ amount, partner, charity }) =>
       `${partner} has passed on your ${amount} donation to ${charity}.`,
   },
   {
     status: TrackingStatus.PENDING,
-    from: [DonationStatus.PENDING],
     body: ({ amount, charity }) =>
       `The payment of your ${amount} donation to ${charity} is pending.`,
   },
   {
     status: TrackingStatus.RELEASED,
-    from: [DonationStatus.RELEASED],
     body: ({ amount, charity }) => `Your ${amount} donation has reached ${charity}.`,
   },
 ];
@@ -44,7 +40,10 @@ export async function notifyFollowers(client: PrismaClient = getPrisma()) {
   let sent = 0;
   for (const update of UPDATES) {
     const trackings = await client.tracking.findMany({
-      where: { status: { not: update.status }, donation: { status: { in: update.from } } },
+      where: {
+        status: { not: update.status },
+        donation: { status: { in: statusesTrackedAs(update.status) } },
+      },
       select: {
         id: true,
         status: true,

@@ -242,6 +242,66 @@ test('donor can still follow when notifications are blocked', async ({ page }) =
   await expect(page.getByRole('link', { name: /saved in this browser only/ })).toBeVisible();
 });
 
+test('the timeline stays in place when the browser turns out to block notifications', async ({
+  page,
+  browser,
+}) => {
+  const tag = await donate(page);
+  const timelineTop = (view: Page) =>
+    view
+      .getByRole('heading', { name: 'Timeline' })
+      .evaluate((heading) => heading.getBoundingClientRect().top + window.scrollY);
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'denied' });
+  });
+  for (const following of [false, true]) {
+    if (following) {
+      await page.getByRole('button', { name: 'Follow', exact: true }).click();
+      await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+    }
+    // Without scripts, the page stays as it is first shown.
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      storageState: await page.context().storageState(),
+    });
+    const first = await context.newPage();
+    await skipImages(first);
+    for (const width of [320, 390, 820, 1280]) {
+      for (const view of [first, page]) {
+        await view.setViewportSize({ width, height: 900 });
+        await view.goto(`/donations/${encodeURIComponent(tag)}`);
+      }
+      await expect(page.getByText(/blocked in this browser/)).toBeVisible();
+      await expect(first.getByText(/blocked in this browser/)).toHaveCount(0);
+      expect(await timelineTop(page), `${width} pixels wide`).toBe(await timelineTop(first));
+    }
+    await context.close();
+  }
+});
+
+test('the open menu covers the header of the tracking page', async ({ page }) => {
+  await donate(page);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const title = page.getByRole('heading', { name: 'Postdonate Menu' });
+  await expect(title).toBeVisible();
+  await expect(title).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('Profile leads someone without an account to the full account page', async ({ page }) => {
+  await page.goto('/donations');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('link', { name: 'Profile' }).click();
+  await expect(page).toHaveURL('/activate?redirect=/profile');
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.getByLabel('Email').fill(`profile-${crypto.randomUUID()}@example.test`);
+  await page.getByLabel('Password').fill('correct horse battery');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL('/profile');
+  await expect(page.getByRole('heading', { name: 'Profile', level: 1 })).toBeVisible();
+});
+
 test('someone opening a shared tracking link can follow on their first visit', async ({
   page,
   browser,

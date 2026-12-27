@@ -1,6 +1,7 @@
 import Devices from '@/components/profile/devices';
 import NotificationForm from '@/components/profile/notification-form';
 import SignOut from '@/components/profile/sign-out';
+import { DEFAULT_TIMEZONE } from '@/domain/timezone';
 import { prisma } from '@/libraries/prisma';
 import { hasPassword } from '@/services/account/credentials';
 import { ensureSession } from '@/services/account/session/server';
@@ -53,7 +54,7 @@ export default async function Profile() {
           name: browser ?? 'Unnamed browser',
           added: createdAt.toLocaleDateString('en-MY', {
             dateStyle: 'medium',
-            timeZone: 'Asia/Kuala_Lumpur',
+            timeZone: DEFAULT_TIMEZONE,
           }),
         }))}
       />

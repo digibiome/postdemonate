@@ -1,5 +1,4 @@
 import '@/app/globals.css';
-import Provider from '@/components/reports/provider';
 import { WorkSansType } from '@/libraries/google-fonts';
 import { appleWebApp } from '@/libraries/home-screen';
 import type { Metadata } from 'next';
@@ -22,7 +21,7 @@ export default function RootLayout({
       <body
         className={`${WorkSansType.className} bg-page text-ink mx-auto flex min-h-lvh w-full max-w-3xl flex-col leading-none tabular-nums antialiased`}
       >
-        <Provider>{children}</Provider>
+        {children}
       </body>
     </html>
   );
