@@ -32,6 +32,7 @@ export async function simulateMerchantInboundRemittance(tx: TransactionClient, m
   const remittances = await tx.remittance.findMany({
     where: {
       merchantId,
+      amount: { gt: 0 },
       status: {
         in: [RemittanceStatus.ISSUED, RemittanceStatus.DELAYED, RemittanceStatus.INCOMPLETE],
       },

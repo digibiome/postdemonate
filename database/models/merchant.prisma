@@ -13,7 +13,7 @@ model Merchant {
   // for donationTag
   tag String
   // for reconciliation
-  acknowledgementFrequency String @default("0 * * * *") // Every hour but add 12 mins for every merchant
+  acknowledgementFrequency String @default("0 * * * *") // Every hour, the same minute for every merchant so the database wakes once
   remittanceAdviceFrequency String @default("0 11 * * *") //  At 7PM GMT+08
   overdueRemittanceFrequency String @default("0 12 * * *") // 8PM GMT+08 after inbound sim
   remittanceDue String @default("30 11 * * *") // 30 11 * * * At 7:30PM GMT+08

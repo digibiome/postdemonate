@@ -42,6 +42,12 @@ When a schedule changes, call `ensureScheduler()` so the chain wakes for an earl
 
 If processing a minute keeps failing, the run retries it every minute up to 30 times without advancing the persisted position, then ends. The next `ensureScheduler()` call restarts from that minute.
 
+## Database Wake-Ups
+
+Neon suspends an idle database after five minutes, and the free plan allows 100 compute hours a month. Every minute with something due wakes the database and keeps it awake for at least those five minutes, so the number of separate due minutes matters more than the number of jobs.
+
+All merchants therefore rotate their acknowledgements in the same minute, on the hour. When adding a merchant or a schedule, reuse a minute that is already due. Five merchants rotating 12 minutes apart kept the database awake for about 12 hours a day.
+
 ## Pipeline Ordering
 
 The scheduled financial path includes:
@@ -54,6 +60,8 @@ The scheduled financial path includes:
 6. simulated trustee bank debits;
 7. outgoing reconciliation; and
 8. donation release and tracking updates.
+
+A merchant without donations has nothing to pay. Its remittance is closed but never issued, so no advice, bank credit, or reminder follows.
 
 Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
 

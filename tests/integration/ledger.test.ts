@@ -32,13 +32,19 @@ describe.sequential('isolated trustee ledger', () => {
         [bankAccountId, movement.amount, movement.at, movement.at],
       );
     }
+    // Newer than the rest, so it would take a place on the first page if it were listed.
+    await fixture.run(
+      `INSERT INTO Credit (bankAccountId, amount, status, createdAt, updatedAt)
+       VALUES (?, 0, 'UNMATCHED', ?, ?)`,
+      [bankAccountId, '2027-01-01T00:00:06.000Z', '2027-01-01T00:00:06.000Z'],
+    );
   });
 
   afterAll(async () => {
     await fixture?.dispose();
   });
 
-  it('counts every credit and debit for the trustee account', async () => {
+  it('counts every credit and debit that moved money', async () => {
     const total = await fixture.rpc<number>({ action: 'ledgerCount', bankAccountId });
     if (!total.body.ok) throw new Error(total.body.error);
     expect(total.body.result).toBe(seededMovements.length);

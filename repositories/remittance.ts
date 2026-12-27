@@ -89,9 +89,15 @@ export async function supersedeRemittances(
     },
   });
 }
-export async function findClosedRemittancesByMerchantId(tx: TransactionClient, merchantId: number) {
+/**
+ * Closed remittances that still have to be issued. One without donations has nothing to pay,
+ * so it stays closed and is never issued.
+ */
+export const REMITTANCE_TO_ISSUE = { status: RemittanceStatus.CLOSED, amount: { gt: 0 } };
+
+export async function findRemittancesToIssue(tx: TransactionClient, merchantId: number) {
   return await tx.remittance.findMany({
-    where: { merchantId, status: RemittanceStatus.CLOSED },
+    where: { merchantId, ...REMITTANCE_TO_ISSUE },
     orderBy: { createdAt: 'desc' },
   });
 }

@@ -280,7 +280,7 @@ The campaign operates through fundraising efforts, including online donations, c
       about: `Verdant Water is committed to delivering clean, refreshing water to consumers while prioritizing environmental stewardship and responsible manufacturing practices. As a trusted manufacturer, Verdant Water utilizes advanced filtration and bottling technologies to maintain the highest standards of quality and safety. The company actively invests in sustainable sourcing, eco-friendly packaging, and community initiatives that promote access to safe drinking water. Verdant Water partners with local organizations to support water conservation efforts and educate the public on the importance of hydration and environmental responsibility. Through innovation and integrity, Verdant Water strives to make a positive impact on both people and the planet.`,
       url: 'verdant.com/csr',
       tag: 'VERDANT',
-      acknowledgementFrequency: '24 * * * *',
+      acknowledgementFrequency: '0 * * * *',
       remittanceAdviceFrequency: '0 11 * * *',
       remittanceDue: '30 11 * * *',
       remittanceSimulation: {
@@ -395,7 +395,7 @@ Funds raised directly support the KL Orchestra’s mission to enrich the communi
 In essence, Melodies for Meals galas are more than just social gatherings; they are carefully planned initiatives that combine entertainment with philanthropy. By creating memorable experiences, these committees effectively mobilize resources and cultivate a spirit of generosity, making a tangible difference in the lives of those touched by the KL Orchestra’s music and outreach.`,
       url: 'melodiesformeals.com/about',
       tag: 'MELODIES',
-      acknowledgementFrequency: '36 * * * *',
+      acknowledgementFrequency: '0 * * * *',
       remittanceAdviceFrequency: '0 11 * * *',
       remittanceDue: '30 11 * * *',
       remittanceSimulation: {
@@ -511,7 +511,7 @@ Beyond its core business, AirMalaysia is dedicated to social impact. The airline
 AirMalaysia believes in building strong, lasting relationships with its customers and communities. The airline actively listens to feedback and engages in open dialogue to understand the needs and priorities of its stakeholders. This commitment to transparency and accountability ensures that AirMalaysia remains a trusted and valued member of the communities it serves. By consistently striving to exceed expectations and uphold its ethical principles, AirMalaysia demonstrates its unwavering dedication to making a difference.`,
       url: 'air.my/about/social-responsibility',
       tag: 'AIRMY',
-      acknowledgementFrequency: '48 * * * *',
+      acknowledgementFrequency: '0 * * * *',
       remittanceAdviceFrequency: '0 11 * * *',
       remittanceDue: '30 11 * * *',
       remittanceSimulation: {
@@ -627,7 +627,7 @@ We achieve this through exhilarating charity runs, bringing together individuals
 It's nothing huge, just a few laps around the field, but every bit counts, right? I'm raising money for the Brightside Foundation. They do amazing work providing free afterschool tuition in rural areas, giving those kids a real shot at a brighter future. I figured, instead of just complaining about the problem, I could actually do something about it. So, I put on my running shoes, rallied some friends, and got to work. Hopefully, we can make a real difference, one step at a time.`,
       url: 'facebook.com/christopher-houdini',
       tag: 'CHRIS',
-      acknowledgementFrequency: '12 * * * *',
+      acknowledgementFrequency: '0 * * * *',
       remittanceAdviceFrequency: '0 11 * * *',
       remittanceDue: '30 11 * * *',
       remittanceSimulation: {
