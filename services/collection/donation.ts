@@ -2,8 +2,6 @@ import { DomainError, type DomainErrorCode } from '@/domain/errors';
 import { AcknowledgementErrorCode } from '@/domain/errors/acknowledgement';
 import { mapDonateError } from '@/domain/errors/donation';
 import { ActionResult } from '@/domain/types';
-import { verifyDonationAmountWithClient } from '@/domain/verification/donation';
-import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
 import type { PrismaClient } from '@/database/resources/client';
 import { inTransaction, prisma } from '@/libraries/prisma';
 import { holdOpenPeriod } from '@/repositories/acknowledgement';
@@ -12,6 +10,10 @@ import { DonationRequestDTO } from '@/repositories/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { composeDonation } from '@/services/collection/compose';
 import { DonateResponse } from '@/services/collection/types';
+import {
+  verifyDonationAmountWithClient,
+  verifyPartnershipForDonationTaggingWithClient,
+} from '@/services/collection/verification';
 import { retry } from '@/system/retry';
 import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
 

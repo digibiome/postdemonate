@@ -5,7 +5,6 @@ import {
 } from '@/database/resources/enums';
 import type { PrismaClient } from '@/database/resources/client';
 import { ID, stableID } from '@/domain/tags';
-import { verifyPartnershipForAcknowledgement } from '@/domain/verification/partnership';
 import { inTransaction, type Transaction } from '@/libraries/prisma';
 import {
   closeAcknowledgement,
@@ -13,6 +12,7 @@ import {
   findOpenAcknowledgementsByPartnershipId,
   openAcknowledgement,
 } from '@/repositories/acknowledgement';
+import { correctAcknowledgementCount } from '@/repositories/advice-count';
 import { lockPartnershipMerchant } from '@/repositories/merchant';
 import type {
   EnsureOpenAcknowledgementDTO,
@@ -20,6 +20,7 @@ import type {
 } from '@/repositories/types';
 import { openCurrentRemittance } from '@/services/collection/remittance';
 import { drawGenerationTargetCount } from '@/services/collection/generation';
+import { verifyPartnershipForAcknowledgement } from '@/services/collection/verification';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 
 /**
@@ -48,6 +49,11 @@ async function openCurrentAcknowledgement(
   }: EnsureOpenAcknowledgementDTO,
 ) {
   const { merchant, campaign } = await verifyPartnershipForAcknowledgement(tx, partnershipId);
+  const acknowledgementCount = await correctAcknowledgementCount(
+    tx,
+    merchant.id,
+    merchant.acknowledgementCount,
+  );
   const now = timestamp ?? new Date();
   const closedBy = getNextOccurrence(merchant.acknowledgementFrequency, now);
   const generationTargetCount = await drawGenerationTargetCount(tx, partnershipId);
@@ -63,7 +69,7 @@ async function openCurrentAcknowledgement(
     closedBy,
     createdAt: now,
     generationTargetCount,
-    tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${scheduledJobId === undefined ? ID(merchant.acknowledgementCount + 1, 12) : stableID(scheduledJobId)}-V${tagVersion}`,
+    tag: `ACK-${serviceTag}-${merchant.tag}-${campaign.tag}-${campaign.charity.tag}-${scheduledJobId === undefined ? ID(acknowledgementCount + 1, 12) : stableID(scheduledJobId)}-V${tagVersion}`,
     scheduledJobId,
   };
   const openAcknowledgements = await findOpenAcknowledgementsByPartnershipId(tx, partnershipId);

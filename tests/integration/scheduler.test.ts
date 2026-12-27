@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { start } from 'workflow/api';
-import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
 import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 import {

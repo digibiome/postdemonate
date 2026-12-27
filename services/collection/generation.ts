@@ -7,7 +7,7 @@ import {
 } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
-import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
+import { verifyPartnershipForDonationTaggingWithClient } from '@/services/collection/verification';
 import { getPrisma } from '@/libraries/prisma';
 import { aggregateDonationsByAcknowledgement, recordDonations } from '@/repositories/donation';
 import { composeDonation } from '@/services/collection/compose';

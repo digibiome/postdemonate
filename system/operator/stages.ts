@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@/database/resources/client';
 import { AcknowledgementStatus, DonationStatus } from '@/database/resources/enums';
 import { statusRules } from '@/domain/donation-status';
-import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
 import { createManualJob, finishManualJob, ManualJobError } from '@/system/operator/manual';
 import type { ScheduledTaskInput } from '@/system/scheduling/types';
 

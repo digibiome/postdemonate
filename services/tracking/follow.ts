@@ -2,7 +2,7 @@ import { statusRules } from '@/domain/donation-status';
 import {
   verifyDonationForTrackingWithClient,
   verifyTrackerWithClient,
-} from '@/domain/verification/tracking';
+} from '@/services/tracking/verification';
 import { createTrackingWithClient, deleteTrackingWithClient } from '@/repositories/tracking';
 import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';

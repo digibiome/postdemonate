@@ -5,9 +5,9 @@ import {
 } from '@/database/resources/enums';
 import type { PrismaClient } from '@/database/resources/client';
 import { ID, stableID } from '@/domain/tags';
-import { verifyMerchantForRemittanceAdvice } from '@/domain/verification/merchant';
 import { inTransaction, type Database, type Transaction } from '@/libraries/prisma';
 import { closeAcknowledgementsByRemittanceTag } from '@/repositories/acknowledgement';
+import { correctRemittanceCount } from '@/repositories/advice-count';
 import { aggregateDonationsByRemittance } from '@/repositories/donation';
 import { lockMerchant } from '@/repositories/merchant';
 import {
@@ -26,6 +26,7 @@ import {
   type OpenRemittanceDetails,
 } from '@/repositories/types';
 import type { RemittanceIssuancePlanData } from '@/services/collection/types';
+import { verifyMerchantForRemittanceAdvice } from '@/services/collection/verification';
 import { equalStrings } from '@/services/delivery/utilities';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 
@@ -53,6 +54,11 @@ export async function openCurrentRemittance(
   }: ScheduledRemittanceDTO,
 ) {
   const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
+  const remittanceAdviceCount = await correctRemittanceCount(
+    tx,
+    merchantId,
+    merchant.remittanceAdviceCount,
+  );
   const now = timestamp ?? new Date();
   const closedBy = getNextOccurrence(merchant.remittanceAdviceFrequency, now);
   const newRemittanceDetails: OpenRemittanceDetails = {
@@ -60,7 +66,7 @@ export async function openCurrentRemittance(
     closedBy,
     dueBy: getNextOccurrence(merchant.remittanceDue, closedBy),
     createdAt: now,
-    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : stableID(scheduledJobId)}-V${tagVersion}`,
+    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(remittanceAdviceCount + 1, 7) : stableID(scheduledJobId)}-V${tagVersion}`,
     scheduledJobId,
   };
   const latestRemittances = await findOpenRemittancesByMerchantId(tx, merchantId);

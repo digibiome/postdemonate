@@ -1,6 +1,6 @@
 import type { Currency, DonationSource } from '@/database/resources/enums';
 import { formatTimestamp } from '@/domain/tags';
-import type { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
+import type { verifyPartnershipForDonationTaggingWithClient } from '@/services/collection/verification';
 import { displayAmount } from '@/libraries/money';
 import type { RecordDonationDTO } from '@/repositories/types';
 import { getNextOccurrence } from '@/system/scheduling/cron';
