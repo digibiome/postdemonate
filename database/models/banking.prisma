@@ -37,6 +37,7 @@ model Credit {
   amount Int
   status BankRecordStatus @default(UNRECONCILED)
   matchAttemptCount Int @default(0)
+  countedAt DateTime? // when the account balance first included it
   detailOne String?
   detailTwo String?
   creditReconciliations CreditReconciliation[]
@@ -56,6 +57,7 @@ model Debit {
   amount Int
   status BankRecordStatus @default(UNRECONCILED)
   matchAttemptCount Int @default(0)
+  countedAt DateTime? // when the account balance first included it
   detailOne String?
   detailTwo String?
   createdAt DateTime @default(now())
