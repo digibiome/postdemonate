@@ -5,6 +5,8 @@ model PushSubscription {
   endpoint  String   @unique
   p256dh    String
   auth      String
+  /// Shown to its owner, such as "Safari on Mac"
+  browser   String?
   createdAt DateTime @default(now())
 
   @@index([userId])

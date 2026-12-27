@@ -1,27 +1,23 @@
+import Devices from '@/components/profile/devices';
 import NotificationForm from '@/components/profile/notification-form';
-import { auth } from '@/libraries/better-auth/server';
+import SignOut from '@/components/profile/sign-out';
 import { prisma } from '@/libraries/prisma';
 import { hasPassword } from '@/services/account/credentials';
 import { ensureSession } from '@/services/account/session/server';
+import { listPushSubscriptions } from '@/services/account/tracker/notification';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';
-import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 export default async function Profile() {
   const { user } = await ensureSession();
   if (user.isAnonymous) redirect('/activate?redirect=/profile');
-  const [profile, followedDonations, credentials] = await Promise.all([
+  const [profile, followedDonations, credentials, subscriptions] = await Promise.all([
     ensureTrackerProfile(user.id),
     prisma.tracking.count({ where: { userId: user.id } }),
     hasPassword(user.id),
+    listPushSubscriptions(user.id),
   ]);
-
-  async function signOut() {
-    'use server';
-    await auth.api.signOut({ headers: await headers() });
-    redirect('/');
-  }
 
   return (
     <main>
@@ -51,9 +47,17 @@ export default async function Profile() {
         </ul>
       </nav>
       <NotificationForm enabled={profile.notificationsEnabled} />
-      <form action={signOut}>
-        <button type="submit">Sign out</button>
-      </form>
+      <Devices
+        devices={subscriptions.map(({ endpoint, browser, createdAt }) => ({
+          endpoint,
+          name: browser ?? 'Unnamed browser',
+          added: createdAt.toLocaleDateString('en-MY', {
+            dateStyle: 'medium',
+            timeZone: 'Asia/Kuala_Lumpur',
+          }),
+        }))}
+      />
+      <SignOut />
       <p>
         <Link href="/profile/delete">Delete account</Link>
       </p>

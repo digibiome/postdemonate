@@ -3,14 +3,16 @@ import ActivationTrigger from '@/components/activate/trigger';
 import Forward from '@/components/graphics/forward';
 import Person from '@/components/graphics/person';
 import { MenuDialogStateContext } from '@/components/header/context';
+import { signOut } from '@/components/notifications/sign-out';
 import { authClient } from '@/libraries/better-auth/client';
 import clsx from 'clsx';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useContext } from 'react';
 
 export default function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useContext(MenuDialogStateContext) || [false, () => {}];
   const { data: session } = authClient.useSession();
   const navItems = [
@@ -50,7 +52,10 @@ export default function Nav() {
               <button
                 type="button"
                 className="ms-auto rounded border border-stone-300 px-2 py-1 text-sm leading-none"
-                onClick={() => authClient.signOut()}
+                onClick={async () => {
+                  await signOut();
+                  router.refresh();
+                }}
               >
                 Sign out
               </button>

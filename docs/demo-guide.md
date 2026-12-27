@@ -65,7 +65,10 @@ Expected result: the page shows the trustee account balance and available credit
 
 The tracking page offers browser notifications, with no account needed. Once a donor turns them on, the page suggests an email and password account to keep the list outside that browser.
 
-- Choose **Get notified** and allow notifications. The page then shows that you are following the donation.
+- Choose **Get notified** and allow notifications. This also follows the donation. To follow without notifications, choose **Follow** instead.
+- Use the bell beside **Following** to turn notifications off or on. The bell is for the browser you are using and covers every donation you follow; the line at the end of the card says what is on.
+- With the bell on, choose **Send me a test** to see a notification straight away.
+- With an account, open **Profile** to see your devices and turn any of them off.
 - Optionally choose the account suggestion below it, and confirm the donation appears under `/donations`.
 
 ## Move a Donation Along During a Live Demo
