@@ -8,7 +8,7 @@ import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 import { createScheduledTask } from '@/system/scheduling/types';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
-describe.sequential('overdue collection for shops that share a bank account', () => {
+describe.sequential('overdue collection', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
 
   beforeAll(async () => {
@@ -34,7 +34,7 @@ describe.sequential('overdue collection for shops that share a bank account', ()
     throw new Error('Jobs are still recoverable after 30 minutes');
   }
 
-  it('reminds every shop that has not paid, and none that has', async () => {
+  it('reminds every shop on a shared account that has not paid, and none that has', async () => {
     const { client } = fixture;
     const scheduledAt = new Date('2035-05-01T12:00:00.000Z');
     const dueBy = new Date('2035-05-01T11:30:00.000Z');
@@ -111,5 +111,111 @@ describe.sequential('overdue collection for shops that share a bank account', ()
     expect(matchAttemptCount).toBe(1);
     const account = await client.bankAccount.findUniqueOrThrow({ where: { id: bankAccountId } });
     expect(account.balance - balance).toBe(2_000 + 700);
+  });
+
+  it('reminds shops that paid part of a late remittance about the rest', async () => {
+    const { client } = fixture;
+    const scheduledAt = new Date('2035-05-02T12:00:00.000Z');
+    const dueBy = new Date('2035-05-02T11:30:00.000Z');
+    const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
+    // The first shop's job reconciles the account. The second one's uses its result.
+    const merchants = await client.merchant.findMany({
+      where: { partnerships: { some: {} } },
+      orderBy: { id: 'asc' },
+      take: 2,
+    });
+    const tags = merchants.map(({ tag }, index) => `REM-KUL-${tag}-741000${index}-V0`);
+    for (const [index, { id: merchantId }] of merchants.entries()) {
+      await client.remittance.create({
+        data: {
+          tag: tags[index],
+          merchantId,
+          amount: 1_000,
+          balance: 1_000,
+          count: 1,
+          closedBy: dueBy,
+          dueBy,
+          createdAt: dueBy,
+          issuedAt: dueBy,
+          status: 'ISSUED',
+        },
+      });
+      await client.credit.create({
+        data: { bankAccountId, amount: 600, detailOne: tags[index], createdAt: dueBy },
+      });
+    }
+
+    await discoverScheduledJobs(
+      client,
+      merchants.map(({ id, tag }) =>
+        createScheduledTask(
+          { type: 'collect-overdue-remittances', merchantId: id },
+          scheduledAt,
+          `collect-partial-${tag}`,
+        ),
+      ),
+    );
+    await runDispatchedJobs();
+
+    const jobs = await client.scheduledJobRun.findMany({ where: { scheduledAt } });
+    expect(jobs.map(({ status, lastError }) => ({ status, lastError }))).toEqual(
+      merchants.map(() => ({ status: 'COMPLETED', lastError: null })),
+    );
+    for (const tag of tags) {
+      const remittance = await client.remittance.findUniqueOrThrow({
+        where: { tag },
+        include: { remittanceSupplementaries: true },
+      });
+      expect(remittance).toMatchObject({
+        status: 'DELAYED',
+        balance: 400,
+        remittanceSupplementaries: [{ balance: 400 }],
+      });
+    }
+  });
+
+  it('flags the rest of a late settlement that was paid in part', async () => {
+    const { client } = fixture;
+    const scheduledAt = new Date('2035-05-03T03:00:00.000Z');
+    const dueBy = new Date('2035-05-03T02:30:00.000Z');
+    const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
+    const { id: charityId, tag: charityTag } = await client.charity.findFirstOrThrow();
+    const tag = `ADV-KUL-${charityTag}-7420000-V0`;
+    await client.settlement.create({
+      data: {
+        tag,
+        trusteeAccountId: bankAccountId,
+        charityId,
+        amount: 1_000,
+        balance: 1_000,
+        count: 1,
+        createdAt: dueBy,
+        dueBy,
+      },
+    });
+    await client.debit.create({
+      data: { bankAccountId, amount: 600, detailOne: tag, createdAt: dueBy },
+    });
+
+    await discoverScheduledJobs(client, [
+      createScheduledTask(
+        { type: 'settle-overdue-settlements', bankAccountId },
+        scheduledAt,
+        'settle-partial',
+      ),
+    ]);
+    await runDispatchedJobs();
+
+    const job = await client.scheduledJobRun.findFirstOrThrow({ where: { scheduledAt } });
+    expect(job).toMatchObject({ status: 'COMPLETED', lastError: null });
+    const settlement = await client.settlement.findUniqueOrThrow({
+      where: { tag },
+      include: { settlementSupplementaries: true },
+    });
+    expect(settlement).toMatchObject({
+      status: 'PENDING',
+      balance: 400,
+      settlementSupplementaries: [{ balance: 400 }],
+    });
   });
 });
