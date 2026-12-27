@@ -2,6 +2,7 @@ import { start } from 'workflow/api';
 import { HookConflictError } from 'workflow/errors';
 import type { PrismaClient } from '@/database/resources/client';
 import { getPrisma } from '@/libraries/prisma';
+import { keepProfilesCurrent } from '@/services/account/cleanup';
 import { keepCampaignsCurrent } from '@/services/campaigns/upkeep';
 import {
   discoverScheduledJobs,
@@ -113,6 +114,7 @@ export async function processSchedulerMinute(
   const jobs = await loadRecoverableScheduledJobs(client, 100);
   const dispatch = await dispatchScheduledJobs(jobs);
   await keepCampaignsCurrent(client, scheduledAt);
+  await keepProfilesCurrent(client, scheduledAt);
 
   const [nextScheduledAt, recoverable] = await Promise.all([
     selectNextScheduledAt(client, scheduledAt, false),

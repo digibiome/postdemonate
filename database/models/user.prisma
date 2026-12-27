@@ -7,6 +7,8 @@ model User {
   image String?  
   createdAt DateTime
   updatedAt DateTime
+  /// Set when a session starts or is renewed, so it can lag the last visit by a day
+  lastUsedAt DateTime @default(now())
   // Unused since phone activation was removed. Kept so no stored data is dropped.
   phoneCallingCode String?
   phoneNumber String?
@@ -19,6 +21,7 @@ model User {
   pushSubscriptions PushSubscription[]
   @@unique([email])
   @@unique([phoneNumber, isAnonymous])
+  @@index([lastUsedAt])
 }
 model Profile {
   id  Int @id @default(autoincrement())

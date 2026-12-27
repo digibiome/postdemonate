@@ -62,6 +62,14 @@ pnpm cleanup:preview 2028-03-22
 
 It reads the database in `DATABASE_URL` and counts only the donations that exist now.
 
+## Unused Profiles
+
+In the same way, the scheduler deletes [unused profiles](product-status.md#unused-profiles) on the last days of each month, at most 1,000 per minute it processes. It also clears expired sign-in and password reset attempts, which contain email addresses. Runs that deleted profiles log `unused profiles removed` with the count; a failure logs `Removing unused profiles failed`.
+
+`User.lastUsedAt` decides. Better Auth sets it when a session is created or renewed, and renews a session at most once a day, so it can lag the last visit by a day.
+
+**This cannot be undone either.** `pnpm cleanup:preview <date>` also counts the profiles that would be deleted by that date. It shows no names or addresses.
+
 ## Pipeline Ordering
 
 The scheduled financial path includes:

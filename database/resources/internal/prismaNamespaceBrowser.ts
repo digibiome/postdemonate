@@ -763,6 +763,7 @@ export const UserScalarFieldEnum = {
   image: 'image',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  lastUsedAt: 'lastUsedAt',
   phoneCallingCode: 'phoneCallingCode',
   phoneNumber: 'phoneNumber',
   phoneNumberVerified: 'phoneNumberVerified',
