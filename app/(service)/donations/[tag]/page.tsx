@@ -2,18 +2,16 @@ import DonationStatus from '@/components/tracking/donation/status';
 import { trackingRole } from '@/components/tracking/donation/status/functions';
 import type { TrackingRole } from '@/components/tracking/donation/status/types';
 import DonationTimeline from '@/components/tracking/donation/timeline';
-import FollowControls from '@/components/tracking/donation/follow';
+import FollowCard from '@/components/tracking/donation/follow';
 import GuideTrigger from '@/components/tracking/donation/guide/trigger';
 import TrackingGuide from '@/components/tracking/donation/guide';
 import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
-import { accountPath } from '@/components/activate/utilities';
 import Header from '@/components/shared/header';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
-import { receivesNotifications } from '@/services/account/tracker/notification';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { cn } from '@sglara/cn';
 import Image from 'next/image';
@@ -77,8 +75,6 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
   const donation = await readTrackingDonation(tag, user.id);
   if (!donation) notFound();
   const following = donation.tracking.length > 0;
-  const notified = await receivesNotifications(user.id);
-  const suggestAccount = following && user.isAnonymous;
 
   const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const amount = withCurrency(donation.amount, ['en-MY', donation.currency ?? 'MYR']);
@@ -179,32 +175,15 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                 ))}
               </ol>
 
-              <div className="isolate flex w-full flex-col">
-                <section
-                  aria-labelledby="current-status"
-                  className={cn(
-                    'relative z-20 flex w-full flex-col gap-3 rounded border-[0.5px] px-3.5 pt-2.5 pb-3.5 sm:pb-2.5',
-                    'sm:border-brand-500 border-stone-300 bg-stone-50 sm:bg-stone-100',
-                    suggestAccount && '-mb-3',
-                  )}
-                >
-                  <DonationStatus donation={donation} timezone={timezone} />
-                  <FollowControls
-                    tag={tag}
-                    following={following}
-                    notified={notified}
-                    vapidPublicKey={process.env.VAPID_PUBLIC_KEY}
-                  />
-                </section>
-                {suggestAccount && (
-                  <Link
-                    href={accountPath(`/donations/${encodeURIComponent(tag)}`)}
-                    className="text-brand-700 border-brand-500 bg-brand-50 relative z-10 rounded-b border-[0.5px] px-3.5 pt-5 pb-2 text-xs leading-[1.2] font-normal"
-                  >
-                    Your list is saved in this browser only. Create an account to keep it.
-                  </Link>
-                )}
-              </div>
+              <FollowCard
+                key={user.id}
+                tag={tag}
+                following={following}
+                anonymous={Boolean(user.isAnonymous)}
+                vapidPublicKey={process.env.VAPID_PUBLIC_KEY}
+              >
+                <DonationStatus donation={donation} timezone={timezone} />
+              </FollowCard>
             </div>
 
             <div className="col-start-2 row-start-1 sm:col-start-3">

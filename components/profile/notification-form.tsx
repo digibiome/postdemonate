@@ -26,7 +26,7 @@ export default function NotificationForm({ enabled }: { enabled: boolean }) {
           Browser notifications
           {pending && <span role="status"> — Saving…</span>}
         </label>
-        <p>Pause donation updates without removing followed donations.</p>
+        <p>Pause donation updates in all your browsers without removing followed donations.</p>
         {!pending && state?.message && <p role="status">{state.message}</p>}
       </fieldset>
     </form>

@@ -40,6 +40,7 @@ export type PushSubscriptionMinAggregateOutputType = {
   endpoint: string | null
   p256dh: string | null
   auth: string | null
+  browser: string | null
   createdAt: Date | null
 }
 
@@ -49,6 +50,7 @@ export type PushSubscriptionMaxAggregateOutputType = {
   endpoint: string | null
   p256dh: string | null
   auth: string | null
+  browser: string | null
   createdAt: Date | null
 }
 
@@ -58,6 +60,7 @@ export type PushSubscriptionCountAggregateOutputType = {
   endpoint: number
   p256dh: number
   auth: number
+  browser: number
   createdAt: number
   _all: number
 }
@@ -77,6 +80,7 @@ export type PushSubscriptionMinAggregateInputType = {
   endpoint?: true
   p256dh?: true
   auth?: true
+  browser?: true
   createdAt?: true
 }
 
@@ -86,6 +90,7 @@ export type PushSubscriptionMaxAggregateInputType = {
   endpoint?: true
   p256dh?: true
   auth?: true
+  browser?: true
   createdAt?: true
 }
 
@@ -95,6 +100,7 @@ export type PushSubscriptionCountAggregateInputType = {
   endpoint?: true
   p256dh?: true
   auth?: true
+  browser?: true
   createdAt?: true
   _all?: true
 }
@@ -191,6 +197,7 @@ export type PushSubscriptionGroupByOutputType = {
   endpoint: string
   p256dh: string
   auth: string
+  browser: string | null
   createdAt: Date
   _count: PushSubscriptionCountAggregateOutputType | null
   _avg: PushSubscriptionAvgAggregateOutputType | null
@@ -223,6 +230,7 @@ export type PushSubscriptionWhereInput = {
   endpoint?: Prisma.StringFilter<"PushSubscription"> | string
   p256dh?: Prisma.StringFilter<"PushSubscription"> | string
   auth?: Prisma.StringFilter<"PushSubscription"> | string
+  browser?: Prisma.StringNullableFilter<"PushSubscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -233,6 +241,7 @@ export type PushSubscriptionOrderByWithRelationInput = {
   endpoint?: Prisma.SortOrder
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
+  browser?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -246,6 +255,7 @@ export type PushSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"PushSubscription"> | string
   p256dh?: Prisma.StringFilter<"PushSubscription"> | string
   auth?: Prisma.StringFilter<"PushSubscription"> | string
+  browser?: Prisma.StringNullableFilter<"PushSubscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "endpoint">
@@ -256,6 +266,7 @@ export type PushSubscriptionOrderByWithAggregationInput = {
   endpoint?: Prisma.SortOrder
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
+  browser?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.PushSubscriptionCountOrderByAggregateInput
   _avg?: Prisma.PushSubscriptionAvgOrderByAggregateInput
@@ -273,6 +284,7 @@ export type PushSubscriptionScalarWhereWithAggregatesInput = {
   endpoint?: Prisma.StringWithAggregatesFilter<"PushSubscription"> | string
   p256dh?: Prisma.StringWithAggregatesFilter<"PushSubscription"> | string
   auth?: Prisma.StringWithAggregatesFilter<"PushSubscription"> | string
+  browser?: Prisma.StringNullableWithAggregatesFilter<"PushSubscription"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
 }
 
@@ -280,6 +292,7 @@ export type PushSubscriptionCreateInput = {
   endpoint: string
   p256dh: string
   auth: string
+  browser?: string | null
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPushSubscriptionsInput
 }
@@ -290,6 +303,7 @@ export type PushSubscriptionUncheckedCreateInput = {
   endpoint: string
   p256dh: string
   auth: string
+  browser?: string | null
   createdAt?: Date | string
 }
 
@@ -297,6 +311,7 @@ export type PushSubscriptionUpdateInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPushSubscriptionsNestedInput
 }
@@ -307,6 +322,7 @@ export type PushSubscriptionUncheckedUpdateInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -316,6 +332,7 @@ export type PushSubscriptionCreateManyInput = {
   endpoint: string
   p256dh: string
   auth: string
+  browser?: string | null
   createdAt?: Date | string
 }
 
@@ -323,6 +340,7 @@ export type PushSubscriptionUpdateManyMutationInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -332,6 +350,7 @@ export type PushSubscriptionUncheckedUpdateManyInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -341,6 +360,7 @@ export type PushSubscriptionCountOrderByAggregateInput = {
   endpoint?: Prisma.SortOrder
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
+  browser?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -354,6 +374,7 @@ export type PushSubscriptionMaxOrderByAggregateInput = {
   endpoint?: Prisma.SortOrder
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
+  browser?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -363,6 +384,7 @@ export type PushSubscriptionMinOrderByAggregateInput = {
   endpoint?: Prisma.SortOrder
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
+  browser?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -426,6 +448,7 @@ export type PushSubscriptionCreateWithoutUserInput = {
   endpoint: string
   p256dh: string
   auth: string
+  browser?: string | null
   createdAt?: Date | string
 }
 
@@ -434,6 +457,7 @@ export type PushSubscriptionUncheckedCreateWithoutUserInput = {
   endpoint: string
   p256dh: string
   auth: string
+  browser?: string | null
   createdAt?: Date | string
 }
 
@@ -472,6 +496,7 @@ export type PushSubscriptionScalarWhereInput = {
   endpoint?: Prisma.StringFilter<"PushSubscription"> | string
   p256dh?: Prisma.StringFilter<"PushSubscription"> | string
   auth?: Prisma.StringFilter<"PushSubscription"> | string
+  browser?: Prisma.StringNullableFilter<"PushSubscription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
 }
 
@@ -480,6 +505,7 @@ export type PushSubscriptionCreateManyUserInput = {
   endpoint: string
   p256dh: string
   auth: string
+  browser?: string | null
   createdAt?: Date | string
 }
 
@@ -487,6 +513,7 @@ export type PushSubscriptionUpdateWithoutUserInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -495,6 +522,7 @@ export type PushSubscriptionUncheckedUpdateWithoutUserInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -503,6 +531,7 @@ export type PushSubscriptionUncheckedUpdateManyWithoutUserInput = {
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
+  browser?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -514,6 +543,7 @@ export type PushSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   endpoint?: boolean
   p256dh?: boolean
   auth?: boolean
+  browser?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushSubscription"]>
@@ -524,6 +554,7 @@ export type PushSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   endpoint?: boolean
   p256dh?: boolean
   auth?: boolean
+  browser?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushSubscription"]>
@@ -534,6 +565,7 @@ export type PushSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   endpoint?: boolean
   p256dh?: boolean
   auth?: boolean
+  browser?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushSubscription"]>
@@ -544,10 +576,11 @@ export type PushSubscriptionSelectScalar = {
   endpoint?: boolean
   p256dh?: boolean
   auth?: boolean
+  browser?: boolean
   createdAt?: boolean
 }
 
-export type PushSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "endpoint" | "p256dh" | "auth" | "createdAt", ExtArgs["result"]["pushSubscription"]>
+export type PushSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "endpoint" | "p256dh" | "auth" | "browser" | "createdAt", ExtArgs["result"]["pushSubscription"]>
 export type PushSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -569,6 +602,10 @@ export type $PushSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.In
     endpoint: string
     p256dh: string
     auth: string
+    /**
+     * Shown to its owner, such as "Safari on Mac"
+     */
+    browser: string | null
     createdAt: Date
   }, ExtArgs["result"]["pushSubscription"]>
   composites: {}
@@ -999,6 +1036,7 @@ export interface PushSubscriptionFieldRefs {
   readonly endpoint: Prisma.FieldRef<"PushSubscription", 'String'>
   readonly p256dh: Prisma.FieldRef<"PushSubscription", 'String'>
   readonly auth: Prisma.FieldRef<"PushSubscription", 'String'>
+  readonly browser: Prisma.FieldRef<"PushSubscription", 'String'>
   readonly createdAt: Prisma.FieldRef<"PushSubscription", 'DateTime'>
 }
     

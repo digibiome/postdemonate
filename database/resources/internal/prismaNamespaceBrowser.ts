@@ -508,6 +508,7 @@ export const PushSubscriptionScalarFieldEnum = {
   endpoint: 'endpoint',
   p256dh: 'p256dh',
   auth: 'auth',
+  browser: 'browser',
   createdAt: 'createdAt'
 } as const
 

@@ -31,6 +31,8 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 - Donation summary and tracking-guide overlays for mobile and desktop.
 - Anonymous sessions, secure follow and unfollow actions, and a followed-donations list.
 - Browser notifications when a followed donation is remitted, delayed, pending payment, or released. No account is needed.
+- Following and notifications are separate: a donor can follow with notifications off. Each browser has its own bell, and signing out turns that browser’s notifications off.
+- A test notification, steps for browsers that block notifications, and a list of the account’s devices with a way to turn each one off.
 - Email and password accounts, suggested after a donor follows a donation. Creating one or signing in moves the browser’s followed donations and notifications into the account.
 - Password reset by email. The link works once, for one hour, and using it signs the account out everywhere. Production needs a Resend key and sender address before it can send.
 - Service-scoped tracker profiles, a notification pause control, and confirmed account deletion.
