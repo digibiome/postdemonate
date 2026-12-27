@@ -35,32 +35,32 @@ export async function getAllOverviews() {
   });
 }
 export async function getDetails(slug: string) {
-  return await prisma.charity.findFirst({
-    where: {
-      slug: slug,
-    },
-    select: {
-      name: true,
-      slug: true,
-      url: true,
-      about: true,
-      campaigns: {
-        select: {
-          id: true,
-          partnerships: {
-            select: {
-              donations: {
-                select: {
-                  id: true,
-                  amount: true,
-                },
-              },
-            },
-          },
-        },
+  const [charity, donations] = await Promise.all([
+    prisma.charity.findUnique({
+      where: { slug },
+      select: {
+        name: true,
+        slug: true,
+        url: true,
+        about: true,
+        _count: { select: { campaigns: true } },
       },
-    },
-  });
+    }),
+    prisma.donation.aggregate({
+      where: { partnership: { campaign: { charity: { slug } } } },
+      _count: true,
+      _sum: { amount: true },
+    }),
+  ]);
+  if (!charity) return null;
+
+  const { _count, ...details } = charity;
+  return {
+    ...details,
+    campaignCount: _count.campaigns,
+    donationCount: donations._count,
+    donationTotal: donations._sum.amount ?? 0,
+  };
 }
 export async function getSomeDonations(slug: string, take = 20, skip = 0) {
   return await prisma.donation.findMany({

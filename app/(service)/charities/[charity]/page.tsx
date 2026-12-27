@@ -12,16 +12,6 @@ export default async function Charity({ params }: { params: Promise<{ charity: s
   if (!charity) {
     return;
   }
-  let donationCount = 0;
-  let donationTotal = 0;
-  charity.campaigns.forEach((campaign) => {
-    campaign.partnerships.forEach((partnership) => {
-      donationCount = donationCount + partnership.donations.length;
-      partnership.donations.forEach((donation) => {
-        donationTotal = donationTotal + donation.amount;
-      });
-    });
-  });
   return (
     <main className="partner__profile group" aria-labelledby="hero">
       <header className="partner__header">
@@ -78,15 +68,15 @@ export default async function Charity({ params }: { params: Promise<{ charity: s
         <ul aria-label="Campaign numbers" className="partner__numbers">
           <li className="partner__number">
             <QRCode className="partner__numbericon" />
-            <p className="partner__numbertext">{`${donationCount} donations`}</p>
+            <p className="partner__numbertext">{`${charity.donationCount} donations`}</p>
           </li>
           <li className="partner__number">
             <Money className="partner__numbericon" />
-            <p className="partner__numbertext">{`${withCurrency(donationTotal)} collected`}</p>
+            <p className="partner__numbertext">{`${withCurrency(charity.donationTotal)} collected`}</p>
           </li>
           <li className="partner__number">
             <Flag className="partner__numbericon" />
-            <p className="partner__numbertext">{charity.campaigns.length} campaigns</p>
+            <p className="partner__numbertext">{charity.campaignCount} campaigns</p>
           </li>
         </ul>
       </article>
