@@ -2,7 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["database/seed.ts", "public/sw.js", "scripts/*.{mjs,ts}"],
   "ignore": ["database/resources/**"],
-  "ignoreIssues": { "system/operator/index.ts": ["exports"] },
   "ignoreDependencies": ["postcss-load-config"],
   "ignoreExportsUsedInFile": true
 }
