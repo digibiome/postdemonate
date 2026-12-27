@@ -54,7 +54,7 @@ export function timelineNodes(
           ? `Donation made at ${site}`
           : `Transaction was confirmed at ${site}`,
       link: {
-        label: 'Acknowledgment report',
+        label: 'Acknowledgement report',
         href: reportLink('/ack', donation.acknowledgement.tag, donation.tag),
       },
     },

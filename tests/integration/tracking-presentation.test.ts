@@ -127,7 +127,7 @@ describe('donation tracking presentation', () => {
       (node) => node.code === 'DON',
     )!;
     expect(issued.details.map((detail) => detail.link?.label)).toEqual([
-      'Acknowledgment report',
+      'Acknowledgement report',
       'Remittance advice',
     ]);
     const expected = timelineNodes(donation(DonationStatus.ISSUED)).find(
