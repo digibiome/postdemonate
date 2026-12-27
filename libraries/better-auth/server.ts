@@ -18,7 +18,9 @@ const createOptions = (rules: AccountRules) =>
   ({
     advanced: {
       ipAddress: {
-        ipAddressHeaders: ['cf-connecting-ip'],
+        // Vercel replaces this header, so a visitor cannot choose the address their requests
+        // count against. Behind another proxy, check that it still holds the visitor's address.
+        ipAddressHeaders: ['x-forwarded-for'],
       },
     },
     emailAndPassword: {

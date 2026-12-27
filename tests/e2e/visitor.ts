@@ -8,6 +8,6 @@ import { test as base } from '@playwright/test';
 export const test = base.extend({
   extraHTTPHeaders: async ({}, provide) => {
     const [a, b, c] = randomBytes(3);
-    await provide({ 'cf-connecting-ip': `10.${a}.${b}.${c}` });
+    await provide({ 'x-forwarded-for': `10.${a}.${b}.${c}` });
   },
 });
