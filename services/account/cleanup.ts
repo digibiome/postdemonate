@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@/database/resources/client';
 import type { UserWhereInput } from '@/database/resources/models/User';
-import { isProfileRemovalDay, lastProfileRemovalAt, unusedProfileCutoff } from '@/domain/profile';
+import { unusedProfileCutoff } from '@/domain/profile';
 
 // Per scheduler minute, so that a large backlog is spread over many short deletions.
 const PROFILES_PER_RUN = 1000;
@@ -8,12 +8,10 @@ const PROFILES_PER_RUN = 1000;
 const unusedSince = (cutoff: Date): UserWhereInput => ({ lastUsedAt: { lt: cutoff } });
 
 /**
- * Deletes profiles that were not used in the previous four weeks, on the last days of each
- * month. Their sessions, passwords, followed donations and notifications go with them;
- * donations stay. This cannot be undone.
+ * Deletes profiles a year after they were last used. Their sessions, passwords, followed
+ * donations and notifications go with them; donations stay. This cannot be undone.
  */
 export async function removeUnusedProfiles(client: PrismaClient, at: Date) {
-  if (!isProfileRemovalDay(at)) return 0;
   // Sign-in and reset attempts hold email addresses, and nothing else reliably clears them.
   await client.verification.deleteMany({ where: { expiresAt: { lt: at } } });
 
@@ -49,7 +47,7 @@ export async function keepProfilesCurrent(client: PrismaClient, at: Date) {
 
 /** What `removeUnusedProfiles` would have removed by a given time, if nobody returns. */
 export async function previewUnusedProfileRemoval(client: PrismaClient, at: Date) {
-  const cutoff = unusedProfileCutoff(lastProfileRemovalAt(at));
+  const cutoff = unusedProfileCutoff(at);
   const user = unusedSince(cutoff);
   const [profiles, anonymous, followedDonations, devices] = await Promise.all([
     client.user.count({ where: user }),

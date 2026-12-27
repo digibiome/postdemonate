@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isProfileRemovalDay, lastProfileRemovalAt, unusedProfileCutoff } from '@/domain/profile';
+import { unusedProfileCutoff } from '@/domain/profile';
 import {
   keepProfilesCurrent,
   previewUnusedProfileRemoval,
@@ -10,27 +10,9 @@ import { startDatabaseFixture } from '@/tests/integration/fixture';
 const date = (value: string) => new Date(value);
 
 describe('unused profile dates', () => {
-  it('deletes from the 28th until the month ends, in Malaysia', () => {
-    expect(isProfileRemovalDay(date('2027-01-27T15:59:59.999Z'))).toBe(false);
-    expect(isProfileRemovalDay(date('2027-01-27T16:00:00.000Z'))).toBe(true);
-    expect(isProfileRemovalDay(date('2027-01-31T15:59:59.999Z'))).toBe(true);
-    expect(isProfileRemovalDay(date('2027-01-31T16:00:00.000Z'))).toBe(false);
-    expect(isProfileRemovalDay(date('2027-02-28T00:00:00.000Z'))).toBe(true);
-  });
-
-  it('counts four weeks back', () => {
-    expect(unusedProfileCutoff(date('2027-01-29T00:00:00Z'))).toEqual(date('2027-01-01T00:00:00Z'));
-  });
-
-  it('finds the last deletion before a date', () => {
-    const during = date('2027-01-29T00:00:00Z');
-    expect(lastProfileRemovalAt(during)).toEqual(during);
-    expect(lastProfileRemovalAt(date('2027-01-10T00:00:00Z'))).toEqual(
-      date('2026-12-31T15:59:59.999Z'),
-    );
-    expect(lastProfileRemovalAt(date('2027-01-31T16:00:00Z'))).toEqual(
-      date('2027-01-31T15:59:59.999Z'),
-    );
+  it('counts one year back', () => {
+    expect(unusedProfileCutoff(date('2027-12-27T05:00:00Z'))).toEqual(date('2026-12-27T05:00:00Z'));
+    expect(unusedProfileCutoff(date('2028-02-29T05:00:00Z'))).toEqual(date('2027-02-28T05:00:00Z'));
   });
 });
 
@@ -41,7 +23,7 @@ describe.sequential('unused profiles', () => {
   let donationTag: string;
   let serviceId: number;
 
-  const REMOVAL_DAY = date('2027-01-29T00:00:00Z');
+  const REMOVAL_DAY = date('2028-01-01T00:00:00Z');
   const CUTOFF = date('2027-01-01T00:00:00Z');
   const BEFORE_CUTOFF = new Date(CUTOFF.getTime() - 1);
   const LONG_AGO = date('2026-11-01T00:00:00Z');
@@ -112,7 +94,7 @@ describe.sequential('unused profiles', () => {
     return user.lastUsedAt;
   }
 
-  it('deletes accounts and anonymous profiles unused for four weeks, and nobody else', async () => {
+  it('deletes accounts and anonymous profiles unused for a year, and nobody else', async () => {
     const { client } = fixture;
     await addProfile('unused-account', BEFORE_CUTOFF);
     await addProfile('unused-anonymous', LONG_AGO, true);
@@ -142,12 +124,6 @@ describe.sequential('unused profiles', () => {
     }
     expect(await client.donation.count()).toBe(donations);
     expect(await removeUnusedProfiles(client, REMOVAL_DAY)).toBe(0);
-  });
-
-  it('deletes nothing earlier in the month', async () => {
-    await addProfile('unused', LONG_AGO);
-    expect(await removeUnusedProfiles(fixture.client, date('2027-01-27T15:59:00Z'))).toBe(0);
-    expect(await remaining()).toEqual(['unused']);
   });
 
   it('clears expired sign-in attempts, which hold email addresses', async () => {
@@ -191,12 +167,15 @@ describe.sequential('unused profiles', () => {
     await visit();
     expect(await lastUsedAt(id)).toEqual(LONG_AGO);
 
-    // Sessions last seven days, so this one was last renewed two days ago.
-    const expiresAt = new Date(Date.now() + 5 * 24 * 60 * 60_000);
+    // Sessions last 365 days, so this one was last renewed two days ago.
+    const expiresAt = new Date(Date.now() + 363 * 24 * 60 * 60_000);
     await client.session.updateMany({ where: { userId: id }, data: { expiresAt } });
     const before = new Date();
     await visit();
     expect((await lastUsedAt(id)).getTime()).toBeGreaterThanOrEqual(before.getTime());
+    const session = await client.session.findFirstOrThrow({ where: { userId: id } });
+    const year = 365 * 24 * 60 * 60_000;
+    expect(session.expiresAt.getTime()).toBeGreaterThanOrEqual(before.getTime() + year);
   });
 
   it('does not let a failure stop the scheduler', async () => {
