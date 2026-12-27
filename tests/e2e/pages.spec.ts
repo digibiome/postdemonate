@@ -60,7 +60,14 @@ for (const path of ['/', '/donations']) {
   });
 }
 
-for (const path of ['/nope/receipt/tag', '/nope/print/tag', '/mcgyver/print/no-such-donation']) {
+for (const path of [
+  '/nope/receipt/tag',
+  '/nope/print/tag',
+  ...['mcgyver', 'airmalaysia', 'besco', 'melodies', 'chris'].flatMap((shop) => [
+    `/${shop}/receipt/no-such-donation`,
+    `/${shop}/print/no-such-donation`,
+  ]),
+]) {
   test(`${path} shows the not found page`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
