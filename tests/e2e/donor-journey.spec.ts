@@ -19,14 +19,24 @@ async function ensurePushManager(page: Page) {
 async function stubPushSubscription(page: Page) {
   await ensurePushManager(page);
   await page.addInitScript(() => {
-    const subscription = {
-      toJSON: () => ({
-        endpoint: `https://fcm.googleapis.com/fcm/send/${crypto.randomUUID()}`,
-        keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) },
-      }),
+    const key = 'test-push-endpoint';
+    const existing = () => {
+      const endpoint = localStorage.getItem(key);
+      const keys = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) };
+      return endpoint
+        ? ({ endpoint, toJSON: () => ({ endpoint, keys }) } as unknown as PushSubscription)
+        : null;
     };
-    PushManager.prototype.getSubscription = async () => null;
-    PushManager.prototype.subscribe = async () => subscription as unknown as PushSubscription;
+    // Headless browsers may report notifications as denied even when a test grants them.
+    Object.defineProperty(Notification, 'permission', {
+      get: () => (existing() ? 'granted' : 'default'),
+    });
+    Notification.requestPermission = async () => 'granted';
+    PushManager.prototype.getSubscription = async () => existing();
+    PushManager.prototype.subscribe = async () => {
+      localStorage.setItem(key, `https://fcm.googleapis.com/fcm/send/${crypto.randomUUID()}`);
+      return existing()!;
+    };
   });
 }
 
@@ -85,9 +95,8 @@ test('donor can check out, and inspect tracking and reports', async ({ page }) =
 
 test('donor gets notified first, then keeps the list with an account', async ({
   page,
-  context,
+  browser,
 }) => {
-  await context.grantPermissions(['notifications']);
   await stubPushSubscription(page);
   const tag = await donate(page);
 
@@ -96,7 +105,23 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await expect(accountPrompt).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Get notified' }).click();
-  await expect(page.getByText('You’ll get a notification when this donation moves.')).toBeVisible();
+  const bellOn = page.getByRole('button', { name: 'Turn off notifications' });
+  const bellOff = page.getByRole('button', { name: 'Turn on notifications' });
+  const notifiedHere = /You’ll get a notification in this browser/;
+  const offHere = /Notifications are off in this browser/;
+  await expect(page.getByText(notifiedHere)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Send me a test' }).click();
+  await expect(page.getByText(/^Test sent/)).toBeVisible();
+
+  // The bell turns off without unfollowing, survives a reload, and turns back on.
+  await bellOn.click();
+  await expect(page.getByText(offHere)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(offHere)).toBeVisible();
+  await bellOff.click();
+  await expect(bellOn).toBeVisible();
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
 
   await accountPrompt.click();
@@ -110,6 +135,39 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await expect(accountPrompt).toHaveCount(0);
   await expect(page).toHaveURL((url) => decodeURIComponent(url.pathname) === `/donations/${tag}`);
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+
+  await expect(bellOn).toBeVisible();
+
+  // A second signed-in browser follows the same list but has its own bell.
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  await stubPushSubscription(second);
+  await second.goto('/activate?mode=signin');
+  await second.getByLabel('Email').fill(email);
+  await second.getByLabel('Password').fill(password);
+  await second.getByRole('button', { name: 'Sign in' }).click();
+  await expect(second).toHaveURL(/\/donations$/);
+  await second.goto(`/donations/${encodeURIComponent(tag)}`);
+  await expect(second.getByText(offHere)).toBeVisible();
+  await second.getByRole('button', { name: 'Turn on notifications' }).click();
+  await expect(second.getByText(notifiedHere)).toBeVisible();
+  // The account lists both browsers and can turn off the other one.
+  await second.goto('/profile');
+  const turnOff = second.getByRole('button', { name: /^Turn off notifications on / });
+  await expect(turnOff).toHaveCount(2);
+  await expect(second.getByText('(this browser)')).toHaveCount(1);
+  await second
+    .getByRole('listitem')
+    .filter({ hasText: 'added' })
+    .filter({ hasNotText: '(this browser)' })
+    .getByRole('button')
+    .click();
+  await expect(turnOff).toHaveCount(1);
+  await other.close();
+  await page.reload();
+  await expect(page.getByText(offHere)).toBeVisible();
+  await bellOff.click();
+  await expect(bellOn).toBeVisible();
 
   await page.goto('/profile');
   await expect(page.getByText(email)).toBeVisible();
@@ -128,20 +186,44 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/donations$/);
-  await expect(page.getByRole('link', { name: tag })).toBeVisible();
+  await page.getByRole('link', { name: tag }).click();
+  // Signing out stopped this browser's updates, so the bell is off until turned on again.
+  await expect(page.getByText(offHere)).toBeVisible();
 });
 
 test('donor can still follow when notifications are blocked', async ({ page }) => {
   await ensurePushManager(page);
   await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'default' });
     Notification.requestPermission = async () => 'denied';
   });
   await donate(page);
   await page.getByRole('button', { name: 'Get notified' }).click();
-  await expect(page.getByText(/Notifications are blocked/)).toBeVisible();
-  await page.getByRole('button', { name: 'Follow without notifications' }).click();
+  await expect(page.getByText(/Notifications are blocked in this browser/)).toBeVisible();
+  await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Turn on notifications' })).toBeVisible();
   await expect(page.getByRole('link', { name: /saved in this browser only/ })).toBeVisible();
+});
+
+test('someone opening a shared tracking link can follow on their first visit', async ({
+  page,
+  browser,
+}) => {
+  const tag = await donate(page);
+  for (const [choice, bell] of [
+    ['Get notified', 'Turn off notifications'],
+    ['Follow', 'Turn on notifications'],
+  ]) {
+    const context = await browser.newContext();
+    const visitor = await context.newPage();
+    await stubPushSubscription(visitor);
+    await visitor.goto(`/donations/${encodeURIComponent(tag)}`);
+    await visitor.getByRole('button', { name: choice, exact: true }).click();
+    await expect(visitor.getByRole('button', { name: 'Following' })).toBeVisible();
+    await expect(visitor.getByRole('button', { name: bell })).toBeEnabled();
+    await context.close();
+  }
 });
 
 test('donor can reset a forgotten password', async ({ page }) => {

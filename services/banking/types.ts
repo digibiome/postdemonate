@@ -19,6 +19,7 @@ export type Entry = {
   detailTwo: string | null;
   createdAt: Date;
   matchAttemptCount: number;
+  countedAt: Date | null;
 };
 
 export interface AdviceDetail {
@@ -45,6 +46,7 @@ export type ReconciliationConfig = {
     matchedEntries: MatchedEntries,
     terminalUnmatchedEntries: UnmatchedEntries,
     retriedEntries: RetriedEntries,
+    countedEntryIds: number[],
     reconciliation: BankingContext['reconciliation'],
     tx: TransactionClient,
   ) => Promise<void>;
@@ -80,6 +82,8 @@ export type ReconciliationPlan = {
     unmatched: number[];
     terminalUnmatched: number[];
     retried: Array<[number, number]>;
+    /** Entries this run adds to the balance. Plans saved before this was recorded lack it. */
+    counted?: number[];
     advices: ScheduledMatchingAdvice[];
     touchedAdviceTags: string[];
     donationIds: number[];
@@ -89,6 +93,8 @@ export type ReconciliationPlan = {
     unmatched: number[];
     terminalUnmatched: number[];
     retried: Array<[number, number]>;
+    /** Entries this run adds to the balance. Plans saved before this was recorded lack it. */
+    counted?: number[];
     advices: ScheduledMatchingAdvice[];
     touchedAdviceTags: string[];
     donationIds: number[];

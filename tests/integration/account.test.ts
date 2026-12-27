@@ -153,6 +153,40 @@ describe.sequential('accounts and browser notifications', () => {
     expect(merged.count).toBe(2);
   });
 
+  it('tracks and removes notifications for one browser at a time', async () => {
+    const userId = await userIdFor('donor@example.test');
+    const [first, second] = ['moves', 'second'].map((id) => `https://fcm.googleapis.com/${id}`);
+    const { userId: stranger } = await newBrowser();
+    expect(await notifications.receivesNotifications(userId, first)).toBe(true);
+    expect(await notifications.receivesNotifications(userId, 'https://elsewhere')).toBe(false);
+    expect(await notifications.receivesNotifications(stranger, first)).toBe(false);
+
+    // Subscriptions saved before names existed get one, which is then kept.
+    await notifications.namePushSubscription(userId, first, 'Safari on Mac');
+    await notifications.namePushSubscription(userId, first, 'Something else');
+    expect(await notifications.listPushSubscriptions(userId)).toMatchObject([
+      { endpoint: first, browser: 'Safari on Mac' },
+      { endpoint: second, browser: null },
+    ]);
+
+    const before = (await sentMessages()).length;
+    expect(await notifications.sendTestNotification(stranger, first, '/')).toBe('expired');
+    for (let test = 0; test < 5; test += 1) {
+      expect(await notifications.sendTestNotification(userId, first, '/')).toBe('sent');
+    }
+    await expect(notifications.sendTestNotification(userId, first, '/')).rejects.toMatchObject({
+      code: AccountErrorCode.TOO_MANY_ATTEMPTS,
+    });
+    const tests = (await sentMessages()).slice(before);
+    expect(tests.map(({ endpoint }) => endpoint)).toEqual(Array(5).fill(first));
+
+    await notifications.removePushSubscription(stranger, first);
+    expect(await notifications.receivesNotifications(userId, first)).toBe(true);
+    await notifications.removePushSubscription(userId, first);
+    expect(await notifications.receivesNotifications(userId, first)).toBe(false);
+    expect(await notifications.receivesNotifications(userId, second)).toBe(true);
+  });
+
   it('blocks sign-in after ten wrong passwords, even with the right one', async () => {
     const { headers } = await newBrowser();
     for (let attempt = 0; attempt < 10; attempt += 1) {

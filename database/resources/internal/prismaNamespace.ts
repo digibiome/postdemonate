@@ -4281,6 +4281,7 @@ export const CreditScalarFieldEnum = {
   amount: 'amount',
   status: 'status',
   matchAttemptCount: 'matchAttemptCount',
+  countedAt: 'countedAt',
   detailOne: 'detailOne',
   detailTwo: 'detailTwo',
   createdAt: 'createdAt',
@@ -4298,6 +4299,7 @@ export const DebitScalarFieldEnum = {
   amount: 'amount',
   status: 'status',
   matchAttemptCount: 'matchAttemptCount',
+  countedAt: 'countedAt',
   detailOne: 'detailOne',
   detailTwo: 'detailTwo',
   createdAt: 'createdAt',
@@ -4581,6 +4583,7 @@ export const PushSubscriptionScalarFieldEnum = {
   endpoint: 'endpoint',
   p256dh: 'p256dh',
   auth: 'auth',
+  browser: 'browser',
   createdAt: 'createdAt'
 } as const
 
