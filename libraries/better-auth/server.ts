@@ -1,6 +1,7 @@
 import { prisma } from '@/libraries/prisma';
 import { clearAttempts, signInAttempts } from '@/services/account/attempts';
 import { sendResetEmail } from '@/services/account/reset-email';
+import { recordProfileUse } from '@/services/account/use';
 import { betterAuth, BetterAuthOptions } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
@@ -33,6 +34,13 @@ const options = {
   user: {
     deleteUser: {
       enabled: true,
+    },
+  },
+  // Signing in creates a session, and visiting renews it at most once a day.
+  databaseHooks: {
+    session: {
+      create: { after: ({ userId }) => recordProfileUse(userId) },
+      update: { after: ({ userId }) => recordProfileUse(userId) },
     },
   },
   plugins: [
