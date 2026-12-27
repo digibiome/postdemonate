@@ -22,7 +22,7 @@ describe('donation tag', () => {
   });
 
   it('holds a private code that public pages leave out', () => {
-    const tag = composeDonationTag(donation, privateCode, true);
+    const tag = composeDonationTag(donation, privateCode);
     expect(tag).toMatch(/\.000-K[0-9A-HJKMNP-TV-Z]{16}-V1$/);
     expect(publicDonationTag(tag)).toMatch(visible);
   });
@@ -44,14 +44,6 @@ describe('donation tag', () => {
     const tag = composeDonationTag(donation, privateCode);
     vi.stubEnv('BETTER_AUTH_SECRET', 'a-guess');
     expect(composeDonationTag(donation, privateCode)).not.toBe(tag);
-  });
-
-  it('can leave the amount out, and still tells two amounts apart', () => {
-    const small = composeDonationTag(donation, privateCode, false);
-    const large = composeDonationTag({ ...donation, amount: 500 }, privateCode, false);
-    expect(small).toContain('-MYR-20270301-');
-    expect(publicDonationTag(small)).toBe(publicDonationTag(large));
-    expect(small).not.toBe(large);
   });
 
   it('leaves a tag from before the code existed as it is', () => {

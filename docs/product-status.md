@@ -91,7 +91,6 @@ A tag names the partners, the currency, the amount and the time of a donation, t
 - **Private code.** 16 characters worked out from the donation and `BETTER_AUTH_SECRET`. Nobody can work it out from the rest of the tag.
 - **Public pages.** Reports list donations without the code. Only the donor who arrived from their own tracking page sees a link, to their own donation.
 - **Earlier donations.** Tags from before the code existed keep working and stay as guessable as they were.
-- **Amount.** `SHOWS_AMOUNT` decides whether new tags show it.
 
 ### Campaign Periods
 
