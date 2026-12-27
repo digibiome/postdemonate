@@ -1,6 +1,4 @@
 import DonationStatus from '@/components/tracking/donation/status';
-import { trackingRole } from '@/components/tracking/donation/status/functions';
-import type { TrackingRole } from '@/components/tracking/donation/status/types';
 import DonationTimeline from '@/components/tracking/donation/timeline';
 import FollowCard from '@/components/tracking/donation/follow';
 import GuideTrigger from '@/components/tracking/donation/guide/trigger';
@@ -9,8 +7,10 @@ import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
 import Header from '@/components/shared/header';
+import { statusRules, type DonationHolder } from '@/domain/donation-status';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
+import { trackingPicture } from '@/libraries/pictures';
 import { ensureSession } from '@/services/account/session/server';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { readSetting } from '@/system/settings';
@@ -21,7 +21,7 @@ import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 
 const roles: {
-  id: TrackingRole;
+  id: DonationHolder;
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
@@ -41,12 +41,7 @@ function Identity({
 }) {
   const path = type === 'Partner' ? 'merchants' : 'charities';
   const charity = type === 'Charity';
-  const logo =
-    slug === 'mcgyver'
-      ? '/assets/donation/mcgyver.svg'
-      : slug === 'learning'
-        ? '/assets/donation/learning-foundation.svg'
-        : `/assets/${path}/${slug}/logo.png`;
+  const logo = trackingPicture(path, slug, 'logo.png');
   return (
     <Link
       href={`/${path}/${slug}`}
@@ -77,22 +72,18 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
   if (!donation) notFound();
   const following = donation.tracking.length > 0;
 
-  const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const amount = withCurrency(donation.amount, ['en-MY', donation.currency ?? 'MYR']);
   const merchant = donation.partnership.merchant;
   const campaign = donation.partnership.campaign;
   const charity = campaign.charity;
-  const activeRole = roles.findIndex(({ id }) => id === trackingRole(donation.status));
-  const hero =
-    campaign.slug === 'books'
-      ? '/assets/donation/tracking-hero.jpg'
-      : `/assets/campaigns/${campaign.slug ?? 'books'}/hero.jpg`;
+  const activeRole = roles.findIndex(({ id }) => id === statusRules(donation.status).holder);
+  const hero = trackingPicture('campaigns', campaign.slug ?? 'books', 'hero.jpg');
 
   return (
     <div className="dark:bg-page min-h-lvh bg-stone-100">
       <Header
         suffix="Demo"
-        className="dark:bg-page mx-auto w-full max-w-[758px] rounded-none bg-stone-100 px-5 pt-4 pb-[11px] [&_a]:text-[18px] xl:[&_a]:text-[18px] [&_h2]:bg-transparent"
+        className="dark:bg-page mx-auto w-full max-w-[758px] rounded-none bg-stone-100 px-5 pt-4 pb-[11px] [&>h2]:bg-transparent [&>h2>a]:text-[18px] xl:[&>h2>a]:text-[18px]"
         menuClassName="gap-1 rounded-lg border-[0.5px] border-line-strong bg-control/50 p-2 text-xs leading-none xl:text-xs"
       />
       <main className="w-full pb-5">
@@ -184,7 +175,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                 firstVisit={created}
                 vapidPublicKey={readSetting('VAPID_PUBLIC_KEY')}
               >
-                <DonationStatus donation={donation} timezone={timezone} />
+                <DonationStatus donation={donation} />
               </FollowCard>
             </div>
 
@@ -206,7 +197,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
             Timeline
           </h2>
           <div className="mt-[7px]">
-            <DonationTimeline donation={donation} timezone={timezone} />
+            <DonationTimeline donation={donation} />
           </div>
         </section>
       </main>

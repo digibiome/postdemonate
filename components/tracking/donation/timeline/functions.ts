@@ -1,31 +1,14 @@
-import { DonationStatus } from '@/database/resources/enums';
+import { reportLink } from '@/components/reports/address';
+import { statusRules } from '@/domain/donation-status';
+import { donationTimezone } from '@/domain/timezone';
 import { getTimeLocale } from '@/libraries/temporal';
 import type { TrackingDonation } from '@/services/tracking/donation';
-import { displayName, reportLink } from '../utilities';
-import type { TrackingTimelineCode, TrackingTimelineDetail, TrackingTimelineNode } from './types';
+import { displayName } from '../utilities';
+import type { TrackingTimelineDetail, TrackingTimelineNode } from './types';
 
-export function selectCurrentTrackingCode(
-  status: TrackingDonation['status'],
-): TrackingTimelineCode {
-  switch (status) {
-    case DonationStatus.ACKNOWLEDGED:
-    case DonationStatus.ISSUED:
-    case DonationStatus.DELAYED:
-      return 'DON';
-    case DonationStatus.REMITTED:
-    case DonationStatus.SCHEDULED:
-      return 'REM';
-    case DonationStatus.PENDING:
-    case DonationStatus.RELEASED:
-      return 'DLV';
-  }
-}
-
-export function timelineNodes(
-  donation: TrackingDonation,
-  timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur',
-): TrackingTimelineNode[] {
-  const currentCode = selectCurrentTrackingCode(donation.status);
+export function timelineNodes(donation: TrackingDonation): TrackingTimelineNode[] {
+  const timezone = donationTimezone(donation);
+  const { stage: currentCode, remitted } = statusRules(donation.status);
   const partner = displayName(donation.partnership.merchant.name, 'the Partner');
   const charity = displayName(donation.partnership.campaign.charity.name, 'the Charity');
   const site = displayName(donation.point.site.name, partner);
@@ -34,19 +17,12 @@ export function timelineNodes(
   const latestSupplementary = remittance?.remittanceSupplementaries.at(-1);
   const incomingReconciliation = remittance?.creditReconciliations.at(-1)?.reconciliation;
   const outgoingReconciliation = settlement?.debitReconciliations.at(-1)?.reconciliation;
-  const remittedStatuses: TrackingDonation['status'][] = [
-    DonationStatus.REMITTED,
-    DonationStatus.SCHEDULED,
-    DonationStatus.PENDING,
-    DonationStatus.RELEASED,
-  ];
-  const remitted = remittedStatuses.includes(donation.status);
-  const released = donation.status === DonationStatus.RELEASED;
+  const released = donation.status === 'RELEASED';
 
   const donationDetails: TrackingTimelineDetail[] = [
     {
       description:
-        donation.status === DonationStatus.ACKNOWLEDGED
+        donation.status === 'ACKNOWLEDGED'
           ? `Donation made at ${site}`
           : `Transaction was confirmed at ${site}`,
       link: {
@@ -117,7 +93,7 @@ export function timelineNodes(
           }
         : {}),
     });
-  } else if (donation.status === DonationStatus.PENDING) {
+  } else if (donation.status === 'PENDING') {
     deliveryDetails.push({
       description: `Delivery from the Trustees to ${charity} is delayed`,
       tone: 'muted',

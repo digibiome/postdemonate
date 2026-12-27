@@ -1,18 +1,10 @@
-'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
-import DonationForm from '@/components/demo/donation/form';
-import type { DemoJourneyMetadata } from '@/domain/demo';
-import { ActionResult } from '@/domain/types';
-import { handleDonate } from '@/actions/collection/donation';
-import { DonateResponse } from '@/services/collection/types';
+import DonationForm, { DonateButton } from '@/components/demo/donation/form';
+import { BESCO_ORDER, type DemoJourneyMetadata } from '@/domain/demo';
+import { withDecimals } from '@/libraries/money';
 import Image from 'next/image';
-import { useActionState } from 'react';
 
 export default function Besco({ journey: site }: { journey: DemoJourneyMetadata | null }) {
-  const [status, formAction, isPending] = useActionState<
-    ActionResult<DonateResponse> | undefined,
-    FormData
-  >(handleDonate, undefined);
   if (site === null) return <DemoUnavailable />;
   return (
     <main className="grid grid-rows-[auto_minmax(0,1fr)] md:text-[1.25rem] lg:text-[1.5rem]">
@@ -42,7 +34,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
             <figcaption className="grow">
               <p className="flex justify-between">
                 <b>Breadwinner Loaf</b>
-                4.49
+                {withDecimals(BESCO_ORDER.loaf)}
               </p>
               <p className="text-ink-muted mt-0.5">Regular · 500g</p>
             </figcaption>
@@ -60,7 +52,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
             <figcaption className="grow">
               <p className="flex justify-between">
                 <b>Bigg’s Butter</b>
-                4.19
+                {withDecimals(BESCO_ORDER.butter)}
               </p>
               <p className="text-ink-muted mt-0.5">Salted · 250g</p>
             </figcaption>
@@ -78,7 +70,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
             <figcaption className="contents grow">
               <p className="col-2 row-1 flex justify-between self-end lg:contents">
                 <b className="lg:col-2 lg:row-1">Verdant Drinking Water</b>
-                <span className="lg:col-4 lg:row-1">4.19</span>
+                <span className="lg:col-4 lg:row-1">{withDecimals(BESCO_ORDER.water)}</span>
               </p>
               <p className="text-ink-muted col-2 row-2 mt-1 lg:self-start">
                 <span className="bg-brand-300 inline-block rounded-xs px-2 pt-px pb-0.5 text-white dark:text-black">
@@ -98,22 +90,16 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
         </li>
       </ul>
       <DonationForm
-        action={formAction}
         demoKey={site.key}
-        isPending={isPending}
-        status={status}
         className="p-5 text-center md:grid md:grid-cols-[1fr_auto] md:justify-items-end md:gap-x-4 md:p-10"
       >
-        <p className="inline md:self-end">SST (8%) 1.03</p>
-        <button
+        <p className="inline md:self-end">{`SST (8%) ${withDecimals(BESCO_ORDER.sst)}`}</p>
+        <DonateButton
           className="bg-brand-500 mt-3 block w-full rounded-xl px-5 py-3 font-bold tracking-wide text-white md:col-2 md:row-[1/3] md:mt-0 md:w-auto md:min-w-[20ch] md:items-end md:py-4"
-          disabled={isPending}
-          name="amount"
-          type="submit"
-          value={site.amounts[0]}
+          amount={site.amounts[0]}
         >
-          {isPending ? '...' : 'Pay RM 13.90'}
-        </button>
+          {`Pay RM ${withDecimals(BESCO_ORDER.total)}`}
+        </DonateButton>
       </DonationForm>
     </main>
   );

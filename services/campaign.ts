@@ -1,73 +1,37 @@
 import 'server-only';
 import { prisma } from '@/libraries/prisma';
-import { FeaturedCampaignStatus } from '@/database/resources/enums';
-import { totalCampaignPeriod } from '@/services/totals';
+import { featuredNow, overviewSelect, totalCampaignPeriod, withTotals } from '@/services/totals';
+
+const campaignOverviewSelect = { ...overviewSelect, launchedAt: true } as const;
 
 export async function getFeaturedOverview() {
   const campaign = await prisma.campaign.findFirst({
-    where: {
-      featured: {
-        some: {
-          status: FeaturedCampaignStatus.ACTIVE,
-        },
-      },
-    },
-    select: {
-      name: true,
-      slug: true,
-      summary: true,
-      target: true,
-      launchedAt: true,
-    },
+    where: featuredNow,
+    select: campaignOverviewSelect,
   });
-  return campaign && { ...campaign, ...(await totalCampaignPeriod(campaign)) };
+  return await withTotals(campaign, totalCampaignPeriod);
 }
 
 export async function getAllOverviews() {
-  const campaigns = await prisma.campaign.findMany({
-    select: {
-      name: true,
-      slug: true,
-      summary: true,
-      target: true,
-      launchedAt: true,
-    },
-  });
+  const campaigns = await prisma.campaign.findMany({ select: campaignOverviewSelect });
   return await Promise.all(
     campaigns.map(async (campaign) => ({ ...campaign, ...(await totalCampaignPeriod(campaign)) })),
   );
 }
+
 export async function getDetails(slug: string) {
   const campaign = await prisma.campaign.findFirst({
-    where: {
-      slug: slug,
-    },
+    where: { slug },
     select: {
       name: true,
       slug: true,
       url: true,
       about: true,
-      target: true,
       launchedAt: true,
       endedAt: true,
-      charity: {
-        select: {
-          name: true,
-          slug: true,
-        },
-      },
-      partnerships: {
-        select: {
-          merchant: {
-            select: {
-              name: true,
-              slug: true,
-            },
-          },
-        },
-      },
+      charity: { select: { name: true, slug: true } },
+      partnerships: { select: { merchant: { select: { name: true, slug: true } } } },
     },
   });
-  if (!campaign) return null;
-  return { ...campaign, ...(await totalCampaignPeriod(campaign)) };
+  return await withTotals(campaign, totalCampaignPeriod);
 }

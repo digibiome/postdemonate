@@ -41,3 +41,29 @@ for (const path of ['/', '/besco', '/campaigns', '/ack/none']) {
     );
   });
 }
+
+for (const path of ['/', '/donations']) {
+  test(`${path} has a menu that tells screen readers whether it is open`, async ({ page }) => {
+    await page.goto(path);
+    const button = page.getByRole('button', { name: 'Menu', exact: true });
+    const ledger = page.getByRole('link', { name: 'Trustee ledger' });
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    // Closed, its links are out of reach for screen readers and the keyboard.
+    await expect(ledger).toHaveCount(0);
+    await button.click();
+    await expect(page.getByRole('button', { name: 'Close', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await ledger.click();
+    await expect(page).toHaveURL('/ledger');
+  });
+}
+
+for (const path of ['/nope/receipt/tag', '/nope/print/tag', '/mcgyver/print/no-such-donation']) {
+  test(`${path} shows the not found page`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByText('This page could not be found.')).toBeVisible();
+  });
+}

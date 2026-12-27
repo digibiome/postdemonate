@@ -1,4 +1,4 @@
-import Menu from '@/components/shared/header/menu';
+import Menu from '@/components/shared/menu';
 import PostdonateSmall from '@/components/graphics/postdonateSmall';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';

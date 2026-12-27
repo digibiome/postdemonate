@@ -1,19 +1,10 @@
-'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
-import DonationForm from '@/components/demo/donation/form';
+import DonationForm, { DonateButton } from '@/components/demo/donation/form';
 import type { DemoJourneyMetadata } from '@/domain/demo';
-import { ActionResult } from '@/domain/types';
 import { LustriaType } from '@/libraries/google-fonts';
-import { handleDonate } from '@/actions/collection/donation';
-import { DonateResponse } from '@/services/collection/types';
 import Image from 'next/image';
-import { useActionState } from 'react';
 
 export default function Melodies({ journey: site }: { journey: DemoJourneyMetadata | null }) {
-  const [status, formAction, isPending] = useActionState<
-    ActionResult<DonateResponse> | undefined,
-    FormData
-  >(handleDonate, undefined);
   if (site === null) return <DemoUnavailable />;
   return (
     <main className="grid grid-cols-1 grid-rows-1 text-center md:text-[1.15rem]">
@@ -59,22 +50,13 @@ export default function Melodies({ journey: site }: { journey: DemoJourneyMetada
             Total <span>RM 162.00</span>
           </p>
         </div>
-        <DonationForm
-          demoKey={site.key}
-          action={formAction}
-          status={status}
-          isPending={isPending}
-          className="grid"
-        >
-          <button
+        <DonationForm demoKey={site.key} className="grid">
+          <DonateButton
             className="bg-brand-300 mt-3 px-5 py-4 text-[1.15em]/[1] font-medium text-white dark:text-black"
-            type="submit"
-            name="amount"
-            value={site.amounts[0]}
-            disabled={isPending}
+            amount={site.amounts[0]}
           >
-            {isPending ? '...' : 'Make payment'}
-          </button>
+            Make payment
+          </DonateButton>
         </DonationForm>
       </article>
     </main>

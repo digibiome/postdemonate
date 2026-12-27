@@ -1,5 +1,5 @@
+import { statusRules } from '@/domain/donation-status';
 import {
-  getTrackingStatus,
   verifyDonationForTrackingWithClient,
   verifyTrackerWithClient,
 } from '@/domain/verification/tracking';
@@ -22,7 +22,7 @@ export async function followDonationWithClient(
   return await createTrackingWithClient(client, {
     userId: tracker.id,
     donationTag: donation.details.tag,
-    status: getTrackingStatus(donation.details.status),
+    status: statusRules(donation.details.status).tracking,
     timezone,
   });
 }

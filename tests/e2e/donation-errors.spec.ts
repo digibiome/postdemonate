@@ -43,3 +43,25 @@ for (const checkout of checkouts) {
     await expect(form.getByRole('button').first()).toBeEnabled();
   });
 }
+
+for (const checkout of checkouts) {
+  test(`${checkout.name} cannot be paid twice while the first payment is sending`, async ({
+    page,
+  }) => {
+    await page.route('**/_next/image**', (route) => route.abort());
+    await spoilAmount(page);
+    let send = () => {};
+    const held = new Promise<void>((resolve) => (send = resolve));
+    await page.route('**/*', async (route) => {
+      if (route.request().method() === 'POST') await held;
+      await route.fallback();
+    });
+
+    const form = await donate(page, checkout);
+    const buttons = page.locator('button[name="amount"]');
+    await expect(buttons.first()).toBeDisabled();
+    send();
+    await expect(page.getByText(AMOUNT_MESSAGE)).toBeVisible();
+    await expect(form.getByRole('button').first()).toBeEnabled();
+  });
+}

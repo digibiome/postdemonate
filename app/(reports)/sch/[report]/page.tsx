@@ -1,93 +1,67 @@
-import { readPaymentSchedule } from '@/services/reporting/settlement';
+import {
+  readReportAddress,
+  reportLink,
+  reportMetadata,
+  type ReportProps,
+} from '@/components/reports/address';
+import {
+  Facts,
+  reportDate,
+  ReportPage,
+  ReportSection,
+  ReportTable,
+} from '@/components/reports/tracking-report';
 import { withCurrency } from '@/libraries/money';
-import { getDateTimeLocale } from '@/libraries/temporal';
-import type { Metadata } from 'next';
+import { readPaymentSchedule } from '@/services/reporting/settlement';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-type Props = {
-  params: Promise<{ report: string }>;
-  searchParams: Promise<{ tag?: string | string[] }>;
-};
-
 export const dynamic = 'force-dynamic';
+export const generateMetadata = reportMetadata('Trustee payment schedule');
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const report = decodeURIComponent((await params).report);
-  return { title: `${report} | Trustee payment schedule` };
-}
-
-export default async function PaymentScheduleReport({ params, searchParams }: Props) {
-  const report = decodeURIComponent((await params).report);
-  const queryTag = (await searchParams).tag;
-  const highlightTag = Array.isArray(queryTag) ? queryTag[0] : queryTag;
-  const schedule = await readPaymentSchedule(report);
-  if (schedule === null) notFound();
+export default async function Page(props: ReportProps) {
+  const { report: tag, highlightTag } = await readReportAddress(props);
+  const schedule = await readPaymentSchedule(tag);
+  if (!schedule) notFound();
 
   return (
-    <main className="dark:bg-page flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
-      <header className="border-line border-b pb-6">
-        <p className="text-brand text-sm font-semibold tracking-widest uppercase">PAY</p>
-        <h1 className="mt-2 text-2xl font-semibold">Trustee payment schedule</h1>
-        <p className="text-ink-muted mt-3 text-sm break-all">{schedule.tag}</p>
-      </header>
-
-      <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-        <div>
-          <dt className="text-ink-muted text-sm">Trustee account</dt>
-          <dd className="mt-1 font-semibold">{schedule.trusteeAccount.tag}</dd>
-        </div>
-        <div>
-          <dt className="text-ink-muted text-sm">Issued</dt>
-          <dd className="mt-1">{getDateTimeLocale(schedule.createdAt)}</dd>
-        </div>
-        <div>
-          <dt className="text-ink-muted text-sm">Donations</dt>
-          <dd className="mt-1 font-semibold">{schedule.count}</dd>
-        </div>
-        <div>
-          <dt className="text-ink-muted text-sm">Total</dt>
-          <dd className="mt-1 font-semibold">{withCurrency(schedule.amount)}</dd>
-        </div>
-      </dl>
-
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Settlement advices</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-line border-b">
-                <th className="py-3 pr-4">Advice</th>
-                <th className="py-3 pr-4">Charity</th>
-                <th className="py-3 pr-4">Status</th>
-                <th className="py-3 pr-4 text-right">Donations</th>
-                <th className="py-3 text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {schedule.settlements.map((advice) => (
-                <tr
-                  className={`border-line-soft border-b ${highlightTag && advice.donations.some((donation) => donation.tag === highlightTag) ? 'bg-brand-tint ring-brand-edge ring-1 ring-inset' : ''}`}
-                  key={advice.tag}
-                >
-                  <td className="py-3 pr-4">
-                    <Link
-                      className="underline"
-                      href={`/adv/${advice.tag}${highlightTag ? `?tag=${encodeURIComponent(highlightTag)}` : ''}`}
-                    >
-                      {advice.tag}
-                    </Link>
-                  </td>
-                  <td className="py-3 pr-4">{advice.charity.name}</td>
-                  <td className="py-3 pr-4">{advice.status}</td>
-                  <td className="py-3 pr-4 text-right">{advice.count}</td>
-                  <td className="py-3 text-right">{withCurrency(advice.amount)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+    <ReportPage code="PAY" title="Trustee payment schedule" tag={schedule.tag}>
+      <Facts
+        items={[
+          { label: 'Trustee account', value: schedule.trusteeAccount.tag },
+          { label: 'Issued', value: reportDate(schedule.createdAt), plain: true },
+          { label: 'Donations', value: schedule.count },
+          { label: 'Total', value: withCurrency(schedule.amount) },
+        ]}
+      />
+      <ReportSection title="Settlement advices">
+        <ReportTable
+          columns={[
+            { label: 'Advice' },
+            { label: 'Charity' },
+            { label: 'Status' },
+            { label: 'Donations', end: true },
+            { label: 'Amount', end: true },
+          ]}
+          rows={schedule.settlements.map((advice) => ({
+            key: advice.tag,
+            highlighted: advice.donations.some((donation) => donation.tag === highlightTag),
+            cells: [
+              <Link
+                className="underline"
+                href={reportLink('/adv', advice.tag, highlightTag)}
+                key="advice"
+              >
+                {advice.tag}
+              </Link>,
+              advice.charity.name,
+              advice.status,
+              advice.count,
+              withCurrency(advice.amount),
+            ],
+          }))}
+        />
+      </ReportSection>
+    </ReportPage>
   );
 }

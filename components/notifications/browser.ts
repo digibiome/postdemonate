@@ -74,6 +74,10 @@ export async function readNotificationState(): Promise<NotificationState> {
   return (await handleBrowserCheck(subscription.endpoint, thisBrowserName())) ? 'on' : 'off';
 }
 
+/** For any other browser. Keep the steps below no longer than this, which reserves their room. */
+export const LONGEST_UNBLOCK_STEPS =
+  'Click the icon beside the web address, allow notifications for this site, and reload.';
+
 /** Where to allow notifications again, since a page cannot ask twice once it is blocked. */
 export function unblockSteps() {
   const name = thisBrowserName();
@@ -82,7 +86,7 @@ export function unblockSteps() {
   if (name === 'Safari on Mac') {
     return 'In Safari, open Settings, Websites, Notifications, and allow this site.';
   }
-  return 'Click the icon beside the web address, allow notifications for this site, and reload.';
+  return LONGEST_UNBLOCK_STEPS;
 }
 
 /** Sends a test notification to this browser. */

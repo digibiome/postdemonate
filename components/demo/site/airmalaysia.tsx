@@ -1,19 +1,13 @@
 'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
-import DonationForm from '@/components/demo/donation/form';
+import DonationForm, { DonateButton } from '@/components/demo/donation/form';
+import DonationOffer from '@/components/demo/donation/offer';
 import Next from '@/components/graphics/next';
 import type { DemoJourneyMetadata } from '@/domain/demo';
-import { ActionResult } from '@/domain/types';
-import { handleDonate } from '@/actions/collection/donation';
-import { DonateResponse } from '@/services/collection/types';
-import { useActionState, useRef } from 'react';
+import { useRef } from 'react';
 
 export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMetadata | null }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [status, formAction, isPending] = useActionState<
-    ActionResult<DonateResponse> | undefined,
-    FormData
-  >(handleDonate, undefined);
   if (site === null) return <DemoUnavailable />;
   return (
     <main className="grid grid-rows-[auto_minmax(0,1fr)] md:grid-cols-1 md:grid-rows-[1fr_auto_1fr] md:text-[1.25rem] lg:text-[1.5rem]">
@@ -93,56 +87,29 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
       >
         Checkout
       </button>
-      <dialog
+      <DonationOffer
         ref={dialogRef}
-        className="fixed inset-0 h-full w-full grid-rows-1 bg-black/75 open:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:grid-rows-[1fr_auto_minmax(0,1fr)]"
-        open
-      >
-        <button
-          className="grid items-end text-white md:absolute md:inset-0 md:-z-10 md:col-span-full md:row-span-full"
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-        >
-          <span className="md:sr-only">Close</span>
-        </button>
-        <aside className="bg-callout pointer-events-none absolute inset-x-0 col-[1/2] row-[1/2] self-end p-5 text-center text-stone-200 md:col-[2/3] lg:text-[0.9em]">
-          <p>
-            The airline is supporting its partner charity, and gives the passenger the option to
-            donate airmiles. On the airline app, or its website, the passenger confirms the
-            donation.
-          </p>
-          <div className="absolute inset-x-0 top-full mx-auto size-4 -translate-y-1/2 -rotate-45 rounded-bl-xs bg-inherit"></div>
-        </aside>
-        <section
-          aria-labelledby="donate-title"
-          className="dark:bg-panel grid bg-stone-200 p-5 text-center md:col-[2/3] md:row-[2/3] md:max-w-[36ch] md:pt-5 md:pb-3"
-        >
-          <h2 id="donate-title" className="text-[1.15em] font-black tracking-[0.15] uppercase">
-            Points donation
-          </h2>
-          <p className="text-ink-muted pt-3 pb-5 text-[1em]">
+        className="bg-black/75"
+        note="The airline is supporting its partner charity, and gives the passenger the option to donate airmiles. On the airline app, or its website, the passenger confirms the donation."
+        noteClassName="lg:text-[0.9em]"
+        title="Points donation"
+        titleClassName="text-[1.15em] font-black tracking-[0.15] uppercase"
+        description={
+          <>
             You have earned <b>771 airmiles.</b> Would you like to donate them to{' '}
             <b>School Breakfast Programme</b> by Penang Orphanage?
-          </p>
-          <DonationForm
-            action={formAction}
-            demoKey={site.key}
-            isPending={isPending}
-            status={status}
-            className="grid gap-y-3 font-medium"
+          </>
+        }
+      >
+        <DonationForm demoKey={site.key} className="grid gap-y-3 font-medium">
+          <DonateButton
+            className="w-full rounded-xl bg-red-600 px-5 py-3 text-white md:py-4"
+            amount={site.amounts[0]}
           >
-            <button
-              className="w-full rounded-xl bg-red-600 px-5 py-3 text-white md:py-4"
-              disabled={isPending}
-              name="amount"
-              type="submit"
-              value={site.amounts[0]}
-            >
-              {isPending ? '...' : 'Donate'}
-            </button>
-          </DonationForm>
-        </section>
-      </dialog>
+            Donate
+          </DonateButton>
+        </DonationForm>
+      </DonationOffer>
     </main>
   );
 }

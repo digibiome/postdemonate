@@ -1,18 +1,9 @@
-'use client';
 import DemoUnavailable from '@/components/demo/unavailable';
-import DonationForm from '@/components/demo/donation/form';
+import DonationForm, { DonateButton } from '@/components/demo/donation/form';
 import type { DemoJourneyMetadata } from '@/domain/demo';
-import { ActionResult } from '@/domain/types';
-import { handleDonate } from '@/actions/collection/donation';
-import { DonateResponse } from '@/services/collection/types';
 import Image from 'next/image';
-import { useActionState } from 'react';
 
 export default function Chris({ journey: site }: { journey: DemoJourneyMetadata | null }) {
-  const [status, formAction, isPending] = useActionState<
-    ActionResult<DonateResponse> | undefined,
-    FormData
-  >(handleDonate, undefined);
   if (site === null) return <DemoUnavailable />;
   return (
     <main className="grid grid-rows-[auto_auto_1fr] gap-y-px p-5 md:text-[1.25rem] lg:mx-auto lg:h-fit lg:max-w-[48ch] lg:self-center-safe lg:text-[1.5rem]">
@@ -51,21 +42,13 @@ export default function Chris({ journey: site }: { journey: DemoJourneyMetadata 
           </dd>
         </dl>
       </article>
-      <DonationForm
-        className="grid"
-        demoKey={site.key}
-        action={formAction}
-        status={status}
-        isPending={isPending}
-      >
-        <button
+      <DonationForm className="grid" demoKey={site.key}>
+        <DonateButton
           className="rounded-md bg-[#FE8906] px-5 py-3 font-black tracking-[0.1em] text-white uppercase dark:text-black"
-          type="submit"
-          name="amount"
-          value={site.amounts[0]}
+          amount={site.amounts[0]}
         >
           Pay
-        </button>
+        </DonateButton>
       </DonationForm>
     </main>
   );

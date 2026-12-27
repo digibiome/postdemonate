@@ -1,7 +1,8 @@
 'use client';
 
-import Menu from '@/components/demo/menu';
+import Menu from '@/components/shared/menu';
 import SiteReceipt from '@/components/demo/receipt/site';
+import type { ShopKey } from '@/components/demo/shops';
 import type { DemoJourneyMetadata } from '@/domain/demo';
 import { printReceipt } from '@/components/demo/receipt/print';
 import PostdonateSmall from '@/components/graphics/postdonateSmall';
@@ -12,13 +13,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export default function ReceiptPreview({
+  shop,
   site,
   tag,
   amount,
 }: {
+  shop: ShopKey;
   site: DemoJourneyMetadata;
   tag: string;
-  amount?: number;
+  amount: number | null;
 }) {
   return (
     <>
@@ -36,7 +39,7 @@ export default function ReceiptPreview({
             Demo
           </Link>
         </h1>
-        <Menu className="bg-transparent text-stone-200" />
+        <Menu floating className="bg-transparent text-stone-200" />
       </header>
       <main className="grid grid-rows-[auto_minmax(0,1fr)] px-5 md:px-10 lg:mx-auto lg:mb-16 lg:max-w-4xl lg:grid-cols-[auto_1fr] lg:grid-rows-[1fr_auto_1fr] lg:gap-x-12 xl:mb-20">
         <h2 className={cn(LustriaType.className, 'pb-2 text-[1.75rem] md:text-[2rem] lg:self-end')}>
@@ -44,7 +47,7 @@ export default function ReceiptPreview({
         </h2>
         <figure className="-mx-3 -mt-8 grid grid-rows-1 pb-5 lg:contents">
           <div className="h-0 min-h-full overflow-y-auto mask-y-from-[calc(100%-4rem)] mask-y-to-100% py-8 md:text-xl lg:col-1 lg:row-[1/4] lg:grid lg:max-w-[32ch] lg:items-center-safe lg:text-[0.85rem]">
-            {<SiteReceipt site={site.key} tag={tag} amount={amount} />}
+            <SiteReceipt shop={shop} tag={tag} amount={amount} invert />
           </div>
           <figcaption className="text-center md:text-[1.5rem] lg:pt-4 lg:pb-8 lg:text-start lg:text-[1.25rem] lg:leading-[1.4]">
             {site.receipt}
@@ -59,10 +62,10 @@ export default function ReceiptPreview({
           </Link>
           <Link
             className="inline-flex items-center rounded border border-current p-2 md:px-5"
-            href={`/${site.key}/print/${tag}`}
+            href={`/${shop}/print/${tag}`}
             onClick={(event) => {
               event.preventDefault();
-              printReceipt(`/${site.key}/print/${tag}`);
+              printReceipt(`/${shop}/print/${tag}`);
             }}
           >
             <Print />
@@ -71,7 +74,7 @@ export default function ReceiptPreview({
         </nav>
         <Image
           className="fixed inset-0 -z-10 h-full w-full object-cover opacity-25"
-          src={`/assets/postdonate/${site.key}-start.jpg`}
+          src={`/assets/postdonate/${shop}-start.jpg`}
           alt=""
           width={1080}
           height={720}
