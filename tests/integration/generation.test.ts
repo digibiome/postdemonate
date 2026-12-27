@@ -448,8 +448,8 @@ describe.sequential('acknowledgement volume', () => {
   it('logs a failed fill without failing its caller', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const client = {
-      $transaction: async () => {
-        throw new Error('database unavailable');
+      acknowledgement: {
+        findUnique: () => Promise.reject(new Error('database unavailable')),
       },
     } as unknown as typeof fixture.client;
     await expect(
