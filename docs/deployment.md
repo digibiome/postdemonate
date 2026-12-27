@@ -101,5 +101,3 @@ A successful build is not sufficient release proof. Verify:
 - Prevent simulation jobs from running in production unless they are explicitly enabled.
 - Keep structured logs and monitoring around scheduled financial workflows.
 - Expand browser end-to-end coverage for donor-facing journeys.
-
-The Base UI dependency is patched through `pnpm-workspace.yaml` to remove a redundant dialog-state property that otherwise causes a duplicate-key bundle warning.
