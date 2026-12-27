@@ -64,8 +64,7 @@ Postdonate Play combines real application behavior with controlled financial sim
 
 ## Known Limitations
 
-- Automated Chromium coverage currently exercises the McGyver journey; the other four presentations are not yet covered end to end.
-- Cross-browser coverage is not yet part of the automated suite.
+- Automated browser tests run Safari's engine (WebKit), not Safari itself, and only at desktop size. See [Supported Browsers](testing.md#supported-browsers).
 - Delivery through real browser push services is not exercised in CI.
 - On iPhone and iPad, notifications work only after the site is added to the Home Screen.
 - CI builds the application but intentionally does not apply remote migrations or deploy.

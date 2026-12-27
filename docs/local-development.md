@@ -78,7 +78,7 @@ Integration tests use disposable databases and do not replace this persistent mi
 | `pnpm docs:check`           | Check Markdown formatting and repository-local links        |
 | `pnpm test`                 | Run the integration suite against disposable databases      |
 | `pnpm run test:integration` | Run the same Vitest suite directly                          |
-| `pnpm run test:e2e`         | Run the Chromium donor-journey browser test                 |
+| `pnpm run test:e2e`         | Run the browser tests in Chromium, Firefox, and WebKit      |
 | `pnpm run test:e2e:ui`      | Open Playwright’s interactive runner                        |
 | `pnpm typecheck`            | Type-check the repository                                   |
 | `pnpm lint`                 | Run ESLint, excluding generated Prisma output               |
