@@ -48,6 +48,20 @@ Neon suspends an idle database after five minutes, and the free plan allows 100 
 
 All merchants therefore rotate their acknowledgements in the same minute, on the hour. When adding a merchant or a schedule, reuse a minute that is already due. Five merchants rotating 12 minutes apart kept the database awake for about 12 hours a day.
 
+## Campaign Upkeep
+
+After dispatching the jobs of a minute, the scheduler renews ended campaigns and removes old donations ([rules](product-status.md#campaign-periods)). It has no schedule of its own, so it never wakes the database. A failure is logged as `Campaign upkeep failed` and tried again the next minute; it does not hold up the jobs.
+
+Each run removes at most 200 acknowledgement reports per campaign, with their donations, and 1,000 finished job records. Each run that changed something logs `campaign upkeep completed` with the counts.
+
+**Removal cannot be undone.** To see what would be removed by a date, without changing anything:
+
+```bash
+pnpm cleanup:preview 2028-03-22
+```
+
+It reads the database in `DATABASE_URL` and counts only the donations that exist now.
+
 ## Pipeline Ordering
 
 The scheduled financial path includes:

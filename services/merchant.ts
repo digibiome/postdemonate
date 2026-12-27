@@ -1,9 +1,10 @@
 'use server';
 import { prisma } from '@/libraries/prisma';
 import { FeaturedMerchantStatus } from '@/database/resources/enums';
+import { totalDonations } from '@/services/totals';
 
 export async function getFeaturedOverview() {
-  return await prisma.merchant.findFirst({
+  const merchant = await prisma.merchant.findFirst({
     where: {
       featured: {
         some: {
@@ -15,18 +16,11 @@ export async function getFeaturedOverview() {
       name: true,
       slug: true,
       summary: true,
-      partnerships: {
-        select: {
-          campaign: {
-            select: {
-              progress: true,
-              count: true,
-            },
-          },
-        },
-      },
     },
   });
+  if (!merchant) return null;
+  const { slug } = merchant;
+  return { ...merchant, ...(await totalDonations({ merchant: { slug } })) };
 }
 
 export async function getAllOverviews() {
@@ -40,7 +34,7 @@ export async function getAllOverviews() {
 }
 
 export async function getDetails(slug: string) {
-  const [merchant, donations] = await Promise.all([
+  const [merchant, totals] = await Promise.all([
     prisma.merchant.findUnique({
       where: { slug },
       select: {
@@ -51,11 +45,7 @@ export async function getDetails(slug: string) {
         _count: { select: { partnerships: true } },
       },
     }),
-    prisma.donation.aggregate({
-      where: { partnership: { merchant: { slug } } },
-      _count: true,
-      _sum: { amount: true },
-    }),
+    totalDonations({ merchant: { slug } }),
   ]);
   if (!merchant) return null;
 
@@ -63,7 +53,6 @@ export async function getDetails(slug: string) {
   return {
     ...details,
     campaignCount: _count.partnerships,
-    donationCount: donations._count,
-    donationTotal: donations._sum.amount ?? 0,
+    ...totals,
   };
 }

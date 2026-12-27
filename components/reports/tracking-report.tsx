@@ -96,6 +96,20 @@ export function DonationRows({
   );
 }
 
+/** Explains a report that lists fewer donations than it counted. */
+export function RemovedDonations({ counted, listed }: { counted: number; listed: number }) {
+  if (listed >= counted) return null;
+  return (
+    <p className="text-sm text-stone-500">
+      {listed === 0
+        ? 'The donations are no longer listed.'
+        : `${counted - listed} of ${counted} donations are no longer listed.`}{' '}
+      Donations are removed a year after their campaign period ends. The totals above still include
+      them.
+    </p>
+  );
+}
+
 export function reportDate(value: Date | null | undefined) {
   return value ? getDateTimeLocale(value) : 'Pending';
 }

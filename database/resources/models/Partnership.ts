@@ -31,6 +31,8 @@ export type PartnershipAvgAggregateOutputType = {
   serviceId: number | null
   campaignId: number | null
   merchantId: number | null
+  removedDonationCount: number | null
+  removedDonationAmount: number | null
 }
 
 export type PartnershipSumAggregateOutputType = {
@@ -38,6 +40,8 @@ export type PartnershipSumAggregateOutputType = {
   serviceId: number | null
   campaignId: number | null
   merchantId: number | null
+  removedDonationCount: number | null
+  removedDonationAmount: number | null
 }
 
 export type PartnershipMinAggregateOutputType = {
@@ -45,6 +49,8 @@ export type PartnershipMinAggregateOutputType = {
   serviceId: number | null
   campaignId: number | null
   merchantId: number | null
+  removedDonationCount: number | null
+  removedDonationAmount: number | null
   message: string | null
   url: string | null
   cta: string | null
@@ -55,6 +61,8 @@ export type PartnershipMaxAggregateOutputType = {
   serviceId: number | null
   campaignId: number | null
   merchantId: number | null
+  removedDonationCount: number | null
+  removedDonationAmount: number | null
   message: string | null
   url: string | null
   cta: string | null
@@ -65,6 +73,8 @@ export type PartnershipCountAggregateOutputType = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount: number
+  removedDonationAmount: number
   message: number
   url: number
   cta: number
@@ -77,6 +87,8 @@ export type PartnershipAvgAggregateInputType = {
   serviceId?: true
   campaignId?: true
   merchantId?: true
+  removedDonationCount?: true
+  removedDonationAmount?: true
 }
 
 export type PartnershipSumAggregateInputType = {
@@ -84,6 +96,8 @@ export type PartnershipSumAggregateInputType = {
   serviceId?: true
   campaignId?: true
   merchantId?: true
+  removedDonationCount?: true
+  removedDonationAmount?: true
 }
 
 export type PartnershipMinAggregateInputType = {
@@ -91,6 +105,8 @@ export type PartnershipMinAggregateInputType = {
   serviceId?: true
   campaignId?: true
   merchantId?: true
+  removedDonationCount?: true
+  removedDonationAmount?: true
   message?: true
   url?: true
   cta?: true
@@ -101,6 +117,8 @@ export type PartnershipMaxAggregateInputType = {
   serviceId?: true
   campaignId?: true
   merchantId?: true
+  removedDonationCount?: true
+  removedDonationAmount?: true
   message?: true
   url?: true
   cta?: true
@@ -111,6 +129,8 @@ export type PartnershipCountAggregateInputType = {
   serviceId?: true
   campaignId?: true
   merchantId?: true
+  removedDonationCount?: true
+  removedDonationAmount?: true
   message?: true
   url?: true
   cta?: true
@@ -208,6 +228,8 @@ export type PartnershipGroupByOutputType = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount: number
+  removedDonationAmount: number
   message: string | null
   url: string | null
   cta: string | null
@@ -241,6 +263,8 @@ export type PartnershipWhereInput = {
   serviceId?: Prisma.IntFilter<"Partnership"> | number
   campaignId?: Prisma.IntFilter<"Partnership"> | number
   merchantId?: Prisma.IntFilter<"Partnership"> | number
+  removedDonationCount?: Prisma.IntFilter<"Partnership"> | number
+  removedDonationAmount?: Prisma.IntFilter<"Partnership"> | number
   message?: Prisma.StringNullableFilter<"Partnership"> | string | null
   url?: Prisma.StringNullableFilter<"Partnership"> | string | null
   cta?: Prisma.StringNullableFilter<"Partnership"> | string | null
@@ -257,6 +281,8 @@ export type PartnershipOrderByWithRelationInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrderInput | Prisma.SortOrder
   cta?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -276,6 +302,8 @@ export type PartnershipWhereUniqueInput = Prisma.AtLeast<{
   serviceId?: Prisma.IntFilter<"Partnership"> | number
   campaignId?: Prisma.IntFilter<"Partnership"> | number
   merchantId?: Prisma.IntFilter<"Partnership"> | number
+  removedDonationCount?: Prisma.IntFilter<"Partnership"> | number
+  removedDonationAmount?: Prisma.IntFilter<"Partnership"> | number
   message?: Prisma.StringNullableFilter<"Partnership"> | string | null
   url?: Prisma.StringNullableFilter<"Partnership"> | string | null
   cta?: Prisma.StringNullableFilter<"Partnership"> | string | null
@@ -292,6 +320,8 @@ export type PartnershipOrderByWithAggregationInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrderInput | Prisma.SortOrder
   cta?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -310,12 +340,16 @@ export type PartnershipScalarWhereWithAggregatesInput = {
   serviceId?: Prisma.IntWithAggregatesFilter<"Partnership"> | number
   campaignId?: Prisma.IntWithAggregatesFilter<"Partnership"> | number
   merchantId?: Prisma.IntWithAggregatesFilter<"Partnership"> | number
+  removedDonationCount?: Prisma.IntWithAggregatesFilter<"Partnership"> | number
+  removedDonationAmount?: Prisma.IntWithAggregatesFilter<"Partnership"> | number
   message?: Prisma.StringNullableWithAggregatesFilter<"Partnership"> | string | null
   url?: Prisma.StringNullableWithAggregatesFilter<"Partnership"> | string | null
   cta?: Prisma.StringNullableWithAggregatesFilter<"Partnership"> | string | null
 }
 
 export type PartnershipCreateInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -332,6 +366,8 @@ export type PartnershipUncheckedCreateInput = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -341,6 +377,8 @@ export type PartnershipUncheckedCreateInput = {
 }
 
 export type PartnershipUpdateInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -357,6 +395,8 @@ export type PartnershipUncheckedUpdateInput = {
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -370,12 +410,16 @@ export type PartnershipCreateManyInput = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
 }
 
 export type PartnershipUpdateManyMutationInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -386,6 +430,8 @@ export type PartnershipUncheckedUpdateManyInput = {
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -411,6 +457,8 @@ export type PartnershipCountOrderByAggregateInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
   message?: Prisma.SortOrder
   url?: Prisma.SortOrder
   cta?: Prisma.SortOrder
@@ -421,6 +469,8 @@ export type PartnershipAvgOrderByAggregateInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
 }
 
 export type PartnershipMaxOrderByAggregateInput = {
@@ -428,6 +478,8 @@ export type PartnershipMaxOrderByAggregateInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
   message?: Prisma.SortOrder
   url?: Prisma.SortOrder
   cta?: Prisma.SortOrder
@@ -438,6 +490,8 @@ export type PartnershipMinOrderByAggregateInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
   message?: Prisma.SortOrder
   url?: Prisma.SortOrder
   cta?: Prisma.SortOrder
@@ -448,6 +502,8 @@ export type PartnershipSumOrderByAggregateInput = {
   serviceId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   merchantId?: Prisma.SortOrder
+  removedDonationCount?: Prisma.SortOrder
+  removedDonationAmount?: Prisma.SortOrder
 }
 
 export type PartnershipCreateNestedOneWithoutAcknowledgementsInput = {
@@ -619,6 +675,8 @@ export type PartnershipUncheckedUpdateManyWithoutServiceNestedInput = {
 }
 
 export type PartnershipCreateWithoutAcknowledgementsInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -634,6 +692,8 @@ export type PartnershipUncheckedCreateWithoutAcknowledgementsInput = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -658,6 +718,8 @@ export type PartnershipUpdateToOneWithWhereWithoutAcknowledgementsInput = {
 }
 
 export type PartnershipUpdateWithoutAcknowledgementsInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -673,6 +735,8 @@ export type PartnershipUncheckedUpdateWithoutAcknowledgementsInput = {
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -681,6 +745,8 @@ export type PartnershipUncheckedUpdateWithoutAcknowledgementsInput = {
 }
 
 export type PartnershipCreateWithoutCampaignInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -695,6 +761,8 @@ export type PartnershipUncheckedCreateWithoutCampaignInput = {
   id?: number
   serviceId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -737,12 +805,16 @@ export type PartnershipScalarWhereInput = {
   serviceId?: Prisma.IntFilter<"Partnership"> | number
   campaignId?: Prisma.IntFilter<"Partnership"> | number
   merchantId?: Prisma.IntFilter<"Partnership"> | number
+  removedDonationCount?: Prisma.IntFilter<"Partnership"> | number
+  removedDonationAmount?: Prisma.IntFilter<"Partnership"> | number
   message?: Prisma.StringNullableFilter<"Partnership"> | string | null
   url?: Prisma.StringNullableFilter<"Partnership"> | string | null
   cta?: Prisma.StringNullableFilter<"Partnership"> | string | null
 }
 
 export type PartnershipCreateWithoutDemoJourneysInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -758,6 +830,8 @@ export type PartnershipUncheckedCreateWithoutDemoJourneysInput = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -782,6 +856,8 @@ export type PartnershipUpdateToOneWithWhereWithoutDemoJourneysInput = {
 }
 
 export type PartnershipUpdateWithoutDemoJourneysInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -797,6 +873,8 @@ export type PartnershipUncheckedUpdateWithoutDemoJourneysInput = {
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -805,6 +883,8 @@ export type PartnershipUncheckedUpdateWithoutDemoJourneysInput = {
 }
 
 export type PartnershipCreateWithoutDonationsInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -820,6 +900,8 @@ export type PartnershipUncheckedCreateWithoutDonationsInput = {
   serviceId: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -844,6 +926,8 @@ export type PartnershipUpdateToOneWithWhereWithoutDonationsInput = {
 }
 
 export type PartnershipUpdateWithoutDonationsInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -859,6 +943,8 @@ export type PartnershipUncheckedUpdateWithoutDonationsInput = {
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -867,6 +953,8 @@ export type PartnershipUncheckedUpdateWithoutDonationsInput = {
 }
 
 export type PartnershipCreateWithoutMerchantInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -881,6 +969,8 @@ export type PartnershipUncheckedCreateWithoutMerchantInput = {
   id?: number
   serviceId: number
   campaignId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -916,6 +1006,8 @@ export type PartnershipUpdateManyWithWhereWithoutMerchantInput = {
 }
 
 export type PartnershipCreateWithoutServiceInput = {
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -930,6 +1022,8 @@ export type PartnershipUncheckedCreateWithoutServiceInput = {
   id?: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
@@ -968,12 +1062,16 @@ export type PartnershipCreateManyCampaignInput = {
   id?: number
   serviceId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
 }
 
 export type PartnershipUpdateWithoutCampaignInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -988,6 +1086,8 @@ export type PartnershipUncheckedUpdateWithoutCampaignInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1000,6 +1100,8 @@ export type PartnershipUncheckedUpdateManyWithoutCampaignInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1009,12 +1111,16 @@ export type PartnershipCreateManyMerchantInput = {
   id?: number
   serviceId: number
   campaignId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
 }
 
 export type PartnershipUpdateWithoutMerchantInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1029,6 +1135,8 @@ export type PartnershipUncheckedUpdateWithoutMerchantInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1041,6 +1149,8 @@ export type PartnershipUncheckedUpdateManyWithoutMerchantInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   serviceId?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1050,12 +1160,16 @@ export type PartnershipCreateManyServiceInput = {
   id?: number
   campaignId: number
   merchantId: number
+  removedDonationCount?: number
+  removedDonationAmount?: number
   message?: string | null
   url?: string | null
   cta?: string | null
 }
 
 export type PartnershipUpdateWithoutServiceInput = {
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1070,6 +1184,8 @@ export type PartnershipUncheckedUpdateWithoutServiceInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1082,6 +1198,8 @@ export type PartnershipUncheckedUpdateManyWithoutServiceInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   campaignId?: Prisma.IntFieldUpdateOperationsInput | number
   merchantId?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  removedDonationAmount?: Prisma.IntFieldUpdateOperationsInput | number
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cta?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1141,6 +1259,8 @@ export type PartnershipSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   serviceId?: boolean
   campaignId?: boolean
   merchantId?: boolean
+  removedDonationCount?: boolean
+  removedDonationAmount?: boolean
   message?: boolean
   url?: boolean
   cta?: boolean
@@ -1158,6 +1278,8 @@ export type PartnershipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   serviceId?: boolean
   campaignId?: boolean
   merchantId?: boolean
+  removedDonationCount?: boolean
+  removedDonationAmount?: boolean
   message?: boolean
   url?: boolean
   cta?: boolean
@@ -1171,6 +1293,8 @@ export type PartnershipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   serviceId?: boolean
   campaignId?: boolean
   merchantId?: boolean
+  removedDonationCount?: boolean
+  removedDonationAmount?: boolean
   message?: boolean
   url?: boolean
   cta?: boolean
@@ -1184,12 +1308,14 @@ export type PartnershipSelectScalar = {
   serviceId?: boolean
   campaignId?: boolean
   merchantId?: boolean
+  removedDonationCount?: boolean
+  removedDonationAmount?: boolean
   message?: boolean
   url?: boolean
   cta?: boolean
 }
 
-export type PartnershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "serviceId" | "campaignId" | "merchantId" | "message" | "url" | "cta", ExtArgs["result"]["partnership"]>
+export type PartnershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "serviceId" | "campaignId" | "merchantId" | "removedDonationCount" | "removedDonationAmount" | "message" | "url" | "cta", ExtArgs["result"]["partnership"]>
 export type PartnershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
   campaign?: boolean | Prisma.CampaignDefaultArgs<ExtArgs>
@@ -1225,6 +1351,8 @@ export type $PartnershipPayload<ExtArgs extends runtime.Types.Extensions.Interna
     serviceId: number
     campaignId: number
     merchantId: number
+    removedDonationCount: number
+    removedDonationAmount: number
     message: string | null
     url: string | null
     cta: string | null
@@ -1661,6 +1789,8 @@ export interface PartnershipFieldRefs {
   readonly serviceId: Prisma.FieldRef<"Partnership", 'Int'>
   readonly campaignId: Prisma.FieldRef<"Partnership", 'Int'>
   readonly merchantId: Prisma.FieldRef<"Partnership", 'Int'>
+  readonly removedDonationCount: Prisma.FieldRef<"Partnership", 'Int'>
+  readonly removedDonationAmount: Prisma.FieldRef<"Partnership", 'Int'>
   readonly message: Prisma.FieldRef<"Partnership", 'String'>
   readonly url: Prisma.FieldRef<"Partnership", 'String'>
   readonly cta: Prisma.FieldRef<"Partnership", 'String'>

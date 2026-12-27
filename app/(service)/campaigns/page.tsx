@@ -45,7 +45,7 @@ export default async function Campaigns() {
                 <span className="sr-only">Donation collected</span>
               </dd>
               <dt className="overview__featuredlistitem">
-                {withCurrency(featured.progress)} collected
+                {withCurrency(featured.donationTotal)} collected
               </dt>
             </dl>
           </article>
@@ -87,7 +87,7 @@ export default async function Campaigns() {
                   </dd>
                   <dt className="flex grow justify-between sm:grow-0 sm:justify-normal">
                     <p className="grid items-center rounded-xl bg-stone-700 px-3 py-0.5 font-medium text-stone-300">
-                      {withCurrency(campaign.progress)} collected
+                      {withCurrency(campaign.donationTotal)} collected
                     </p>
                   </dt>
                 </dl>

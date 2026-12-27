@@ -1,9 +1,10 @@
 'use server';
 import { prisma } from '@/libraries/prisma';
 import { FeaturedCampaignStatus } from '@/database/resources/enums';
+import { totalCampaignPeriod } from '@/services/totals';
 
 export async function getFeaturedOverview() {
-  return await prisma.campaign.findFirst({
+  const campaign = await prisma.campaign.findFirst({
     where: {
       featured: {
         some: {
@@ -15,25 +16,29 @@ export async function getFeaturedOverview() {
       name: true,
       slug: true,
       summary: true,
-      progress: true,
       target: true,
+      launchedAt: true,
     },
   });
+  return campaign && { ...campaign, ...(await totalCampaignPeriod(campaign)) };
 }
 
 export async function getAllOverviews() {
-  return await prisma.campaign.findMany({
+  const campaigns = await prisma.campaign.findMany({
     select: {
       name: true,
       slug: true,
       summary: true,
-      progress: true,
       target: true,
+      launchedAt: true,
     },
   });
+  return await Promise.all(
+    campaigns.map(async (campaign) => ({ ...campaign, ...(await totalCampaignPeriod(campaign)) })),
+  );
 }
 export async function getDetails(slug: string) {
-  return await prisma.campaign.findFirstOrThrow({
+  const campaign = await prisma.campaign.findFirstOrThrow({
     where: {
       slug: slug,
     },
@@ -42,9 +47,7 @@ export async function getDetails(slug: string) {
       slug: true,
       url: true,
       about: true,
-      progress: true,
       target: true,
-      count: true,
       launchedAt: true,
       endedAt: true,
       charity: {
@@ -65,6 +68,7 @@ export async function getDetails(slug: string) {
       },
     },
   });
+  return { ...campaign, ...(await totalCampaignPeriod(campaign)) };
 }
 export async function getSomeDonations(slug: string, take = 20, skip = 0) {
   return await prisma.donation.findMany({

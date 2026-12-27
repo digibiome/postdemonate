@@ -38,6 +38,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/generation.test.ts`          | Generated donations: targets, period bounds, triggers, and concurrent fills               |
 | `tests/integration/tracking.test.ts`            | Following, tracking, and account deletion                                                 |
 | `tests/integration/partner-totals.test.ts`      | Donation counts and totals shown on merchant and charity pages                            |
+| `tests/integration/campaign-periods.test.ts`    | Campaign renewal, period totals, and removal of old donations                             |
 | `tests/integration/account.test.ts`             | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
 | `tests/integration/scheduled-jobs.test.ts`      | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
 | `tests/integration/ground.test.ts`              | Staff controls: stages for every demo, manual jobs, free minutes, and access              |

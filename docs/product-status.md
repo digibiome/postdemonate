@@ -83,6 +83,15 @@ Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](ro
 
 Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`. Donation creation accepts only the amounts listed above: each journey's `amounts`, where the first is the default.
 
+### Campaign Periods
+
+Demo campaigns run for three months and then start again, so there is always one to donate to. The rules are in `domain/campaign.ts`; the scheduler applies them ([Campaign Upkeep](scheduling.md#campaign-upkeep)).
+
+- **Renewal.** The new period starts when the last one ended. Donations, tracking links, receipts, and followers are not affected.
+- **Totals.** Campaign pages show the current period. Merchant and charity pages show all time.
+- **Removal.** Donations are removed a year after their period ended, together with their acknowledgement report. A report is kept whole if it holds a donation that someone follows or that has not reached its charity. Tracking and receipt links of removed donations show “not found”.
+- **What stays.** Remittances, settlements, reconciliations, and bank records stay, so the ledger does not change. Merchant and charity totals still include removed donations, through two totals on `Partnership`.
+
 ### Generated Donations
 
 So that a donor sees their donation among others, acknowledgement reports are filled with generated donations. `services/collection/generation.ts` does this after a donation, when a period closes, when its remittance is issued, and when its report is opened. The rules are in `domain/generation.ts`:
