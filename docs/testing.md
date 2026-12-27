@@ -117,6 +117,7 @@ Every browser test runs in all three projects, at desktop size. Playwright's Web
 Known differences:
 
 - WebKit: the tests add a stand-in for the Push API, which Playwright's build lacks and Safari has.
+- Firefox: form history is off. Its list of remembered entries opens just after a test fills in a field, and swallows the next click.
 
 ### What the Tests Cover
 
