@@ -29,6 +29,10 @@ export async function openRemittance(tx: TransactionClient, openRemittanceDTO: O
   });
   return remittance;
 }
+/**
+ * Closes a remittance that is still open. One that has moved on keeps its state, so a late or
+ * repeated call cannot reopen the way to issuing it again.
+ */
 export async function closeRemittance(
   tx: TransactionClient,
   tag: string,
@@ -42,8 +46,8 @@ export async function closeRemittance(
     closedAt,
   );
   const { amount, count } = await aggregateDonationsByRemittance(tx, tag);
-  return await tx.remittance.update({
-    where: { tag },
+  await tx.remittance.updateMany({
+    where: { tag, status: RemittanceStatus.OPEN },
     data: {
       amount,
       balance: amount,
@@ -53,6 +57,7 @@ export async function closeRemittance(
       closeReason,
     },
   });
+  return await tx.remittance.findUniqueOrThrow({ where: { tag } });
 }
 /**
  * Replaces remittances with another one, which takes over their acknowledgements. Payment

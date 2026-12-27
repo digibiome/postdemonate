@@ -182,17 +182,20 @@ export async function markOverdueRemittances(
   for (const tag of plan.overdueRemittanceTags) {
     const remittance = await tx.remittance.findUnique({ where: { tag } });
     if (remittance === null) throw new Error(`Remittance ${tag} does not exist`);
-    if (
-      remittance.balance <= 0 ||
-      remittance.dueBy >= scheduledAt ||
-      !OPEN_REMITTANCE_STATUSES.includes(
-        remittance.status as (typeof OPEN_REMITTANCE_STATUSES)[number],
-      )
-    ) {
+    // Only an earlier attempt at this job can have written this notice. Its remittance is then
+    // already marked, or open again because the retry repeated the reconciliation.
+    const supplementaryTag = supplementaryRemittanceTag(tag, scheduledAt);
+    const supplementary = await tx.remittanceSupplementary.findUnique({
+      where: { tag: supplementaryTag },
+    });
+    const isOpen = OPEN_REMITTANCE_STATUSES.includes(
+      remittance.status as (typeof OPEN_REMITTANCE_STATUSES)[number],
+    );
+    const isMarked = supplementary !== null && remittance.status === RemittanceStatus.DELAYED;
+    if (remittance.balance <= 0 || remittance.dueBy >= scheduledAt || !(isOpen || isMarked)) {
       throw new Error(`Remittance ${tag} is not eligible for overdue collection`);
     }
-    if (remittance.status !== RemittanceStatus.DELAYED) {
-      const supplementaryTag = supplementaryRemittanceTag(tag, scheduledAt);
+    if (supplementary === null) {
       await tx.remittanceSupplementary.create({
         data: {
           tag: supplementaryTag,
@@ -200,18 +203,18 @@ export async function markOverdueRemittances(
           balance: remittance.balance,
         },
       });
-      await tx.remittance.update({
-        where: { tag },
-        data: { status: RemittanceStatus.DELAYED },
-      });
-      await tx.donation.updateMany({
-        where: {
-          acknowledgement: { remittanceTag: tag },
-          status: { in: [DonationStatus.ACKNOWLEDGED, DonationStatus.ISSUED] },
-        },
-        data: { status: DonationStatus.DELAYED },
-      });
     }
+    await tx.remittance.update({
+      where: { tag },
+      data: { status: RemittanceStatus.DELAYED },
+    });
+    await tx.donation.updateMany({
+      where: {
+        acknowledgement: { remittanceTag: tag },
+        status: { in: [DonationStatus.ACKNOWLEDGED, DonationStatus.ISSUED] },
+      },
+      data: { status: DonationStatus.DELAYED },
+    });
   }
   await tx.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.MARKING_OVERDUE },
@@ -232,17 +235,20 @@ export async function markOverdueSettlements(
   for (const tag of plan.overdueSettlementTags) {
     const settlement = await tx.settlement.findUnique({ where: { tag } });
     if (settlement === null) throw new Error(`Settlement ${tag} does not exist`);
-    if (
-      settlement.balance <= 0 ||
-      settlement.dueBy >= scheduledAt ||
-      !OPEN_SETTLEMENT_STATUSES.includes(
-        settlement.status as (typeof OPEN_SETTLEMENT_STATUSES)[number],
-      )
-    ) {
+    // Only an earlier attempt at this job can have written this notice. Its settlement is then
+    // already marked, or open again because the retry repeated the reconciliation.
+    const supplementaryTag = supplementarySettlementTag(tag, scheduledAt);
+    const supplementary = await tx.settlementSupplementary.findUnique({
+      where: { tag: supplementaryTag },
+    });
+    const isOpen = OPEN_SETTLEMENT_STATUSES.includes(
+      settlement.status as (typeof OPEN_SETTLEMENT_STATUSES)[number],
+    );
+    const isMarked = supplementary !== null && settlement.status === SettlementStatus.PENDING;
+    if (settlement.balance <= 0 || settlement.dueBy >= scheduledAt || !(isOpen || isMarked)) {
       throw new Error(`Settlement ${tag} is not eligible for overdue settlement`);
     }
-    if (settlement.status !== SettlementStatus.PENDING) {
-      const supplementaryTag = supplementarySettlementTag(tag, scheduledAt);
+    if (supplementary === null) {
       await tx.settlementSupplementary.create({
         data: {
           tag: supplementaryTag,
@@ -250,18 +256,18 @@ export async function markOverdueSettlements(
           balance: settlement.balance,
         },
       });
-      await tx.settlement.update({
-        where: { tag },
-        data: { status: SettlementStatus.PENDING },
-      });
-      await tx.donation.updateMany({
-        where: {
-          settlementTag: tag,
-          status: DonationStatus.SCHEDULED,
-        },
-        data: { status: DonationStatus.PENDING },
-      });
     }
+    await tx.settlement.update({
+      where: { tag },
+      data: { status: SettlementStatus.PENDING },
+    });
+    await tx.donation.updateMany({
+      where: {
+        settlementTag: tag,
+        status: DonationStatus.SCHEDULED,
+      },
+      data: { status: DonationStatus.PENDING },
+    });
   }
   await tx.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.MARKING_OVERDUE },

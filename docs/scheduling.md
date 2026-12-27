@@ -26,7 +26,7 @@ Donation created / weekly Vercel Cron ---> ensureScheduler(): restart the chain 
 
 The scheduler is a chain of short runs rather than one endless run, so no run's event log grows without bound, and on Vercel each new run starts on the latest deployment. Each run owns its logical minute through a deterministic hook token (`donation-scheduler:<minute>`). Starting a run for a minute that another run already owns is refused, so duplicate or rescheduled chains merge instead of running twice.
 
-Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. Job runs are keyed by job ID (`scheduled-job:<id>`): a job whose run is still active keeps it, and a job whose run ended without completing gets a new run on the next dispatch. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Steps retry up to five times; failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
+Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. Job runs are keyed by job ID (`scheduled-job:<id>`): a job whose run is still active keeps it, and a job whose run ended without completing gets a new run on the next dispatch. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Issuing a remittance takes several dependent writes, so it runs in one transaction that locks the job's row: a second attempt waits, then finds the first one's result. Steps retry up to five times; failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
 
 ## Scheduler Position and the Watchdog
 
