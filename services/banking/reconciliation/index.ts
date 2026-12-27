@@ -108,13 +108,22 @@ function adviceMap(advices: { tag: string; amount: number; balance: number; dueB
 }
 
 /**
- * Totals the entries that the account balance does not include yet. Money counts from the first
- * reconciliation that sees it, matched or not, so an entry being retried is already included.
+ * Finds the entries that the account balance does not include yet. Money counts from the first
+ * reconciliation that sees it, matched or not. An entry with a match attempt is always included,
+ * also when a release that did not set `countedAt` made the attempt.
  */
-function newEntryTotal(entries: Entry[]) {
-  return entries
-    .filter(({ matchAttemptCount }) => matchAttemptCount === 0)
-    .reduce((sum, entry) => sum + entry.amount, 0);
+function uncountedEntries(entries: Entry[]) {
+  return entries.filter(
+    ({ countedAt, matchAttemptCount }) => countedAt === null && matchAttemptCount === 0,
+  );
+}
+
+function entryTotal(entries: Entry[]) {
+  return entries.reduce((sum, entry) => sum + entry.amount, 0);
+}
+
+function sortedIds(entries: Entry[]) {
+  return entries.map(({ id }) => id).sort((left, right) => left - right);
 }
 
 function uniqueSortedAdviceTags(matched: Array<[number, string]>) {
@@ -168,6 +177,8 @@ export async function prepareReconciliation(
     creditsById,
   );
   const [terminalUnmatchedDebits, retriedDebits] = splitFailedEntries(unmatchedDebits, debitsById);
+  const countedCredits = uncountedEntries(unreconciledCredits);
+  const countedDebits = uncountedEntries(unreconciledDebits);
   const creditAdvices = serializeAdvices(remittances);
   const debitAdvices = serializeAdvices(settlements);
   const touchedCreditAdviceTags = uniqueSortedAdviceTags(Array.from(matchedCredits));
@@ -206,8 +217,8 @@ export async function prepareReconciliation(
       id: bankAccount.id,
       openingBalance: bankAccount.balance,
       closingBalance: bankAccount.balance +
-        newEntryTotal(unreconciledCredits) -
-        newEntryTotal(unreconciledDebits),
+        entryTotal(countedCredits) -
+        entryTotal(countedDebits),
     },
     reconciliation: {
       tag: reconciliation.tag,
@@ -218,6 +229,7 @@ export async function prepareReconciliation(
       unmatched: Array.from(unmatchedCredits).sort((left, right) => left - right),
       terminalUnmatched: Array.from(terminalUnmatchedCredits).sort((left, right) => left - right),
       retried: retriedCredits.sort(([left], [right]) => left - right),
+      counted: sortedIds(countedCredits),
       advices: creditAdvices,
       touchedAdviceTags: touchedCreditAdviceTags,
       donationIds: remittanceDonations.map(({ id }) => id),
@@ -227,6 +239,7 @@ export async function prepareReconciliation(
       unmatched: Array.from(unmatchedDebits).sort((left, right) => left - right),
       terminalUnmatched: Array.from(terminalUnmatchedDebits).sort((left, right) => left - right),
       retried: retriedDebits.sort(([left], [right]) => left - right),
+      counted: sortedIds(countedDebits),
       advices: debitAdvices,
       touchedAdviceTags: touchedDebitAdviceTags,
       donationIds: settlementDonations.map(({ id }) => id),
@@ -342,6 +355,12 @@ export async function verifyReconciledCredits(tx: TransactionClient, plan: Recon
     where: { id: { in: plan.credits.terminalUnmatched }, status: BankRecordStatus.UNMATCHED },
   });
   assertCount(terminalUnmatched, plan.credits.terminalUnmatched.length, 'unmatched credits');
+  const countedIds = plan.credits.counted ?? [];
+  assertCount(
+    await tx.credit.count({ where: { id: { in: countedIds }, countedAt: { not: null } } }),
+    countedIds.length,
+    'counted credits',
+  );
   for (const [id, matchAttemptCount] of plan.credits.retried) {
     const credit = await tx.credit.findUnique({ where: { id } });
     if (
@@ -369,6 +388,7 @@ export async function recordReconciledCredits(
     new Map(plan.credits.matched),
     new Set(plan.credits.terminalUnmatched),
     plan.credits.retried,
+    plan.credits.counted ?? [],
     { tag: plan.reconciliation.tag, timestamp: new Date(plan.reconciliation.timestamp) },
     tx,
   );
@@ -405,6 +425,12 @@ export async function verifyReconciledDebits(tx: TransactionClient, plan: Reconc
   });
   assertCount(matched, plan.debits.matched.length, 'reconciled debits');
   assertCount(terminalUnmatched, plan.debits.terminalUnmatched.length, 'unmatched debits');
+  const countedIds = plan.debits.counted ?? [];
+  assertCount(
+    await tx.debit.count({ where: { id: { in: countedIds }, countedAt: { not: null } } }),
+    countedIds.length,
+    'counted debits',
+  );
   for (const [id, matchAttemptCount] of plan.debits.retried) {
     const debit = await tx.debit.findUnique({ where: { id } });
     if (
@@ -426,6 +452,7 @@ export async function recordReconciledDebits(
     new Map(plan.debits.matched),
     new Set(plan.debits.terminalUnmatched),
     plan.debits.retried,
+    plan.debits.counted ?? [],
     { tag: plan.reconciliation.tag, timestamp: new Date(plan.reconciliation.timestamp) },
     tx,
   );

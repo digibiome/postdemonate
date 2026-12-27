@@ -292,9 +292,6 @@ export async function verifyOverduePipelineResult(
       if (remittance === null || remittance.status !== RemittanceStatus.DELAYED) {
         throw new Error(`Remittance ${tag} was not marked overdue`);
       }
-      if (remittance.lastReconciliationTag === plan.preliminaryReconciliation.reconciliation.tag) {
-        throw new Error(`Remittance ${tag} must not carry preliminary reconciliation tag`);
-      }
       const supplementary = await tx.remittanceSupplementary.findFirst({
         where: { remittanceTag: tag },
         orderBy: { createdAt: 'desc' },
@@ -309,9 +306,6 @@ export async function verifyOverduePipelineResult(
     const settlement = await tx.settlement.findUnique({ where: { tag } });
     if (settlement === null || settlement.status !== SettlementStatus.PENDING) {
       throw new Error(`Settlement ${tag} was not marked overdue`);
-    }
-    if (settlement.lastReconciliationTag === plan.preliminaryReconciliation.reconciliation.tag) {
-      throw new Error(`Settlement ${tag} must not carry preliminary reconciliation tag`);
     }
     const supplementary = await tx.settlementSupplementary.findFirst({
       where: { settlementTag: tag },

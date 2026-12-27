@@ -53,6 +53,7 @@ export const creditConfig: ReconciliationConfig = {
         detailTwo: true,
         createdAt: true,
         matchAttemptCount: true,
+        countedAt: true,
       },
       orderBy: {
         createdAt: 'asc',
@@ -71,7 +72,11 @@ export const creditConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedCredits, terminalUnmatchedCredits, retriedCredits, reconciliation, tx) => {
+  saveReconciledEntries: async (matchedCredits, terminalUnmatchedCredits, retriedCredits, countedIds, reconciliation, tx) => {
+    await tx.credit.updateMany({
+      where: { id: { in: countedIds } },
+      data: { countedAt: reconciliation.timestamp },
+    });
     for (const [id, tag] of matchedCredits) {
       await tx.creditReconciliation.upsert({
         where: { creditId: id },
@@ -157,6 +162,7 @@ export const debitConfig: ReconciliationConfig = {
         detailTwo: true,
         createdAt: true,
         matchAttemptCount: true,
+        countedAt: true,
       },
       orderBy: {
         createdAt: 'asc',
@@ -175,7 +181,11 @@ export const debitConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedDebits, terminalUnmatchedDebits, retriedDebits, reconciliation, tx) => {
+  saveReconciledEntries: async (matchedDebits, terminalUnmatchedDebits, retriedDebits, countedIds, reconciliation, tx) => {
+    await tx.debit.updateMany({
+      where: { id: { in: countedIds } },
+      data: { countedAt: reconciliation.timestamp },
+    });
     for (const [id, tag] of matchedDebits) {
       await tx.debitReconciliation.upsert({
         where: { debitId: id },

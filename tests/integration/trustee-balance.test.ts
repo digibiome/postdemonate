@@ -68,4 +68,40 @@ describe.sequential('trustee account balance', () => {
     expect(await closingAfter(6)).toBe(750);
     expect(await client.debit.count({ where: { status: 'UNMATCHED' } })).toBe(1);
   });
+
+  it('counts a waiting payment once on an account that is matched by hand', async () => {
+    const { client } = fixture;
+    const { id: bankAccountId, balance: opening } = await client.bankAccount.findFirstOrThrow();
+    await client.bankAccount.update({
+      where: { id: bankAccountId },
+      data: { reconciliationType: 'MANUAL' },
+    });
+    const createdAt = new Date('2035-02-01T00:00:00.000Z');
+    const credit = await client.credit.create({
+      data: { bankAccountId, amount: 1_000, detailOne: 'NO REFERENCE', createdAt },
+    });
+    const debit = await client.debit.create({
+      data: { bankAccountId, amount: 300, detailOne: 'NO REFERENCE', createdAt },
+    });
+
+    for (let day = 1; day <= 3; day += 1) {
+      const now = new Date(Date.UTC(2035, 1, day, 5));
+      await finishManualJob(
+        client,
+        await createManualJob(client, { type: 'reconcile-trustee', bankAccountId }, now),
+      );
+      const account = await client.bankAccount.findUniqueOrThrow({ where: { id: bankAccountId } });
+      expect(account.balance - opening).toBe(700);
+    }
+
+    // Both still wait to be matched by hand.
+    expect(await client.credit.findUniqueOrThrow({ where: { id: credit.id } })).toMatchObject({
+      status: 'UNRECONCILED',
+      matchAttemptCount: 0,
+    });
+    expect(await client.debit.findUniqueOrThrow({ where: { id: debit.id } })).toMatchObject({
+      status: 'UNRECONCILED',
+      matchAttemptCount: 0,
+    });
+  });
 });
