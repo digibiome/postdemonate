@@ -1,4 +1,5 @@
 import QR from '@/components/shared/qr';
+import { reportLink } from '@/components/reports/address';
 import { donationTimezone } from '@/domain/timezone';
 import { LustriaType } from '@/libraries/google-fonts';
 import { getDateTimeLocale } from '@/libraries/temporal';
@@ -8,7 +9,7 @@ import { cn } from '@sglara/cn';
 import { ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { displayName, reportLink } from '../utilities';
+import { displayName } from '../utilities';
 
 function InlineLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (

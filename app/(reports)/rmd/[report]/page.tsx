@@ -1,23 +1,17 @@
+import { readReportAddress, reportMetadata, type ReportProps } from '@/components/reports/address';
 import { DonationRows, Facts, ReportPage, reportDate } from '@/components/reports/tracking-report';
 import { withCurrency } from '@/libraries/money';
 import { readRemittanceReminder } from '@/services/reporting/tracking';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-type Props = {
-  params: Promise<{ report: string }>;
-  searchParams: Promise<{ tag?: string | string[] }>;
-};
 export const dynamic = 'force-dynamic';
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `${decodeURIComponent((await params).report)} | Remittance reminder` };
-}
+export const generateMetadata = reportMetadata('Remittance reminder');
 
-export default async function Page({ params, searchParams }: Props) {
-  const reminder = await readRemittanceReminder(decodeURIComponent((await params).report));
+export default async function Page(props: ReportProps) {
+  const { report: tag, highlightTag } = await readReportAddress(props);
+  const reminder = await readRemittanceReminder(tag);
   if (!reminder) notFound();
-  const queryTag = (await searchParams).tag;
   const donations = reminder.remittance.acknowledgements.flatMap((ack) => ack.donations);
   return (
     <ReportPage code="RMD" title="Remittance reminder" tag={reminder.tag}>
@@ -37,10 +31,7 @@ export default async function Page({ params, searchParams }: Props) {
           },
         ]}
       />
-      <DonationRows
-        donations={donations}
-        highlightTag={Array.isArray(queryTag) ? queryTag[0] : queryTag}
-      />
+      <DonationRows donations={donations} highlightTag={highlightTag} />
     </ReportPage>
   );
 }

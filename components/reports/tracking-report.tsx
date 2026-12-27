@@ -1,16 +1,16 @@
 import { getDateTimeLocale } from '@/libraries/temporal';
 import { withCurrency } from '@/libraries/money';
+import { cn } from '@sglara/cn';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export type ReportDonation = {
+type ReportDonation = {
   tag: string;
   amount: number;
-  createdAt: Date;
   status: string;
   partnership: {
     merchant: { name: string | null };
-    campaign: { name: string | null; charity: { name: string | null } };
+    campaign: { name: string | null };
   };
 };
 
@@ -37,62 +37,124 @@ export function ReportPage({
   );
 }
 
-export function Facts({ items }: { items: { label: string; value: ReactNode }[] }) {
+type Fact = {
+  label: string;
+  value: ReactNode;
+  /** Shown in normal weight. */
+  plain?: boolean;
+};
+
+export function Facts({ items }: { items: Fact[] }) {
   return (
     <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
       {items.map((item) => (
         <div key={item.label}>
           <dt className="text-ink-muted text-sm">{item.label}</dt>
-          <dd className="mt-1 font-semibold">{item.value}</dd>
+          <dd className={cn('mt-1', !item.plain && 'font-semibold')}>{item.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** A titled part of a report. */
+export function ReportSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+type Column = { label: string; end?: boolean };
+
+/** Rows of a report. The columns and each row's cells go in the same order. */
+export function ReportTable({
+  columns,
+  rows,
+}: {
+  columns: Column[];
+  rows: { key: string; id?: string; highlighted: boolean; cells: ReactNode[] }[];
+}) {
+  const cellStyle = (index: number) =>
+    cn('py-3', index < columns.length - 1 && 'pr-4', columns[index].end && 'text-right');
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-line border-b">
+            {columns.map(({ label }, index) => (
+              <th className={cellStyle(index)} key={label}>
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ key, id, highlighted, cells }) => (
+            <tr
+              className={cn(
+                'border-line-soft border-b',
+                highlighted && 'bg-brand-tint ring-brand-edge ring-1 ring-inset',
+              )}
+              id={id}
+              key={key}
+            >
+              {cells.map((cell, index) => (
+                <td className={cellStyle(index)} key={columns[index].label}>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function DonationRows({
   donations,
   highlightTag,
+  partnerLabel = 'Partner',
+  showStatus = true,
+  children,
 }: {
   donations: ReportDonation[];
   highlightTag?: string;
+  partnerLabel?: string;
+  showStatus?: boolean;
+  /** Shown right below the rows. */
+  children?: ReactNode;
 }) {
   return (
-    <section>
-      <h2 className="mb-3 text-lg font-semibold">Donations</h2>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-line border-b">
-              <th className="py-3 pr-4">Donation</th>
-              <th className="py-3 pr-4">Partner</th>
-              <th className="py-3 pr-4">Campaign</th>
-              <th className="py-3 pr-4">Status</th>
-              <th className="py-3 text-right">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {donations.map((donation) => (
-              <tr
-                id={`donation-${donation.tag}`}
-                className={`border-line-soft border-b ${donation.tag === highlightTag ? 'bg-brand-tint ring-brand-edge ring-1 ring-inset' : ''}`}
-                key={donation.tag}
-              >
-                <td className="py-3 pr-4">
-                  <Link className="underline" href={`/donations/${donation.tag}?details=true`}>
-                    {donation.tag}
-                  </Link>
-                </td>
-                <td className="py-3 pr-4">{donation.partnership.merchant.name}</td>
-                <td className="py-3 pr-4">{donation.partnership.campaign.name}</td>
-                <td className="py-3 pr-4">{donation.status}</td>
-                <td className="py-3 text-right">{withCurrency(donation.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <ReportSection title="Donations">
+      <ReportTable
+        columns={[
+          { label: 'Donation' },
+          { label: partnerLabel },
+          { label: 'Campaign' },
+          ...(showStatus ? [{ label: 'Status' }] : []),
+          { label: 'Amount', end: true },
+        ]}
+        rows={donations.map(({ tag, amount, status, partnership }) => ({
+          key: tag,
+          id: `donation-${tag}`,
+          highlighted: tag === highlightTag,
+          cells: [
+            <Link className="underline" href={`/donations/${tag}`} key="donation">
+              {tag}
+            </Link>,
+            partnership.merchant.name,
+            partnership.campaign.name,
+            ...(showStatus ? [status] : []),
+            withCurrency(amount),
+          ],
+        }))}
+      />
+      {children}
+    </ReportSection>
   );
 }
 

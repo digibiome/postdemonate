@@ -1,8 +1,9 @@
+import { reportLink } from '@/components/reports/address';
 import { statusRules } from '@/domain/donation-status';
 import { donationTimezone } from '@/domain/timezone';
 import { getTimeLocale } from '@/libraries/temporal';
 import type { TrackingDonation } from '@/services/tracking/donation';
-import { displayName, reportLink } from '../utilities';
+import { displayName } from '../utilities';
 import type { TrackingTimelineDetail, TrackingTimelineNode } from './types';
 
 export function timelineNodes(donation: TrackingDonation): TrackingTimelineNode[] {
