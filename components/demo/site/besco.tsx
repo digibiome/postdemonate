@@ -91,7 +91,7 @@ export default function Besco({ journey: site }: { journey: DemoJourneyMetadata 
                   The customer has chosen Verdant Water, on the promise that Verdant will support
                   the charity.
                 </p>
-                <div className="absolute inset-x-0 top-[1.25em] mx-auto size-4 -translate-x-1/2 -rotate-45 rounded-bl-xs bg-inherit lg:end-auto"></div>
+                <div className="absolute inset-x-0 top-0 mx-auto size-4 -translate-y-1/2 rotate-45 rounded-tl-xs bg-inherit lg:end-auto lg:top-[1.25em] lg:-translate-x-1/2 lg:translate-y-0 lg:-rotate-45 lg:rounded-tl-none lg:rounded-bl-xs"></div>
               </aside>
             </figcaption>
           </figure>

@@ -183,3 +183,41 @@ test('Campaign pages ask only for pictures that exist', async ({ page }) => {
   await page.goto('/campaigns/hopewell');
   await expectImageFiles(page);
 });
+
+for (const { device, width, edge } of [
+  { device: 'phones', width: 390, edge: 'top' },
+  { device: 'tablets', width: 820, edge: 'top' },
+  { device: 'desktops', width: 1280, edge: 'left' },
+] as const) {
+  test(`Besco's note is not covered by its arrow on ${device}`, async ({ page }) => {
+    await page.route('**/_next/image**', (route) => route.abort());
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/besco');
+    const note = page.getByRole('complementary');
+    const box = (await note.boundingBox())!;
+    const arrow = (await note.locator('div').boundingBox())!;
+    const words = await note.locator('p').evaluate((paragraph) => {
+      const range = document.createRange();
+      range.selectNodeContents(paragraph);
+      return [...range.getClientRects()].map(({ left, right, top, bottom }) => ({
+        left,
+        right,
+        top,
+        bottom,
+      }));
+    });
+    expect(words.length).toBeGreaterThan(0);
+    for (const line of words) {
+      const apart =
+        arrow.x + arrow.width <= line.left ||
+        arrow.x >= line.right ||
+        arrow.y + arrow.height <= line.top ||
+        arrow.y >= line.bottom;
+      expect(apart).toBe(true);
+    }
+    // The arrow straddles the edge that faces the product.
+    const centre =
+      edge === 'top' ? arrow.y + arrow.height / 2 - box.y : arrow.x + arrow.width / 2 - box.x;
+    expect(Math.abs(centre)).toBeLessThan(1);
+  });
+}

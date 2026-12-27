@@ -1,6 +1,7 @@
 import QR from '@/components/shared/qr';
 import { LustriaType } from '@/libraries/google-fonts';
 import { getDateTimeLocale } from '@/libraries/temporal';
+import { publicDemoUrl } from '@/libraries/url';
 import type { TrackingDonation } from '@/services/tracking/donation';
 import { cn } from '@sglara/cn';
 import { ChevronRight } from 'lucide-react';
@@ -93,7 +94,7 @@ export default function DonationSummary({
           </Link>{' '}
           on {createdSentence}
         </p>
-        <QR className="size-20 shrink-0" url={timelineHref} />
+        <QR className="size-20 shrink-0" url={publicDemoUrl(notificationHref)} />
       </section>
 
       <section className="bg-panel h-[321px] px-5 py-3 sm:h-[198px] sm:px-9 sm:pt-3 sm:pb-[18px]">

@@ -23,6 +23,30 @@ test('staff take a new donation to the charity from /ground', async ({ page }) =
   const tracking = page.getByRole('link', { name: 'Tracking' });
   await page.goto((await tracking.getAttribute('href'))!);
   await expect(page.getByText('Donation delivered')).toBeVisible();
+
+  // Reconciliation tags contain colons, which reach the report pages percent-encoded.
+  const timelineLink = page.locator('a[href^="/rec/"]').last();
+  const href = (await timelineLink.getAttribute('href'))!;
+  const tag = decodeURIComponent(new URL(href, page.url()).pathname.split('/').pop()!);
+  expect(tag).toContain(':');
+  const expectReport = async () => {
+    await expect(page.getByRole('heading', { name: 'Reconciliation report' })).toBeVisible();
+    await expect(page.getByText(tag, { exact: true })).toBeVisible();
+    await expect(page).toHaveTitle(`${tag} | Reconciliation report`);
+  };
+  await page.goto(href);
+  await expectReport();
+
+  for (const old of ['prc', 'rrc']) {
+    await page.goto(href.replace('/rec/', `/${old}/`));
+    await expect(page).toHaveURL(/\/rec\//);
+    await expectReport();
+  }
+
+  await page.goto('/ledger');
+  await page.getByRole('link', { name: tag, exact: true }).first().click();
+  await expect(page).toHaveURL(/\/rec\//);
+  await expectReport();
 });
 
 test('staff add a single job and finish it', async ({ page }) => {

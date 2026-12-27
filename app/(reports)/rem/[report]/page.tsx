@@ -17,11 +17,11 @@ type Props = {
 };
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `${(await params).report} | Remittance advice` };
+  return { title: `${decodeURIComponent((await params).report)} | Remittance advice` };
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  const report = await readRemittanceReport((await params).report);
+  const report = await readRemittanceReport(decodeURIComponent((await params).report));
   if (!report) notFound();
   const queryTag = (await searchParams).tag;
   const donations = report.acknowledgements.flatMap((ack) => ack.donations);

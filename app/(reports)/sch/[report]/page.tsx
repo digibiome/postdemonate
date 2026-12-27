@@ -13,12 +13,12 @@ type Props = {
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { report } = await params;
+  const report = decodeURIComponent((await params).report);
   return { title: `${report} | Trustee payment schedule` };
 }
 
 export default async function PaymentScheduleReport({ params, searchParams }: Props) {
-  const { report } = await params;
+  const report = decodeURIComponent((await params).report);
   const queryTag = (await searchParams).tag;
   const highlightTag = Array.isArray(queryTag) ? queryTag[0] : queryTag;
   const schedule = await readPaymentSchedule(report);
