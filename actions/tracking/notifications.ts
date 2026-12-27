@@ -1,7 +1,7 @@
 'use server';
+import type { ActionResult } from '@/actions/result';
 import { parseBrowserName } from '@/domain/browser';
 import { DomainError } from '@/domain/errors';
-import type { ActionResult } from '@/domain/types';
 import { ensureSession } from '@/services/account/session/server';
 import {
   namePushSubscription,

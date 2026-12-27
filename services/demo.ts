@@ -1,7 +1,7 @@
 import type { DemoJourneyMetadata } from '@/domain/demo';
-import { DemoConfigurationError } from '@/domain/demo';
 import { prisma } from '@/libraries/prisma';
 import type { Database } from '@/libraries/prisma';
+import { SystemError } from '@/system/errors';
 import { connection } from 'next/server';
 
 const metadataSelect = {
@@ -43,11 +43,10 @@ export async function resolveDemoDonationTarget(key: string, client: Database = 
     },
   });
   if (journey === null) {
-    throw new DemoConfigurationError(key, `Demo journey ${key} does not exist`);
+    throw new SystemError(`Demo journey ${key} does not exist`);
   }
   if (journey.partnership.merchantId !== journey.point.site.merchantId) {
-    throw new DemoConfigurationError(
-      key,
+    throw new SystemError(
       `Demo journey ${key} links a partnership and point from different merchants`,
     );
   }

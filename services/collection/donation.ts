@@ -1,18 +1,18 @@
-import { DomainError, type DomainErrorCode } from '@/domain/errors';
+import { DomainError } from '@/domain/errors';
 import { AcknowledgementErrorCode } from '@/domain/errors/acknowledgement';
-import { mapDonateError } from '@/domain/errors/donation';
-import { ActionResult } from '@/domain/types';
+import { DonationErrorCode } from '@/domain/errors/donation';
 import type { PrismaClient } from '@/database/resources/client';
 import { inTransaction, prisma } from '@/libraries/prisma';
 import { holdOpenPeriod } from '@/repositories/acknowledgement';
 import { recordDonation } from '@/repositories/donation';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { composeDonation } from '@/services/collection/compose';
-import type { DonateResponse, DonationRequest } from '@/services/collection/types';
+import type { DonationRequest, RecordedDonation } from '@/services/collection/types';
 import {
   verifyDonationAmount,
   verifyPartnershipForDonationTagging,
 } from '@/services/collection/verification';
+import { isUniqueConflict } from '@/system/guards/prisma';
 import { retry } from '@/system/retry';
 import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
 
@@ -20,35 +20,40 @@ import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
 const PERIOD_ATTEMPTS = 5;
 
 /**
- * Creates a donation, returning any failure as an `ActionResult`. Opening its period and
- * recording the donation are two transactions: stopped in between, it leaves an open period that
- * the next donation uses.
+ * Creates a donation. Failures are logged here, because the caller only tells the donor.
+ *
+ * Opening its period and recording the donation are two transactions: stopped in between, it
+ * leaves an open period that the next donation uses.
  */
 export async function createDonation(
   data: DonationRequest,
   client: PrismaClient = prisma,
-): Promise<ActionResult<DonateResponse>> {
+): Promise<RecordedDonation> {
   try {
     return await processDonation(client, data);
-  } catch (error) {
+  } catch (caught) {
+    // Other records can also collide while a donation is created. Those are not duplicate donations.
+    const error = isUniqueConflict(caught, 'Donation')
+      ? new DomainError(DonationErrorCode.DONATION_DUPLICATE)
+      : caught;
     const context = {
       operation: 'createDonation',
       partnershipId: data.partnershipId,
       pointId: data.pointId,
     };
     if (error instanceof DomainError) {
-      recordDomainFailure(error as DomainError<DomainErrorCode>, context);
+      recordDomainFailure(error, context);
     } else {
       recordSystemFailure(error, context);
     }
-    return mapDonateError(error);
+    throw error;
   }
 }
 
 async function processDonation(
   client: PrismaClient,
   data: DonationRequest,
-): Promise<ActionResult<DonateResponse>> {
+): Promise<RecordedDonation> {
   await verifyDonationAmount(client, data);
   const partnership = await verifyPartnershipForDonationTagging(
     client,
@@ -77,15 +82,7 @@ async function processDonation(
     });
     // The period closed after it was found, so the donation belongs to the next one.
     if (donation === null) continue;
-    return {
-      ok: true,
-      data: {
-        tag: donation.tag,
-        slug: partnership.slug,
-        acknowledgementTag: acknowledgement.tag,
-      },
-      message: `Donation created: ${donation.tag}`,
-    };
+    return { tag: donation.tag, acknowledgementTag: acknowledgement.tag };
   }
   throw new DomainError(AcknowledgementErrorCode.ACKNOWLEDGEMENT_CANNOT_OPEN);
 }

@@ -2,13 +2,13 @@
 
 import { handleDeleteAccount } from '@/actions/account/profile';
 import { selectFormMessage } from '@/actions/form';
-import type { ActionState } from '@/domain/types';
+import type { ActionResult } from '@/actions/result';
 import { useRouter } from 'next/navigation';
 import { useActionState } from 'react';
 
 export default function DeleteAccount() {
   const router = useRouter();
-  const [state, action, pending] = useActionState<ActionState, FormData>(
+  const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(
     handleDeleteAccount,
     undefined,
   );

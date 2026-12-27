@@ -1,7 +1,5 @@
 'use client';
 import { handleDonate } from '@/actions/collection/donation';
-import type { ActionResult } from '@/domain/types';
-import type { DonateResponse } from '@/services/collection/types';
 import { useActionState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 
@@ -17,10 +15,7 @@ export default function DonationForm({
   messageClassName?: string;
   children: ReactNode;
 }) {
-  const [status, formAction, isPending] = useActionState<
-    ActionResult<DonateResponse> | undefined,
-    FormData
-  >(handleDonate, undefined);
+  const [status, formAction, isPending] = useActionState(handleDonate, undefined);
   return (
     <form className={className} action={formAction}>
       <input type="hidden" name="demoKey" value={demoKey} />

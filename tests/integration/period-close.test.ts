@@ -52,7 +52,7 @@ describe.sequential('donations made while a period closes', () => {
   async function donate() {
     lastDonation = Math.max(Date.now(), lastDonation + 1);
     const { partnershipId, pointId, amounts } = journey;
-    const result = await createDonation(
+    return await createDonation(
       {
         partnershipId,
         pointId,
@@ -61,8 +61,6 @@ describe.sequential('donations made while a period closes', () => {
       },
       fixture.client,
     );
-    if (!result.ok) throw new Error(result.message);
-    return result.data;
   }
 
   /** Ends the open remittance now, as the evening job does. */

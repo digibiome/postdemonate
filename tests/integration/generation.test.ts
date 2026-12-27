@@ -132,9 +132,8 @@ describe.sequential('acknowledgement volume', () => {
         },
         client,
       );
-      if (!result.ok) throw new Error(result.message);
-      expect(result.data.acknowledgementTag).toBe(tag);
-      liveTag = result.data.tag;
+      expect(result.acknowledgementTag).toBe(tag);
+      liveTag = result.tag;
     }
     await client.acknowledgement.update({
       where: { tag },

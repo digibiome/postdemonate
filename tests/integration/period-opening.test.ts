@@ -131,7 +131,7 @@ describe.sequential('opening, closing and issuing periods', () => {
   it('leaves an empty period for the next donation when it stops before recording one', async () => {
     const { client } = fixture;
     await interruptAt(client, { table: 'Donation', on: 'INSERT' }, async () => {
-      expect(await createDonation(donation(), client)).toMatchObject({ ok: false });
+      await expect(createDonation(donation(), client)).rejects.toThrow();
     });
     const before = await readPeriods();
     expect(before).toMatchObject({

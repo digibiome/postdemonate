@@ -1,10 +1,11 @@
 'use server';
+import { describeDonationFailure } from '@/actions/collection/errors';
+import type { ActionResult } from '@/actions/result';
 import { parseTimezone } from '@/domain/timezone';
-import { ActionResult } from '@/domain/types';
 import { ensureSession } from '@/services/account/session/server';
 import { createDonation } from '@/services/collection/donation';
 import { fillAcknowledgement } from '@/services/collection/generation';
-import type { DonateResponse, DonationRequest } from '@/services/collection/types';
+import type { DonationRequest, RecordedDonation } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { ensureScheduler } from '@/system/scheduling/scheduler';
 import { after } from 'next/server';
@@ -13,9 +14,9 @@ import z, { ZodSafeParseResult } from 'zod';
 import { zfd } from 'zod-form-data';
 
 export async function handleDonate(
-  prevState: ActionResult<DonateResponse> | undefined,
+  _previous: ActionResult<never> | undefined,
   formData: FormData,
-): Promise<ActionResult<DonateResponse>> {
+): Promise<ActionResult<never>> {
   const parsed = parseDonationForm(formData);
   if (!parsed.ok) return parsed;
 
@@ -35,12 +36,16 @@ export async function handleDonate(
     };
   }
 
-  const result = await createDonation({
-    ...target,
-    amount: parsed.data.amount,
-    timezone: parsed.data.timezone,
-  });
-  if (!result.ok) return result;
+  let donation: RecordedDonation;
+  try {
+    donation = await createDonation({
+      ...target,
+      amount: parsed.data.amount,
+      timezone: parsed.data.timezone,
+    });
+  } catch (error) {
+    return describeDonationFailure(error);
+  }
 
   // A donation needs the scheduler to progress; restart the chain if it stopped.
   after(async () => {
@@ -52,14 +57,14 @@ export async function handleDonate(
   });
 
   // The donor goes straight to the receipt; the report fills up behind them.
-  const { acknowledgementTag } = result.data;
+  const { acknowledgementTag } = donation;
   after(async () => {
     await fillAcknowledgement({ tag: acknowledgementTag, trigger: 'post-donation' });
   });
 
   await ensureSession();
 
-  redirect(`/${parsed.data.demoKey}/receipt/${result.data.tag}`);
+  redirect(`/${parsed.data.demoKey}/receipt/${donation.tag}`);
 }
 
 type DemoDonationRequest = Pick<DonationRequest, 'amount' | 'timezone'> & {

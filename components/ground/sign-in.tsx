@@ -2,11 +2,11 @@
 import { selectFormMessage } from '@/actions/form';
 import { handleGroundSignIn } from '@/actions/ground/session';
 import Field, { submitStyle } from '@/components/activate/field';
-import type { ActionState } from '@/domain/types';
+import type { ActionResult } from '@/actions/result';
 import { useActionState } from 'react';
 
 export default function GroundSignIn() {
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(
+  const [state, formAction, isPending] = useActionState<ActionResult | undefined, FormData>(
     handleGroundSignIn,
     undefined,
   );

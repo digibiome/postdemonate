@@ -38,13 +38,12 @@ describe.sequential('manual donation stages', () => {
     const target = await resolveDemoDonationTarget(key, client);
     const { amounts } = await client.demoJourney.findUniqueOrThrow({ where: { key } });
     const result = await createDonation({ ...target, amount: amounts[0] }, client);
-    if (!result.ok) throw new Error(result.message);
     await ensureAcknowledgementVolume({
-      tag: result.data.acknowledgementTag,
+      tag: result.acknowledgementTag,
       trigger: 'post-donation',
       client,
     });
-    return result.data.tag;
+    return result.tag;
   }
 
   async function release(tag: string) {

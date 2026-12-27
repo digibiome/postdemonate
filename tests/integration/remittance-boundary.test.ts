@@ -69,9 +69,8 @@ describe.sequential('donations around remittance issuance', () => {
         },
         client,
       );
-      if (!donated.ok) throw new Error(donated.message);
       const { remittance } = await client.acknowledgement.findUniqueOrThrow({
-        where: { tag: donated.data.acknowledgementTag },
+        where: { tag: donated.acknowledgementTag },
         include: { remittance: true },
       });
       expect(remittance?.tag).not.toBe(empty.remittanceTag);

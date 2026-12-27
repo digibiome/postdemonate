@@ -1,20 +1,2 @@
 {
-  "domain/errors/donation.ts": {
-    "import/no-cycle": {
-      "count": 1
-    },
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
-  "domain/errors/index.ts": {
-    "import/no-cycle": {
-      "count": 2
-    }
-  },
-  "domain/errors/tracking.ts": {
-    "import/no-cycle": {
-      "count": 1
-    }
-  }
 }

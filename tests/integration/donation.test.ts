@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { handleDonate } from '@/actions/collection/donation';
+import { describeDonationFailure } from '@/actions/collection/errors';
 import { Prisma } from '@/database/resources/client';
-import { DonationErrorCode, mapDonateError } from '@/domain/errors/donation';
+import { DonationErrorCode } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { formatTimestamp } from '@/domain/tags';
 import { createDonation } from '@/services/collection/donation';
 import { resolveDemoDonationTarget } from '@/services/demo';
+import { isUniqueConflict } from '@/system/guards/prisma';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -112,7 +114,7 @@ describe.sequential('isolated donation collection', () => {
       amount?: number;
     }) {
       const { timestamp, ...rest } = data;
-      return await createDonation(
+      const attempt = createDonation(
         {
           currency: 'MYR',
           amount: 100,
@@ -122,6 +124,7 @@ describe.sequential('isolated donation collection', () => {
         },
         fixture.client,
       );
+      return await attempt.then((data) => ({ ok: true as const, data }), describeDonationFailure);
     }
 
     async function countDonations() {
@@ -177,12 +180,18 @@ describe.sequential('isolated donation collection', () => {
     });
 
     it('does not report other unique constraint failures as a duplicate donation', () => {
-      const collision = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
-        code: 'P2002',
-        clientVersion: 'test',
-        meta: { modelName: 'Acknowledgement' },
+      const collision = (modelName: string) =>
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: 'test',
+          meta: { modelName },
+        });
+      expect(isUniqueConflict(collision('Donation'), 'Donation')).toBe(true);
+      expect(isUniqueConflict(collision('Acknowledgement'), 'Donation')).toBe(false);
+      expect(describeDonationFailure(collision('Acknowledgement'))).toMatchObject({
+        ok: false,
+        errorCode: 'UNKNOWN_ERROR',
       });
-      expect(mapDonateError(collision)).toMatchObject({ ok: false, errorCode: 'UNKNOWN_ERROR' });
     });
 
     it.each([0, -100, 8.5])('rejects %d as an amount', async (amount) => {

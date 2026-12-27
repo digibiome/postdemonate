@@ -1,7 +1,7 @@
-import type { DomainError, DomainErrorCode } from '@/domain/errors';
+import type { DomainError } from '@/domain/errors';
 
 export function recordDomainFailure<C extends Record<string, unknown>>(
-  error: DomainError<DomainErrorCode>,
+  error: DomainError,
   context: C & { operation: string },
 ): void {
   // For now: dead simple

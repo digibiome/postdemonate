@@ -10,7 +10,7 @@ export type DonationRequest = {
   timestamp?: Date;
 };
 
-export type DonateResponse = { tag: string; slug: string; acknowledgementTag: string };
+export type RecordedDonation = { tag: string; acknowledgementTag: string };
 
 /**
  * What one job may bill a merchant for, and how. Remittances that turn out to have no donations

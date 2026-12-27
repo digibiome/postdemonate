@@ -1,6 +1,10 @@
 'use server';
+import { describeDonationFailure } from '@/actions/collection/errors';
+import type { GroundResult } from '@/actions/ground/types';
+import type { ActionFailure } from '@/actions/result';
 import { ensureAcknowledgementVolume } from '@/services/collection/generation';
 import { createDonation } from '@/services/collection/donation';
+import type { RecordedDonation } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { requireGroundAccess } from '@/services/ground/access';
 import { countNotifiableFollowers, notifyFollowers } from '@/services/notification/followers';
@@ -21,17 +25,14 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { z } from 'zod';
 
-export type GroundState =
-  | { message: string }
-  | { error: string }
-  /** Nothing ran yet: real people may be notified, so the same request must be confirmed. */
-  | { confirm: { followers: number; mode: string } }
-  | undefined;
-
 const JobSchema = z.object({
   type: z.string().refine(isJobType),
   entityId: z.coerce.number().int().positive(),
 });
+
+function refuse(message: string): ActionFailure {
+  return { ok: false, errorCode: 'GROUND_REFUSED', message };
+}
 
 function text(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -46,7 +47,7 @@ function describeError(action: string, error: unknown, details: Record<string, u
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof ManualJobError) record(action, { ...details, refused: message });
   else console.error('Ground action failed', { action, ...details, error });
-  return { error: message };
+  return refuse(message);
 }
 
 /** A notification problem never undoes or hides the financial work that caused it. */
@@ -61,20 +62,24 @@ async function notify() {
 }
 
 export async function handleGroundDonate(
-  _previous: GroundState,
+  _previous: GroundResult | undefined,
   formData: FormData,
-): Promise<GroundState> {
+): Promise<GroundResult> {
   await requireGroundAccess();
   const [demoKey, amount] = text(formData, 'demo').split(':');
   let tag: string;
   try {
     const target = await resolveDemoDonationTarget(demoKey);
-    const result = await createDonation({ ...target, amount: Number(amount) });
-    if (!result.ok) return { error: result.message };
-    tag = result.data.tag;
+    let donation: RecordedDonation;
+    try {
+      donation = await createDonation({ ...target, amount: Number(amount) });
+    } catch (error) {
+      return describeDonationFailure(error);
+    }
+    tag = donation.tag;
     // Waits for the report to fill, so the next stage cannot close it half full.
     await ensureAcknowledgementVolume({
-      tag: result.data.acknowledgementTag,
+      tag: donation.acknowledgementTag,
       trigger: 'post-donation',
     });
   } catch (error) {
@@ -92,9 +97,9 @@ export async function handleGroundDonate(
 }
 
 export async function handleRunStage(
-  _previous: GroundState,
+  _previous: GroundResult | undefined,
   formData: FormData,
-): Promise<GroundState> {
+): Promise<GroundResult> {
   const { shared } = await requireGroundAccess();
   const tag = text(formData, 'tag');
   const mode = text(formData, 'mode');
@@ -102,12 +107,12 @@ export async function handleRunStage(
   let notified = '';
   try {
     let donation = await readDonationStages(tag);
-    if (donation === null) return { error: 'There is no donation with that tag.' };
+    if (donation === null) return refuse('There is no donation with that tag.');
 
     const ahead = donation.stages.slice(donation.reached + 1);
     const planned = mode === 'all' ? ahead : ahead.slice(0, 1);
     if (shared && !formData.has('confirmed') && planned.some(({ key }) => stageNotifies(key))) {
-      return { confirm: { followers: await countNotifiableFollowers(), mode } };
+      return { ok: true, data: { confirm: { followers: await countNotifiableFollowers(), mode } } };
     }
 
     for (let count = 0; count < planned.length && donation.next !== null; count += 1) {
@@ -120,21 +125,25 @@ export async function handleRunStage(
     }
   } catch (error) {
     revalidatePath('/ground');
-    const { error: message } = describeError('stage', error, { tag });
-    return { error: done.length === 0 ? message : `Done: ${done.join(', ')}. Then: ${message}` };
+    const { message } = describeError('stage', error, { tag });
+    return refuse(done.length === 0 ? message : `Done: ${done.join(', ')}. Then: ${message}`);
   }
   revalidatePath('/ground');
-  return { message: `Done: ${done.join(', ') || 'nothing left to run'}.${notified}` };
+  return {
+    ok: true,
+    data: null,
+    message: `Done: ${done.join(', ') || 'nothing left to run'}.${notified}`,
+  };
 }
 
 export async function handleCreateJob(
-  _previous: GroundState,
+  _previous: GroundResult | undefined,
   formData: FormData,
-): Promise<GroundState> {
+): Promise<GroundResult> {
   await requireGroundAccess();
   const [type, entityId] = text(formData, 'job').split(':');
   const parsed = JobSchema.safeParse({ type, entityId });
-  if (!parsed.success) return { error: 'Choose a job.' };
+  if (!parsed.success) return refuse('Choose a job.');
   const input = taskInputFor(parsed.data.type, parsed.data.entityId);
   let jobId: string;
   try {
@@ -144,13 +153,13 @@ export async function handleCreateJob(
   }
   record('create-job', { ...input, jobId });
   revalidatePath('/ground');
-  return { message: `Added ${jobId}. Run it from the table below.` };
+  return { ok: true, data: null, message: `Added ${jobId}. Run it from the table below.` };
 }
 
 export async function handleRunJob(
-  _previous: GroundState,
+  _previous: GroundResult | undefined,
   formData: FormData,
-): Promise<GroundState> {
+): Promise<GroundResult> {
   const { shared } = await requireGroundAccess();
   const jobId = text(formData, 'jobId');
   const mode = text(formData, 'mode');
@@ -162,7 +171,7 @@ export async function handleRunJob(
       before.nextStep === 'reconciliation-advices' ||
       before.nextStep === 'mark-overdue';
     if (shared && !formData.has('confirmed') && reaches && canNotifyFollowers(before.type)) {
-      return { confirm: { followers: await countNotifiableFollowers(), mode } };
+      return { ok: true, data: { confirm: { followers: await countNotifiableFollowers(), mode } } };
     }
 
     const step = mode === 'finish' ? 'finish' : await runNextJobStep(jobId);
@@ -176,5 +185,5 @@ export async function handleRunJob(
     return describeError('run-job', error, { jobId });
   }
   revalidatePath('/ground');
-  return { message };
+  return { ok: true, data: null, message };
 }
