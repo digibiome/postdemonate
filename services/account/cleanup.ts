@@ -6,7 +6,11 @@ import { log } from '@/system/telemetry';
 // Per scheduler minute, so that a large backlog is spread over many short deletions.
 const PROFILES_PER_RUN = 1000;
 
-const unusedSince = (cutoff: Date): UserWhereInput => ({ lastUsedAt: { lt: cutoff } });
+/** Staff accounts are kept until someone removes them, however rarely they are used. */
+const unusedSince = (cutoff: Date): UserWhereInput => ({
+  lastUsedAt: { lt: cutoff },
+  isStaff: false,
+});
 
 /**
  * Deletes profiles a year after they were last used. Their sessions, passwords, followed

@@ -4,6 +4,7 @@ import { describeRefusal } from '@/actions/errors';
 import { mapSchemaError } from '@/actions/form';
 import type { ActionResult } from '@/actions/result';
 import { AccountErrorCode } from '@/domain/errors/account';
+import { MIN_STAFF_PASSWORD_LENGTH } from '@/domain/profile';
 import { checkResetRequest, resetPassword, sendResetLink } from '@/services/account/password-reset';
 import { after } from 'next/server';
 
@@ -14,6 +15,10 @@ const refusals = {
   [AccountErrorCode.TOO_MANY_ATTEMPTS]: { message: 'Too many requests. Try again in 15 minutes.' },
   [AccountErrorCode.INVALID_RESET_LINK]: {
     message: 'This link has expired or was already used.',
+  },
+  [AccountErrorCode.STAFF_PASSWORD_TOO_SHORT]: {
+    field: 'password',
+    message: `Staff passwords need at least ${MIN_STAFF_PASSWORD_LENGTH} characters.`,
   },
 };
 

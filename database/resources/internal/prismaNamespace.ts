@@ -4837,6 +4837,7 @@ export const UserScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   lastUsedAt: 'lastUsedAt',
+  isStaff: 'isStaff',
   phoneCallingCode: 'phoneCallingCode',
   phoneNumber: 'phoneNumber',
   phoneNumberVerified: 'phoneNumberVerified',

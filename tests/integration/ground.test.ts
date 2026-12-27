@@ -1,13 +1,7 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDonation } from '@/services/collection/donation';
 import { ensureAcknowledgementVolume } from '@/services/collection/generation';
 import { resolveDemoDonationTarget } from '@/services/demo';
-import {
-  createGroundToken,
-  groundMode,
-  matchesCredentials,
-  verifyGroundToken,
-} from '@/services/ground/access';
 import {
   createManualJob,
   finishManualJob,
@@ -271,63 +265,5 @@ describe.sequential('manual donation stages', () => {
     await discoverScheduledJobs(client, [task]);
     await expect(runNextJobStep(task.jobId, client)).rejects.toThrow('belongs to the scheduler');
     await client.scheduledJobRun.delete({ where: { id: task.jobId } });
-  });
-});
-
-describe('staff access', () => {
-  const credentials = { username: 'presenter', password: 'a-long-enough-password' };
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.restoreAllMocks();
-  });
-
-  function deployment(env: Record<string, string>) {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubEnv('NODE_ENV', 'production');
-    for (const name of ['GROUND_ENABLED', 'GROUND_USERNAME', 'GROUND_PASSWORD']) {
-      vi.stubEnv(name, env[name]);
-    }
-    return groundMode().mode;
-  }
-
-  it('stays off without the switch or proper credentials', () => {
-    const full = {
-      GROUND_ENABLED: 'true',
-      GROUND_USERNAME: credentials.username,
-      GROUND_PASSWORD: credentials.password,
-    };
-    expect(deployment({})).toBe('off');
-    expect(deployment({ ...full, GROUND_ENABLED: 'false' })).toBe('off');
-    expect(deployment({ GROUND_ENABLED: 'true' })).toBe('off');
-    expect(deployment({ ...full, GROUND_PASSWORD: 'x'.repeat(12) })).toBe('off');
-    expect(deployment({ ...full, GROUND_PASSWORD: 'x'.repeat(13) })).toBe('shared');
-    expect(deployment(full)).toBe('shared');
-    vi.stubEnv('NODE_ENV', 'development');
-    expect(groundMode().mode).toBe('local');
-  });
-
-  it('accepts only its own unexpired sessions', () => {
-    vi.stubEnv('BETTER_AUTH_SECRET', 'test-secret');
-    const now = Date.now();
-    const token = createGroundToken(credentials, now);
-    const later = now + 13 * 60 * 60 * 1000;
-    expect(verifyGroundToken(token, credentials, now)).toBe(true);
-    expect(verifyGroundToken(token, credentials, later)).toBe(false);
-    expect(verifyGroundToken(token.replace(/^\d+/, String(later * 2)), credentials, now)).toBe(
-      false,
-    );
-    expect(verifyGroundToken(token, { ...credentials, password: 'changed-password-1' }, now)).toBe(
-      false,
-    );
-    expect(verifyGroundToken(undefined, credentials, now)).toBe(false);
-    expect(verifyGroundToken('nonsense', credentials, now)).toBe(false);
-  });
-
-  it('matches credentials exactly', () => {
-    vi.stubEnv('BETTER_AUTH_SECRET', 'test-secret');
-    expect(matchesCredentials({ ...credentials }, credentials)).toBe(true);
-    expect(matchesCredentials({ ...credentials, username: 'Presenter' }, credentials)).toBe(false);
-    expect(matchesCredentials({ ...credentials, password: '' }, credentials)).toBe(false);
   });
 });

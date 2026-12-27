@@ -57,7 +57,8 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/reconciliation.test.ts`           | Matching bank payments, interrupted steps, partial and excessive payments, and separate accounts |
 | `tests/integration/overdue-collection.test.ts`       | Late remittances and settlements: reminders, shared reconciliations, and retries                 |
 | `tests/integration/trustee-balance.test.ts`          | Counting each payment once in the trustee balance                                                |
-| `tests/integration/ground.test.ts`                   | Staff controls: stages for every demo, manual jobs, free minutes, and access                     |
+| `tests/integration/ground.test.ts`                   | Staff controls: stages for every demo, manual jobs, and free minutes                             |
+| `tests/integration/staff.test.ts`                    | Staff accounts: granting and removing access, first passwords, and who may open the controls     |
 | `tests/integration/remittance-plan.test.ts`          | Planning, issuing and verifying remittances, and jobs planned by an earlier version              |
 | `tests/integration/remittance-concurrency.test.ts`   | Simultaneous attempts to issue the same remittance                                               |
 | `tests/integration/remittance-boundary.test.ts`      | Donations made just after a remittance is issued                                                 |
@@ -128,7 +129,7 @@ Known differences:
 
 `tests/e2e/visits.spec.ts` checks that opening any kind of page reports the visit, which keeps a profile from being deleted, and that a visit alone does not create a profile.
 
-`tests/e2e/ground.spec.ts` takes a donation to the charity from the staff controls and runs a single job. It uses the open, local mode; sign-in rules are covered by integration tests.
+`tests/e2e/ground.spec.ts` takes a donation to the charity from the staff controls and runs a single job. These use the open, local mode. Another test, against the build, signs in at `/ground` as a donor, who is refused, and as staff, then signs out. The other sign-in rules are covered by integration tests.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.
 

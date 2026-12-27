@@ -66,7 +66,7 @@ export async function handleGroundDonate(
   _previous: GroundResult | undefined,
   formData: FormData,
 ): Promise<GroundResult> {
-  await requireGroundAccess();
+  const { staffId } = await requireGroundAccess();
   const [demoKey, amount] = text(formData, 'demo').split(':');
   let tag: string;
   try {
@@ -84,9 +84,9 @@ export async function handleGroundDonate(
       trigger: 'post-donation',
     });
   } catch (error) {
-    return describeError('donate', error, { demoKey });
+    return describeError('donate', error, { staffId, demoKey });
   }
-  record('donate', { demoKey, donationTag: tag });
+  record('donate', { staffId, demoKey, donationTag: tag });
   after(async () => {
     try {
       await ensureScheduler();
@@ -101,7 +101,7 @@ export async function handleRunStage(
   _previous: GroundResult | undefined,
   formData: FormData,
 ): Promise<GroundResult> {
-  const { shared } = await requireGroundAccess();
+  const { shared, staffId } = await requireGroundAccess();
   const tag = text(formData, 'tag');
   const mode = text(formData, 'mode');
   const done: string[] = [];
@@ -119,14 +119,14 @@ export async function handleRunStage(
     for (let count = 0; count < planned.length && donation.next !== null; count += 1) {
       const stage = donation.next;
       const result = await runNextStage(tag);
-      record('stage', { stage: stage.key, donationTag: tag, jobId: result.jobId });
+      record('stage', { staffId, stage: stage.key, donationTag: tag, jobId: result.jobId });
       done.push(stage.title);
       if (stageNotifies(stage.key)) notified += await notify();
       donation = result.donation;
     }
   } catch (error) {
     revalidatePath('/ground');
-    const { message } = describeError('stage', error, { donationTag: tag });
+    const { message } = describeError('stage', error, { staffId, donationTag: tag });
     return refuse(done.length === 0 ? message : `Done: ${done.join(', ')}. Then: ${message}`);
   }
   revalidatePath('/ground');
@@ -141,7 +141,7 @@ export async function handleCreateJob(
   _previous: GroundResult | undefined,
   formData: FormData,
 ): Promise<GroundResult> {
-  await requireGroundAccess();
+  const { staffId } = await requireGroundAccess();
   const [type, entityId] = text(formData, 'job').split(':');
   const parsed = JobSchema.safeParse({ type, entityId });
   if (!parsed.success) return refuse('Choose a job.');
@@ -150,9 +150,9 @@ export async function handleCreateJob(
   try {
     jobId = await createManualJob(input);
   } catch (error) {
-    return describeError('create-job', error, input);
+    return describeError('create-job', error, { staffId, ...input });
   }
-  record('create-job', { ...input, jobId });
+  record('create-job', { staffId, ...input, jobId });
   revalidatePath('/ground');
   return { ok: true, data: null, message: `Added ${jobId}. Run it from the table below.` };
 }
@@ -161,7 +161,7 @@ export async function handleRunJob(
   _previous: GroundResult | undefined,
   formData: FormData,
 ): Promise<GroundResult> {
-  const { shared } = await requireGroundAccess();
+  const { shared, staffId } = await requireGroundAccess();
   const jobId = text(formData, 'jobId');
   const mode = text(formData, 'mode');
   let message: string;
@@ -177,13 +177,13 @@ export async function handleRunJob(
 
     const step = mode === 'finish' ? 'finish' : await runNextJobStep(jobId);
     if (mode === 'finish') await finishManualJob(jobId);
-    record('run-job', { jobId, type: before.type, step });
+    record('run-job', { staffId, jobId, type: before.type, step });
     const { nextStep } = await readManualJob(jobId);
     message = nextStep === null ? 'Finished.' : `Ran ${step}.`;
     if (nextStep === null && canNotifyFollowers(before.type)) message += await notify();
   } catch (error) {
     revalidatePath('/ground');
-    return describeError('run-job', error, { jobId });
+    return describeError('run-job', error, { staffId, jobId });
   }
   revalidatePath('/ground');
   return { ok: true, data: null, message };

@@ -25,8 +25,6 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `RESEND_API_KEY`        | Password reset: Resend key that may send email; keep secret        |
 | `EMAIL_FROM`            | Password reset: sender, on a domain verified in Resend             |
 | `GROUND_ENABLED`        | Staff controls: `true` turns `/ground` on. Production only         |
-| `GROUND_USERNAME`       | Staff controls: username                                           |
-| `GROUND_PASSWORD`       | Staff controls: password, at least 13 characters; keep secret      |
 
 The server checks these settings when it starts and logs `Check the environment settings` with the name of each one that is missing or badly formed. It keeps running, and only what needs that setting fails. Add new settings to `system/settings.ts`, or to `libraries/public-settings.ts` when browser code reads them.
 
@@ -38,9 +36,23 @@ Receipt QR codes use `NEXT_PUBLIC_DEMO_URL`. If it is unset (for example in Prev
 
 ## Staff Controls
 
-`/ground` lets staff move donations along by hand during a live demo; the [Product Walkthrough](demo-guide.md#move-a-donation-along-during-a-live-demo) describes using it. It returns 404 until `GROUND_ENABLED` is `true` and both `GROUND_USERNAME` and a `GROUND_PASSWORD` of at least 13 characters are set. Like every setting, a change takes effect on the next deployment.
+`/ground` lets staff move donations along by hand during a live demo; the [Product Walkthrough](demo-guide.md#move-a-donation-along-during-a-live-demo) describes using it. It returns 404 until `GROUND_ENABLED` is `true`. Like every setting, a change takes effect on the next deployment.
 
-A sign-in lasts 12 hours, and changing the username or password ends every sign-in. After ten wrong passwords in 15 minutes, an address has to wait.
+Staff sign in with the email and password of their own Postdonate account, once it has staff access. Nobody can give it to themselves: no page or sign-in request can set it, only someone with the database's address, from a checkout:
+
+```bash
+DATABASE_URL="<connection string>" pnpm staff add someone@example.com
+DATABASE_URL="<connection string>" pnpm staff remove someone@example.com
+DATABASE_URL="<connection string>" pnpm staff list
+```
+
+Without `DATABASE_URL` in front, the command uses the database in `.env`. It prints the database host first.
+
+**Adding** creates the account if there is none, and never sets a password. The person opens `/reset-password`, asks for a link, and chooses a password of at least 13 characters. If the address already had an account, its password, sign-ins, notification devices and open reset links are removed, because sign-up does not check who owns an address. So only someone who reads that address's email can get in, and the address must receive email before you add it.
+
+**Removing** takes effect at once and leaves an ordinary account.
+
+The controls ask for the password again 12 hours after signing in, while the rest of the site stays signed in. After ten wrong passwords in 15 minutes, that account has to wait, or reset its password. Each action is logged with the `staffId` of the account that ran it. Staff accounts are not deleted for being [unused](product-status.md#unused-profiles).
 
 Previews have their own database, so using it there does not move live donations.
 

@@ -35,8 +35,6 @@ const SettingsSchema = z.object({
   RESEND_API_KEY: text,
   EMAIL_FROM: text,
   GROUND_ENABLED: text,
-  GROUND_USERNAME: text,
-  GROUND_PASSWORD: text,
   NODE_ENV: text,
   /** Set by Vercel on its own machines. */
   VERCEL: text,
