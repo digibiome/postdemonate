@@ -22,26 +22,30 @@ The donor request path is synchronous through donation creation and receipt navi
 
 ## Module Ownership
 
-| Directory              | Responsibility                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------- |
-| `app/`                 | Next.js pages, layouts, route handlers, and server-rendered route composition       |
-| `actions/`             | Validated server-action request boundaries                                          |
-| `components/`          | Demo, tracking, report, authentication, profile, and shared UI                      |
-| `domain/`              | Errors, validation, workflow invariants, and deterministic tag helpers              |
-| `libraries/`           | Authentication, Prisma construction, formatting, time, text, and web push clients   |
-| `repositories/`        | Focused Prisma reads and writes                                                     |
-| `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows |
-| `system/`              | Scheduling, simulation, runtime guards, retries, and telemetry                      |
-| `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow             |
-| `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                          |
-| `database/models/`     | Split Prisma schema source                                                          |
-| `database/migrations/` | Numbered Prisma migration history                                                   |
-| `database/resources/`  | Generated and committed Prisma client                                               |
-| `database/seed.ts`     | Source representation of demo organizations, campaigns, merchants, and partnerships |
-| `tests/integration/`   | Pure domain tests and Postgres and workflow integration tests                       |
-| `tests/e2e/`           | Playwright browser journeys                                                         |
+| Directory              | Responsibility                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `app/`                 | Next.js pages, layouts, route handlers, and server-rendered route composition        |
+| `actions/`             | Validated server-action request boundaries                                           |
+| `components/`          | Demo, tracking, report, authentication, profile, and shared UI                       |
+| `domain/`              | Errors, validation, workflow invariants, and deterministic tag helpers               |
+| `libraries/`           | Authentication, Prisma construction, formatting, time, text, and web push clients    |
+| `repositories/`        | Focused Prisma reads and writes                                                      |
+| `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows  |
+| `system/`              | Scheduling, simulation, environment settings, runtime guards, retries, and telemetry |
+| `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow              |
+| `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                           |
+| `database/models/`     | Split Prisma schema source                                                           |
+| `database/migrations/` | Numbered Prisma migration history                                                    |
+| `database/resources/`  | Generated and committed Prisma client                                                |
+| `database/seed.ts`     | Source representation of demo organizations, campaigns, merchants, and partnerships  |
+| `tests/integration/`   | Pure domain tests and Postgres and workflow integration tests                        |
+| `tests/e2e/`           | Playwright browser journeys                                                          |
 
 Routes should remain thin. Domain decisions belong in `domain/` or focused services, database access in repositories or service transactions, and rendered presentation behavior in components.
+
+Anyone can call a function exported from a `'use server'` file, so only `handle…` actions belong in one, and each checks its input and who is calling. Files that only read data start with `import 'server-only'`, which fails the build when browser code imports them. `pnpm check:actions` lists the callable functions after a build and fails on anything else.
+
+Read environment settings through `system/settings.ts`, which checks them.
 
 ## Data Model
 

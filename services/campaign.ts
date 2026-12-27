@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 import { prisma } from '@/libraries/prisma';
 import { FeaturedCampaignStatus } from '@/database/resources/enums';
 import { totalCampaignPeriod } from '@/services/totals';

@@ -29,6 +29,8 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `GROUND_USERNAME`       | Staff controls: username                                           |
 | `GROUND_PASSWORD`       | Staff controls: password, at least 13 characters; keep secret      |
 
+The server checks these settings when it starts and logs `Check the environment settings` with the name of each one that is missing or badly formed. It keeps running, and only what needs that setting fails. Add new settings to `system/settings.ts`, or to `libraries/public-settings.ts` when browser code reads them.
+
 Generate the VAPID pair once with `pnpm exec web-push generate-vapid-keys` and keep it: changing the keys cuts off everyone already subscribed. Without `VAPID_PUBLIC_KEY`, donors can still follow donations but cannot turn on notifications. Production always sends for real and refuses `PUSH_DELIVERY=local`.
 
 Without `RESEND_API_KEY` and `EMAIL_FROM`, the reset page tells people that email cannot be sent. Before setting them, verify the sending domain in Resend, which needs DNS records at Porkbun, and leave click tracking off so reset links are not rewritten. If Resend refuses an email, the person is not told; look for `Resend refused an email` in the logs. Production refuses `EMAIL_DELIVERY=local`.

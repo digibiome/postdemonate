@@ -1,5 +1,4 @@
-'use server';
-
+import 'server-only';
 import { prisma } from '@/libraries/prisma';
 
 export async function readSettlementAdvice(tag: string) {

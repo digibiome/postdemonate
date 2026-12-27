@@ -1,5 +1,4 @@
-'use server';
-
+import 'server-only';
 import { prisma } from '@/libraries/prisma';
 import { OrgType } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';

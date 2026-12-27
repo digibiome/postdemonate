@@ -1,6 +1,6 @@
 import { resolveDeliveryMode, writeToOutbox } from '@/system/delivery';
 import { SystemError } from '@/system/errors';
-import { requireEnv } from '@/system/guards';
+import { readSetting, requireSetting } from '@/system/settings';
 
 export type EmailMessage = { to: string; subject: string; text: string; html: string };
 
@@ -8,7 +8,7 @@ export type EmailMessage = { to: string; subject: string; text: string; html: st
 export function canSendEmail() {
   return (
     resolveDeliveryMode('EMAIL') === 'local' ||
-    Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)
+    Boolean(readSetting('RESEND_API_KEY') && readSetting('EMAIL_FROM'))
   );
 }
 
@@ -21,11 +21,11 @@ export async function sendEmail(message: EmailMessage) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${requireEnv('RESEND_API_KEY')}`,
+      Authorization: `Bearer ${requireSetting('RESEND_API_KEY')}`,
       'Content-Type': 'application/json',
       'User-Agent': 'postdonate',
     },
-    body: JSON.stringify({ from: requireEnv('EMAIL_FROM'), ...message }),
+    body: JSON.stringify({ from: requireSetting('EMAIL_FROM'), ...message }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {

@@ -49,6 +49,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm test:integration
       - run: pnpm build
+      - run: pnpm check:actions
 
   browser:
     name: browser (${{ matrix.browser }})

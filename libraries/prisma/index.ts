@@ -1,16 +1,11 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@/database/resources/client';
+import { requireSetting } from '@/system/settings';
 
 type PrismaGlobal = typeof globalThis & { __postdonatePrisma?: PrismaClient };
 
-function databaseUrl() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not configured');
-  return url;
-}
-
 /** Creates a Prisma client with its own connection pool. Callers own `$disconnect()`. */
-export function createPrismaClient(connectionString = databaseUrl()) {
+export function createPrismaClient(connectionString: string = requireSetting('DATABASE_URL')) {
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 }
 

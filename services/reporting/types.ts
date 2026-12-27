@@ -1,4 +1,4 @@
-import { readDonation } from '@/services/reporting/donation';
+import type { readDonation } from '@/services/reporting/donation';
 
 // for tracking
 
