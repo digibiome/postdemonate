@@ -12,7 +12,7 @@ const PRIVATE_CODE = /-K[0-9A-HJKMNP-TV-Z]{16}(?=-V\d+$)/;
 
 type DonationTagParts = {
   /** The service, charity, campaign, merchant, site and point, in this order. */
-  partners: string[];
+  partners: (string | number)[];
   currency?: string;
   amount: number;
   createdAt: Date;
