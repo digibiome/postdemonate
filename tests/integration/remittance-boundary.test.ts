@@ -16,7 +16,7 @@ describe.sequential('donations around remittance issuance', () => {
   });
 
   it.each(['mcgyver', 'besco', 'melodies', 'airmalaysia', 'chris'])(
-    'bills a %s donation made just after the remittance of an hour without donations',
+    'bills a %s donation made just after an evening without donations',
     async (key) => {
       const { client } = fixture;
       const { partnershipId, pointId, currency, amounts, partnership } =
@@ -34,11 +34,17 @@ describe.sequential('donations around remittance issuance', () => {
       };
 
       const { tag: emptyTag } = await ensureOpenAcknowledgement(client, { partnershipId });
-      const first = await issue();
-      expect(first).toMatchObject({ status: 'ISSUED', amount: 0 });
-      expect(
-        await client.acknowledgement.findUniqueOrThrow({ where: { tag: emptyTag } }),
-      ).toMatchObject({ status: 'CLOSED', amount: 0, count: 0 });
+      expect(await issue()).toBeUndefined();
+      const empty = await client.acknowledgement.findUniqueOrThrow({
+        where: { tag: emptyTag },
+        include: { remittance: true },
+      });
+      expect(empty).toMatchObject({
+        status: 'CLOSED',
+        amount: 0,
+        count: 0,
+        remittance: { status: 'CLOSED', amount: 0, issuedAt: null },
+      });
 
       const donated = await createDonationWithClient(client, {
         partnershipId,
@@ -51,7 +57,7 @@ describe.sequential('donations around remittance issuance', () => {
         where: { tag: donated.data.acknowledgementTag },
         include: { remittance: true },
       });
-      expect(remittance?.tag).not.toBe(first?.tag);
+      expect(remittance?.tag).not.toBe(empty.remittanceTag);
       expect(remittance?.status).toBe('OPEN');
 
       expect(await issue()).toMatchObject({

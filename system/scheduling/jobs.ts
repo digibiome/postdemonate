@@ -8,6 +8,7 @@ import {
 import type { PrismaClient } from '@/database/resources/client';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import { REMITTANCE_TO_ISSUE } from '@/repositories/remittance';
 import {
   assertBankAccountReconciliationAvailable,
   prepareOverdueRemittanceTags,
@@ -458,7 +459,7 @@ async function preparePlan(
         where: {
           merchantId: input.merchantId,
           OR: [
-            { status: RemittanceStatus.CLOSED },
+            REMITTANCE_TO_ISSUE,
             { status: RemittanceStatus.OPEN, closedBy: { lte: scheduledAt } },
           ],
         },
@@ -476,6 +477,7 @@ async function preparePlan(
       const items = await tx.remittance.findMany({
         where: {
           merchantId: input.merchantId,
+          amount: { gt: 0 },
           status: {
             in: [RemittanceStatus.ISSUED, RemittanceStatus.DELAYED, RemittanceStatus.INCOMPLETE],
           },
@@ -803,7 +805,7 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
       const pending = await tx.remittance.count({
         where: {
           tag: { in: plan.sourceRemittanceTags },
-          status: { in: [RemittanceStatus.OPEN, RemittanceStatus.CLOSED] },
+          OR: [REMITTANCE_TO_ISSUE, { status: RemittanceStatus.OPEN }],
         },
       });
       assertExactCount(pending, 0, 'pending planned remittances');
