@@ -18,6 +18,7 @@
     "test:e2e:dev": "playwright test --grep @dev",
     "test:e2e:production": "E2E_SERVER=production playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "staff": "tsx scripts/staff.ts",
     "cleanup:preview": "tsx scripts/preview-cleanup.ts",
     "check:actions": "node scripts/check-actions.mjs",
     "check:exceptions": "node scripts/check-exceptions.mjs",

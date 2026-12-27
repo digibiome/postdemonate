@@ -4,9 +4,9 @@ import {
   handleRunJob,
   handleRunStage,
 } from '@/actions/ground/operate';
-import { handleGroundSignOut } from '@/actions/ground/session';
 import GroundForm from '@/components/ground/form';
 import GroundSignIn from '@/components/ground/sign-in';
+import SignOut from '@/components/profile/sign-out';
 import { withCurrency } from '@/libraries/money';
 import { getDateTimeLocale } from '@/libraries/temporal';
 import { listDemoJourneys } from '@/services/demo';
@@ -28,16 +28,17 @@ const linkStyle = 'underline underline-offset-2';
 type Props = { searchParams: Promise<{ donation?: string | string[] }> };
 
 export default async function Ground({ searchParams }: Props) {
-  const { shared, allowed } = await readGroundAccess();
-  if (!allowed) {
+  const access = await readGroundAccess();
+  if (!access.allowed) {
     return (
       <main className="grid gap-4">
         <h1 className="text-2xl font-semibold">Staff controls</h1>
-        <GroundSignIn />
+        <GroundSignIn signedInAs={access.signedInAs} />
       </main>
     );
   }
 
+  const { shared } = access;
   const { donation: requested } = await searchParams;
   const tag = (Array.isArray(requested) ? requested[0] : requested)?.trim();
   const [journeys, recent, donation, jobOptions, jobs] = await Promise.all([
@@ -52,13 +53,7 @@ export default async function Ground({ searchParams }: Props) {
     <>
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Staff controls</h1>
-        {shared && (
-          <form action={handleGroundSignOut}>
-            <button className={linkStyle} type="submit">
-              Sign out
-            </button>
-          </form>
-        )}
+        {shared && <SignOut to="/ground" className={linkStyle} />}
       </header>
       {shared && (
         <p className="rounded bg-amber-200 p-3 font-medium text-amber-950">

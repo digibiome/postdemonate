@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import { expect } from '@playwright/test';
+import { Client } from 'pg';
 import { test } from '@/tests/e2e/visitor';
 
 // `pnpm dev` with GROUND_ENABLED=true (playwright.config.ts): open, with no shared-data warning.
@@ -64,4 +66,61 @@ test('staff add a single job and finish it', { tag: '@dev' }, async ({ page }) =
   await job.getByRole('button', { name: 'Finish' }).click();
   await expect(job.getByText('completed, by hand')).toBeVisible();
   await expect(job.getByRole('button')).toHaveCount(0);
+});
+
+/** What `pnpm staff add` does, but keeping the password, because a build cannot write emails to a file. */
+async function makeStaff(email: string) {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    const { rowCount } = await client.query(
+      'UPDATE "User" SET "isStaff" = true WHERE "email" = $1',
+      [email],
+    );
+    expect(rowCount).toBe(1);
+  } finally {
+    await client.end();
+  }
+}
+
+// `pnpm dev` opens /ground to everyone, so this one runs only against the build.
+test('only staff accounts open /ground on a deployed site', async ({ page }) => {
+  test.skip(process.env.E2E_SERVER !== 'production', 'needs the production build');
+  const email = `staff-${crypto.randomUUID()}@example.test`;
+  const password = 'a password for staff';
+  const signIn = async () => {
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+  };
+
+  await page.goto('/ground');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Make a donation' })).toHaveCount(0);
+
+  await page.goto('/activate');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/donations$/);
+
+  await page.goto('/ground');
+  const refused = page.getByText(`${email} does not have staff access`);
+  await expect(refused).toBeVisible();
+  // The same answer comes back, so wait for the page to load again before looking.
+  const reloaded = page.waitForEvent('load');
+  await signIn();
+  await reloaded;
+  await expect(refused).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Make a donation' })).toHaveCount(0);
+
+  await makeStaff(email);
+  await signIn();
+  await expect(page.getByRole('button', { name: 'Make a donation' })).toBeVisible();
+  await expect(page.getByText('Shared environment')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await page.goto('/ground');
+  await expect(page.getByRole('button', { name: 'Make a donation' })).toHaveCount(0);
 });

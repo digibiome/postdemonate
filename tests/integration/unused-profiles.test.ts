@@ -5,6 +5,7 @@ import {
   previewUnusedProfileRemoval,
   removeUnusedProfiles,
 } from '@/services/account/cleanup';
+import { removeStaff } from '@/services/account/staff';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -177,6 +178,18 @@ describe.sequential('unused profiles', () => {
     const session = await client.session.findFirstOrThrow({ where: { userId: id } });
     const year = 365 * 24 * 60 * 60_000;
     expect(session.expiresAt.getTime()).toBeGreaterThanOrEqual(before.getTime() + year);
+  });
+
+  it('keeps staff accounts, and starts the year again when access is removed', async () => {
+    const { client } = fixture;
+    await addProfile('staff', LONG_AGO);
+    await client.user.update({ where: { id: 'staff' }, data: { isStaff: true } });
+    expect(await previewUnusedProfileRemoval(client, REMOVAL_DAY)).toMatchObject({ accounts: 0 });
+    expect(await removeUnusedProfiles(client, REMOVAL_DAY)).toBe(0);
+
+    const before = new Date();
+    expect(await removeStaff('staff@example.test', client)).toBe(true);
+    expect((await lastUsedAt('staff')).getTime()).toBeGreaterThanOrEqual(before.getTime());
   });
 
   it('does not let a failure stop the scheduler', async () => {

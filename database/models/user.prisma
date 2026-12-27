@@ -9,6 +9,9 @@ model User {
   updatedAt DateTime
   /// Set when a session starts or is renewed, so it can lag the last visit by a day
   lastUsedAt DateTime @default(now())
+  /// Opens /ground. Set only by `pnpm staff`; Better Auth does not know this column, so no
+  /// sign-up or profile request can change it.
+  isStaff Boolean @default(false)
   // Unused since phone activation was removed. Kept so no stored data is dropped.
   phoneCallingCode String?
   phoneNumber String?
