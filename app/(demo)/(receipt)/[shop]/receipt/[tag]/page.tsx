@@ -20,5 +20,6 @@ export default async function Page({ params }: Props) {
     readDonationAmount(decodeURIComponent(tag)),
   ]);
   if (journey === null) return <DemoUnavailable />;
+  if (amount === null) notFound();
   return <ReceiptPreview shop={shop} site={journey} tag={tag} amount={amount} />;
 }

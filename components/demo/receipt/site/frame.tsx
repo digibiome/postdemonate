@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 
 export type ReceiptProps = {
   tag: string;
-  /** What was donated, or null when there is no such donation. */
-  amount: number | null;
+  /** What was donated. */
+  amount: number;
   /** For a receipt on a dark page. */
   invert?: boolean;
 };

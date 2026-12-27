@@ -1,10 +1,8 @@
 import ReceiptFrame, { type ReceiptProps } from '@/components/demo/receipt/site/frame';
 import { MCGYVER_ORDER } from '@/domain/demo';
 import { withDecimals } from '@/libraries/money';
-import { notFound } from 'next/navigation';
 
 export default function McGyverReceipt({ tag, amount, invert }: ReceiptProps) {
-  if (amount === null) notFound();
   return (
     <ReceiptFrame
       tag={tag}

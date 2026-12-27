@@ -21,7 +21,7 @@ export default function ReceiptPreview({
   shop: ShopKey;
   site: DemoJourneyMetadata;
   tag: string;
-  amount: number | null;
+  amount: number;
 }) {
   return (
     <>

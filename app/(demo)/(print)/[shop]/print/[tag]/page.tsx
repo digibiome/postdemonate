@@ -14,5 +14,6 @@ export default async function Print({ params }: Props) {
   const { shop, tag } = await params;
   if (!isShop(shop)) notFound();
   const amount = await readDonationAmount(decodeURIComponent(tag));
+  if (amount === null) notFound();
   return <SiteReceipt shop={shop} tag={tag} amount={amount} />;
 }
