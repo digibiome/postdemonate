@@ -1,4 +1,17 @@
-export const items = [
+type MenuItem = {
+  id: string;
+  title: string;
+  description: string;
+  href: string;
+  img: string;
+  /**
+   * Loads a whole new page. Without an account, the profile leads to the account form, which would
+   * otherwise open as a pop-up over an empty page.
+   */
+  fullLoad?: boolean;
+};
+
+export const items: MenuItem[] = [
   {
     id: 'item-home',
     title: 'Home',
@@ -34,6 +47,7 @@ export const items = [
     title: 'Profile',
     description: 'Your tracker account profile details and settings',
     href: '/profile',
+    fullLoad: true,
     img: 'profile.jpg',
   },
 ];

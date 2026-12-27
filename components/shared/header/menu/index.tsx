@@ -54,34 +54,37 @@ export default function Menu({ className }: { className?: string }) {
         hidden={!open}
         className={cn('bg-page col-1 row-2', open ? 'block opacity-100' : 'hidden opacity-0')}
       >
-        {items.map((item) => (
-          <li
-            key={item.id}
-            id={item.id}
-            onMouseEnter={() => setHoveredItem(item.id)}
-            onClick={() => setOpen(false)}
-            className={cn(
-              'border-line relative transition-[opacity,transform] not-first:border-t',
-              'px-5 py-6 md:px-10 md:first:pt-4 lg:px-13 lg:first:pt-2 xl:px-15 xl:py-9',
-              'hover:from-hover/25 hover:to-hover/25 first:hover:from-hover/50 first:hover:to-hover/0 last:hover:from-hover/0 last:hover:to-hover/50 hover:bg-linear-0',
-            )}
-          >
-            <h3
+        {items.map((item) => {
+          const Anchor = item.fullLoad ? 'a' : Link;
+          return (
+            <li
+              key={item.id}
+              id={item.id}
+              onMouseEnter={() => setHoveredItem(item.id)}
+              onClick={() => setOpen(false)}
               className={cn(
-                LustriaType.className,
-                'text-[1.35rem] md:text-[1.6rem] xl:text-[2rem]',
+                'border-line relative transition-[opacity,transform] not-first:border-t',
+                'px-5 py-6 md:px-10 md:first:pt-4 lg:px-13 lg:first:pt-2 xl:px-15 xl:py-9',
+                'hover:from-hover/25 hover:to-hover/25 first:hover:from-hover/50 first:hover:to-hover/0 last:hover:from-hover/0 last:hover:to-hover/50 hover:bg-linear-0',
               )}
             >
-              <Link className="before:absolute before:inset-0" href={item.href}>
-                {item.title}
-                <Forward className="inline-block w-[0.5em]" />
-              </Link>
-            </h3>
-            <p className="text-ink-muted pt-1.5 leading-snug tracking-[0.0025em] xl:text-lg">
-              {item.description}
-            </p>
-          </li>
-        ))}
+              <h3
+                className={cn(
+                  LustriaType.className,
+                  'text-[1.35rem] md:text-[1.6rem] xl:text-[2rem]',
+                )}
+              >
+                <Anchor className="before:absolute before:inset-0" href={item.href}>
+                  {item.title}
+                  <Forward className="inline-block w-[0.5em]" />
+                </Anchor>
+              </h3>
+              <p className="text-ink-muted pt-1.5 leading-snug tracking-[0.0025em] xl:text-lg">
+                {item.description}
+              </p>
+            </li>
+          );
+        })}
       </ul>
       <picture
         className={cn(
