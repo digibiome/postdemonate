@@ -46,12 +46,15 @@ export default function FollowCard({
   tag,
   following,
   anonymous,
+  firstVisit,
   vapidPublicKey,
   children,
 }: {
   tag: string;
   following: boolean;
   anonymous: boolean;
+  /** The page was opened without a session, so it was not rendered for the visitor's own user. */
+  firstVisit: boolean;
   vapidPublicKey?: string;
   children: ReactNode;
 }) {
@@ -96,7 +99,7 @@ export default function FollowCard({
       const result = await handleNotifyMe(previous, formData);
       if (result.ok) {
         setState('on');
-        router.refresh();
+        if (firstVisit) router.refresh();
       }
       return result;
     },
@@ -113,7 +116,8 @@ export default function FollowCard({
     async (previous, formData) => {
       const result = await handleFollowingToggle(previous, formData);
       // On a first visit the action creates the session, too late for the page it returns.
-      if (result.ok) router.refresh();
+      // Only then, because leaving during a refresh sends Firefox back to this page.
+      if (result.ok && firstVisit) router.refresh();
       return result;
     },
     undefined,
