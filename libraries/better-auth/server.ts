@@ -36,6 +36,8 @@ const options = {
       enabled: true,
     },
   },
+  // As long as an unused profile is kept, so that a visit is recognised until then.
+  session: { expiresIn: 365 * 24 * 60 * 60 },
   // Signing in creates a session, and visiting renews it at most once a day.
   databaseHooks: {
     session: {

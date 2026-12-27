@@ -94,9 +94,10 @@ Demo campaigns run for three months and then start again, so there is always one
 
 ### Unused Profiles
 
-From the 28th until the end of each month, Malaysia time, profiles that were not used in the previous four weeks are deleted, as the terms page promises. This covers accounts and the anonymous profiles of browsers. The rules are in `domain/profile.ts`; the scheduler applies them ([Unused Profiles](scheduling.md#unused-profiles)).
+Profiles are deleted a year after they were last used, as the terms page says. This covers accounts and the anonymous profiles of browsers. The rules are in `domain/profile.ts`; the scheduler applies them ([Unused Profiles](scheduling.md#unused-profiles)).
 
-- **What counts as use.** Signing in, or visiting the site while signed in or in a browser that has an anonymous profile. Receiving a notification does not count.
+- **What counts as use.** Signing in, or opening any page while signed in or in a browser that has an anonymous profile. Receiving a notification does not count.
+- **Staying signed in.** A browser stays signed in, or keeps its anonymous profile, until a year after its last visit.
 - **What goes.** The email address, password, sessions, followed donations, and notification subscriptions. Donations stay, but are no longer kept past their [removal date](#campaign-periods) for this follower.
 
 ### Generated Donations

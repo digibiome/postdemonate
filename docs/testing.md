@@ -85,6 +85,8 @@ The main journey creates a McGyver donation, verifies receipt and tracking, open
 
 `tests/e2e/dark-mode.spec.ts` opens the main pages in light and dark mode, checks the background, and checks that print stays black on white.
 
+`tests/e2e/visits.spec.ts` checks that opening any kind of page reports the visit, which keeps a profile from being deleted, and that a visit alone does not create a profile.
+
 `tests/e2e/ground.spec.ts` takes a donation to the charity from the staff controls and runs a single job. It uses the open, local mode; sign-in rules are covered by integration tests.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.
