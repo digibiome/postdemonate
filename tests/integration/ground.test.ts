@@ -292,7 +292,8 @@ describe('staff access', () => {
     expect(deployment({})).toBe('off');
     expect(deployment({ ...full, GROUND_ENABLED: 'false' })).toBe('off');
     expect(deployment({ GROUND_ENABLED: 'true' })).toBe('off');
-    expect(deployment({ ...full, GROUND_PASSWORD: 'short' })).toBe('off');
+    expect(deployment({ ...full, GROUND_PASSWORD: 'x'.repeat(12) })).toBe('off');
+    expect(deployment({ ...full, GROUND_PASSWORD: 'x'.repeat(13) })).toBe('shared');
     expect(deployment(full)).toBe('shared');
     vi.stubEnv('NODE_ENV', 'development');
     expect(groundMode().mode).toBe('local');

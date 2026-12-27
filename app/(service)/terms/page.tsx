@@ -18,8 +18,8 @@ export default function Terms() {
           choose to delete that data at any time by going to Delete Profile.
         </p>
         <p>
-          Alternatively, towards the end of each month we will automatically delete any profile that
-          has not been used in the previous four weeks.
+          Alternatively, we will automatically delete any profile that has not been used for one
+          year.
         </p>
         <p>
           If you're using a commercial Postdonate service, visit the service's{' '}

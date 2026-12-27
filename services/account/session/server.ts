@@ -5,7 +5,12 @@ import { headers } from 'next/headers';
 export async function ensureSession() {
   const requestHeaders = await headers();
 
-  const existing = await auth.api.getSession({ headers: requestHeaders });
+  // Left to `instrumentation-client.ts`: a page being rendered can renew the session but not its
+  // cookie, which would then expire at its first date however often the person visits.
+  const existing = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: true },
+  });
   if (existing) return { user: existing.user, created: false };
   const { user } = await auth.api.signInAnonymous({ headers: requestHeaders });
   return { user, created: true };
