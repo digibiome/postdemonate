@@ -1,35 +1,36 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
 } from '@/system/scheduling/jobs';
-import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { prepareJob } from '@/system/scheduling/phases';
 import { createScheduledTask } from '@/system/scheduling/types';
+import { loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { prepareJobPlan, readJob, runJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
+import { createIssuedRemittance } from '@/tests/integration/remittances';
+import { createScheduledSettlement } from '@/tests/integration/settlements';
 
 describe.sequential('overdue collection', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     fixture = await startDatabaseFixture();
   });
 
-  afterAll(async () => {
+  afterEach(async () => {
     await fixture?.dispose();
   });
-
-  async function runJob(jobId: string) {
-    const { phases } = await prepareJob(jobId, fixture.client);
-    for (const phase of phases) await runJobPhase(jobId, phase, fixture.client);
-  }
 
   /** Dispatches like the scheduler does each minute, until no job is left to recover. */
   async function runDispatchedJobs() {
     for (let minute = 0; minute < 30; minute += 1) {
       const jobs = await loadRecoverableScheduledJobs(fixture.client);
       if (jobs.length === 0) return;
-      await Promise.allSettled(filterRecoverableJobsForDispatch(jobs).map(({ id }) => runJob(id)));
+      await Promise.allSettled(
+        filterRecoverableJobsForDispatch(jobs).map(({ id }) => runJob(fixture.client, id)),
+      );
     }
     throw new Error('Jobs are still recoverable after 30 minutes');
   }
@@ -222,9 +223,7 @@ describe.sequential('overdue collection', () => {
   /** Runs a job up to and including `mark-overdue`, as if it was interrupted there. */
   async function runUntilMarked(jobId: string) {
     const { phases } = await prepareJob(jobId, fixture.client);
-    for (const phase of phases.slice(0, phases.indexOf('mark-overdue') + 1)) {
-      await runJobPhase(jobId, phase, fixture.client);
-    }
+    await runPhases(fixture.client, jobId, phases.slice(0, phases.indexOf('mark-overdue') + 1));
   }
 
   it.each([
@@ -273,7 +272,7 @@ describe.sequential('overdue collection', () => {
     );
     await discoverScheduledJobs(client, [task]);
     await runUntilMarked(task.jobId);
-    await runJob(task.jobId);
+    await runJob(client, task.jobId);
 
     expect(
       await client.scheduledJobRun.findUniqueOrThrow({ where: { id: task.jobId } }),
@@ -328,7 +327,7 @@ describe.sequential('overdue collection', () => {
     );
     await discoverScheduledJobs(client, [task]);
     await runUntilMarked(task.jobId);
-    await runJob(task.jobId);
+    await runJob(client, task.jobId);
 
     expect(
       await client.scheduledJobRun.findUniqueOrThrow({ where: { id: task.jobId } }),
@@ -342,6 +341,107 @@ describe.sequential('overdue collection', () => {
       status: 'PENDING',
       balance: 1_000 - paid,
       settlementSupplementaries: [{ balance: 1_000 - paid }],
+    });
+  });
+
+  it('marks an unpaid remittance and its donation as late, and sends a reminder', async () => {
+    const { client } = fixture;
+    const { merchantId } = await loadDemo(client, 'mcgyver');
+    const { tag, donationTag } = await createIssuedRemittance(client, {
+      tag: 'REM-KUL-MCG-7340001-V0',
+      amount: 8_000,
+      createdAt: new Date('2035-03-31T00:00:00.000Z'),
+      dueBy: new Date('2035-04-01T00:00:00.000Z'),
+    });
+    const jobId = await scheduleJob(
+      client,
+      { type: 'collect-overdue-remittances', merchantId },
+      '2035-05-01T12:00:00.000Z',
+    );
+    const plan = await prepareJobPlan(client, jobId, 'collect-overdue-remittances');
+    expect(plan.overdueRemittanceTags).toEqual([tag]);
+    await runJob(client, jobId);
+
+    expect(
+      await client.remittance.findUniqueOrThrow({
+        where: { tag },
+        include: { remittanceSupplementaries: true },
+      }),
+    ).toMatchObject({
+      status: 'DELAYED',
+      lastReconciliationTag: null,
+      remittanceSupplementaries: [
+        { balance: 8_000, tag: expect.stringMatching(/^RMD-REM-KUL-MCG-7340001-V0-/) },
+      ],
+    });
+    const donation = await client.donation.findUniqueOrThrow({ where: { tag: donationTag } });
+    expect(donation.status).toBe('DELAYED');
+  });
+
+  describe('waits for the simulated payment of the same minute', () => {
+    const SCHEDULED_AT = '2036-01-01T06:00:00.000Z';
+    const TIMES = {
+      createdAt: new Date(SCHEDULED_AT),
+      dueBy: new Date('2036-01-02T00:00:00.000Z'),
+    };
+
+    it('from a shop, before it collects', async () => {
+      const { client } = fixture;
+      const { merchantId } = await loadDemo(client, 'mcgyver');
+      const { tag } = await createIssuedRemittance(client, {
+        ...TIMES,
+        tag: 'REM-KUL-MCG-7360002-V0',
+        amount: 15_000,
+      });
+      const simulation = await scheduleJob(
+        client,
+        { type: 'simulate-merchant-remittance', merchantId },
+        SCHEDULED_AT,
+      );
+      const overdue = await scheduleJob(
+        client,
+        { type: 'collect-overdue-remittances', merchantId },
+        SCHEDULED_AT,
+      );
+      await prepareJob(simulation, client);
+      await expect(prepareJob(overdue, client)).rejects.toThrow(
+        `Remittance simulation job ${simulation} must complete`,
+      );
+
+      await runJob(client, simulation);
+      const plan = await prepareJobPlan(client, overdue, 'collect-overdue-remittances');
+      expect(plan.preliminaryReconciliation.credits.matched).toEqual([[expect.any(Number), tag]]);
+    });
+
+    it('to a charity, before it settles', async () => {
+      const { client } = fixture;
+      const { id: bankAccountId } = await loadTrusteeAccount(client);
+      const { tag } = await createScheduledSettlement(client, {
+        ...TIMES,
+        tag: 'ADV-KUL-TLF-7360001-V0',
+        amount: 5_000,
+      });
+      const simulation = await scheduleJob(
+        client,
+        { type: 'simulate-trustee-settlement', bankAccountId },
+        SCHEDULED_AT,
+      );
+      const overdue = await scheduleJob(
+        client,
+        { type: 'settle-overdue-settlements', bankAccountId },
+        SCHEDULED_AT,
+      );
+      await prepareJob(simulation, client);
+      await runPhases(client, simulation, ['execute']);
+      // The payment is there, but the job that made it is not verified yet.
+      await expect(prepareJob(overdue, client)).rejects.toThrow(
+        `Settlement simulation job ${simulation} must complete`,
+      );
+      expect((await readJob(client, overdue)).status).toBe('DISCOVERED');
+
+      await runPhases(client, simulation, ['complete']);
+      const plan = await prepareJobPlan(client, overdue, 'settle-overdue-settlements');
+      expect(plan.preliminaryReconciliation.debits.matched).toEqual([[expect.any(Number), tag]]);
     });
   });
 });

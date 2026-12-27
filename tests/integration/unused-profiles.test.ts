@@ -5,6 +5,7 @@ import {
   previewUnusedProfileRemoval,
   removeUnusedProfiles,
 } from '@/services/account/cleanup';
+import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 const date = (value: string) => new Date(value);
@@ -35,16 +36,16 @@ describe.sequential('unused profiles', () => {
     ({ auth } = await import('@/libraries/better-auth/server'));
     credentials = await import('@/services/account/credentials');
 
-    const { client, rpc } = fixture;
+    const { client } = fixture;
     const { partnershipId, pointId, amounts } = await client.demoJourney.findUniqueOrThrow({
       where: { key: 'mcgyver' },
     });
-    const { body } = await rpc<{ data: { tag: string } }>({
-      action: 'createDonation',
-      data: { partnershipId, pointId, amount: amounts[0], timestamp: LONG_AGO },
-    });
-    if (!body.ok) throw new Error(body.error);
-    donationTag = body.result.data.tag;
+    ({ tag: donationTag } = await makeDonation(client, {
+      partnershipId,
+      pointId,
+      amount: amounts[0],
+      timestamp: LONG_AGO,
+    }));
     serviceId = (await client.service.findFirstOrThrow()).id;
   });
 
