@@ -130,6 +130,7 @@ Generated donations are real records that go through remittance and settlement l
 | `/merchants` and `/merchants/[merchant]` | Merchant discovery and details                      |
 | `/activate`                              | Create an account or sign in                        |
 | `/profile`                               | Tracker account, notifications, and account actions |
+| `/cases` and `/cases/[case]`             | Payment failure examples, not linked yet            |
 | `/terms`                                 | Terms and privacy information                       |
 | `/api/auth/[...all]`                     | Better Auth handler                                 |
 
