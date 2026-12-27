@@ -43,6 +43,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/account.test.ts`             | Accounts, list merging, password reset, sign-in limits, and one notification per step     |
 | `tests/integration/scheduled-jobs.test.ts`      | Scheduled jobs, retry safety, orchestration, reconciliation, and donation release         |
 | `tests/integration/ground.test.ts`              | Staff controls: stages for every demo, manual jobs, free minutes, and access              |
+| `tests/integration/remittance-plan.test.ts`     | Planning, issuing and verifying remittances, and jobs planned by an earlier version       |
 | `tests/integration/remittance-boundary.test.ts` | Donations made just after a remittance is issued                                          |
 | `tests/integration/ledger.test.ts`              | Ledger entry count, ordering, pagination, and bounds                                      |
 

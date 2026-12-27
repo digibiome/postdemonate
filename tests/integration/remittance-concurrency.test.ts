@@ -7,6 +7,7 @@ import {
 } from '@/system/scheduling/jobs';
 import { createScheduledTask } from '@/system/scheduling/types';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { createClosedRemittance } from '@/tests/integration/remittances';
 
 const ROUNDS = 40;
 const ATTEMPTS = 4;
@@ -30,8 +31,7 @@ describe.sequential('simultaneous attempts at one remittance job', () => {
     async ({ sources, year }) => {
       const { client } = fixture;
       const { id: merchantId, tag: merchantTag } = await client.merchant.findFirstOrThrow({
-        where: { partnerships: { some: {} } },
-        orderBy: { id: 'asc' },
+        where: { partnerships: { some: { demoJourneys: { some: { key: 'besco' } } } } },
       });
 
       for (let round = 0; round < ROUNDS; round += 1) {
@@ -43,20 +43,12 @@ describe.sequential('simultaneous attempts at one remittance job', () => {
         );
         for (const [index, tag] of tags.entries()) {
           const createdAt = new Date(scheduledAt.getTime() - (index + 1) * 60_000);
-          await client.remittance.create({
-            data: {
-              tag,
-              merchantId,
-              amount: 5_000,
-              balance: 5_000,
-              count: 1,
-              closedBy: createdAt,
-              dueBy: scheduledAt,
-              createdAt,
-              closedAt: createdAt,
-              status: 'CLOSED',
-              openReason: 'SCHEDULED_ROTATION',
-            },
+          await createClosedRemittance(client, {
+            tag,
+            journey: 'besco',
+            amount: 5_000,
+            createdAt,
+            dueBy: scheduledAt,
           });
         }
 

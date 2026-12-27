@@ -7,19 +7,23 @@ import type { TransactionClient } from '@/database/resources/internal/prismaName
 import { ID, stableID } from '@/domain/tags';
 import { verifyMerchantForRemittanceAdvice } from '@/domain/verification/merchant';
 import { closeAcknowledgementsByRemittanceTag } from '@/repositories/acknowledgement';
+import { aggregateDonationsByRemittance } from '@/repositories/donation';
 import {
   closeRemittance,
   supersedeRemittances,
   findOpenRemittancesByMerchantId,
   openRemittance,
-  findRemittancesToIssue,
+  findRemittancesToBill,
   issueRemittance,
+  REMITTANCE_TO_ISSUE,
 } from '@/repositories/remittance';
 import {
   acknowledgementCloseReason,
   type ScheduledRemittanceDTO,
   type OpenRemittanceDetails,
 } from '@/repositories/types';
+import type { RemittanceIssuancePlanData } from '@/services/collection/types';
+import { equalStrings } from '@/services/delivery/utilities';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 
 export async function ensureOpenRemittance(
@@ -88,93 +92,202 @@ export async function ensureOpenRemittance(
   }
   return latestRemittance;
 }
-/** Issues what the merchant owes, or returns undefined when there is nothing to pay. */
-export async function issueMerchantRemittance(
+
+/** Plans what a job will bill. Pass the sources to complete a plan that recorded only those. */
+export async function prepareMerchantRemittanceIssuance(
   tx: TransactionClient,
   {
     merchantId,
-    serviceTag = 'KUL',
-    tagVersion = 0,
-    scheduled = true,
     timestamp,
     scheduledJobId,
-  }: ScheduledRemittanceDTO,
+    sourceRemittanceTags,
+  }: {
+    merchantId: number;
+    timestamp: Date;
+    scheduledJobId: string;
+    sourceRemittanceTags?: string[];
+  },
+): Promise<RemittanceIssuancePlanData> {
+  const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
+  return {
+    merchantId,
+    scheduledJobId,
+    issuedAt: timestamp.toISOString(),
+    sourceRemittanceTags:
+      sourceRemittanceTags ??
+      (await findRemittancesToBill(tx, merchantId, timestamp)).map(({ tag }) => tag),
+    supersedingRemittance: {
+      tag: `REM-KUL-${merchant.tag}-${stableID(scheduledJobId)}-V0`,
+      dueBy: getNextOccurrence(merchant.remittanceDue, timestamp).toISOString(),
+    },
+  };
+}
+
+/**
+ * Applies the plan after the planned periods have closed. Returns the issued remittance, or
+ * undefined when there is nothing to pay. Run it in a transaction, so that the locks hold and
+ * an interrupted attempt leaves nothing behind.
+ */
+export async function issueMerchantRemittance(
+  tx: TransactionClient,
+  plan: RemittanceIssuancePlanData,
 ) {
-  async function markResult<T extends { tag: string } | undefined>(remittance: T): Promise<T> {
-    if (remittance === undefined || scheduledJobId === undefined) return remittance;
-    await tx.remittance.updateMany({
-      where: { tag: remittance.tag, scheduledJobId: null },
-      data: { scheduledJobId },
-    });
-    return remittance;
+  const { merchantId, scheduledJobId, sourceRemittanceTags, supersedingRemittance } = plan;
+  const issuedAt = new Date(plan.issuedAt);
+  // Another job may have planned the same remittances. Whichever comes second finds them billed.
+  await tx.$queryRaw`
+    SELECT 1 FROM "Remittance" WHERE "tag" = ANY(${sourceRemittanceTags})
+    ORDER BY "tag" FOR NO KEY UPDATE`;
+  const owed = await tx.remittance.findMany({
+    where: { tag: { in: sourceRemittanceTags }, ...REMITTANCE_TO_ISSUE },
+    select: { tag: true },
+  });
+  // Present only if an attempt from before issuing became one transaction was interrupted.
+  const interrupted = await tx.remittance.findUnique({
+    where: { tag: supersedingRemittance.tag },
+  });
+
+  if (interrupted === null) {
+    if (owed.length === 0) return;
+    if (owed.length === 1) {
+      await tx.remittance.updateMany({
+        where: { tag: owed[0].tag, scheduledJobId: null },
+        data: { scheduledJobId },
+      });
+      return await issueRemittance(tx, owed[0].tag, issuedAt);
+    }
   }
 
-  const now = timestamp ?? new Date();
-  if (scheduled) {
-    await ensureOpenRemittance(tx, {
+  let superseding =
+    interrupted ??
+    (await openRemittance(tx, {
       merchantId,
-      serviceTag,
-      tagVersion,
-      scheduled: true,
-      timestamp: now,
-    });
-  }
-  const merchant = await verifyMerchantForRemittanceAdvice(tx, merchantId);
-  const recoveryRemittance = await tx.remittance.findFirst({
-    where: {
-      merchantId,
-      createdAt: now,
+      tag: supersedingRemittance.tag,
+      createdAt: issuedAt,
+      closedBy: issuedAt, // it should be closed immediately
+      dueBy: new Date(supersedingRemittance.dueBy),
       openReason: RemittanceOpenReason.SYSTEM_RECOVERY,
-      status: {
-        in: [RemittanceStatus.OPEN, RemittanceStatus.CLOSED, RemittanceStatus.ISSUED],
-      },
-    },
+      scheduledJobId,
+    }));
+  if (superseding.status === RemittanceStatus.ISSUED) return superseding;
+  if (superseding.status === RemittanceStatus.OPEN) {
+    await supersedeRemittances(
+      tx,
+      owed.map(({ tag }) => tag),
+      superseding.tag,
+      issuedAt,
+    );
+    superseding = await closeRemittance(
+      tx,
+      superseding.tag,
+      RemittanceCloseReason.SYSTEM_RECOVERY,
+      issuedAt,
+    );
+  }
+  if (superseding.amount === 0) return;
+  return await issueRemittance(tx, superseding.tag, issuedAt);
+}
+
+/** Checks the stored remittances against the plan. `issuedTag` is null when nothing was owed. */
+export async function verifyMerchantRemittanceIssuance(
+  tx: TransactionClient,
+  plan: RemittanceIssuancePlanData,
+  issuedTag: string | null,
+) {
+  const { merchantId, scheduledJobId, issuedAt, sourceRemittanceTags, supersedingRemittance } =
+    plan;
+  const sources = await tx.remittance.findMany({
+    where: { tag: { in: sourceRemittanceTags }, merchantId },
+    include: { remittanceSupersessionsFrom: { select: { toRemittanceTag: true } } },
   });
-  const closedRemittances = await findRemittancesToIssue(tx, merchantId);
-  if (recoveryRemittance !== null) {
-    if (recoveryRemittance.status === RemittanceStatus.ISSUED) {
-      return await markResult(recoveryRemittance);
-    }
-    if (recoveryRemittance.status === RemittanceStatus.OPEN) {
-      if (closedRemittances.length > 0) {
-        await supersedeRemittances(
-          tx,
-          closedRemittances.map(({ tag }) => tag),
-          recoveryRemittance.tag,
-          now,
-        );
+  if (
+    !equalStrings(
+      sources.map(({ tag }) => tag),
+      sourceRemittanceTags,
+    )
+  ) {
+    throw new Error(`Planned remittances of ${scheduledJobId} are missing`);
+  }
+
+  const supersededTags: string[] = [];
+  for (const source of sources) {
+    if (source.tag === issuedTag) continue;
+    switch (source.status) {
+      case RemittanceStatus.OPEN:
+        throw new Error(`Planned remittance ${source.tag} is still open`);
+      case RemittanceStatus.CLOSED: {
+        const { count } = await aggregateDonationsByRemittance(tx, source.tag);
+        if (source.amount !== 0 || count !== 0) {
+          throw new Error(`Planned remittance ${source.tag} is owed but not issued`);
+        }
+        break;
       }
-      const { amount } = await closeRemittance(
-        tx,
-        recoveryRemittance.tag,
-        RemittanceCloseReason.SYSTEM_RECOVERY,
-        now,
-      );
-      if (amount === 0) return;
-    } else if (recoveryRemittance.amount === 0) {
-      return;
+      case RemittanceStatus.SUPERSEDED: {
+        const [supersession] = source.remittanceSupersessionsFrom;
+        if (supersession === undefined) {
+          throw new Error(`Superseded remittance ${source.tag} has no replacement`);
+        }
+        // Otherwise it was a duplicate open period, or another job billed it.
+        if (supersession.toRemittanceTag === supersedingRemittance.tag) {
+          supersededTags.push(source.tag);
+        }
+        break;
+      }
+      default:
+        // Another job may have issued it, but not at this job's minute.
+        if (source.issuedAt?.toISOString() === issuedAt) {
+          throw new Error(`Remittance ${source.tag} was issued besides the result`);
+        }
     }
-    return await markResult(await issueRemittance(tx, recoveryRemittance.tag, now));
   }
-  if (closedRemittances.length === 0) return;
-  if (closedRemittances.length === 1) {
-    return await markResult(await issueRemittance(tx, closedRemittances[0].tag, now));
-  }
-  const supersedingRemittance = await openRemittance(tx, {
-    merchantId,
-    tag: `REM-${serviceTag}-${merchant.tag}-${scheduledJobId === undefined ? ID(merchant.remittanceAdviceCount + 1, 7) : stableID(scheduledJobId)}-V${tagVersion}`,
-    createdAt: now,
-    closedBy: now, // it should be closed immediately
-    dueBy: getNextOccurrence(merchant.remittanceDue, now),
-    openReason: RemittanceOpenReason.SYSTEM_RECOVERY,
-    scheduledJobId,
+
+  const superseding = await tx.remittance.findUnique({
+    where: { tag: supersedingRemittance.tag },
+    include: { remittanceSupersessionsTo: { select: { fromRemittanceTag: true } } },
   });
-  await supersedeRemittances(
-    tx,
-    closedRemittances.map((r) => r.tag),
-    supersedingRemittance.tag,
-    now,
-  );
-  await closeRemittance(tx, supersedingRemittance.tag, RemittanceCloseReason.SYSTEM_RECOVERY, now);
-  return await markResult(await issueRemittance(tx, supersedingRemittance.tag, now));
+  if (issuedTag !== supersedingRemittance.tag) {
+    const unused =
+      superseding === null ||
+      (superseding.status === RemittanceStatus.CLOSED && superseding.amount === 0);
+    if (!unused || supersededTags.length > 0) {
+      throw new Error(`Remittance ${supersedingRemittance.tag} is not the result of its job`);
+    }
+  } else if (
+    superseding === null ||
+    supersededTags.length === 0 ||
+    !equalStrings(
+      superseding.remittanceSupersessionsTo.map(({ fromRemittanceTag }) => fromRemittanceTag),
+      supersededTags,
+    ) ||
+    superseding.scheduledJobId !== scheduledJobId ||
+    superseding.openReason !== RemittanceOpenReason.SYSTEM_RECOVERY ||
+    superseding.createdAt.toISOString() !== issuedAt ||
+    superseding.dueBy.toISOString() !== supersedingRemittance.dueBy
+  ) {
+    throw new Error(`Superseding remittance ${supersedingRemittance.tag} does not match its plan`);
+  }
+  if (issuedTag === null) return;
+
+  const issued = sources.find(({ tag }) => tag === issuedTag) ?? superseding;
+  if (issued?.tag !== issuedTag) {
+    throw new Error(`Issued remittance ${issuedTag} is not part of its plan`);
+  }
+  if (
+    issued.merchantId !== merchantId ||
+    issued.status !== RemittanceStatus.ISSUED ||
+    issued.issuedAt?.toISOString() !== issuedAt ||
+    // A period opened by a rotation job keeps the marker of that job.
+    issued.scheduledJobId === null
+  ) {
+    throw new Error(`Issued remittance ${issuedTag} does not match its plan`);
+  }
+  const donations = await aggregateDonationsByRemittance(tx, issuedTag);
+  if (
+    issued.amount === 0 ||
+    issued.amount !== donations.amount ||
+    issued.balance !== donations.amount ||
+    issued.count !== donations.count
+  ) {
+    throw new Error(`Issued remittance ${issuedTag} does not match its donations`);
+  }
 }
