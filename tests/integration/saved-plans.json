@@ -1,0 +1,268 @@
+{
+  "rotate-acknowledgement": {
+    "version": 1,
+    "type": "rotate-acknowledgement",
+    "priorAcknowledgementTags": ["ACK-KUL-MCG-BOOKS-TLF-817538363973-V0"],
+    "priorRemittanceTags": ["REM-KUL-MCG-817538363973-V0"]
+  },
+  "issue-merchant-remittance": {
+    "version": 1,
+    "type": "issue-merchant-remittance",
+    "merchantId": 6,
+    "scheduledJobId": "sj-v1-rem-6-202701030200",
+    "issuedAt": "2027-01-03T02:00:00.000Z",
+    "sourceRemittanceTags": ["REM-KUL-MCG-817538363973-V0", "REM-KUL-MCG-7000003-V0"],
+    "supersedingRemittance": {
+      "tag": "REM-KUL-MCG-048278103239-V0",
+      "dueBy": "2027-01-03T11:30:00.000Z"
+    }
+  },
+  "issue-trustee-settlements": {
+    "version": 1,
+    "type": "issue-trustee-settlements",
+    "bankAccountId": 1,
+    "paymentSchedule": {
+      "tag": "PAY-KUL-KULMBB-9485755-V0",
+      "scheduledJobId": "sj-v1-settlement-1-202701030400",
+      "currency": "MYR",
+      "amount": 200,
+      "count": 1,
+      "createdAt": "2027-01-03T04:00:00.000Z"
+    },
+    "advices": [
+      {
+        "tag": "ADV-KUL-TLF-5049206-V0",
+        "charityId": 5,
+        "charityTag": "TLF",
+        "currency": "MYR",
+        "amount": 200,
+        "count": 1,
+        "dueBy": "2027-01-04T02:00:00.000Z",
+        "donationIds": [4],
+        "remittanceTags": ["REM-KUL-MCG-7000004-V0"]
+      }
+    ]
+  },
+  "reconcile-trustee": {
+    "version": 1,
+    "type": "reconcile-trustee",
+    "reconciliation": {
+      "bankAccount": {
+        "id": 1,
+        "openingBalance": 0,
+        "closingBalance": 105
+      },
+      "reconciliation": {
+        "tag": "REC-KUL-KULMBB-20270103-13:00:00.000-V0",
+        "timestamp": "2027-01-03T05:00:00.000Z"
+      },
+      "credits": {
+        "matched": [[1, "REM-KUL-MCG-7000001-V0"]],
+        "unmatched": [2, 3],
+        "terminalUnmatched": [3],
+        "retried": [[2, 1]],
+        "counted": [1, 2],
+        "advices": [
+          {
+            "tag": "REM-KUL-MCG-7000001-V0",
+            "amount": 500,
+            "balance": 0,
+            "dueBy": "2027-01-02T00:00:00.000Z",
+            "latestTransactionAt": "2027-01-01T00:00:00.000Z"
+          },
+          {
+            "tag": "REM-KUL-MCG-7000002-V0",
+            "amount": 700,
+            "balance": 700,
+            "dueBy": "2027-01-02T00:00:00.000Z"
+          },
+          {
+            "tag": "REM-KUL-MCG-7000003-V0",
+            "amount": 300,
+            "balance": 300,
+            "dueBy": "2027-01-02T00:00:00.000Z"
+          }
+        ],
+        "touchedAdviceTags": ["REM-KUL-MCG-7000001-V0"],
+        "donationIds": [1]
+      },
+      "debits": {
+        "matched": [[1, "ADV-KUL-FAH-7000005-V0"]],
+        "unmatched": [],
+        "terminalUnmatched": [],
+        "retried": [],
+        "counted": [1],
+        "advices": [
+          {
+            "tag": "ADV-KUL-FAH-7000005-V0",
+            "amount": 900,
+            "balance": 500,
+            "dueBy": "2027-01-02T00:00:00.000Z",
+            "latestTransactionAt": "2027-01-01T00:00:00.000Z"
+          }
+        ],
+        "touchedAdviceTags": ["ADV-KUL-FAH-7000005-V0"],
+        "donationIds": []
+      }
+    }
+  },
+  "collect-overdue-remittances": {
+    "version": 1,
+    "type": "collect-overdue-remittances",
+    "bankAccountId": 1,
+    "preliminaryReconciliation": {
+      "bankAccount": {
+        "id": 1,
+        "openingBalance": 0,
+        "closingBalance": 105
+      },
+      "reconciliation": {
+        "tag": "REC-KUL-KULMBB-20270103-14:00:00.000-V0",
+        "timestamp": "2027-01-03T06:00:00.000Z"
+      },
+      "credits": {
+        "matched": [[1, "REM-KUL-MCG-7000001-V0"]],
+        "unmatched": [2, 3],
+        "terminalUnmatched": [3],
+        "retried": [[2, 1]],
+        "counted": [1, 2],
+        "advices": [
+          {
+            "tag": "REM-KUL-MCG-7000001-V0",
+            "amount": 500,
+            "balance": 0,
+            "dueBy": "2027-01-02T00:00:00.000Z",
+            "latestTransactionAt": "2027-01-01T00:00:00.000Z"
+          },
+          {
+            "tag": "REM-KUL-MCG-7000002-V0",
+            "amount": 700,
+            "balance": 700,
+            "dueBy": "2027-01-02T00:00:00.000Z"
+          },
+          {
+            "tag": "REM-KUL-MCG-7000003-V0",
+            "amount": 300,
+            "balance": 300,
+            "dueBy": "2027-01-02T00:00:00.000Z"
+          }
+        ],
+        "touchedAdviceTags": ["REM-KUL-MCG-7000001-V0"],
+        "donationIds": [1]
+      },
+      "debits": {
+        "matched": [[1, "ADV-KUL-FAH-7000005-V0"]],
+        "unmatched": [],
+        "terminalUnmatched": [],
+        "retried": [],
+        "counted": [1],
+        "advices": [
+          {
+            "tag": "ADV-KUL-FAH-7000005-V0",
+            "amount": 900,
+            "balance": 500,
+            "dueBy": "2027-01-02T00:00:00.000Z",
+            "latestTransactionAt": "2027-01-01T00:00:00.000Z"
+          }
+        ],
+        "touchedAdviceTags": ["ADV-KUL-FAH-7000005-V0"],
+        "donationIds": []
+      }
+    },
+    "overdueRemittanceTags": ["REM-KUL-MCG-7000002-V0"]
+  },
+  "settle-overdue-settlements": {
+    "version": 1,
+    "type": "settle-overdue-settlements",
+    "preliminaryReconciliation": {
+      "bankAccount": {
+        "id": 1,
+        "openingBalance": 0,
+        "closingBalance": 105
+      },
+      "reconciliation": {
+        "tag": "REC-KUL-KULMBB-20270103-15:00:00.000-V0",
+        "timestamp": "2027-01-03T07:00:00.000Z"
+      },
+      "credits": {
+        "matched": [[1, "REM-KUL-MCG-7000001-V0"]],
+        "unmatched": [2, 3],
+        "terminalUnmatched": [3],
+        "retried": [[2, 1]],
+        "counted": [1, 2],
+        "advices": [
+          {
+            "tag": "REM-KUL-MCG-7000001-V0",
+            "amount": 500,
+            "balance": 0,
+            "dueBy": "2027-01-02T00:00:00.000Z",
+            "latestTransactionAt": "2027-01-01T00:00:00.000Z"
+          },
+          {
+            "tag": "REM-KUL-MCG-7000002-V0",
+            "amount": 700,
+            "balance": 700,
+            "dueBy": "2027-01-02T00:00:00.000Z"
+          },
+          {
+            "tag": "REM-KUL-MCG-7000003-V0",
+            "amount": 300,
+            "balance": 300,
+            "dueBy": "2027-01-02T00:00:00.000Z"
+          }
+        ],
+        "touchedAdviceTags": ["REM-KUL-MCG-7000001-V0"],
+        "donationIds": [1]
+      },
+      "debits": {
+        "matched": [[1, "ADV-KUL-FAH-7000005-V0"]],
+        "unmatched": [],
+        "terminalUnmatched": [],
+        "retried": [],
+        "counted": [1],
+        "advices": [
+          {
+            "tag": "ADV-KUL-FAH-7000005-V0",
+            "amount": 900,
+            "balance": 500,
+            "dueBy": "2027-01-02T00:00:00.000Z",
+            "latestTransactionAt": "2027-01-01T00:00:00.000Z"
+          }
+        ],
+        "touchedAdviceTags": ["ADV-KUL-FAH-7000005-V0"],
+        "donationIds": []
+      }
+    },
+    "overdueSettlementTags": ["ADV-KUL-FAH-7000005-V0"]
+  },
+  "simulate-merchant-remittance": {
+    "version": 1,
+    "type": "simulate-merchant-remittance",
+    "items": [
+      {
+        "simulationKey": "REM-KUL-MCG-7000001-V0",
+        "sourceTag": "REM-KUL-MCG-7000001-V0",
+        "amount": 500,
+        "bankAccountId": 1
+      },
+      {
+        "simulationKey": "REM-KUL-MCG-7000002-V0",
+        "sourceTag": "REM-KUL-MCG-7000002-V0",
+        "amount": 700,
+        "bankAccountId": 1
+      }
+    ]
+  },
+  "simulate-trustee-settlement": {
+    "version": 1,
+    "type": "simulate-trustee-settlement",
+    "items": [
+      {
+        "simulationKey": "ADV-KUL-FAH-7000005-V0",
+        "sourceTag": "ADV-KUL-FAH-7000005-V0",
+        "amount": 900,
+        "bankAccountId": 1
+      }
+    ]
+  }
+}

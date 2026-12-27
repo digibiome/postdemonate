@@ -1,15 +1,15 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import type { RecordDonationDTO } from '@/repositories/types';
-export async function recordDonation(tx: TransactionClient, donation: RecordDonationDTO) {
-  return await tx.donation.create({ data: { ...donation } });
+export async function recordDonation(client: Database, donation: RecordDonationDTO) {
+  return await client.donation.create({ data: { ...donation } });
 }
 /** Donations whose tag is already taken are skipped. Returns how many were recorded. */
-export async function recordDonations(tx: TransactionClient, donations: RecordDonationDTO[]) {
-  const { count } = await tx.donation.createMany({ data: donations, skipDuplicates: true });
+export async function recordDonations(client: Database, donations: RecordDonationDTO[]) {
+  const { count } = await client.donation.createMany({ data: donations, skipDuplicates: true });
   return count;
 }
-export async function aggregateDonationsByRemittance(tx: TransactionClient, remittanceTag: string) {
-  const { _count, _sum } = await tx.donation.aggregate({
+export async function aggregateDonationsByRemittance(client: Database, remittanceTag: string) {
+  const { _count, _sum } = await client.donation.aggregate({
     where: { acknowledgement: { remittanceTag } },
     _sum: { amount: true },
     _count: true,
@@ -19,8 +19,8 @@ export async function aggregateDonationsByRemittance(tx: TransactionClient, remi
     amount: _sum.amount || 0,
   };
 }
-export async function aggregateDonationsByAcknowledgement(tx: TransactionClient, id: number) {
-  const { _sum, _count } = await tx.donation.aggregate({
+export async function aggregateDonationsByAcknowledgement(client: Database, id: number) {
+  const { _sum, _count } = await client.donation.aggregate({
     where: { acknowledgement: { id } },
     _sum: { amount: true },
     _count: true,
@@ -30,8 +30,8 @@ export async function aggregateDonationsByAcknowledgement(tx: TransactionClient,
     count: _count,
   };
 }
-export async function groupDonationsByAcknowledgements(tx: TransactionClient, ids: number[]) {
-  return await tx.donation.groupBy({
+export async function groupDonationsByAcknowledgements(client: Database, ids: number[]) {
+  return await client.donation.groupBy({
     by: ['acknowledgementTag'],
     where: { acknowledgement: { id: { in: ids } } },
     _sum: { amount: true },

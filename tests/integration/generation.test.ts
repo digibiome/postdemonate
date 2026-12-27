@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
 import { handleDonate } from '@/actions/collection/donation';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { createDonationWithClient } from '@/services/collection/donation';
 import { ensureAcknowledgementVolume, fillAcknowledgement } from '@/services/collection/generation';
 import { startDatabaseFixture } from '@/tests/integration/fixture';

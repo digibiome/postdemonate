@@ -1,6 +1,6 @@
 import 'server-only';
 import { prisma } from '@/libraries/prisma';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 const donationSelect = {
   tag: true,
@@ -76,7 +76,7 @@ export async function readRemittanceReminder(tag: string) {
   });
 }
 
-export async function readReconciliationReportWithClient(client: TransactionClient, tag: string) {
+export async function readReconciliationReportWithClient(client: Database, tag: string) {
   return await client.reconciliation.findUnique({
     where: { tag },
     select: {

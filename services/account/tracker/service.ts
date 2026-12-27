@@ -1,8 +1,8 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 export const TRACKER_SERVICE_TAG = 'KUL';
 
-export async function findTrackerService(client: TransactionClient) {
+export async function findTrackerService(client: Database) {
   const service = await client.service.findFirst({
     where: { tag: TRACKER_SERVICE_TAG },
     select: { id: true },

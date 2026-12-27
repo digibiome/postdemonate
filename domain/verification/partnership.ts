@@ -3,14 +3,11 @@ import { CharityErrorCode } from '@/domain/errors/charity';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { required } from '@/domain/utilities';
-import { reconcileMerchantAcknowledgementCount } from '@/services/collection/reconciliation';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { correctAcknowledgementCount } from '@/repositories/advice-count';
+import type { Database } from '@/libraries/prisma';
 
-export async function verifyPartnershipForAcknowledgement(
-  tx: TransactionClient,
-  partnershipId: number,
-) {
-  const partnership = await tx.partnership.findFirst({
+export async function verifyPartnershipForAcknowledgement(client: Database, partnershipId: number) {
+  const partnership = await client.partnership.findFirst({
     where: { id: partnershipId },
     select: {
       merchant: {
@@ -36,8 +33,8 @@ export async function verifyPartnershipForAcknowledgement(
   if (merchant.tag === null) throw new DomainError(MerchantErrorCode.MERCHANT_TAG_MISSING);
   if (campaign.tag === null) throw new DomainError(CharityErrorCode.CAMPAIGN_TAG_MISSING);
   if (campaign.charity.tag === null) throw new DomainError(CharityErrorCode.CHARITY_TAG_MISSING);
-  const reconciledAcknowledgementCount = await reconcileMerchantAcknowledgementCount(
-    tx,
+  const reconciledAcknowledgementCount = await correctAcknowledgementCount(
+    client,
     merchant.id,
     merchant.acknowledgementCount,
   );
@@ -53,11 +50,11 @@ export async function verifyPartnershipForAcknowledgement(
   };
 }
 export async function verifyPartnershipForDonationTaggingWithClient(
-  tx: TransactionClient,
+  client: Database,
   partnershipId: number,
   pointId: number,
 ) {
-  const partnership = await tx.partnership.findFirst({
+  const partnership = await client.partnership.findFirst({
     where: {
       id: partnershipId,
       merchant: { sites: { some: { points: { some: { id: pointId } } } } },
@@ -92,7 +89,7 @@ export async function verifyPartnershipForDonationTaggingWithClient(
     },
   });
   if (partnership === null) {
-    const exists = await tx.partnership.findUnique({
+    const exists = await client.partnership.findUnique({
       where: { id: partnershipId },
       select: { id: true },
     });

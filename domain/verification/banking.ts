@@ -1,9 +1,9 @@
 import { DomainError } from '@/domain/errors';
 import { BankingErrorcode } from '@/domain/errors/banking';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
-export async function resolveMerchantTrusteeAccount(tx: TransactionClient, merchantId: number) {
-  const merchant = await tx.merchant.findUnique({
+export async function resolveMerchantTrusteeAccount(client: Database, merchantId: number) {
+  const merchant = await client.merchant.findUnique({
     where: { id: merchantId },
     select: {
       partnerships: {
@@ -51,11 +51,8 @@ export function remittancesForTrusteeBankAccount(bankAccountId: number) {
   };
 }
 
-export async function verifyBankAccountForReconciliation(
-  tx: TransactionClient,
-  bankAccountId: number,
-) {
-  const bankAccount = await tx.bankAccount.findFirst({
+export async function verifyBankAccountForReconciliation(client: Database, bankAccountId: number) {
+  const bankAccount = await client.bankAccount.findFirst({
     where: { id: bankAccountId },
     select: {
       id: true,

@@ -5,7 +5,7 @@ import {
   DonationSource,
   RemittanceStatus,
 } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
 import { verifyPartnershipForDonationTaggingWithClient } from '@/domain/verification/partnership';
 import { getPrisma } from '@/libraries/prisma';
@@ -22,16 +22,16 @@ type FillRequest = {
   client?: PrismaClient;
 };
 
-async function findPartnershipJourney(tx: TransactionClient, partnershipId: number) {
-  return await tx.demoJourney.findFirst({
+async function findPartnershipJourney(client: Database, partnershipId: number) {
+  return await client.demoJourney.findFirst({
     where: { partnershipId },
     orderBy: { position: 'asc' },
   });
 }
 
 /** Draws how many donations a full period would generate. Null without a demo journey. */
-export async function drawGenerationTargetCount(tx: TransactionClient, partnershipId: number) {
-  const journey = await findPartnershipJourney(tx, partnershipId);
+export async function drawGenerationTargetCount(client: Database, partnershipId: number) {
+  const journey = await findPartnershipJourney(client, partnershipId);
   if (journey === null) return null;
   return randomInt(journey.generationMinCount, journey.generationMaxCount + 1);
 }

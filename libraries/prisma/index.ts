@@ -3,6 +3,15 @@ import { PrismaClient } from '@/database/resources/client';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import { requireSetting } from '@/system/settings';
 
+/** A transaction: everything written through it is saved together, or not at all. */
+export type Transaction = TransactionClient & {
+  /** Only the plain client has it, so TypeScript refuses one where a transaction is needed. */
+  $connect?: never;
+};
+
+/** Anything that can run queries. Code that takes it must be safe without a transaction. */
+export type Database = PrismaClient | Transaction;
+
 type PrismaGlobal = typeof globalThis & { __postdonatePrisma?: PrismaClient };
 
 /** Creates a Prisma client with its own connection pool. Callers own `$disconnect()`. */
@@ -21,14 +30,14 @@ export function getPrisma() {
 }
 
 /**
- * Runs `work` in a transaction, so that the row locks it takes hold until it is done. Inside a
- * transaction, Prisma nests it as a savepoint, although `TransactionClient` hides the method.
+ * Runs `work` in a transaction, so that the row locks it takes hold until it is done. Keep it
+ * short: it occupies a connection, and others may wait for its locks.
  */
 export async function inTransaction<T>(
-  client: TransactionClient,
-  work: (tx: TransactionClient) => Promise<T>,
+  client: PrismaClient,
+  work: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
-  return await (client as PrismaClient).$transaction(work, { maxWait: 10_000, timeout: 20_000 });
+  return await client.$transaction(work, { maxWait: 10_000, timeout: 20_000 });
 }
 
 /** Retains the `prisma.model` API while connecting lazily on first use. */

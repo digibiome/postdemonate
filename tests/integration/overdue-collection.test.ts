@@ -3,7 +3,7 @@ import {
   discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
-} from '@/system/scheduling/jobs';
+} from '@/system/scheduling/dispatch';
 import { prepareJob } from '@/system/scheduling/phases';
 import { createScheduledTask } from '@/system/scheduling/types';
 import { loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';

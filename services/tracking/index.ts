@@ -1,5 +1,5 @@
 import 'server-only';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';
 
 export async function getDonationTag(trackingId: number) {
@@ -8,7 +8,7 @@ export async function getDonationTag(trackingId: number) {
     select: { donationTag: true },
   });
 }
-export async function getFollowingDonationsWithClient(client: TransactionClient, userId: string) {
+export async function getFollowingDonationsWithClient(client: Database, userId: string) {
   return await client.donation.findMany({
     where: { tracking: { some: { userId } } },
     // take: 10,

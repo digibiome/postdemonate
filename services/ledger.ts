@@ -1,7 +1,7 @@
 import 'server-only';
 import { prisma } from '@/libraries/prisma';
 import { OrgType } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 const DEFAULT_PAGE_SIZE = 20;
 
@@ -18,7 +18,7 @@ type LedgerMovement = {
   reconciliationTag: string | null;
 };
 
-export async function getTrusteeAccountWithClient(client: TransactionClient) {
+export async function getTrusteeAccountWithClient(client: Database) {
   return await client.bankAccount.findFirst({
     where: { org: { type: OrgType.Trustee } },
     select: { id: true, tag: true, balance: true },
@@ -29,10 +29,7 @@ export async function getTrusteeAccount() {
   return await getTrusteeAccountWithClient(prisma);
 }
 
-export async function countLedgerEntriesWithClient(
-  client: TransactionClient,
-  bankAccountId: number,
-) {
+export async function countLedgerEntriesWithClient(client: Database, bankAccountId: number) {
   const [credits, debits] = await Promise.all([
     client.credit.count({ where: { bankAccountId, ...MOVES_MONEY } }),
     client.debit.count({ where: { bankAccountId, ...MOVES_MONEY } }),
@@ -49,7 +46,7 @@ export async function countLedgerEntries(bankAccountId: number) {
 // Over-fetching the top (skip + pageSize) rows from each table is enough because
 // the first N of the merged list is always contained in the first N of each source.
 export async function getLedgerPageWithClient(
-  client: TransactionClient,
+  client: Database,
   bankAccountId: number,
   page: number,
   pageSize = DEFAULT_PAGE_SIZE,
