@@ -83,7 +83,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
     <div className="dark:bg-page min-h-lvh bg-stone-100">
       <Header
         suffix="Demo"
-        className="dark:bg-page mx-auto w-full max-w-[758px] rounded-none bg-stone-100 px-5 pt-4 pb-[11px] [&_a]:text-[18px] xl:[&_a]:text-[18px] [&_h2]:bg-transparent"
+        className="dark:bg-page mx-auto w-full max-w-[758px] rounded-none bg-stone-100 px-5 pt-4 pb-[11px] [&>h2]:bg-transparent [&>h2>a]:text-[18px] xl:[&>h2>a]:text-[18px]"
         menuClassName="gap-1 rounded-lg border-[0.5px] border-line-strong bg-control/50 p-2 text-xs leading-none xl:text-xs"
       />
       <main className="w-full pb-5">

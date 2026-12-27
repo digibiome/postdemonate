@@ -272,6 +272,14 @@ test('the timeline stays in place when the browser turns out to block notificati
   }
 });
 
+test('the open menu covers the header of the tracking page', async ({ page }) => {
+  await donate(page);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const title = page.getByRole('heading', { name: 'Postdonate Menu' });
+  await expect(title).toBeVisible();
+  await expect(title).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('Profile leads someone without an account to the full account page', async ({ page }) => {
   await page.goto('/donations');
   await page.getByRole('button', { name: 'Menu' }).click();
