@@ -323,3 +323,14 @@ for (const { choice, donation, total } of [
     await expect(receipt.getByText(`Total ${total}`, { exact: true })).toBeVisible();
   });
 }
+
+test('the account pop-up switches between creating an account and signing in', async ({ page }) => {
+  await page.goto('/terms');
+  await page.getByRole('link', { name: 'Terms & Conditions' }).first().click();
+  const popUp = page.getByRole('dialog');
+  await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
+  await popUp.getByRole('link', { name: 'I have an account' }).click();
+  await expect(popUp.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await popUp.getByRole('link', { name: 'Create an account' }).click();
+  await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
+});

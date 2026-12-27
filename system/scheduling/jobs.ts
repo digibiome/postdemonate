@@ -21,7 +21,7 @@ import { prepareReconciliation } from '@/services/banking/reconciliation';
 import type { ReconciliationPlan } from '@/services/banking/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
 import { fillAcknowledgement } from '@/services/collection/generation';
-import { issueMerchantRemittance } from '@/services/collection/remittance';
+import { ensureOpenRemittance, issueMerchantRemittance } from '@/services/collection/remittance';
 import {
   issueCharitySettlements,
   prepareCharitySettlementIssuance,
@@ -647,6 +647,32 @@ async function setResultKey(tx: TransactionClient, jobId: string, resultKey: str
   if (job.resultKey !== resultKey) throw new Error(`Scheduled job ${jobId} result key changed`);
 }
 
+/**
+ * Issues what the merchant owes and stores the result in one transaction. The job's row is
+ * locked meanwhile, so a second attempt waits and then finds the result of the first.
+ */
+async function issueRemittanceOnce(
+  client: PrismaClient,
+  jobId: string,
+  { merchantId, scheduledAt }: { merchantId: number; scheduledAt: string },
+) {
+  await client.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "ScheduledJobRun" WHERE "id" = ${jobId} FOR UPDATE`;
+      const { resultKey } = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+      if (resultKey !== null) return;
+      const remittance = await issueMerchantRemittance(tx, {
+        merchantId,
+        scheduled: false,
+        timestamp: new Date(scheduledAt),
+        scheduledJobId: jobId,
+      });
+      await setResultKey(tx, jobId, remittance?.tag ?? 'zero-work');
+    },
+    { maxWait: 10_000, timeout: 20_000 },
+  );
+}
+
 export async function executeNonReconciliationJob(tx: PrismaClient, jobId: string) {
   const { job, input } = await loadScheduledJob(tx, jobId);
   if (job.planJson === null) throw new Error(`Scheduled job ${jobId} is not prepared`);
@@ -687,6 +713,7 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
     }
     case 'issue-merchant-remittance': {
       if (input.type !== plan.type) throw new Error('Remittance input mismatch');
+      if (job.resultKey !== null) break; // An earlier attempt has issued it.
       // Issuing ends the current periods early, so they get their last donations now.
       const openAcknowledgements = await tx.acknowledgement.findMany({
         where: {
@@ -703,13 +730,13 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
           now: new Date(input.scheduledAt),
         });
       }
-      const remittance = await issueMerchantRemittance(tx, {
+      // Outside the transaction, so that new donations see at once which period is open.
+      await ensureOpenRemittance(tx, {
         merchantId: input.merchantId,
         scheduled: true,
         timestamp: new Date(input.scheduledAt),
-        scheduledJobId: jobId,
       });
-      await setResultKey(tx, jobId, remittance?.tag ?? 'zero-work');
+      await issueRemittanceOnce(tx, jobId, input);
       break;
     }
     case 'simulate-merchant-remittance':

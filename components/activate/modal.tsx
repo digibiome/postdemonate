@@ -1,13 +1,20 @@
 'use client';
 
-import AccountForm, { type AccountFormProps } from '@/components/activate';
+import AccountForm from '@/components/activate';
 import ActivationPanel from '@/components/activate/panel';
-import { accountTitle } from '@/components/activate/utilities';
+import { accountTitle, parseAccountQuery } from '@/components/activate/utilities';
 import ResponsiveOverlay from '@/components/shared/responsive-overlay';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
-export default function ActivationModal({ mode, redirect }: AccountFormProps) {
+export default function ActivationModal() {
   const router = useRouter();
+  // From the address, not the page's `searchParams`: under `next start`, the router does not
+  // render an intercepted route again when only its query changes.
+  const query = useSearchParams();
+  const { mode, redirect } = parseAccountQuery({
+    mode: query.get('mode') ?? undefined,
+    redirect: query.get('redirect') ?? undefined,
+  });
 
   return (
     <ResponsiveOverlay

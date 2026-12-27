@@ -218,4 +218,130 @@ describe.sequential('overdue collection', () => {
       settlementSupplementaries: [{ balance: 400 }],
     });
   });
+
+  /** Runs a job up to and including `mark-overdue`, as if it was interrupted there. */
+  async function runUntilMarked(jobId: string) {
+    const { phases } = await prepareJob(jobId, fixture.client);
+    for (const phase of phases.slice(0, phases.indexOf('mark-overdue') + 1)) {
+      await runJobPhase(jobId, phase, fixture.client);
+    }
+  }
+
+  it.each([
+    { payment: 'nothing', paid: 0, day: '04' },
+    { payment: 'a part', paid: 600, day: '05' },
+  ])('retries reminders after $payment was paid', async ({ paid, day }) => {
+    const { client } = fixture;
+    const scheduledAt = new Date(`2035-05-${day}T12:00:00.000Z`);
+    const dueBy = new Date(`2035-05-${day}T11:30:00.000Z`);
+    const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
+    const { id: merchantId, tag: merchantTag } = await client.merchant.findFirstOrThrow({
+      where: { partnerships: { some: {} } },
+      orderBy: { id: 'asc' },
+    });
+    const tag = `REM-KUL-${merchantTag}-74300${day}-V0`;
+    const alreadyLateTag = `REM-KUL-${merchantTag}-74400${day}-V0`;
+    for (const [remittanceTag, status] of [
+      [tag, 'ISSUED'],
+      [alreadyLateTag, 'DELAYED'],
+    ] as const) {
+      await client.remittance.create({
+        data: {
+          tag: remittanceTag,
+          merchantId,
+          amount: 1_000,
+          balance: 1_000,
+          count: 1,
+          closedBy: dueBy,
+          dueBy,
+          createdAt: dueBy,
+          issuedAt: dueBy,
+          status,
+        },
+      });
+    }
+    if (paid > 0) {
+      await client.credit.create({
+        data: { bankAccountId, amount: paid, detailOne: tag, createdAt: dueBy },
+      });
+    }
+
+    const task = createScheduledTask(
+      { type: 'collect-overdue-remittances', merchantId },
+      scheduledAt,
+      `collect-retry-${day}`,
+    );
+    await discoverScheduledJobs(client, [task]);
+    await runUntilMarked(task.jobId);
+    await runJob(task.jobId);
+
+    expect(
+      await client.scheduledJobRun.findUniqueOrThrow({ where: { id: task.jobId } }),
+    ).toMatchObject({ status: 'COMPLETED', failureCount: 0 });
+    expect(
+      await client.remittance.findUniqueOrThrow({
+        where: { tag },
+        include: { remittanceSupplementaries: true },
+      }),
+    ).toMatchObject({
+      status: 'DELAYED',
+      balance: 1_000 - paid,
+      remittanceSupplementaries: [{ balance: 1_000 - paid }],
+    });
+    expect(
+      await client.remittanceSupplementary.count({ where: { remittanceTag: alreadyLateTag } }),
+    ).toBe(0);
+  });
+
+  it.each([
+    { payment: 'nothing', paid: 0, day: '06' },
+    { payment: 'a part', paid: 600, day: '07' },
+  ])('retries late settlements after $payment was paid', async ({ paid, day }) => {
+    const { client } = fixture;
+    const scheduledAt = new Date(`2035-05-${day}T03:00:00.000Z`);
+    const dueBy = new Date(`2035-05-${day}T02:30:00.000Z`);
+    const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
+    const { id: charityId, tag: charityTag } = await client.charity.findFirstOrThrow();
+    const tag = `ADV-KUL-${charityTag}-74500${day}-V0`;
+    await client.settlement.create({
+      data: {
+        tag,
+        trusteeAccountId: bankAccountId,
+        charityId,
+        amount: 1_000,
+        balance: 1_000,
+        count: 1,
+        createdAt: dueBy,
+        dueBy,
+      },
+    });
+    if (paid > 0) {
+      await client.debit.create({
+        data: { bankAccountId, amount: paid, detailOne: tag, createdAt: dueBy },
+      });
+    }
+
+    const task = createScheduledTask(
+      { type: 'settle-overdue-settlements', bankAccountId },
+      scheduledAt,
+      `settle-retry-${day}`,
+    );
+    await discoverScheduledJobs(client, [task]);
+    await runUntilMarked(task.jobId);
+    await runJob(task.jobId);
+
+    expect(
+      await client.scheduledJobRun.findUniqueOrThrow({ where: { id: task.jobId } }),
+    ).toMatchObject({ status: 'COMPLETED', failureCount: 0 });
+    expect(
+      await client.settlement.findUniqueOrThrow({
+        where: { tag },
+        include: { settlementSupplementaries: true },
+      }),
+    ).toMatchObject({
+      status: 'PENDING',
+      balance: 1_000 - paid,
+      settlementSupplementaries: [{ balance: 1_000 - paid }],
+    });
+  });
 });
