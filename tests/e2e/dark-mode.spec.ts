@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from '@/tests/e2e/visitor';
 
 const BLACK = [0, 0, 0];
 const LIGHT = [231, 229, 228];
