@@ -4,7 +4,7 @@ import {
   RemittanceStatus,
 } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { inTransaction, prisma } from '@/libraries/prisma';
+import { inTransaction } from '@/libraries/prisma';
 import {
   aggregateDonationsByAcknowledgement,
   groupDonationsByAcknowledgements,
@@ -127,43 +127,5 @@ async function closeAcknowledgements(
   await tx.acknowledgement.updateMany({
     where: { id: { in: ids }, status: AcknowledgementStatus.OPEN },
     data: { closedAt, status: AcknowledgementStatus.CLOSED, closeReason, amount: 0, count: 0 },
-  });
-}
-export async function getAllPartnershipsToSchedule() {
-  // assume all partnerships are active
-  return await prisma.partnership.findMany({
-    select: {
-      id: true,
-      service: {
-        select: {
-          tag: true,
-          tagVersion: true,
-        },
-      },
-      campaign: {
-        select: {
-          tag: true,
-          charity: {
-            select: {
-              tag: true,
-            },
-          },
-        },
-      },
-      merchant: {
-        select: {
-          id: true,
-          tag: true,
-          acknowledgementFrequency: true,
-          remittanceAdviceFrequency: true,
-          remittanceDue: true,
-          remittanceSimulation: {
-            select: {
-              remittanceFrequency: true,
-            },
-          },
-        },
-      },
-    },
   });
 }

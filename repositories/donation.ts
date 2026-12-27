@@ -1,4 +1,3 @@
-import { DonationStatus } from '@/database/resources/enums';
 import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
 import type { RecordDonationDTO } from '@/repositories/types';
 export async function recordDonation(tx: TransactionClient, donation: RecordDonationDTO) {
@@ -8,23 +7,6 @@ export async function recordDonation(tx: TransactionClient, donation: RecordDona
 export async function recordDonations(tx: TransactionClient, donations: RecordDonationDTO[]) {
   const { count } = await tx.donation.createMany({ data: donations, skipDuplicates: true });
   return count;
-}
-export async function aggregateRemittedDonationsByCharity(
-  tx: TransactionClient,
-  charityId: number,
-) {
-  const { _count, _sum } = await tx.donation.aggregate({
-    where: {
-      partnership: { campaign: { charityId } },
-      status: DonationStatus.REMITTED,
-    },
-    _sum: { amount: true },
-    _count: true,
-  });
-  return {
-    count: _count,
-    amount: _sum.amount || 0,
-  };
 }
 export async function aggregateDonationsByRemittance(tx: TransactionClient, remittanceTag: string) {
   const { _count, _sum } = await tx.donation.aggregate({
@@ -54,33 +36,5 @@ export async function groupDonationsByAcknowledgements(tx: TransactionClient, id
     where: { acknowledgement: { id: { in: ids } } },
     _sum: { amount: true },
     _count: true,
-  });
-}
-export async function updateDonationsByRemittance(
-  tx: TransactionClient,
-  remittanceTag: string,
-  patch: {
-    status: DonationStatus;
-    issuedAt?: Date;
-    remittedAt?: Date;
-    releasedAt?: Date;
-  },
-) {
-  await tx.donation.updateMany({
-    where: {
-      acknowledgement: {
-        OR: [
-          { remittanceTag },
-          {
-            remittance: {
-              remittanceSupersessionsFrom: {
-                some: { toRemittanceTag: remittanceTag },
-              },
-            },
-          },
-        ],
-      },
-    },
-    data: patch,
   });
 }

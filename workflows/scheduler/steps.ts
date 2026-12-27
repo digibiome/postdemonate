@@ -1,4 +1,5 @@
 import { processSchedulerMinute, schedulerRunToken } from '@/system/scheduling/scheduler';
+import { readSetting } from '@/system/settings';
 
 export async function processSchedulerMinuteStep(scheduledAt: string) {
   'use step';
@@ -13,6 +14,6 @@ export async function schedulerRunOptionsStep(logicalScheduledAt: string) {
   'use step';
   return {
     token: schedulerRunToken(logicalScheduledAt),
-    deploymentId: process.env.VERCEL ? ('latest' as const) : undefined,
+    deploymentId: readSetting('VERCEL') ? ('latest' as const) : undefined,
   };
 }

@@ -1,9 +1,9 @@
 import { sendEmail } from '@/libraries/resend/client';
-import { requireEnv } from '@/system/guards';
+import { requireSetting } from '@/system/settings';
 
 export async function sendResetEmail(to: string, token: string) {
   // Built from configuration, never from the request, so a forged host cannot redirect the link.
-  const link = new URL('/reset-password', requireEnv('BETTER_AUTH_URL'));
+  const link = new URL('/reset-password', requireSetting('BETTER_AUTH_URL'));
   link.searchParams.set('token', token);
 
   await sendEmail({

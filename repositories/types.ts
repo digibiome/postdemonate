@@ -6,7 +6,6 @@ import {
   RemittanceCloseReason,
   RemittanceOpenReason,
 } from '@/database/resources/enums';
-import { getAllPartnershipsToSchedule } from '@/repositories/acknowledgement';
 
 interface Closeable {
   tag: string;
@@ -69,9 +68,6 @@ export interface DonationRequestDTO {
   timezone?: string;
   timestamp?: Date;
 }
-export type PartnershipToSchedule = Awaited<
-  ReturnType<typeof getAllPartnershipsToSchedule>
->[number];
 export const acknowledgementCloseReason = new Map<
   RemittanceCloseReason,
   AcknowledgementCloseReason

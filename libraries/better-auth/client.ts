@@ -5,4 +5,3 @@ import { createAuthClient } from 'better-auth/react';
 export const authClient = createAuthClient({
   plugins: [anonymousClient(), customSessionClient<typeof auth>()],
 });
-export type Session = typeof authClient.$Infer.Session;

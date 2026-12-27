@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { isDevelopment, readSetting, requireSetting } from '@/system/settings';
 
 const COOKIE = 'ground-session';
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -20,10 +21,10 @@ type GroundMode =
  * stays off instead of opening to everyone.
  */
 export function groundMode(): GroundMode {
-  if (process.env.GROUND_ENABLED !== 'true') return { mode: 'off' };
-  if (process.env.NODE_ENV === 'development') return { mode: 'local' };
-  const username = process.env.GROUND_USERNAME;
-  const password = process.env.GROUND_PASSWORD;
+  if (readSetting('GROUND_ENABLED') !== 'true') return { mode: 'off' };
+  if (isDevelopment()) return { mode: 'local' };
+  const username = readSetting('GROUND_USERNAME');
+  const password = readSetting('GROUND_PASSWORD');
   if (!username || !password || password.length < MIN_PASSWORD_LENGTH) {
     console.error(
       `/ground stays off: set GROUND_USERNAME and a GROUND_PASSWORD of at least ${MIN_PASSWORD_LENGTH} characters`,
@@ -34,9 +35,7 @@ export function groundMode(): GroundMode {
 }
 
 function hmac(value: string) {
-  const secret = process.env.BETTER_AUTH_SECRET;
-  if (!secret) throw new Error('BETTER_AUTH_SECRET is not configured');
-  return createHmac('sha256', secret).update(value).digest();
+  return createHmac('sha256', requireSetting('BETTER_AUTH_SECRET')).update(value).digest();
 }
 
 /** Signs the expiry together with the credentials, so changing them ends every session. */

@@ -4,6 +4,7 @@ import { DomainError } from '@/domain/errors';
 import { mapFollowError, mapUnfollowError } from '@/domain/errors/tracking';
 import type { ActionResult } from '@/domain/types';
 import { parsePushSubscription } from '@/domain/push';
+import { parseTimezone } from '@/domain/timezone';
 import { followDonation, unfollowDonation } from '@/services/tracking/follow';
 import { savePushSubscription } from '@/services/account/tracker/notification';
 import { ensureSession } from '@/services/account/session/server';
@@ -48,7 +49,7 @@ async function setFollowing(
   following: boolean,
 ): Promise<ActionResult<boolean>> {
   const donationTag = String(formData.get('donationTag') ?? '');
-  const timezone = String(formData.get('timezone') ?? 'Asia/Kuala_Lumpur');
+  const timezone = parseTimezone(formData.get('timezone'));
 
   try {
     if (following) {

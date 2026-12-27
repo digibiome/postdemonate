@@ -1,5 +1,6 @@
 import { appendFile } from 'node:fs/promises';
 import { SystemError } from '@/system/errors';
+import { readSetting } from '@/system/settings';
 
 export type DeliveryMode = 'live' | 'local';
 export type DeliveryChannel = 'PUSH' | 'EMAIL';
@@ -13,15 +14,12 @@ export type DeliveryChannel = 'PUSH' | 'EMAIL';
  */
 export function resolveDeliveryMode(
   channel: DeliveryChannel,
-  env: Record<string, string | undefined> = process.env,
+  env?: Record<string, string | undefined>,
 ): DeliveryMode {
-  const variable = `${channel}_DELIVERY`;
-  const requested = env[variable] || undefined;
-  const production = env.NODE_ENV === 'production';
+  const variable = `${channel}_DELIVERY` as const;
+  const requested = readSetting(variable, env);
+  const production = readSetting('NODE_ENV', env) === 'production';
 
-  if (requested !== undefined && requested !== 'live' && requested !== 'local') {
-    throw new SystemError(`${variable} must be "live" or "local"`);
-  }
   if (production && requested === 'local') {
     throw new SystemError(`${variable}=local is not allowed in production`);
   }
@@ -30,6 +28,6 @@ export function resolveDeliveryMode(
 
 /** Records a message on disk in place of sending it. */
 export async function writeToOutbox(channel: DeliveryChannel, message: object) {
-  const path = process.env[`${channel}_OUTBOX_PATH`] || `.${channel.toLowerCase()}-outbox.jsonl`;
+  const path = readSetting(`${channel}_OUTBOX_PATH`) ?? `.${channel.toLowerCase()}-outbox.jsonl`;
   await appendFile(/* turbopackIgnore: true */ path, `${JSON.stringify(message)}\n`);
 }
