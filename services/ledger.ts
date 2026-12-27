@@ -6,6 +6,9 @@ import type { TransactionClient } from '@/database/resources/internal/prismaName
 
 const DEFAULT_PAGE_SIZE = 20;
 
+// Days without donations used to leave RM 0.00 credits, which are not movements of money.
+const MOVES_MONEY = { amount: { not: 0 } };
+
 type LedgerMovement = {
   key: string;
   id: number;
@@ -32,8 +35,8 @@ export async function countLedgerEntriesWithClient(
   bankAccountId: number,
 ) {
   const [credits, debits] = await Promise.all([
-    client.credit.count({ where: { bankAccountId } }),
-    client.debit.count({ where: { bankAccountId } }),
+    client.credit.count({ where: { bankAccountId, ...MOVES_MONEY } }),
+    client.debit.count({ where: { bankAccountId, ...MOVES_MONEY } }),
   ]);
 
   return credits + debits;
@@ -57,7 +60,7 @@ export async function getLedgerPageWithClient(
 
   const [credits, debits] = await Promise.all([
     client.credit.findMany({
-      where: { bankAccountId },
+      where: { bankAccountId, ...MOVES_MONEY },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: window,
       select: {
@@ -69,7 +72,7 @@ export async function getLedgerPageWithClient(
       },
     }),
     client.debit.findMany({
-      where: { bankAccountId },
+      where: { bankAccountId, ...MOVES_MONEY },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: window,
       select: {

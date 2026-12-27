@@ -44,7 +44,7 @@ Email addresses are not verified. Accounts created earlier with a phone number c
 - One aggregate trustee payment schedule with one settlement advice per charity.
 - Public ACK, REM, RMD, ADV, SCH, and REC audit reports with donation highlighting.
 - Private staff controls at `/ground`, off by default, that move a donation through these stages on demand.
-- A public trustee ledger at `/ledger`, with paginated credits and debits linked to reconciliation reports.
+- A public trustee ledger at `/ledger`, with paginated credits and debits linked to reconciliation reports. Records of RM0.00 are left out.
 - Permanent redirects from legacy RRC and PRC report URLs to REC reports.
 
 ## Demonstration Boundaries

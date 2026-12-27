@@ -55,6 +55,8 @@ The scheduled financial path includes:
 7. outgoing reconciliation; and
 8. donation release and tracking updates.
 
+A merchant without donations has nothing to pay. Its remittance is closed but never issued, so no advice, bank credit, or reminder follows.
+
 Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
 
 An account is reconciled at most once per minute. Every merchant's `collect-overdue-remittances` is due in the same minute, so the scheduler dispatches one at a time, a minute apart. The first reconciles the account and the others use its result. Their records all carry the minute they were due.

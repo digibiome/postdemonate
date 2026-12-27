@@ -146,6 +146,38 @@ describe.sequential('manual donation stages', () => {
     }
   });
 
+  it('asks for no payment after evenings without donations, and still bills the next one', async () => {
+    const { client } = fixture;
+    const { partnershipId } = await resolveDemoDonationTargetWithClient(client, 'airmalaysia');
+    const { merchantId } = await client.partnership.findUniqueOrThrow({
+      where: { id: partnershipId },
+    });
+    const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();
+    const runJob = async (input: Parameters<typeof createManualJob>[1]) =>
+      await finishManualJob(client, await createManualJob(client, input));
+    // Settle what earlier tests left behind, so that the coming evenings start empty.
+    await runJob({ type: 'issue-merchant-remittance', merchantId });
+    await runJob({ type: 'simulate-merchant-remittance', merchantId });
+    await runJob({ type: 'reconcile-trustee', bankAccountId });
+    const credits = await client.credit.count();
+    const waiting = { merchantId, status: 'ISSUED' as const };
+    expect(await client.remittance.count({ where: waiting })).toBe(0);
+
+    for (let evening = 0; evening < 2; evening += 1) {
+      const issued = await runJob({ type: 'issue-merchant-remittance', merchantId });
+      expect(issued).toMatchObject({ status: 'COMPLETED', resultKey: 'zero-work' });
+      const paid = await runJob({ type: 'simulate-merchant-remittance', merchantId });
+      expect(paid).toMatchObject({ status: 'COMPLETED', resultKey: 'credits:0' });
+    }
+    expect(await client.credit.count()).toBe(credits);
+    expect(await client.remittance.count({ where: waiting })).toBe(0);
+
+    const tag = await donate('airmalaysia');
+    await release(tag);
+    expect((await readDonationStages(client, tag))?.status).toBe('RELEASED');
+    expect(await client.credit.count({ where: { amount: 0 } })).toBe(0);
+  });
+
   it('never takes a minute the scheduler will use', async () => {
     const { client } = fixture;
     const { id: bankAccountId } = await client.bankAccount.findFirstOrThrow();

@@ -12,7 +12,7 @@ import {
   supersedeRemittances,
   findOpenRemittancesByMerchantId,
   openRemittance,
-  findClosedRemittancesByMerchantId,
+  findRemittancesToIssue,
   issueRemittance,
 } from '@/repositories/remittance';
 import {
@@ -88,6 +88,7 @@ export async function ensureOpenRemittance(
   }
   return latestRemittance;
 }
+/** Issues what the merchant owes, or returns undefined when there is nothing to pay. */
 export async function issueMerchantRemittance(
   tx: TransactionClient,
   {
@@ -129,7 +130,7 @@ export async function issueMerchantRemittance(
       },
     },
   });
-  const closedRemittances = await findClosedRemittancesByMerchantId(tx, merchantId);
+  const closedRemittances = await findRemittancesToIssue(tx, merchantId);
   if (recoveryRemittance !== null) {
     if (recoveryRemittance.status === RemittanceStatus.ISSUED) {
       return await markResult(recoveryRemittance);
@@ -143,7 +144,15 @@ export async function issueMerchantRemittance(
           now,
         );
       }
-      await closeRemittance(tx, recoveryRemittance.tag, RemittanceCloseReason.SYSTEM_RECOVERY, now);
+      const { amount } = await closeRemittance(
+        tx,
+        recoveryRemittance.tag,
+        RemittanceCloseReason.SYSTEM_RECOVERY,
+        now,
+      );
+      if (amount === 0) return;
+    } else if (recoveryRemittance.amount === 0) {
+      return;
     }
     return await markResult(await issueRemittance(tx, recoveryRemittance.tag, now));
   }
