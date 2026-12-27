@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@/database/resources/client';
 import { AcknowledgementStatus, DonationStatus } from '@/database/resources/enums';
+import { statusRules } from '@/domain/donation-status';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 import { createManualJob, finishManualJob, ManualJobError } from '@/system/operator/manual';
 import type { ScheduledTaskInput } from '@/system/scheduling/types';
@@ -16,13 +17,6 @@ export type StageKey =
 
 type Evidence = { label: string; href: string };
 export type DonationStage = { key: StageKey; title: string; done: boolean; evidence: Evidence[] };
-
-const REMITTED_STATUSES: DonationStatus[] = [
-  DonationStatus.REMITTED,
-  DonationStatus.SCHEDULED,
-  DonationStatus.PENDING,
-  DonationStatus.RELEASED,
-];
 
 /** Reads how far a donation has come from its records, whoever moved it. Null if unknown. */
 export async function readDonationStages(client: PrismaClient, tag: string) {
@@ -102,7 +96,7 @@ export async function readDonationStages(client: PrismaClient, tag: string) {
     {
       key: 'remitted',
       title: 'Incoming payment reconciled',
-      done: REMITTED_STATUSES.includes(donation.status),
+      done: statusRules(donation.status).remitted,
       evidence: report('REC', '/rec', incoming),
     },
     {

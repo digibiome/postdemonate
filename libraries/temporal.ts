@@ -1,3 +1,5 @@
+import { DEFAULT_TIMEZONE } from '@/domain/timezone';
+
 export function addMonth(month: number, now = new Date()) {
   return new Date(now.setMonth(now.getMonth() + month));
 }
@@ -11,7 +13,7 @@ export function getMonthYear(date = new Date(), locale = 'en') {
 
 export function getDateTimeLocale(
   date = new Date(),
-  timeZone = 'Asia/Kuala_Lumpur',
+  timeZone = DEFAULT_TIMEZONE,
   locale = 'en-MY',
 ) {
   return new Intl.DateTimeFormat(locale, {
@@ -21,11 +23,7 @@ export function getDateTimeLocale(
   }).format(date);
 }
 
-export function getDateLocale(
-  date = new Date(),
-  timeZone = 'Asia/Kuala_Lumpur',
-  locale = 'en-MY',
-) {
+export function getDateLocale(date = new Date(), timeZone = DEFAULT_TIMEZONE, locale = 'en-MY') {
   return new Intl.DateTimeFormat(locale, {
     timeZone,
     day: 'numeric',
@@ -34,11 +32,7 @@ export function getDateLocale(
   }).format(date);
 }
 
-export function getTimeLocale(
-  date = new Date(),
-  timeZone = 'Asia/Kuala_Lumpur',
-  locale = 'en-US',
-) {
+export function getTimeLocale(date = new Date(), timeZone = DEFAULT_TIMEZONE, locale = 'en-US') {
   const parts = new Intl.DateTimeFormat(locale, {
     timeZone,
     hour: 'numeric',

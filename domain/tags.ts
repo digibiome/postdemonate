@@ -1,4 +1,6 @@
-export function formatTimestamp(date: Date, timezone = 'Asia/Kuala_Lumpur'): string {
+import { DEFAULT_TIMEZONE } from '@/domain/timezone';
+
+export function formatTimestamp(date: Date, timezone = DEFAULT_TIMEZONE): string {
   const parts: Record<string, string> = new Intl.DateTimeFormat('en', {
     year: 'numeric',
     month: '2-digit',

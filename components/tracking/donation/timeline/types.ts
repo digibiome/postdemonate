@@ -1,4 +1,4 @@
-export type TrackingTimelineCode = 'DON' | 'REM' | 'DLV';
+import type { DonationStageCode } from '@/domain/donation-status';
 
 export type TrackingTimelineLink = {
   href: string;
@@ -12,7 +12,7 @@ export type TrackingTimelineDetail = {
 };
 
 export type TrackingTimelineNode = {
-  code: TrackingTimelineCode;
+  code: DonationStageCode;
   date: Date;
   title: string;
   details: TrackingTimelineDetail[];

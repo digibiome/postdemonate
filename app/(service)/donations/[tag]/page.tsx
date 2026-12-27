@@ -1,6 +1,4 @@
 import DonationStatus from '@/components/tracking/donation/status';
-import { trackingRole } from '@/components/tracking/donation/status/functions';
-import type { TrackingRole } from '@/components/tracking/donation/status/types';
 import DonationTimeline from '@/components/tracking/donation/timeline';
 import FollowCard from '@/components/tracking/donation/follow';
 import GuideTrigger from '@/components/tracking/donation/guide/trigger';
@@ -9,6 +7,7 @@ import Heart from '@/components/graphics/heart';
 import Shake from '@/components/graphics/shake';
 import Shield from '@/components/graphics/shield';
 import Header from '@/components/shared/header';
+import { statusRules, type DonationHolder } from '@/domain/donation-status';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
 import { ensureSession } from '@/services/account/session/server';
@@ -21,7 +20,7 @@ import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 
 const roles: {
-  id: TrackingRole;
+  id: DonationHolder;
   label: string;
   icon: ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
@@ -77,12 +76,11 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
   if (!donation) notFound();
   const following = donation.tracking.length > 0;
 
-  const timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur';
   const amount = withCurrency(donation.amount, ['en-MY', donation.currency ?? 'MYR']);
   const merchant = donation.partnership.merchant;
   const campaign = donation.partnership.campaign;
   const charity = campaign.charity;
-  const activeRole = roles.findIndex(({ id }) => id === trackingRole(donation.status));
+  const activeRole = roles.findIndex(({ id }) => id === statusRules(donation.status).holder);
   const hero =
     campaign.slug === 'books'
       ? '/assets/donation/tracking-hero.jpg'
@@ -184,7 +182,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                 firstVisit={created}
                 vapidPublicKey={readSetting('VAPID_PUBLIC_KEY')}
               >
-                <DonationStatus donation={donation} timezone={timezone} />
+                <DonationStatus donation={donation} />
               </FollowCard>
             </div>
 
@@ -206,7 +204,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
             Timeline
           </h2>
           <div className="mt-[7px]">
-            <DonationTimeline donation={donation} timezone={timezone} />
+            <DonationTimeline donation={donation} />
           </div>
         </section>
       </main>

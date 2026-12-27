@@ -1,4 +1,3 @@
-import { DonationStatus, TrackingStatus } from '@/database/resources/enums';
 import { DomainError } from '@/domain/errors';
 import { DonationErrorCode } from '@/domain/errors/donation';
 import { TrackingErrorCode } from '@/domain/errors/tracking';
@@ -73,19 +72,4 @@ export async function verifyDonationForTrackingWithClient(
       charity: partnership.campaign.charity.name,
     },
   };
-}
-export function getTrackingStatus(donationStatus: DonationStatus) {
-  switch (donationStatus) {
-    case DonationStatus.RELEASED:
-      return TrackingStatus.RELEASED;
-    case DonationStatus.PENDING:
-      return TrackingStatus.PENDING;
-    case DonationStatus.SCHEDULED:
-    case DonationStatus.REMITTED:
-      return TrackingStatus.REMITTED;
-    case DonationStatus.DELAYED:
-      return TrackingStatus.DELAYED;
-    default:
-      return TrackingStatus.TRACKING;
-  }
 }

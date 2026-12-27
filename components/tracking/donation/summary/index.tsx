@@ -1,4 +1,5 @@
 import QR from '@/components/shared/qr';
+import { donationTimezone } from '@/domain/timezone';
 import { LustriaType } from '@/libraries/google-fonts';
 import { getDateTimeLocale } from '@/libraries/temporal';
 import { publicDemoUrl } from '@/libraries/url';
@@ -32,12 +33,11 @@ function ActionLink({ href, children }: { href: string; children: React.ReactNod
 export default function DonationSummary({
   donation,
   amount,
-  timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur',
 }: {
   donation: TrackingDonation;
   amount: string;
-  timezone?: string;
 }) {
+  const timezone = donationTimezone(donation);
   const merchant = displayName(donation.partnership.merchant.name, 'the Partner');
   const merchantSlug = donation.partnership.merchant.slug ?? 'partner';
   const campaign = displayName(donation.partnership.campaign.name, 'Campaign');

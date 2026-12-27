@@ -4,23 +4,17 @@ import { accountPath } from '@/components/activate/utilities';
 import Next from '@/components/graphics/next';
 import {
   LONGEST_UNBLOCK_STEPS,
-  readNotificationState,
-  removeBrowser,
-  subscribeBrowser,
-  testBrowser,
-  thisBrowserName,
   unblockSteps,
   type NotificationState,
 } from '@/components/notifications/browser';
-import type { ActionResult } from '@/domain/types';
-import { handleFollowingToggle, handleNotifyMe } from '@/services/tracking/actions/following';
+import { useNotifications, type FollowState } from '@/components/tracking/donation/hooks';
+import { DEFAULT_TIMEZONE } from '@/domain/timezone';
+import { handleFollowingToggle } from '@/services/tracking/actions/following';
 import { cn } from '@sglara/cn';
 import { Bell, BellOff } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect, useState, useTransition, type ReactNode } from 'react';
-
-type FollowState = ActionResult<boolean> | undefined;
+import { useActionState, type ReactNode } from 'react';
 
 const buttonStyle =
   'rounded border-[0.5px] border-line-strong bg-control px-3 py-1.5 text-sm leading-[1.1] font-normal text-ink disabled:opacity-50';
@@ -62,59 +56,9 @@ export default function FollowCard({
   children: ReactNode;
 }) {
   const router = useRouter();
-  // Only the browser knows its own subscription, so this is undefined until it has been checked.
-  const [state, setState] = useState<NotificationState>();
+  const notifications = useNotifications({ tag, following, firstVisit, vapidPublicKey });
+  const { state, toggle: notify, pending: notifyPending, testMessage } = notifications;
   const notified = state === 'on';
-  useEffect(() => {
-    readNotificationState()
-      .catch((error): NotificationState => {
-        console.error('Failed to check notifications', error);
-        return 'off';
-      })
-      .then((result) => setState((current) => current ?? result));
-  }, []);
-
-  const [testMessage, setTestMessage] = useState<string>();
-  const [notifyState, notify, notifyPending] = useActionState<FollowState, FormData>(
-    async (previous, formData) => {
-      setTestMessage(undefined);
-      if (following && notified) {
-        try {
-          await removeBrowser();
-        } catch (error) {
-          console.error('Failed to turn off notifications', error);
-          const message = 'Notifications could not be turned off. Try again.';
-          return { ok: false, errorCode: 'NOTIFICATIONS', message };
-        }
-        setState('off');
-        return undefined;
-      }
-      const subscribed = await subscribeBrowser(vapidPublicKey);
-      if (!subscribed.ok) {
-        if (subscribed.blocked) {
-          setState('blocked');
-          return undefined;
-        }
-        return { ok: false, errorCode: 'NOTIFICATIONS', message: subscribed.message };
-      }
-      formData.set('subscription', JSON.stringify(subscribed.subscription));
-      formData.set('browser', thisBrowserName());
-      const result = await handleNotifyMe(previous, formData);
-      if (result.ok) {
-        setState('on');
-        if (firstVisit) router.refresh();
-      }
-      return result;
-    },
-    undefined,
-  );
-  const [testPending, startTest] = useTransition();
-  const test = () =>
-    startTest(async () => {
-      const result = await testBrowser(tag);
-      if (result.ok && !result.data) setState('off');
-      setTestMessage(result.message);
-    });
   const [toggleState, toggle, togglePending] = useActionState<FollowState, FormData>(
     async (previous, formData) => {
       const result = await handleFollowingToggle(previous, formData);
@@ -125,7 +69,7 @@ export default function FollowCard({
     },
     undefined,
   );
-  const error = [notifyState, toggleState].find((state) => state?.ok === false);
+  const error = [notifications.result, toggleState].find((state) => state?.ok === false);
   const bellLabel = notified ? 'Turn off notifications' : 'Turn on notifications';
   const BellIcon = notified ? Bell : BellOff;
   const context = (
@@ -135,7 +79,7 @@ export default function FollowCard({
       <input
         type="hidden"
         name="timezone"
-        value={Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuala_Lumpur'}
+        value={Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIMEZONE}
         suppressHydrationWarning
       />
     </>
@@ -209,13 +153,13 @@ export default function FollowCard({
           <div className="grid content-start gap-1">
             <p role="status">{describe(following, state)}</p>
             {following && notified && (
-              <form action={test}>
+              <form action={notifications.test}>
                 <button
                   type="submit"
-                  disabled={testPending}
+                  disabled={notifications.testPending}
                   className="underline disabled:opacity-50"
                 >
-                  {testPending ? 'Sending…' : 'Send me a test'}
+                  {notifications.testPending ? 'Sending…' : 'Send me a test'}
                 </button>
               </form>
             )}

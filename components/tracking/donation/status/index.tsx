@@ -2,14 +2,8 @@ import type { TrackingDonation } from '@/services/tracking/donation';
 import { cn } from '@sglara/cn';
 import { statusView } from './functions';
 
-export default function DonationStatus({
-  donation,
-  timezone = donation.tracking[0]?.timezone ?? 'Asia/Kuala_Lumpur',
-}: {
-  donation: TrackingDonation;
-  timezone?: string;
-}) {
-  const status = statusView(donation, timezone);
+export default function DonationStatus({ donation }: { donation: TrackingDonation }) {
+  const status = statusView(donation);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex h-[19px] items-baseline justify-between gap-3">
