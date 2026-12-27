@@ -1,6 +1,6 @@
 'use client';
 import { parseAccountQuery } from '@/components/activate/utilities';
-import type { ActionState } from '@/domain/types';
+import type { ActionResult, Redirection } from '@/actions/result';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLayoutEffect } from 'react';
 
@@ -16,16 +16,20 @@ export function useAccountQuery() {
   });
 }
 
-export function useActionRedirect(status: ActionState | undefined, intercepted: boolean) {
+export function useActionRedirect(
+  status: ActionResult<Redirection> | undefined,
+  intercepted: boolean,
+) {
   const router = useRouter();
 
   useLayoutEffect(() => {
-    if (!status || !('redirectTo' in status)) return;
+    if (!status?.ok) return;
+    const { redirectTo } = status.data;
 
     if (intercepted) {
-      router.push(status.redirectTo);
+      router.push(redirectTo);
     } else {
-      window.location.assign(status.redirectTo);
+      window.location.assign(redirectTo);
     }
   }, [intercepted, router, status]);
 }

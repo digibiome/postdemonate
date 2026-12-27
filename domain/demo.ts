@@ -11,16 +11,6 @@ export type DemoJourneyMetadata = {
   amounts: number[];
 };
 
-export class DemoConfigurationError extends Error {
-  constructor(
-    readonly key: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = 'DemoConfigurationError';
-  }
-}
-
 /** Adds the tax and total to a shop's prices, all in minor units. */
 function order<Prices extends Record<string, number>>(prices: Prices) {
   const subtotal = Object.values(prices).reduce((sum, price) => sum + price, 0);

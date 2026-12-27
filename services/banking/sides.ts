@@ -4,7 +4,7 @@ import {
   RemittanceStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
-import { remittancesForTrusteeBankAccount } from '@/domain/verification/banking';
+import { remittancesForTrusteeBankAccount } from '@/services/banking/verification';
 import type { Database } from '@/libraries/prisma';
 import type { Advice, Entry } from '@/services/banking/types';
 

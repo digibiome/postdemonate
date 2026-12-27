@@ -1,9 +1,6 @@
 import { statusRules } from '@/domain/donation-status';
-import {
-  verifyDonationForTrackingWithClient,
-  verifyTrackerWithClient,
-} from '@/domain/verification/tracking';
-import { createTrackingWithClient, deleteTrackingWithClient } from '@/repositories/tracking';
+import { verifyDonationForTracking, verifyTracker } from '@/services/tracking/verification';
+import { createTracking, deleteTracking } from '@/repositories/tracking';
 import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';
 
@@ -13,13 +10,13 @@ type FollowDonationInput = {
   timezone: string;
 };
 
-export async function followDonationWithClient(
-  client: Database,
+export async function followDonation(
   { userId, donationTag, timezone }: FollowDonationInput,
+  client: Database = prisma,
 ) {
-  const tracker = await verifyTrackerWithClient(client, userId);
-  const donation = await verifyDonationForTrackingWithClient(client, donationTag);
-  return await createTrackingWithClient(client, {
+  const tracker = await verifyTracker(client, userId);
+  const donation = await verifyDonationForTracking(client, donationTag);
+  return await createTracking(client, {
     userId: tracker.id,
     donationTag: donation.details.tag,
     status: statusRules(donation.details.status).tracking,
@@ -27,22 +24,14 @@ export async function followDonationWithClient(
   });
 }
 
-export async function followDonation(input: FollowDonationInput) {
-  return await followDonationWithClient(prisma, input);
-}
-
-export async function unfollowDonationWithClient(
-  client: Database,
+export async function unfollowDonation(
   { userId, donationTag }: Pick<FollowDonationInput, 'userId' | 'donationTag'>,
+  client: Database = prisma,
 ) {
-  const tracker = await verifyTrackerWithClient(client, userId);
-  const donation = await verifyDonationForTrackingWithClient(client, donationTag);
-  return await deleteTrackingWithClient(client, {
+  const tracker = await verifyTracker(client, userId);
+  const donation = await verifyDonationForTracking(client, donationTag);
+  return await deleteTracking(client, {
     userId: tracker.id,
     donationTag: donation.details.tag,
   });
-}
-
-export async function unfollowDonation(input: Pick<FollowDonationInput, 'userId' | 'donationTag'>) {
-  return await unfollowDonationWithClient(prisma, input);
 }

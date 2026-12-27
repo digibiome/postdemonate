@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ScheduledJobType } from '@/database/resources/enums';
-import { remittancesForTrusteeBankAccount } from '@/domain/verification/banking';
+import { remittancesForTrusteeBankAccount } from '@/services/banking/verification';
 import { assertBankAccountReconciliationAvailable } from '@/services/banking/overdue';
 import { reconciliationPlanSchema } from '@/services/banking/plan';
 import { prepareReconciliation } from '@/services/banking/reconciliation';

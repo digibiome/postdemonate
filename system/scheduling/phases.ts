@@ -4,6 +4,7 @@ import type { JobPhase } from '@/system/scheduling/definition';
 import { jobDefinition, type ScheduledJobPlan } from '@/system/scheduling/jobs';
 import { loadScheduledJob, prepareScheduledJob } from '@/system/scheduling/plans';
 import { recordJobFailure } from '@/repositories/scheduled-job';
+import { log } from '@/system/telemetry';
 
 /** The ordered phases that follow preparation for a job's plan. */
 function jobPhasesFor(plan: ScheduledJobPlan) {
@@ -46,20 +47,16 @@ async function withFailureRecording<T>(
 ) {
   try {
     const result = await operation();
-    console.dir({ message: 'scheduled job phase verified', jobId, phase: PHASE_LABELS[phase] });
+    log.info('scheduled job phase verified', { jobId, phase: PHASE_LABELS[phase] });
     return result;
   } catch (error) {
     try {
       await recordJobFailure(client, jobId, error);
     } catch (recordingError) {
-      console.error(
-        JSON.stringify({
-          message: 'failed to record scheduled job failure',
-          jobId,
-          phase: PHASE_LABELS[phase],
-          error: recordingError instanceof Error ? recordingError.message : String(recordingError),
-        }),
-      );
+      log.error('failed to record scheduled job failure', recordingError, {
+        jobId,
+        phase: PHASE_LABELS[phase],
+      });
     }
     throw error;
   }

@@ -2,11 +2,11 @@ import Devices from '@/components/profile/devices';
 import NotificationForm from '@/components/profile/notification-form';
 import SignOut from '@/components/profile/sign-out';
 import { DEFAULT_TIMEZONE } from '@/domain/timezone';
-import { prisma } from '@/libraries/prisma';
 import { hasPassword } from '@/services/account/credentials';
 import { ensureSession } from '@/services/account/session/server';
 import { listPushSubscriptions } from '@/services/account/tracker/notification';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';
+import { countFollowedDonations } from '@/services/tracking';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -15,7 +15,7 @@ export default async function Profile() {
   if (user.isAnonymous) redirect('/activate?redirect=/profile');
   const [profile, followedDonations, credentials, subscriptions] = await Promise.all([
     ensureTrackerProfile(user.id),
-    prisma.tracking.count({ where: { userId: user.id } }),
+    countFollowedDonations(user.id),
     hasPassword(user.id),
     listPushSubscriptions(user.id),
   ]);

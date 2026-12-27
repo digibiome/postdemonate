@@ -3,7 +3,7 @@ import {
   handleBrowserCheck,
   handleBrowserRemoval,
   handleTestNotification,
-} from '@/services/tracking/actions/notifications';
+} from '@/actions/tracking/notifications';
 
 type SubscribeResult =
   | { ok: true; subscription: PushSubscriptionJSON }

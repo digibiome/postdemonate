@@ -1,7 +1,7 @@
 'use client';
 
 import { handleNotificationPreference } from '@/actions/account/profile';
-import type { ActionResult } from '@/domain/types';
+import type { ActionResult } from '@/actions/result';
 import { useActionState } from 'react';
 
 export default function NotificationForm({ enabled }: { enabled: boolean }) {

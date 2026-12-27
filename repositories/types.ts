@@ -60,14 +60,6 @@ export interface RecordDonationDTO {
   dueRelease: Date;
   source?: DonationSource;
 }
-export interface DonationRequestDTO {
-  partnershipId: number;
-  pointId: number;
-  currency?: Currency;
-  amount: number;
-  timezone?: string;
-  timestamp?: Date;
-}
 export const acknowledgementCloseReason = new Map<
   RemittanceCloseReason,
   AcknowledgementCloseReason

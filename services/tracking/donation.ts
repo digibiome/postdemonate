@@ -1,11 +1,7 @@
 import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';
 
-export async function readTrackingDonationWithClient(
-  client: Database,
-  tag: string,
-  userId: string,
-) {
+export async function readTrackingDonation(tag: string, userId: string, client: Database = prisma) {
   return await client.donation.findUnique({
     where: { tag },
     select: {
@@ -109,15 +105,9 @@ export async function readTrackingDonationWithClient(
   });
 }
 
-export async function readTrackingDonation(tag: string, userId: string) {
-  return await readTrackingDonationWithClient(prisma, tag, userId);
-}
-
 export async function readDonationAmount(tag: string) {
   const donation = await prisma.donation.findUnique({ where: { tag }, select: { amount: true } });
   return donation?.amount ?? null;
 }
 
-export type TrackingDonation = NonNullable<
-  Awaited<ReturnType<typeof readTrackingDonationWithClient>>
->;
+export type TrackingDonation = NonNullable<Awaited<ReturnType<typeof readTrackingDonation>>>;

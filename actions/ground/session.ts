@@ -1,7 +1,7 @@
 'use server';
-import { DomainError } from '@/domain/errors';
+import { describeRefusal } from '@/actions/errors';
+import type { ActionResult } from '@/actions/result';
 import { AccountErrorCode } from '@/domain/errors/account';
-import type { ActionState } from '@/domain/types';
 import { clearAttempts, recordAttempt } from '@/services/account/attempts';
 import {
   endGroundSession,
@@ -11,13 +11,18 @@ import {
 } from '@/services/ground/access';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
+import { log } from '@/system/telemetry';
 
 const MAX_ATTEMPTS = 10;
 
+const refusals = {
+  [AccountErrorCode.TOO_MANY_ATTEMPTS]: { message: 'Too many attempts. Try again in 15 minutes.' },
+};
+
 export async function handleGroundSignIn(
-  _previous: ActionState,
+  _previous: ActionResult | undefined,
   formData: FormData,
-): Promise<ActionState> {
+): Promise<ActionResult> {
   const ground = groundMode();
   if (ground.mode !== 'shared') notFound();
 
@@ -27,13 +32,7 @@ export async function handleGroundSignIn(
   try {
     await recordAttempt(attempts, MAX_ATTEMPTS);
   } catch (error) {
-    if (error instanceof DomainError && error.code === AccountErrorCode.TOO_MANY_ATTEMPTS) {
-      return {
-        errorCode: 'TOO_MANY_ATTEMPTS',
-        message: 'Too many attempts. Try again in 15 minutes.',
-      };
-    }
-    throw error;
+    return describeRefusal(error, refusals);
   }
 
   const input = {
@@ -41,8 +40,8 @@ export async function handleGroundSignIn(
     password: String(formData.get('password') ?? ''),
   };
   if (!matchesCredentials(input, ground.credentials)) {
-    console.warn(JSON.stringify({ message: 'ground sign-in refused', address }));
-    return { errorCode: 'INVALID', message: 'Wrong username or password.' };
+    log.warn('ground sign-in refused', { address });
+    return { ok: false, errorCode: 'INVALID', message: 'Wrong username or password.' };
   }
   await clearAttempts(attempts);
   await startGroundSession(ground.credentials);

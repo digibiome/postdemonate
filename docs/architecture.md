@@ -25,11 +25,11 @@ The donor request path is synchronous through donation creation and receipt navi
 | Directory              | Responsibility                                                                           |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | `app/`                 | Next.js pages, layouts, route handlers, and server-rendered route composition            |
-| `actions/`             | Validated server-action request boundaries                                               |
+| `actions/`             | Every form action: it checks the request and chooses the text people see                 |
 | `components/`          | Demo, tracking, report, authentication, profile, and shared UI                           |
-| `domain/`              | Errors, validation, workflow invariants, and deterministic tag helpers                   |
+| `domain/`              | Rules that need no database: error codes, validation, statuses, and tag helpers          |
 | `libraries/`           | Sign-in, Prisma construction, money, time, fonts, and email and web push clients         |
-| `repositories/`        | Focused Prisma reads and writes                                                          |
+| `repositories/`        | Older Prisma reads and writes that several features share. Add no new ones               |
 | `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows      |
 | `system/`              | Scheduling, staff controls, simulation, settings, runtime guards, retries, and telemetry |
 | `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow                  |
@@ -62,19 +62,49 @@ The donor request path is synchronous through donation creation and receipt navi
 - Importing only a type counts too.
 - Files may not import each other in a circle. Circles made only of `import type` are allowed, because they disappear when the code is built.
 
-`eslint-suppressions.json` lists the files that broke a rule when the rules were added. The list may only get shorter: CI fails when an exception is added, and lint fails when one is no longer needed. After fixing one, run `pnpm lint --prune-suppressions` and commit the file.
+`eslint-suppressions.json` would list files that may break a rule. It is empty, and CI fails when an exception is added.
 
-Routes should remain thin. Domain decisions belong in `domain/` or focused services, database access in repositories or service transactions, and rendered presentation behavior in components.
+### Where Code Goes
+
+| What                                           | Where                                                                                   |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A rule that needs no database                  | `domain/`                                                                               |
+| A query                                        | `services/<feature>/`, beside the workflow that uses it. For jobs themselves, `system/` |
+| A check of stored records                      | `services/<feature>/verification.ts`. A `verify…` function only reads, and throws       |
+| A form action                                  | `actions/<feature>/`, with a name that starts with `handle…`                            |
+| The text of an error that a person sees        | `actions/`, beside the form                                                             |
+| A helper that knows nothing about this product | `libraries/`                                                                            |
+
+`repositories/` holds queries from before this rule. Add none there. When a change touches one that a single feature uses, move it beside that feature.
+
+A function that runs queries takes the client, so that it can be part of a transaction and be tested. If only workflows call it, the client comes first and is required. If pages or actions call it, the client comes last and defaults to the shared one. Do not write a second function for either case.
+
+Routes should remain thin, and rendered presentation behavior belongs in components.
 
 Anyone can call a function exported from a `'use server'` file, so only `handle…` actions belong in one, and each checks its input and who is calling. Files that only read data start with `import 'server-only'`, which fails the build when browser code imports them. `pnpm check:actions` lists the callable functions after a build and fails on anything else.
 
 Read environment settings through `system/settings.ts`, which checks them.
 
+### Errors, Answers and Logs
+
+| Raise                     | When                                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `DomainError` with a code | A rule refused the request. `describeRefusal` in `actions/errors.ts` turns the code into text for the form |
+| `SystemError`             | A setting is wrong, or an outside service failed                                                           |
+| `ManualJobError`          | Staff asked for a job that cannot run. Staff see its message as it is                                      |
+| `Error`                   | Stored records contradict each other, or the code is wrong                                                 |
+
+Every form action returns an `ActionResult` from `actions/result.ts`: `ok: true` with data, or `ok: false` with a code, a message and the fields to correct.
+
+Server code logs through `log` in `system/telemetry`, and lint refuses `console`. Each event is one line of JSON with `level`, `message` and its details. Use the same names for the same things, such as `jobId`, `donationTag` and `acknowledgementTag`, so that one search finds everything about one of them. `log` takes out email addresses, passwords and notification addresses, but leave them out yourself too.
+
+`retry` in `system/retry.ts` waits a little between tries, and stops at once for a refusal, a wrong setting or a wrong query.
+
 ## Saving Changes to Money Records
 
-A function that writes money records is one of two kinds, and its first parameter says which.
+A function that writes money records is one of two kinds, and the client it takes says which.
 
-| First parameter        | Meaning                                                                                               |
+| Client                 | Meaning                                                                                               |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
 | `tx: Transaction`      | All or nothing. Its writes only make sense together, so the caller must open a transaction            |
 | `client: PrismaClient` | Opens its own transactions, or is safe to repeat, or both                                             |

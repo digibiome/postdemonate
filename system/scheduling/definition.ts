@@ -10,6 +10,7 @@ import {
   markJobVerifying,
   setJobResult,
 } from '@/repositories/scheduled-job';
+import { log } from '@/system/telemetry';
 
 /**
  * One durable step of a scheduled job. Every phase is idempotent and verifies
@@ -127,8 +128,7 @@ export function defineJob<
     const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: input.jobId } });
     if (job.resultKey === null) throw new Error(`Scheduled job ${job.id} has no result`);
     const { expected, actual } = await verify(context, job.resultKey);
-    console.dir({
-      message: 'scheduled job result verified',
+    log.info('scheduled job result verified', {
       jobId: job.id,
       type: job.type,
       phase: job.status,

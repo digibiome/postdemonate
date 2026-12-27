@@ -1,4 +1,4 @@
-import { auth } from '@/libraries/better-auth/server';
+import { auth } from '@/services/account/auth';
 import { headers } from 'next/headers';
 
 /** Finds the visitor, or creates an anonymous one. `created` means the request carried no session. */

@@ -7,7 +7,7 @@ interface CreateTrackingDTO {
   status: TrackingStatus;
   timezone: string;
 }
-export async function createTrackingWithClient(
+export async function createTracking(
   client: Database,
   { userId, donationTag, status, timezone }: CreateTrackingDTO,
 ) {
@@ -17,31 +17,11 @@ export async function createTrackingWithClient(
     create: { userId, donationTag, status, timezone },
   });
 }
-export async function updateTrackingStatusWithClient(
-  client: Database,
-  ids: number[],
-  status: TrackingStatus,
-) {
-  if (ids.length === 0) return;
-  await client.tracking.updateMany({
-    where: {
-      id: {
-        in: ids,
-      },
-    },
-    data: {
-      status,
-    },
-  });
-}
 interface DeleteTrackingDTO {
   userId: string;
   donationTag: string;
 }
-export async function deleteTrackingWithClient(
-  client: Database,
-  { userId, donationTag }: DeleteTrackingDTO,
-) {
+export async function deleteTracking(client: Database, { userId, donationTag }: DeleteTrackingDTO) {
   return await client.tracking.delete({
     where: {
       tracker: {

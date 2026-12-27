@@ -1,5 +1,6 @@
 import { ScheduledJobStatus } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
+import { log } from '@/system/telemetry';
 
 export const MAX_SCHEDULED_JOB_FAILURES = 5;
 
@@ -74,17 +75,11 @@ export async function recordJobFailure(client: Database, jobId: string, error: u
       data: { status: ScheduledJobStatus.FAILED },
     });
   }
-  console.error(
-    JSON.stringify({
-      message: 'scheduled job step failed',
-      jobId,
-      type: result.type,
-      phase: result.status,
-      failureCount: result.failureCount,
-      terminalFailure,
-      verificationError: message,
-      expectedCounts: null,
-      actualCounts: null,
-    }),
-  );
+  log.error('scheduled job step failed', error, {
+    jobId,
+    type: result.type,
+    phase: result.status,
+    failureCount: result.failureCount,
+    terminalFailure,
+  });
 }

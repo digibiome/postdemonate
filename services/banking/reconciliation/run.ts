@@ -14,6 +14,7 @@ import {
   markJobVerifying,
   setJobResult,
 } from '@/repositories/scheduled-job';
+import { log } from '@/system/telemetry';
 
 // The steps of a reconciliation that a scheduled job runs. Each one moves the run to its next
 // status, and changes nothing when it is repeated.
@@ -109,8 +110,7 @@ async function verifyRun(client: Database, plan: ReconciliationPlan, jobId: stri
   const actualCounts = await verifyReconciliationResult(client, plan);
   const run = await findPlannedRun(client, plan, jobId);
   const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
-  console.dir({
-    message: 'reconciliation result verified',
+  log.info('reconciliation result verified', {
     jobId,
     type: job.type,
     phase: run.status,
