@@ -81,6 +81,7 @@ Integration tests use disposable databases and do not replace this persistent mi
 | `pnpm run test:e2e`         | Run the browser tests in Chromium, Firefox, and WebKit      |
 | `pnpm run test:e2e:ui`      | Open Playwright’s interactive runner                        |
 | `pnpm check:actions`        | After a build, check that only actions can be called        |
+| `pnpm check:unused`         | Find unused files, exports and packages with knip           |
 | `pnpm typecheck`            | Type-check the repository                                   |
 | `pnpm lint`                 | Run ESLint, excluding generated Prisma output               |
 | `pnpm exec prisma validate` | Validate the split Prisma schema                            |

@@ -4,7 +4,7 @@ Postdonate Play runs on Vercel with Neon Postgres databases. The Vercel project 
 
 ## Domains
 
-Production is served at `https://demo.postdonate.com` (a CNAME to `cname.vercel-dns.com` in the `postdonate.com` zone at Porkbun) and at `https://postdemonate.vercel.app`. `BETTER_AUTH_URL`, `NEXT_PUBLIC_HOME_URL` and `NEXT_PUBLIC_DEMO_URL` are set to `https://demo.postdonate.com`, so sign-in works only on that address.
+Production is served at `https://demo.postdonate.com` (a CNAME to `cname.vercel-dns.com` in the `postdonate.com` zone at Porkbun) and at `https://postdemonate.vercel.app`. `BETTER_AUTH_URL` and `NEXT_PUBLIC_DEMO_URL` are set to `https://demo.postdonate.com`, so sign-in works only on that address.
 
 ## Environment Variables
 
@@ -18,7 +18,6 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `BETTER_AUTH_SECRET`    | Long random secret                                                 |
 | `CRON_SECRET`           | Long random secret; Vercel Cron sends it to the watchdog route     |
 | `BETTER_AUTH_URL`       | Public base URL                                                    |
-| `NEXT_PUBLIC_HOME_URL`  | Public base URL (inlined at build time)                            |
 | `NEXT_PUBLIC_DEMO_URL`  | Public base URL (inlined at build time); receipt QR codes use it   |
 | `VAPID_PUBLIC_KEY`      | Browser notifications: key browsers subscribe with                 |
 | `VAPID_PRIVATE_KEY`     | Browser notifications: signs each message; keep secret             |

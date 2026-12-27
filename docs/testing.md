@@ -7,6 +7,7 @@ pnpm docs:check
 pnpm exec prisma validate
 pnpm typecheck
 pnpm lint
+pnpm check:unused
 pnpm test
 pnpm build
 pnpm check:actions

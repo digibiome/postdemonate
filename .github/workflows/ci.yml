@@ -30,7 +30,6 @@ jobs:
       DATABASE_URL: postgresql://postdonate:postdonate@localhost:5432/postdonate
       BETTER_AUTH_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
       BETTER_AUTH_URL: http://localhost:3000
-      NEXT_PUBLIC_HOME_URL: http://localhost:3000
       NEXT_PUBLIC_DEMO_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v7
@@ -77,7 +76,6 @@ jobs:
       DATABASE_URL: postgresql://postdonate:postdonate@localhost:5432/postdonate
       BETTER_AUTH_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
       BETTER_AUTH_URL: http://localhost:3000
-      NEXT_PUBLIC_HOME_URL: http://localhost:3000
       NEXT_PUBLIC_DEMO_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v7

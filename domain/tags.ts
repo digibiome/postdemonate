@@ -31,9 +31,3 @@ export function stableID(value: string, length = 12) {
   }
   return hash.toString().padStart(length, '0');
 }
-
-export function sliceStem(value: string) {
-  const index = value.indexOf('-');
-  if (index === -1) return [value, ''];
-  return [value.slice(0, index), value.slice(index)];
-}
