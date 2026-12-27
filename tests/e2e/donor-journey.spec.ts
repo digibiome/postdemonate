@@ -3,6 +3,16 @@ import { expect, test, type Page } from '@playwright/test';
 import 'dotenv/config';
 import { Client } from 'pg';
 
+/**
+ * `next dev` can hang while it optimizes an image, and hung images use up the browser's
+ * connections, which holds back a donation. These journeys do not need images.
+ */
+async function skipImages(page: Page) {
+  await page.route('**/_next/image**', (route) => route.abort());
+}
+
+test.beforeEach(async ({ page }) => skipImages(page));
+
 /** Safari has the Push API, but Playwright's WebKit build does not, so add the parts the site uses. */
 async function ensurePushManager(page: Page) {
   await page.addInitScript(() => {
@@ -159,6 +169,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   // A second signed-in browser follows the same list but has its own bell.
   const other = await browser.newContext();
   const second = await other.newPage();
+  await skipImages(second);
   await stubPushSubscription(second);
   await second.goto('/activate?mode=signin');
   await second.getByLabel('Email').fill(email);
@@ -235,6 +246,7 @@ test('someone opening a shared tracking link can follow on their first visit', a
   ]) {
     const context = await browser.newContext();
     const visitor = await context.newPage();
+    await skipImages(visitor);
     await stubPushSubscription(visitor);
     await visitor.goto(`/donations/${encodeURIComponent(tag)}`);
     await visitor.getByRole('button', { name: choice, exact: true }).click();
