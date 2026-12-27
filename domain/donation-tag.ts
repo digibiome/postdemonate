@@ -2,8 +2,8 @@ import { displayAmount } from '@/libraries/money';
 import { formatTimestamp } from '@/domain/tags';
 
 /**
- * Whether new donation tags show the amount, as in `…-MYR-5-20270301-…`. Richard has not decided
- * this yet. Turning it off changes only the tags of later donations.
+ * Whether new donation tags show the amount, as in `…-MYR-5-20270301-…`. This is an open product
+ * decision. Turning it off changes only the tags of later donations.
  */
 const SHOWS_AMOUNT = true;
 
