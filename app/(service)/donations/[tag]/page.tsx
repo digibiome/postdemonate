@@ -10,6 +10,7 @@ import Header from '@/components/shared/header';
 import { statusRules, type DonationHolder } from '@/domain/donation-status';
 import { LustriaType } from '@/libraries/google-fonts';
 import { withCurrency } from '@/libraries/money';
+import { trackingPicture } from '@/libraries/pictures';
 import { ensureSession } from '@/services/account/session/server';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { readSetting } from '@/system/settings';
@@ -40,12 +41,7 @@ function Identity({
 }) {
   const path = type === 'Partner' ? 'merchants' : 'charities';
   const charity = type === 'Charity';
-  const logo =
-    slug === 'mcgyver'
-      ? '/assets/donation/mcgyver.svg'
-      : slug === 'learning'
-        ? '/assets/donation/learning-foundation.svg'
-        : `/assets/${path}/${slug}/logo.png`;
+  const logo = trackingPicture(path, slug, 'logo.png');
   return (
     <Link
       href={`/${path}/${slug}`}
@@ -81,10 +77,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
   const campaign = donation.partnership.campaign;
   const charity = campaign.charity;
   const activeRole = roles.findIndex(({ id }) => id === statusRules(donation.status).holder);
-  const hero =
-    campaign.slug === 'books'
-      ? '/assets/donation/tracking-hero.jpg'
-      : `/assets/campaigns/${campaign.slug ?? 'books'}/hero.jpg`;
+  const hero = trackingPicture('campaigns', campaign.slug ?? 'books', 'hero.jpg');
 
   return (
     <div className="dark:bg-page min-h-lvh bg-stone-100">

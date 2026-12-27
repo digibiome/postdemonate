@@ -1,13 +1,11 @@
 'use client';
 import PostdonateSmall from '@/components/graphics/postdonateSmall';
-import Menu from '@/components/demo/menu';
+import DonationForm, { DonateButton } from '@/components/demo/donation/form';
+import Menu from '@/components/shared/menu';
 import type { DemoJourneyMetadata } from '@/domain/demo';
-import { ActionResult } from '@/domain/types';
 import { LustriaType } from '@/libraries/google-fonts';
-import { handleDonate } from '@/actions/collection/donation';
-import { DonateResponse } from '@/services/collection/types';
 import Link from 'next/link';
-import { useState, useActionState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { cn } from '@sglara/cn';
 import Click from '@/components/graphics/click';
@@ -31,7 +29,7 @@ export default function DemoHome({ journeys }: { journeys: DemoJourneyMetadata[]
             <PostdonateSmall className="inline-block h-[0.7em] w-auto align-baseline" />
           </Link>
         </h2>
-        <Menu className="self-start justify-self-end" />
+        <Menu floating className="self-start justify-self-end" />
       </header>
       <main className="bg-page z-10 col-span-full row-2 flex flex-col overflow-hidden rounded-b lg:col-1">
         <h1
@@ -132,10 +130,6 @@ function Item({
   isActive: boolean;
   onActivate: () => void;
 }) {
-  const [status, formAction, isPending] = useActionState<
-    ActionResult<DonateResponse> | undefined,
-    FormData
-  >(handleDonate, undefined);
   return (
     <li className={cn('grid', isActive ? 'flex-1' : '')}>
       <details
@@ -181,21 +175,15 @@ function Item({
             <Link className="bg-brand-500 rounded px-3.5 py-2 text-white" href={`/${site.key}`}>
               Start demo
             </Link>
-            <form className="contents" action={formAction}>
-              <input type="hidden" name="demoKey" value={site.key} />
-              <input type="hidden" name="amount" value={site.amounts[0]} />
-              <input
-                type="hidden"
-                name="timezone"
-                value={Intl.DateTimeFormat().resolvedOptions().timeZone}
-              />
-              <button className="text-ink-muted" disabled={isPending} type="submit">
-                {isPending ? 'Processing' : 'Skip to QR code'}
-              </button>
-              <output className="text-danger-deep basis-full">
-                {!isPending && status?.message}
-              </output>
-            </form>
+            <DonationForm demoKey={site.key} className="contents" messageClassName="basis-full">
+              <DonateButton
+                className="text-ink-muted"
+                amount={site.amounts[0]}
+                waiting="Processing"
+              >
+                Skip to QR code
+              </DonateButton>
+            </DonationForm>
           </nav>
         </div>
       </details>
