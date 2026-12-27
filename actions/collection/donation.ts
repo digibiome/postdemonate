@@ -1,4 +1,5 @@
 'use server';
+import { parseTimezone } from '@/domain/timezone';
 import { ActionResult } from '@/domain/types';
 import { DonationRequestDTO } from '@/repositories/types';
 import { ensureSession } from '@/services/account/session/server';
@@ -72,7 +73,7 @@ function parseDonationForm(formData: FormData): ActionResult<DemoDonationRequest
     demoKey: zfd.text().pipe(z.string().min(1)),
     amount: zfd.numeric(),
     timestamp: zfd.text().pipe(z.coerce.date()),
-    timezone: zfd.text(),
+    timezone: z.unknown().transform(parseTimezone),
   });
 
   const { success, error, data }: ZodSafeParseResult<DemoDonationRequest> =

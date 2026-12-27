@@ -22,6 +22,7 @@ These files need no database:
 | --------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `tests/integration/delivery.test.ts`                | Push and email delivery selection, push service allowlist, and account input |
 | `tests/integration/settings.test.ts`                | Missing, half-finished and badly formed environment settings                 |
+| `tests/integration/timezone.test.ts`                | Time zones sent by the page                                                  |
 | `tests/integration/tracking-presentation.test.ts`   | Status roles, timeline transitions, report links, and expansion              |
 | `tests/integration/reconciliation-matching.test.ts` | Partial, excessive, completed credit and debit matching                      |
 | `tests/integration/reconciliation-retry.test.ts`    | Match-attempt increments, retry limits, and terminal entries                 |
