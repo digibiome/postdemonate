@@ -45,10 +45,30 @@ jobs:
       - name: Verify generated Prisma client is committed
         run: git diff --ignore-space-at-eol --exit-code -- database/resources
       - run: pnpm typecheck
+      - run: pnpm format:check
       - run: pnpm lint
+      - name: Check that no lint exceptions were added
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          pnpm check:exceptions "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - run: pnpm check:unused
       - run: pnpm test:integration
       - run: pnpm build
       - run: pnpm check:actions
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:migrate
+      - run: pnpm test:e2e:production
+      - name: Upload browser report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-production
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
 
   browser:
     name: browser (${{ matrix.browser }})

@@ -80,7 +80,11 @@ export default async function Ledger({ searchParams }: Props) {
           </table>
         )}
         <nav>
-          {page > 1 ? <Link href={`/ledger?page=${page - 1}`}>Previous</Link> : <span>Previous</span>}{' '}
+          {page > 1 ? (
+            <Link href={`/ledger?page=${page - 1}`}>Previous</Link>
+          ) : (
+            <span>Previous</span>
+          )}{' '}
           Page {page} of {totalPages}{' '}
           {page < totalPages ? (
             <Link href={`/ledger?page=${page + 1}`}>Next</Link>

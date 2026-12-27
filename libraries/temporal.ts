@@ -21,11 +21,7 @@ export function getDateTimeLocale(
   }).format(date);
 }
 
-export function getDateLocale(
-  date = new Date(),
-  timeZone = 'Asia/Kuala_Lumpur',
-  locale = 'en-MY',
-) {
+export function getDateLocale(date = new Date(), timeZone = 'Asia/Kuala_Lumpur', locale = 'en-MY') {
   return new Intl.DateTimeFormat(locale, {
     timeZone,
     day: 'numeric',
@@ -34,11 +30,7 @@ export function getDateLocale(
   }).format(date);
 }
 
-export function getTimeLocale(
-  date = new Date(),
-  timeZone = 'Asia/Kuala_Lumpur',
-  locale = 'en-US',
-) {
+export function getTimeLocale(date = new Date(), timeZone = 'Asia/Kuala_Lumpur', locale = 'en-US') {
   const parts = new Intl.DateTimeFormat(locale, {
     timeZone,
     hour: 'numeric',

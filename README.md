@@ -41,10 +41,12 @@ See [Local Development](docs/local-development.md) for runtime choices, database
 ## Primary Checks
 
 ```bash
+pnpm format:check
 pnpm docs:check
 pnpm exec prisma validate
 pnpm typecheck
 pnpm lint
+pnpm check:unused
 pnpm test
 pnpm build
 ```

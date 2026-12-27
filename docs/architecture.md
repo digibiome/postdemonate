@@ -22,24 +22,47 @@ The donor request path is synchronous through donation creation and receipt navi
 
 ## Module Ownership
 
-| Directory              | Responsibility                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `app/`                 | Next.js pages, layouts, route handlers, and server-rendered route composition        |
-| `actions/`             | Validated server-action request boundaries                                           |
-| `components/`          | Demo, tracking, report, authentication, profile, and shared UI                       |
-| `domain/`              | Errors, validation, workflow invariants, and deterministic tag helpers               |
-| `libraries/`           | Authentication, Prisma construction, formatting, time, and web push clients          |
-| `repositories/`        | Focused Prisma reads and writes                                                      |
-| `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows  |
-| `system/`              | Scheduling, simulation, environment settings, runtime guards, retries, and telemetry |
-| `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow              |
-| `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                           |
-| `database/models/`     | Split Prisma schema source                                                           |
-| `database/migrations/` | Numbered Prisma migration history                                                    |
-| `database/resources/`  | Generated and committed Prisma client                                                |
-| `database/seed.ts`     | Source representation of demo organizations, campaigns, merchants, and partnerships  |
-| `tests/integration/`   | Pure domain tests and Postgres and workflow integration tests                        |
-| `tests/e2e/`           | Playwright browser journeys                                                          |
+| Directory              | Responsibility                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `app/`                 | Next.js pages, layouts, route handlers, and server-rendered route composition            |
+| `actions/`             | Validated server-action request boundaries                                               |
+| `components/`          | Demo, tracking, report, authentication, profile, and shared UI                           |
+| `domain/`              | Errors, validation, workflow invariants, and deterministic tag helpers                   |
+| `libraries/`           | Sign-in, Prisma construction, money, time, fonts, and email and web push clients         |
+| `repositories/`        | Focused Prisma reads and writes                                                          |
+| `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows      |
+| `system/`              | Scheduling, staff controls, simulation, settings, runtime guards, retries, and telemetry |
+| `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow                  |
+| `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                               |
+| `database/models/`     | Split Prisma schema source                                                               |
+| `database/migrations/` | Numbered Prisma migration history                                                        |
+| `database/resources/`  | Generated and committed Prisma client                                                    |
+| `database/seed.ts`     | Source representation of demo organizations, campaigns, merchants, and partnerships      |
+| `tests/integration/`   | Pure domain tests and Postgres and workflow integration tests                            |
+| `tests/e2e/`           | Playwright browser journeys                                                              |
+
+### Import Rules
+
+`pnpm lint` checks these rules, which live in `eslint.config.mjs`. Any file may import from its own folder.
+
+| Folder          | May import from                                                                   |
+| --------------- | --------------------------------------------------------------------------------- |
+| `app/`          | `actions/`, `components/`, `services/`, `domain/`, `libraries/`, `system/`        |
+| `actions/`      | `services/`, `domain/`, `libraries/`, `system/`                                   |
+| `components/`   | `actions/`, `services/`, `domain/`, `libraries/`                                  |
+| `workflows/`    | `services/`, `domain/`, `libraries/`, `system/`, the database                     |
+| `system/`       | `workflows/`, `services/`, `repositories/`, `domain/`, `libraries/`, the database |
+| `services/`     | `repositories/`, `domain/`, `libraries/`, system helpers, the database            |
+| `repositories/` | `domain/`, `libraries/`, system helpers, the database                             |
+| `libraries/`    | `domain/`, system helpers, the database                                           |
+| `domain/`       | `libraries/`                                                                      |
+
+- **The database** means `database/` and `libraries/prisma`. Every folder may use the generated enums in `database/resources/enums.ts`.
+- **System helpers** are the parts of `system/` that do not run jobs: `delivery`, `errors`, `guards`, `retry`, `settings` and `telemetry`.
+- Importing only a type counts too.
+- Files may not import each other in a circle. Circles made only of `import type` are allowed, because they disappear when the code is built.
+
+`eslint-suppressions.json` lists the files that broke a rule when the rules were added. The list may only get shorter: CI fails when an exception is added, and lint fails when one is no longer needed. After fixing one, run `pnpm lint --prune-suppressions` and commit the file.
 
 Routes should remain thin. Domain decisions belong in `domain/` or focused services, database access in repositories or service transactions, and rendered presentation behavior in components.
 

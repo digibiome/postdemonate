@@ -43,10 +43,18 @@ export async function donationScheduler(input: SchedulerInput): Promise<Schedule
       deploymentId === undefined
         ? await start(donationScheduler, args, { hook: { token } })
         : await start(donationScheduler, args, { hook: { token }, deploymentId });
-    return { scheduledAt: input.scheduledAt, next: next.logicalScheduledAt, continuedAs: run.runId };
+    return {
+      scheduledAt: input.scheduledAt,
+      next: next.logicalScheduledAt,
+      continuedAs: run.runId,
+    };
   } catch (error) {
     // Another chain already owns the next minute: this chain merges into it.
     if (!HookConflictError.is(error)) throw error;
-    return { scheduledAt: input.scheduledAt, next: next.logicalScheduledAt, mergedInto: error.conflictingRunId };
+    return {
+      scheduledAt: input.scheduledAt,
+      next: next.logicalScheduledAt,
+      mergedInto: error.conflictingRunId,
+    };
   }
 }

@@ -1,5 +1,10 @@
 import 'dotenv/config';
-import { createTemplateDatabase, dropDatabase, TEMPLATE_DATABASE, withAdminClient } from '@/tests/integration/database';
+import {
+  createTemplateDatabase,
+  dropDatabase,
+  TEMPLATE_DATABASE,
+  withAdminClient,
+} from '@/tests/integration/database';
 
 export async function setup() {
   await createTemplateDatabase();

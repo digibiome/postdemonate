@@ -2,11 +2,7 @@ import { DonationStatus } from '@/database/resources/enums';
 import { getTimeLocale } from '@/libraries/temporal';
 import type { TrackingDonation } from '@/services/tracking/donation';
 import { displayName, reportLink } from '../utilities';
-import type {
-  TrackingTimelineCode,
-  TrackingTimelineDetail,
-  TrackingTimelineNode,
-} from './types';
+import type { TrackingTimelineCode, TrackingTimelineDetail, TrackingTimelineNode } from './types';
 
 export function selectCurrentTrackingCode(
   status: TrackingDonation['status'],
