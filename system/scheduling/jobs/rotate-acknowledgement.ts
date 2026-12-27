@@ -63,7 +63,7 @@ export const rotateAcknowledgement = defineJob({
     });
     return tag;
   },
-  async verify({ client, input, plan }, resultKey) {
+  async verify({ client, input }, resultKey) {
     const { jobId, partnershipId } = input;
     const result = await client.acknowledgement.findUnique({
       where: { tag: resultKey },
@@ -78,27 +78,22 @@ export const rotateAcknowledgement = defineJob({
     ) {
       throw new Error(`Acknowledgement rotation ${jobId} is incomplete`);
     }
-    if (!plan.priorAcknowledgementTags.includes(result.tag) && result.scheduledJobId !== jobId) {
-      throw new Error(`Acknowledgement ${result.tag} is missing its scheduled job marker`);
-    }
-    const { remittance } = result;
-    if (!plan.priorRemittanceTags.includes(remittance.tag) && remittance.scheduledJobId !== jobId) {
-      throw new Error(`Remittance ${remittance.tag} is missing its scheduled job marker`);
-    }
-    const openPriorAcknowledgements = await client.acknowledgement.count({
-      where: {
-        tag: { in: plan.priorAcknowledgementTags.filter((tag) => tag !== result.tag) },
-        status: AcknowledgementStatus.OPEN,
-      },
-    });
-    if (openPriorAcknowledgements !== 0) {
+    // A donation or another job of the same minute can have opened the next period first. Who did
+    // does not matter, as long as everyone uses the same one.
+    const [openAcknowledgements, openRemittances] = await Promise.all([
+      client.acknowledgement.count({
+        where: { partnershipId, status: AcknowledgementStatus.OPEN },
+      }),
+      client.remittance.count({
+        where: { merchantId: result.remittance.merchantId, status: RemittanceStatus.OPEN },
+      }),
+    ]);
+    const expected = { openAcknowledgements: 1, openRemittances: 1 };
+    if (openAcknowledgements !== 1 || openRemittances !== 1) {
       throw new Error(
-        `open prior acknowledgements: expected 0, found ${openPriorAcknowledgements}`,
+        `Acknowledgement rotation ${jobId} left ${openAcknowledgements} acknowledgements and ${openRemittances} remittances open`,
       );
     }
-    return {
-      expected: { openPriorAcknowledgements: 0 },
-      actual: { openPriorAcknowledgements },
-    };
+    return { expected, actual: { openAcknowledgements, openRemittances } };
   },
 });

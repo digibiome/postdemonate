@@ -176,6 +176,57 @@ describe.sequential('opening, closing and issuing periods', () => {
     expect((await readJob(client, jobId)).resultKey).toBe(supersedingRemittance?.tag);
   });
 
+  // Issue 117: a report and the evening payment request end in the same minute, and each of them,
+  // or a donation, can be the first to open the next period.
+  it.each([
+    ['report', 'request'],
+    ['request', 'report'],
+    ['donation', 'report', 'request'],
+    ['donation', 'request', 'report'],
+    ['at once'],
+  ])('leaves one open period after jobs of the same minute: %s %s %s', async (...order) => {
+    const { client } = fixture;
+    const { merchantId, partnershipId } = demo;
+    await makeDonation(client, donation());
+    const scheduledAt = new Date('2036-03-01T11:00:00.000Z');
+    const ended = { data: { closedBy: scheduledAt } };
+    await client.acknowledgement.updateMany(ended);
+    await client.remittance.updateMany(ended);
+
+    const report = await scheduleJob(
+      client,
+      { type: 'rotate-acknowledgement', partnershipId },
+      scheduledAt,
+    );
+    const request = await scheduleJob(
+      client,
+      { type: 'issue-merchant-remittance', merchantId },
+      scheduledAt,
+    );
+    // Both plan first, so neither plan knows the period that the other one opens.
+    await prepareJobPlan(client, report, 'rotate-acknowledgement');
+    await prepareJobPlan(client, request, 'issue-merchant-remittance');
+    const runners: Record<string, () => Promise<unknown>> = {
+      report: () => runPhases(client, report, ['execute', 'complete']),
+      request: () => runPhases(client, request, ['execute', 'complete']),
+      donation: () =>
+        ensureOpenAcknowledgement(client, {
+          partnershipId,
+          scheduled: false,
+          timestamp: scheduledAt,
+        }),
+    };
+    if (order[0] === 'at once') await Promise.all([runners.report(), runners.request()]);
+    else for (const name of order) await runners[name]();
+
+    expect(await readJob(client, report)).toMatchObject({ status: 'COMPLETED' });
+    expect(await readJob(client, request)).toMatchObject({ status: 'COMPLETED' });
+    expect(await readPeriods()).toMatchObject({
+      acknowledgements: [{ status: 'CLOSED' }, { status: 'OPEN', count: 0 }],
+      remittances: [{ status: 'ISSUED' }, { status: 'OPEN', count: 0 }],
+    });
+  });
+
   it('accepts only a transaction where one is needed', () => {
     // Checked by `pnpm typecheck`, which fails if the second line stops being an error.
     const accepts = (client: PrismaClient, tx: Transaction) => {
