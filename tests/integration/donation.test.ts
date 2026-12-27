@@ -5,8 +5,9 @@ import { DonationErrorCode, mapDonateError } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { formatTimestamp } from '@/domain/tags';
-import type { ActionResult } from '@/domain/types';
-import type { DonateResponse } from '@/services/collection/types';
+import { createDonationWithClient } from '@/services/collection/donation';
+import { resolveDemoDonationTargetWithClient } from '@/services/demo';
+import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 // The checkout action needs a request context that Vitest does not provide.
@@ -30,76 +31,63 @@ describe.sequential('isolated donation collection', () => {
   });
 
   it('provides a valid seeded partnership and point topology for every demo journey', async () => {
-    const journeys = await fixture.sql<{
-      key: string;
-      partnershipId: number;
-      pointId: number;
-      partnershipMerchantId: number;
-      pointMerchantId: number;
-    }>(
-      `SELECT d.key, d.partnershipId, d.pointId,
-              p.merchantId AS partnershipMerchantId, s.merchantId AS pointMerchantId
-       FROM DemoJourney d
-       JOIN Partnership p ON p.id = d.partnershipId
-       JOIN Point pt ON pt.id = d.pointId
-       JOIN Site s ON s.id = pt.siteId
-       ORDER BY d.position`,
-    );
+    const journeys = await fixture.client.demoJourney.findMany({
+      include: { partnership: true, point: { include: { site: true } } },
+    });
 
     expect(journeys).toHaveLength(5);
     expect(
-      journeys.every((journey) => journey.partnershipMerchantId === journey.pointMerchantId),
+      journeys.every(({ partnership, point }) => partnership.merchantId === point.site.merchantId),
     ).toBe(true);
     expect(new Set(journeys.map(({ key }) => key))).toEqual(
       new Set(['mcgyver', 'besco', 'melodies', 'airmalaysia', 'chris']),
     );
   });
 
-  it('creates one traceable donation for every demo through the active collection service', async () => {
-    const journeys = await fixture.sql<{
-      key: string;
-      partnershipId: number;
-      pointId: number;
-      currency: 'MYR';
-      amounts: number[];
-    }>(
-      `SELECT key, partnershipId, pointId, currency, amounts
-       FROM DemoJourney ORDER BY position`,
-    );
-    const tags: string[] = [];
-
-    for (const [index, journey] of journeys.entries()) {
-      const created = await fixture.rpc<{
-        ok: true;
-        data: { tag: string; slug: string };
-        message: string;
-      }>({
-        action: 'createDonation',
-        data: {
-          partnershipId: journey.partnershipId,
-          pointId: journey.pointId,
-          currency: journey.currency,
-          amount: journey.amounts[0],
-          timezone: 'Asia/Kuala_Lumpur',
-          timestamp: `2027-03-01T00:0${index}:00.000Z`,
-        },
+  it('finds the shop and checkout of every demo, and refuses a demo that mixes two shops', async () => {
+    const { client } = fixture;
+    const journeys = await client.demoJourney.findMany({ orderBy: { position: 'asc' } });
+    for (const { key, partnershipId, pointId } of journeys) {
+      expect(await resolveDemoDonationTargetWithClient(client, key)).toEqual({
+        partnershipId,
+        pointId,
+        currency: 'MYR',
       });
-      if (!created.body.ok) throw new Error(created.body.error);
-      expect(created.body.result.ok).toBe(true);
-      tags.push(created.body.result.data.tag);
+    }
+    await expect(resolveDemoDonationTargetWithClient(client, 'missing-demo')).rejects.toThrow(
+      'does not exist',
+    );
+
+    const [{ key, pointId }, other] = journeys;
+    const setPoint = (id: number) =>
+      client.demoJourney.update({ where: { key }, data: { pointId: id } });
+    await setPoint(other.pointId);
+    try {
+      await expect(resolveDemoDonationTargetWithClient(client, key)).rejects.toThrow(
+        'different merchants',
+      );
+    } finally {
+      await setPoint(pointId);
+    }
+  });
+
+  it('creates one traceable donation for every demo through the active collection service', async () => {
+    const { client } = fixture;
+    const journeys = await client.demoJourney.findMany({ orderBy: { position: 'asc' } });
+    const tags: string[] = [];
+    for (const [index, { partnershipId, pointId, currency, amounts }] of journeys.entries()) {
+      const { tag } = await makeDonation(client, {
+        partnershipId,
+        pointId,
+        currency,
+        amount: amounts[0],
+        timezone: 'Asia/Kuala_Lumpur',
+        timestamp: new Date(`2027-03-01T00:0${index}:00.000Z`),
+      });
+      tags.push(tag);
     }
 
-    const placeholders = tags.map(() => '?').join(', ');
-    const donations = await fixture.sql<{
-      tag: string;
-      amount: number;
-      status: string;
-      acknowledgementTag: string;
-    }>(
-      `SELECT tag, amount, status, acknowledgementTag FROM Donation
-       WHERE tag IN (${placeholders}) ORDER BY createdAt`,
-      tags,
-    );
+    const donations = await client.donation.findMany({ where: { tag: { in: tags } } });
     expect(donations).toHaveLength(5);
     expect(donations.every(({ status }) => status === 'ACKNOWLEDGED')).toBe(true);
     expect(donations.every(({ acknowledgementTag }) => acknowledgementTag.startsWith('ACK-'))).toBe(
@@ -116,9 +104,7 @@ describe.sequential('isolated donation collection', () => {
     }[];
 
     beforeAll(async () => {
-      journeys = await fixture.sql(
-        'SELECT key, partnershipId, pointId, amounts FROM DemoJourney ORDER BY position',
-      );
+      journeys = await fixture.client.demoJourney.findMany({ orderBy: { position: 'asc' } });
     });
 
     async function attemptDonation(data: {
@@ -127,19 +113,18 @@ describe.sequential('isolated donation collection', () => {
       timestamp: string;
       amount?: number;
     }) {
-      const response = await fixture.rpc<ActionResult<DonateResponse>>({
-        action: 'createDonation',
-        data: { currency: 'MYR', amount: 100, timezone: 'Asia/Kuala_Lumpur', ...data },
+      const { timestamp, ...rest } = data;
+      return await createDonationWithClient(fixture.client, {
+        currency: 'MYR',
+        amount: 100,
+        timezone: 'Asia/Kuala_Lumpur',
+        timestamp: new Date(timestamp),
+        ...rest,
       });
-      if (!response.body.ok) throw new Error(response.body.error);
-      return response.body.result;
     }
 
     async function countDonations() {
-      const [{ total }] = await fixture.sql<{ total: number }>(
-        'SELECT COUNT(*) AS total FROM Donation',
-      );
-      return total;
+      return await fixture.client.donation.count();
     }
 
     it('returns point not found for a point belonging to a different merchant', async () => {

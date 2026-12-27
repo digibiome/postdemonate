@@ -1,0 +1,225 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { start } from 'workflow/api';
+import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
+import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import {
+  ensureScheduler,
+  inspectScheduler,
+  scheduledJobRunToken,
+} from '@/system/scheduling/scheduler';
+import { addTrusteeAccount, loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
+import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { dispatchableJobIds, readJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
+import { createIssuedRemittance } from '@/tests/integration/remittances';
+import { donationJob } from '@/workflows/job';
+
+describe.sequential('the job scheduler', () => {
+  let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
+
+  beforeEach(async () => {
+    fixture = await startDatabaseFixture();
+  });
+
+  afterEach(async () => {
+    await fixture?.dispose();
+  });
+
+  it('keeps one position, and follows changes to the schedules', async () => {
+    const { client } = fixture;
+    const alarmAt = (time: string) => ({
+      logicalScheduledAt: time,
+      alarmAt: time,
+      reason: 'domain',
+    });
+    const beforeOne = Date.parse('2040-01-01T00:01:00.000Z');
+    const afterOne = Date.parse('2040-01-01T01:01:00.000Z');
+    const one = '2040-01-01T01:00:00.000Z';
+    expect(await ensureScheduler(beforeOne, client)).toMatchObject(alarmAt(one));
+    // Its own minute was missed, so it goes back to it.
+    expect(await ensureScheduler(afterOne, client)).toMatchObject(alarmAt(one));
+
+    await client.merchant.updateMany({
+      where: { tag: 'CHRIS' },
+      data: { acknowledgementFrequency: '5 * * * *' },
+    });
+    const earlier = '2040-01-01T00:05:00.000Z';
+    expect(await ensureScheduler(beforeOne, client)).toMatchObject(alarmAt(earlier));
+    expect(await inspectScheduler(client)).toMatchObject({
+      state: { logicalScheduledAt: earlier, reason: 'domain' },
+      alarmAt: earlier,
+    });
+  });
+
+  it('closes the hourly periods of all shops in the same minute', async () => {
+    // Each separate minute wakes the database and keeps it awake for five more.
+    const frequencies = await fixture.client.merchant.findMany({
+      distinct: 'acknowledgementFrequency',
+      select: { acknowledgementFrequency: true },
+    });
+    expect(frequencies).toEqual([{ acknowledgementFrequency: '0 * * * *' }]);
+  });
+
+  it('schedules every trustee account, and refuses a shop that has two', async () => {
+    const { client } = fixture;
+    const { id: bankAccountId } = await addTrusteeAccount(client, {
+      tag: 'SECOND',
+      reconciliationFrequency: '7 * * * *',
+      settlementAdviceFrequency: '8 * * * *',
+    });
+    const due = new Date('2040-01-01T00:07:00.000Z');
+    expect(await selectDueScheduledTasks(client, due)).toContainEqual(
+      expect.objectContaining({ type: 'reconcile-trustee', bankAccountId }),
+    );
+    expect(await selectNextScheduledAt(client, new Date('2040-01-01T00:01:00.000Z'))).toEqual(due);
+
+    const { merchantId } = await loadDemo(client, 'mcgyver');
+    await expect(resolveMerchantTrusteeAccount(client, merchantId)).rejects.toThrow(
+      'exactly one trustee bank account; found 2',
+    );
+  });
+
+  it('stores a job once when two schedulers find it at the same time', async () => {
+    const { client } = fixture;
+    const { merchantId } = await loadDemo(client, 'mcgyver');
+    const discover = () =>
+      scheduleJob(
+        client,
+        { type: 'simulate-merchant-remittance', merchantId },
+        '2027-01-01T00:00:42.000Z',
+      );
+    const id = `sj-v1-inbound-${merchantId}-202701010000`;
+    expect(await Promise.all([discover(), discover()])).toEqual([id, id]);
+    expect(await client.scheduledJobRun.count({ where: { id } })).toBe(1);
+  });
+
+  it('starts a simulated payment before the overdue job of the same minute', async () => {
+    const { client } = fixture;
+    const { id: bankAccountId } = await loadTrusteeAccount(client);
+    const scheduledAt = '2036-01-01T07:00:00.000Z';
+    const overdue = await scheduleJob(
+      client,
+      { type: 'settle-overdue-settlements', bankAccountId },
+      scheduledAt,
+    );
+    const simulation = await scheduleJob(
+      client,
+      { type: 'simulate-trustee-settlement', bankAccountId },
+      scheduledAt,
+    );
+    expect(await dispatchableJobIds(client)).toEqual([simulation, overdue]);
+  });
+
+  it('gives up on a job after five failures, and lets the next one run', async () => {
+    const { client } = fixture;
+    const { id: bankAccountId } = await loadTrusteeAccount(client);
+    const createdAt = new Date('2037-01-01T03:00:00.000Z');
+    const { tag } = await createIssuedRemittance(client, {
+      tag: 'REM-KUL-MCG-7370001-V0',
+      amount: 1_000,
+      createdAt,
+      dueBy: new Date('2037-01-02T00:00:00.000Z'),
+    });
+    await client.credit.create({
+      data: { bankAccountId, amount: 1_000, detailOne: tag, createdAt },
+    });
+    const reconcile = (scheduledAt: string) =>
+      scheduleJob(client, { type: 'reconcile-trustee', bankAccountId }, scheduledAt);
+    const stuck = await reconcile('2037-01-01T04:00:00.000Z');
+    await prepareJob(stuck, client);
+    await runPhases(client, stuck, ['reconciliation-header']);
+    const next = await reconcile('2037-01-01T05:00:00.000Z');
+    await expect(prepareJob(next, client)).rejects.toThrow(
+      `Active reconciliation job ${stuck} must complete first`,
+    );
+
+    // The payment was never recorded, so the job cannot be verified.
+    let error: Error | undefined;
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      expect(await readJob(client, stuck)).toMatchObject({
+        status: 'RUNNING',
+        failureCount: attempt - 1,
+      });
+      error = await runJobPhase(stuck, 'reconciliation-complete', client).then(
+        () => undefined,
+        (reason: Error) => reason,
+      );
+      expect(error).toBeInstanceOf(Error);
+    }
+    expect(await readJob(client, stuck)).toMatchObject({
+      status: 'FAILED',
+      failureCount: 5,
+      lastError: error!.message,
+    });
+
+    await prepareJob(next, client);
+    expect(await dispatchableJobIds(client)).toEqual([next]);
+  });
+
+  it('runs a stored job through its workflow', async () => {
+    const { client } = fixture;
+    const { merchantId } = await loadDemo(client, 'chris');
+    const jobId = await scheduleJob(
+      client,
+      { type: 'simulate-merchant-remittance', merchantId },
+      '2027-01-01T00:04:00.000Z',
+    );
+    const run = await start(donationJob, [jobId], { hook: { token: scheduledJobRunToken(jobId) } });
+    expect(await run.returnValue).toEqual({ jobId, status: 'COMPLETED' });
+    expect(await readJob(client, jobId)).toMatchObject({
+      status: 'COMPLETED',
+      resultKey: 'credits:0',
+    });
+  });
+
+  // Keep this last: it leaves a live every-minute schedule that a minute rollover fires.
+  it('finds a due job and runs it through its workflow', async () => {
+    const { client } = fixture;
+    const { merchantId } = await loadDemo(client, 'chris');
+    const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000);
+    // Half an hour away, so that no other schedule is due now or at the next minute.
+    const inactive = `${(scheduledAt.getUTCMinutes() + 30) % 60} * * * *`;
+    await client.merchant.updateMany({
+      data: {
+        acknowledgementFrequency: inactive,
+        remittanceAdviceFrequency: inactive,
+        overdueRemittanceFrequency: inactive,
+      },
+    });
+    await client.bankAccount.updateMany({
+      data: {
+        reconciliationFrequency: inactive,
+        settlementAdviceFrequency: inactive,
+        overdueSettlementFrequency: inactive,
+      },
+    });
+    await client.settlementSimulation.updateMany({ data: { settlementFrequency: inactive } });
+    await client.remittanceSimulation.updateMany({ data: { remittanceFrequency: inactive } });
+    await client.remittanceSimulation.update({
+      where: { id: merchantId },
+      data: { remittanceFrequency: '* * * * *' },
+    });
+
+    const due = await selectDueScheduledTasks(client, scheduledAt);
+    expect(due).toMatchObject([
+      {
+        type: 'simulate-merchant-remittance',
+        merchantId,
+        scheduledAt: scheduledAt.toISOString(),
+      },
+    ]);
+    expect(await ensureScheduler(scheduledAt.getTime(), client)).toMatchObject({
+      logicalScheduledAt: scheduledAt.toISOString(),
+    });
+
+    const [{ jobId }] = due;
+    await vi.waitFor(
+      async () =>
+        expect(await readJob(client, jobId)).toMatchObject({
+          status: 'COMPLETED',
+          resultKey: 'credits:0',
+        }),
+      { timeout: 10_000 },
+    );
+  });
+});

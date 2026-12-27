@@ -18,6 +18,7 @@ import {
   getDetails as getMerchant,
   getFeaturedOverview as featuredMerchant,
 } from '@/services/merchant';
+import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 const date = (value: string) => new Date(value);
@@ -72,19 +73,19 @@ describe.sequential('campaign upkeep', () => {
 
   /** Makes one report per entry for a journey, each holding one donation. */
   async function donate(key: string, closed: { at: string; status?: DonationStatus }[]) {
-    const { client, rpc } = fixture;
+    const { client } = fixture;
     const { partnershipId, pointId, amounts } = await client.demoJourney.findUniqueOrThrow({
       where: { key },
     });
     const tags = [];
     for (const { at, status = DonationStatus.RELEASED } of closed) {
       const timestamp = new Date(date(at).getTime() - 60_000);
-      const { body } = await rpc<{ data: { tag: string; acknowledgementTag: string } }>({
-        action: 'createDonation',
-        data: { partnershipId, pointId, amount: amounts[0], timestamp },
+      const { tag, acknowledgementTag } = await makeDonation(client, {
+        partnershipId,
+        pointId,
+        amount: amounts[0],
+        timestamp,
       });
-      if (!body.ok) throw new Error(body.error);
-      const { tag, acknowledgementTag } = body.result.data;
       await client.donation.update({ where: { tag }, data: { status } });
       await client.acknowledgement.update({
         where: { tag: acknowledgementTag },
