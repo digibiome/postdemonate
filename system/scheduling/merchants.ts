@@ -1,5 +1,5 @@
 import { isTimeMatches } from '@datasert/cronjs-matcher';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { createScheduledTask, type ScheduledTask } from '@/system/scheduling/types';
 
 function isDue(expression: string, scheduledAt: Date) {
@@ -7,10 +7,10 @@ function isDue(expression: string, scheduledAt: Date) {
 }
 
 export async function selectDueMerchantTasks(
-  tx: TransactionClient,
+  client: Database,
   scheduledAt: Date,
 ): Promise<ScheduledTask[]> {
-  const merchants = await tx.merchant.findMany({
+  const merchants = await client.merchant.findMany({
     select: {
       id: true,
       tag: true,

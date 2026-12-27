@@ -7,7 +7,7 @@ import {
   ScheduledJobStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import {
   creditConfig,
   debitConfig,
@@ -137,21 +137,25 @@ function advicesForTags(advices: ScheduledMatchingAdvice[], tags: string[]) {
 }
 
 export async function prepareReconciliation(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   timestamp = new Date(),
 ): Promise<ReconciliationPlan> {
-  const { bankAccount, reconciliation } = await prepareBankingContext(tx, bankAccountId, timestamp);
+  const { bankAccount, reconciliation } = await prepareBankingContext(
+    client,
+    bankAccountId,
+    timestamp,
+  );
   const [
     unreconciledCredits,
     unreconciledRemittances,
     unreconciledDebits,
     unreconciledSettlements,
   ] = await Promise.all([
-    creditConfig.getEntries(tx, bankAccount.id),
-    creditConfig.getAdvices(tx, bankAccount.id),
-    debitConfig.getEntries(tx, bankAccount.id),
-    debitConfig.getAdvices(tx, bankAccount.id),
+    creditConfig.getEntries(client, bankAccount.id),
+    creditConfig.getAdvices(client, bankAccount.id),
+    debitConfig.getEntries(client, bankAccount.id),
+    debitConfig.getAdvices(client, bankAccount.id),
   ]);
   const [matchedCredits, unmatchedCredits, remittances] =
     bankAccount.reconciliationType === ReconciliationType.MANUAL
@@ -199,12 +203,12 @@ export async function prepareReconciliation(
     )
     .map(({ tag }) => tag);
   const [remittanceDonations, settlementDonations] = await Promise.all([
-    tx.donation.findMany({
+    client.donation.findMany({
       where: { acknowledgement: { remittanceTag: { in: remittanceDonationTags } } },
       orderBy: { id: 'asc' },
       select: { id: true },
     }),
-    tx.donation.findMany({
+    client.donation.findMany({
       where: { settlementTag: { in: settlementDonationTags } },
       orderBy: { id: 'asc' },
       select: { id: true },
@@ -215,9 +219,7 @@ export async function prepareReconciliation(
     bankAccount: {
       id: bankAccount.id,
       openingBalance: bankAccount.balance,
-      closingBalance: bankAccount.balance +
-        entryTotal(countedCredits) -
-        entryTotal(countedDebits),
+      closingBalance: bankAccount.balance + entryTotal(countedCredits) - entryTotal(countedDebits),
     },
     reconciliation: {
       tag: reconciliation.tag,
@@ -248,8 +250,8 @@ export async function prepareReconciliation(
   return plan;
 }
 
-export async function verifyReconciliationHeader(tx: TransactionClient, plan: ReconciliationPlan) {
-  const reconciliation = await tx.reconciliation.findUnique({
+export async function verifyReconciliationHeader(client: Database, plan: ReconciliationPlan) {
+  const reconciliation = await client.reconciliation.findUnique({
     where: { tag: plan.reconciliation.tag },
   });
   const reconciledRecords = plan.credits.matched.length + plan.debits.matched.length;
@@ -268,7 +270,7 @@ export async function verifyReconciliationHeader(tx: TransactionClient, plan: Re
 }
 
 export async function recordReconciliation(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId?: string,
   planJson?: string,
@@ -277,7 +279,7 @@ export async function recordReconciliation(
   const reconciledRecords = plan.credits.matched.length + plan.debits.matched.length;
   const unreconciledRecords = plan.credits.unmatched.length + plan.debits.unmatched.length;
 
-  await tx.reconciliation.upsert({
+  await client.reconciliation.upsert({
     where: { tag: plan.reconciliation.tag },
     create: {
       tag: plan.reconciliation.tag,
@@ -290,10 +292,10 @@ export async function recordReconciliation(
     },
     update: {},
   });
-  await verifyReconciliationHeader(tx, plan);
+  await verifyReconciliationHeader(client, plan);
   if (jobId === undefined || planJson === undefined) return;
 
-  const run = await tx.reconciliationRun.upsert({
+  const run = await client.reconciliationRun.upsert({
     where: { jobId },
     create: {
       jobId,
@@ -316,23 +318,23 @@ export async function recordReconciliation(
   ) {
     throw new Error(`Reconciliation run ${jobId} does not match its immutable plan`);
   }
-  await tx.scheduledJobRun.updateMany({
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.PREPARED },
     data: { status: ScheduledJobStatus.RUNNING, startedAt: timestamp },
   });
-  await tx.scheduledJobRun.updateMany({
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, resultKey: null },
     data: { resultKey: plan.reconciliation.tag },
   });
-  const scheduledJob = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  const scheduledJob = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
   if (scheduledJob.resultKey !== plan.reconciliation.tag) {
     throw new Error(`Reconciliation job ${jobId} result key changed`);
   }
 }
 
-export async function verifyReconciledCredits(tx: TransactionClient, plan: ReconciliationPlan) {
+export async function verifyReconciledCredits(client: Database, plan: ReconciliationPlan) {
   const tag = plan.reconciliation.tag;
-  const links = await tx.creditReconciliation.findMany({
+  const links = await client.creditReconciliation.findMany({
     where: { reconciliationTag: tag },
     orderBy: { creditId: 'asc' },
   });
@@ -343,25 +345,25 @@ export async function verifyReconciledCredits(tx: TransactionClient, plan: Recon
       throw new Error(`Credit reconciliation link ${link.creditId} does not match its plan`);
     }
   }
-  const matched = await tx.credit.count({
+  const matched = await client.credit.count({
     where: {
       id: { in: plan.credits.matched.map(([id]) => id) },
       status: BankRecordStatus.RECONCILED,
     },
   });
   assertCount(matched, plan.credits.matched.length, 'reconciled credits');
-  const terminalUnmatched = await tx.credit.count({
+  const terminalUnmatched = await client.credit.count({
     where: { id: { in: plan.credits.terminalUnmatched }, status: BankRecordStatus.UNMATCHED },
   });
   assertCount(terminalUnmatched, plan.credits.terminalUnmatched.length, 'unmatched credits');
   const countedIds = plan.credits.counted ?? [];
   assertCount(
-    await tx.credit.count({ where: { id: { in: countedIds }, countedAt: { not: null } } }),
+    await client.credit.count({ where: { id: { in: countedIds }, countedAt: { not: null } } }),
     countedIds.length,
     'counted credits',
   );
   for (const [id, matchAttemptCount] of plan.credits.retried) {
-    const credit = await tx.credit.findUnique({ where: { id } });
+    const credit = await client.credit.findUnique({ where: { id } });
     if (
       credit === null ||
       credit.status !== BankRecordStatus.UNRECONCILED ||
@@ -373,12 +375,12 @@ export async function verifyReconciledCredits(tx: TransactionClient, plan: Recon
 }
 
 export async function recordReconciledCredits(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId?: string,
 ) {
   if (jobId !== undefined) {
-    await tx.reconciliationRun.updateMany({
+    await client.reconciliationRun.updateMany({
       where: { jobId, status: ReconciliationRunStatus.PREPARED },
       data: { status: ReconciliationRunStatus.RECORDING_CREDITS },
     });
@@ -389,20 +391,20 @@ export async function recordReconciledCredits(
     plan.credits.retried,
     plan.credits.counted ?? [],
     { tag: plan.reconciliation.tag, timestamp: new Date(plan.reconciliation.timestamp) },
-    tx,
+    client,
   );
-  await verifyReconciledCredits(tx, plan);
+  await verifyReconciledCredits(client, plan);
   if (jobId !== undefined) {
-    await tx.reconciliationRun.updateMany({
+    await client.reconciliationRun.updateMany({
       where: { jobId, status: ReconciliationRunStatus.RECORDING_CREDITS },
       data: { status: ReconciliationRunStatus.RECORDING_DEBITS },
     });
   }
 }
 
-export async function verifyReconciledDebits(tx: TransactionClient, plan: ReconciliationPlan) {
+export async function verifyReconciledDebits(client: Database, plan: ReconciliationPlan) {
   const tag = plan.reconciliation.tag;
-  const links = await tx.debitReconciliation.findMany({
+  const links = await client.debitReconciliation.findMany({
     where: { reconciliationTag: tag },
     orderBy: { debitId: 'asc' },
   });
@@ -413,25 +415,25 @@ export async function verifyReconciledDebits(tx: TransactionClient, plan: Reconc
       throw new Error(`Debit reconciliation link ${link.debitId} does not match its plan`);
     }
   }
-  const matched = await tx.debit.count({
+  const matched = await client.debit.count({
     where: {
       id: { in: plan.debits.matched.map(([id]) => id) },
       status: BankRecordStatus.RECONCILED,
     },
   });
-  const terminalUnmatched = await tx.debit.count({
+  const terminalUnmatched = await client.debit.count({
     where: { id: { in: plan.debits.terminalUnmatched }, status: BankRecordStatus.UNMATCHED },
   });
   assertCount(matched, plan.debits.matched.length, 'reconciled debits');
   assertCount(terminalUnmatched, plan.debits.terminalUnmatched.length, 'unmatched debits');
   const countedIds = plan.debits.counted ?? [];
   assertCount(
-    await tx.debit.count({ where: { id: { in: countedIds }, countedAt: { not: null } } }),
+    await client.debit.count({ where: { id: { in: countedIds }, countedAt: { not: null } } }),
     countedIds.length,
     'counted debits',
   );
   for (const [id, matchAttemptCount] of plan.debits.retried) {
-    const debit = await tx.debit.findUnique({ where: { id } });
+    const debit = await client.debit.findUnique({ where: { id } });
     if (
       debit === null ||
       debit.status !== BankRecordStatus.UNRECONCILED ||
@@ -443,7 +445,7 @@ export async function verifyReconciledDebits(tx: TransactionClient, plan: Reconc
 }
 
 export async function recordReconciledDebits(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId?: string,
 ) {
@@ -453,18 +455,18 @@ export async function recordReconciledDebits(
     plan.debits.retried,
     plan.debits.counted ?? [],
     { tag: plan.reconciliation.tag, timestamp: new Date(plan.reconciliation.timestamp) },
-    tx,
+    client,
   );
-  await verifyReconciledDebits(tx, plan);
+  await verifyReconciledDebits(client, plan);
   if (jobId !== undefined) {
-    await tx.reconciliationRun.updateMany({
+    await client.reconciliationRun.updateMany({
       where: { jobId, status: ReconciliationRunStatus.RECORDING_DEBITS },
       data: { status: ReconciliationRunStatus.UPDATING_ADVICES },
     });
   }
 }
 
-export async function verifyReconciledAdvices(tx: TransactionClient, plan: ReconciliationPlan) {
+export async function verifyReconciledAdvices(client: Database, plan: ReconciliationPlan) {
   const timestamp = new Date(plan.reconciliation.timestamp);
   const tag = plan.reconciliation.tag;
   assertPlanAdviceInvariants(plan);
@@ -472,7 +474,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
   const touchedDebitAdvices = advicesForTags(plan.debits.advices, plan.debits.touchedAdviceTags);
   for (const advice of touchedCreditAdvices) {
     const expected = remittanceTarget(advice);
-    const actual = await tx.remittance.findUnique({ where: { tag: advice.tag } });
+    const actual = await client.remittance.findUnique({ where: { tag: advice.tag } });
     if (
       actual === null ||
       actual.balance !== advice.balance ||
@@ -485,7 +487,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
   }
   for (const advice of touchedDebitAdvices) {
     const expected = settlementTarget(advice);
-    const actual = await tx.settlement.findUnique({ where: { tag: advice.tag } });
+    const actual = await client.settlement.findUnique({ where: { tag: advice.tag } });
     if (
       actual === null ||
       actual.balance !== advice.balance ||
@@ -497,12 +499,12 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     }
   }
   const [markedRemittances, markedSettlements] = await Promise.all([
-    tx.remittance.count({ where: { lastReconciliationTag: tag } }),
-    tx.settlement.count({ where: { lastReconciliationTag: tag } }),
+    client.remittance.count({ where: { lastReconciliationTag: tag } }),
+    client.settlement.count({ where: { lastReconciliationTag: tag } }),
   ]);
   assertCount(markedRemittances, plan.credits.touchedAdviceTags.length, 'marked remittances');
   assertCount(markedSettlements, plan.debits.touchedAdviceTags.length, 'marked settlements');
-  const creditDonations = await tx.donation.findMany({
+  const creditDonations = await client.donation.findMany({
     where: { id: { in: plan.credits.donationIds } },
     include: { acknowledgement: { select: { remittanceTag: true } } },
   });
@@ -520,7 +522,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
       throw new Error(`Donation ${donation.id} does not match remittance reconciliation ${tag}`);
     }
   }
-  const debitDonations = await tx.donation.findMany({
+  const debitDonations = await client.donation.findMany({
     where: { id: { in: plan.debits.donationIds } },
   });
   assertCount(debitDonations.length, plan.debits.donationIds.length, 'debit-side donations');
@@ -540,7 +542,7 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     }
   }
   const markedDonationIds = (
-    await tx.donation.findMany({
+    await client.donation.findMany({
       where: { lastReconciliationTag: tag },
       orderBy: { id: 'asc' },
       select: { id: true },
@@ -552,7 +554,9 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
   if (JSON.stringify(markedDonationIds) !== JSON.stringify(expectedDonationIds)) {
     throw new Error(`Donation markers do not exactly match reconciliation ${tag}`);
   }
-  const account = await tx.bankAccount.findUniqueOrThrow({ where: { id: plan.bankAccount.id } });
+  const account = await client.bankAccount.findUniqueOrThrow({
+    where: { id: plan.bankAccount.id },
+  });
   if (
     account.balance !== plan.bankAccount.closingBalance ||
     account.lastReconciliationTag !== tag ||
@@ -561,14 +565,14 @@ export async function verifyReconciledAdvices(tx: TransactionClient, plan: Recon
     throw new Error(`Bank account ${plan.bankAccount.id} does not match reconciliation ${tag}`);
   }
   assertCount(
-    await tx.bankAccount.count({ where: { lastReconciliationTag: tag } }),
+    await client.bankAccount.count({ where: { lastReconciliationTag: tag } }),
     1,
     'marked bank accounts',
   );
 }
 
 export async function updateReconciledAdvices(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId?: string,
 ) {
@@ -579,16 +583,16 @@ export async function updateReconciledAdvices(
     plan.credits.donationIds,
     timestamp,
     tag,
-    tx,
+    client,
   );
   await debitConfig.updateAdvicesAndDonations(
     deserializeAdvices(advicesForTags(plan.debits.advices, plan.debits.touchedAdviceTags)),
     plan.debits.donationIds,
     timestamp,
     tag,
-    tx,
+    client,
   );
-  await tx.bankAccount.updateMany({
+  await client.bankAccount.updateMany({
     where: {
       id: plan.bankAccount.id,
       OR: [{ lastReconciliationAt: null }, { lastReconciliationAt: { lte: timestamp } }],
@@ -599,9 +603,9 @@ export async function updateReconciledAdvices(
       lastReconciliationAt: timestamp,
     },
   });
-  await verifyReconciledAdvices(tx, plan);
+  await verifyReconciledAdvices(client, plan);
   if (jobId !== undefined) {
-    await tx.reconciliationRun.updateMany({
+    await client.reconciliationRun.updateMany({
       where: { jobId, status: ReconciliationRunStatus.UPDATING_ADVICES },
       data: { status: ReconciliationRunStatus.VERIFYING },
     });
@@ -609,16 +613,16 @@ export async function updateReconciledAdvices(
 }
 
 export async function verifyReconciliationResult(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId?: string,
 ) {
-  await verifyReconciliationHeader(tx, plan);
-  await verifyReconciledCredits(tx, plan);
-  await verifyReconciledDebits(tx, plan);
-  await verifyReconciledAdvices(tx, plan);
+  await verifyReconciliationHeader(client, plan);
+  await verifyReconciledCredits(client, plan);
+  await verifyReconciledDebits(client, plan);
+  await verifyReconciledAdvices(client, plan);
   if (jobId !== undefined) {
-    const run = await tx.reconciliationRun.findUnique({ where: { jobId } });
+    const run = await client.reconciliationRun.findUnique({ where: { jobId } });
     if (
       run === null ||
       run.reconciliationTag !== plan.reconciliation.tag ||
@@ -629,7 +633,7 @@ export async function verifyReconciliationResult(
     ) {
       throw new Error(`Reconciliation run ${jobId} is incomplete`);
     }
-    const job = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+    const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
     console.dir({
       message: 'reconciliation result verified',
       jobId,
@@ -654,13 +658,13 @@ export async function verifyReconciliationResult(
 }
 
 export async function completeReconciliationJob(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId: string,
 ) {
-  await verifyReconciliationResult(tx, plan, jobId);
+  await verifyReconciliationResult(client, plan, jobId);
   const completedAt = new Date();
-  await tx.reconciliationRun.updateMany({
+  await client.reconciliationRun.updateMany({
     where: { jobId, status: ReconciliationRunStatus.VERIFYING },
     data: {
       status: ReconciliationRunStatus.COMPLETED,
@@ -668,17 +672,17 @@ export async function completeReconciliationJob(
       completedAt,
     },
   });
-  const run = await tx.reconciliationRun.findUniqueOrThrow({ where: { jobId } });
+  const run = await client.reconciliationRun.findUniqueOrThrow({ where: { jobId } });
   if (run.status !== ReconciliationRunStatus.COMPLETED) {
     throw new Error(`Reconciliation run ${jobId} did not persist completion`);
   }
-  await verifyReconciliationResult(tx, plan, jobId);
-  await tx.scheduledJobRun.updateMany({
+  await verifyReconciliationResult(client, plan, jobId);
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.RUNNING },
     data: { status: ScheduledJobStatus.VERIFYING, verifiedAt: completedAt },
   });
-  await verifyReconciliationResult(tx, plan, jobId);
-  await tx.scheduledJobRun.updateMany({
+  await verifyReconciliationResult(client, plan, jobId);
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.VERIFYING },
     data: {
       status: ScheduledJobStatus.COMPLETED,
@@ -686,9 +690,9 @@ export async function completeReconciliationJob(
       lastError: null,
     },
   });
-  const job = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
   if (job.status !== ScheduledJobStatus.COMPLETED) {
     throw new Error(`Scheduled reconciliation job ${jobId} did not persist completion`);
   }
-  await verifyReconciliationResult(tx, plan, jobId);
+  await verifyReconciliationResult(client, plan, jobId);
 }

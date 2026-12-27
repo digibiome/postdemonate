@@ -1,4 +1,4 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 export type MerchantRemittanceSimulationItem = {
   simulationKey: string;
@@ -8,11 +8,11 @@ export type MerchantRemittanceSimulationItem = {
 };
 
 export async function recordMerchantInboundRemittances(
-  tx: TransactionClient,
+  client: Database,
   items: MerchantRemittanceSimulationItem[],
 ) {
   for (const item of items) {
-    await tx.credit.upsert({
+    await client.credit.upsert({
       where: { simulationKey: item.simulationKey },
       create: {
         bankAccountId: item.bankAccountId,

@@ -3,25 +3,41 @@ import {
   AcknowledgementOpenReason,
   RemittanceStatus,
 } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { PrismaClient } from '@/database/resources/client';
 import { ID, stableID } from '@/domain/tags';
 import { verifyPartnershipForAcknowledgement } from '@/domain/verification/partnership';
+import { inTransaction, type Transaction } from '@/libraries/prisma';
 import {
   closeAcknowledgement,
-  closeSupersededAcknowledgements,
+  closeAcknowledgements,
   findOpenAcknowledgementsByPartnershipId,
   openAcknowledgement,
 } from '@/repositories/acknowledgement';
+import { lockPartnershipMerchant } from '@/repositories/merchant';
 import type {
   EnsureOpenAcknowledgementDTO,
   OpenAcknowledgementDetails,
 } from '@/repositories/types';
-import { ensureOpenRemittance } from '@/services/collection/remittance';
+import { openCurrentRemittance } from '@/services/collection/remittance';
 import { drawGenerationTargetCount } from '@/services/collection/generation';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 
+/**
+ * Returns the acknowledgement that takes in donations now, and closes the ones before it. Opens
+ * one, and the remittance it belongs to, where there is none. All of it is saved together.
+ */
 export async function ensureOpenAcknowledgement(
-  tx: TransactionClient,
+  client: PrismaClient,
+  request: EnsureOpenAcknowledgementDTO,
+) {
+  return await inTransaction(client, async (tx) => {
+    await lockPartnershipMerchant(tx, request.partnershipId);
+    return await openCurrentAcknowledgement(tx, request);
+  });
+}
+
+async function openCurrentAcknowledgement(
+  tx: Transaction,
   {
     partnershipId,
     serviceTag = 'KUL',
@@ -35,13 +51,13 @@ export async function ensureOpenAcknowledgement(
   const now = timestamp ?? new Date();
   const closedBy = getNextOccurrence(merchant.acknowledgementFrequency, now);
   const generationTargetCount = await drawGenerationTargetCount(tx, partnershipId);
-  const latestRemittance = await ensureOpenRemittance(tx, {
+  const latestRemittance = await openCurrentRemittance(tx, {
     merchantId: merchant.id,
     scheduled,
     timestamp: now,
     scheduledJobId,
   });
-  const newAcknowledgmentDetails: OpenAcknowledgementDetails = {
+  const newAcknowledgementDetails: OpenAcknowledgementDetails = {
     partnershipId,
     remittanceTag: latestRemittance.tag,
     closedBy,
@@ -55,21 +71,21 @@ export async function ensureOpenAcknowledgement(
   const supersededAcknowledgements = openAcknowledgements.slice(1);
   if (latestAcknowledgement === undefined) {
     return await openAcknowledgement(tx, {
-      ...newAcknowledgmentDetails,
+      ...newAcknowledgementDetails,
       openReason: scheduled
         ? AcknowledgementOpenReason.BOOTSTRAP
         : AcknowledgementOpenReason.SYSTEM_RECOVERY,
     });
   }
   if (supersededAcknowledgements.length > 0) {
-    await closeSupersededAcknowledgements(
+    await closeAcknowledgements(
       tx,
       supersededAcknowledgements.map(({ id }) => id),
-      undefined,
+      AcknowledgementCloseReason.SUPERSEDED,
       now,
     );
   }
-  // Its remittance can close in the moment between finding that remittance and opening this.
+  // Before opening became one transaction, its remittance could close just as it was opened.
   const stranded = latestAcknowledgement.remittance?.status !== RemittanceStatus.OPEN;
   if (
     stranded ||
@@ -84,7 +100,7 @@ export async function ensureOpenAcknowledgement(
       now,
     );
     return await openAcknowledgement(tx, {
-      ...newAcknowledgmentDetails,
+      ...newAcknowledgementDetails,
       openReason: scheduled
         ? AcknowledgementOpenReason.SCHEDULED_ROTATION
         : AcknowledgementOpenReason.SYSTEM_RECOVERY,

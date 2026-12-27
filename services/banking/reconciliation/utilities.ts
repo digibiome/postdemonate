@@ -1,5 +1,5 @@
 import { verifyBankAccountForReconciliation } from '@/domain/verification/banking';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { formatTimestamp } from '@/domain/tags';
 import type {
   Advice,
@@ -53,11 +53,11 @@ export function matchEntriesToAdvices(
   return [matchedEntries, unmatchedEntries, matchingAdvices];
 }
 export async function prepareBankingContext(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   timestamp = new Date(),
 ): Promise<BankingContext> {
-  const { tags, account } = await verifyBankAccountForReconciliation(tx, bankAccountId);
+  const { tags, account } = await verifyBankAccountForReconciliation(client, bankAccountId);
   const reconciliation = {
     timestamp,
     tag: `REC-${tags.service}-${tags.account}-${formatTimestamp(timestamp)}-V0`,

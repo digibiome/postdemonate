@@ -3,8 +3,7 @@ import {
   AcknowledgementStatus,
   RemittanceStatus,
 } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { inTransaction } from '@/libraries/prisma';
+import type { Database, Transaction } from '@/libraries/prisma';
 import {
   aggregateDonationsByAcknowledgement,
   groupDonationsByAcknowledgements,
@@ -12,20 +11,20 @@ import {
 import type { OpenAcknowledgementDTO } from '@/repositories/types';
 
 export async function findOpenAcknowledgementsByPartnershipId(
-  tx: TransactionClient,
+  client: Database,
   partnershipId: number,
 ) {
-  return await tx.acknowledgement.findMany({
+  return await client.acknowledgement.findMany({
     where: { partnershipId, status: AcknowledgementStatus.OPEN },
     orderBy: { createdAt: 'desc' },
     include: { remittance: { select: { status: true } } },
   });
 }
 export async function openAcknowledgement(
-  tx: TransactionClient,
+  tx: Transaction,
   acknowledgement: OpenAcknowledgementDTO,
 ) {
-  // Not an upsert, which fails when a donation and a job open the same acknowledgement at once.
+  // A repeated job finds the acknowledgement that it opened before.
   await tx.acknowledgement.createMany({ data: acknowledgement, skipDuplicates: true });
   return await tx.acknowledgement.findUniqueOrThrow({ where: { tag: acknowledgement.tag } });
 }
@@ -33,10 +32,10 @@ export async function openAcknowledgement(
  * Keeps a period open until the end of the transaction, so that a donation recorded in it is part
  * of the totals stored when it closes. Returns false if the period has already closed.
  *
- * Everything that locks both rows takes the remittance first, so that they cannot deadlock.
+ * Locks are taken in the order merchant, remittance, acknowledgement, so that they cannot deadlock.
  */
 export async function holdOpenPeriod(
-  tx: TransactionClient,
+  tx: Transaction,
   { tag, remittanceTag }: { tag: string; remittanceTag: string },
 ) {
   const [remittance] = await tx.$queryRaw<{ status: RemittanceStatus }[]>`
@@ -52,56 +51,38 @@ export async function holdOpenPeriod(
   );
 }
 export async function closeAcknowledgement(
-  client: TransactionClient,
+  tx: Transaction,
   id: number,
-  closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SCHEDULED_ROTATION,
-  closedAt = new Date(),
+  closeReason: AcknowledgementCloseReason,
+  closedAt: Date,
 ) {
-  return await inTransaction(client, async (tx) => {
-    // Waits for donations that are being recorded, so that the totals include them.
-    await tx.$queryRaw`SELECT 1 FROM "Acknowledgement" WHERE "id" = ${id} FOR NO KEY UPDATE`;
-    const { amount, count } = await aggregateDonationsByAcknowledgement(tx, id);
-    return await tx.acknowledgement.update({
-      where: { id },
-      data: {
-        status: AcknowledgementStatus.CLOSED,
-        closedAt,
-        closeReason,
-        amount,
-        count,
-      },
-    });
+  // Waits for donations that are being recorded, so that the totals include them.
+  await tx.$queryRaw`SELECT 1 FROM "Acknowledgement" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+  const { amount, count } = await aggregateDonationsByAcknowledgement(tx, id);
+  return await tx.acknowledgement.update({
+    where: { id },
+    data: { status: AcknowledgementStatus.CLOSED, closedAt, closeReason, amount, count },
   });
 }
 export async function closeAcknowledgementsByRemittanceTag(
-  client: TransactionClient,
+  tx: Transaction,
   remittanceTag: string,
   closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SCHEDULED_ROTATION,
   closedAt = new Date(),
 ) {
-  await inTransaction(client, async (tx) => {
-    const acknowledgements = await tx.acknowledgement.findMany({
-      where: { remittanceTag },
-      select: { id: true },
-    });
-    await closeAcknowledgements(
-      tx,
-      acknowledgements.map(({ id }) => id),
-      closeReason,
-      closedAt,
-    );
+  const acknowledgements = await tx.acknowledgement.findMany({
+    where: { remittanceTag },
+    select: { id: true },
   });
+  await closeAcknowledgements(
+    tx,
+    acknowledgements.map(({ id }) => id),
+    closeReason,
+    closedAt,
+  );
 }
-export async function closeSupersededAcknowledgements(
-  client: TransactionClient,
-  ids: number[],
-  closeReason: AcknowledgementCloseReason = AcknowledgementCloseReason.SUPERSEDED,
-  closedAt = new Date(),
-) {
-  await inTransaction(client, (tx) => closeAcknowledgements(tx, ids, closeReason, closedAt));
-}
-async function closeAcknowledgements(
-  tx: TransactionClient,
+export async function closeAcknowledgements(
+  tx: Transaction,
   ids: number[],
   closeReason: AcknowledgementCloseReason,
   closedAt: Date,

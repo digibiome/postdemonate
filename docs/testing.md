@@ -58,20 +58,22 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/remittance-concurrency.test.ts`   | Simultaneous attempts to issue the same remittance                                               |
 | `tests/integration/remittance-boundary.test.ts`      | Donations made just after a remittance is issued                                                 |
 | `tests/integration/period-close.test.ts`             | Donations made while a period closes, and extra open acknowledgements                            |
+| `tests/integration/period-opening.test.ts`           | Opening, closing and issuing periods several times at once, and stopped halfway                  |
 | `tests/integration/ledger.test.ts`                   | Ledger entry count, ordering, pagination, and bounds                                             |
 
 Tests run jobs through `prepareJob` and `runJobPhase` in `system/scheduling/phases.ts`, the functions the live workflow calls. `scheduler.test.ts` also covers the workflow itself: a job run started directly, and a scheduler run that discovers and dispatches a due job.
 
 Helpers beside the tests set up situations. Add to them before repeating a setup in a test:
 
-| Helper file                        | Sets up                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| `tests/integration/fixture.ts`     | A database for the test, cloned from the template                                 |
-| `tests/integration/demos.ts`       | The IDs of a demo, its trustee account, and a second account                      |
-| `tests/integration/donations.ts`   | A donation made the way checkout makes it                                         |
-| `tests/integration/jobs.ts`        | A scheduled job, and running all or some of its steps                             |
-| `tests/integration/remittances.ts` | A remittance that is closed, owed, overdue, or paid, with its report and donation |
-| `tests/integration/settlements.ts` | A settlement that is still to be paid to a charity                                |
+| Helper file                          | Sets up                                                                           |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `tests/integration/fixture.ts`       | A database for the test, cloned from the template                                 |
+| `tests/integration/demos.ts`         | The IDs of a demo, its trustee account, and a second account                      |
+| `tests/integration/donations.ts`     | A donation made the way checkout makes it                                         |
+| `tests/integration/jobs.ts`          | A scheduled job, and running all or some of its steps                             |
+| `tests/integration/remittances.ts`   | A remittance that is closed, owed, overdue, or paid, with its report and donation |
+| `tests/integration/settlements.ts`   | A settlement that is still to be paid to a charity                                |
+| `tests/integration/interruptions.ts` | Work that stops where it would write to a table                                   |
 
 ## Browser Tests
 

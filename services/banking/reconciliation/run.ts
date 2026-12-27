@@ -1,4 +1,4 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import type { ReconciliationPlan } from '@/services/banking/types';
 import {
   completeReconciliationJob,
@@ -13,7 +13,7 @@ import { ReconciliationRunStatus } from '@/database/resources/enums';
 export type ReconciliationPhase = 'header' | 'credits' | 'debits' | 'advices' | 'complete';
 
 export async function executeReconciliationPhase(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   phase: ReconciliationPhase,
   jobId?: string,
@@ -21,32 +21,32 @@ export async function executeReconciliationPhase(
 ) {
   switch (phase) {
     case 'header':
-      await recordReconciliation(tx, plan, jobId, planJson);
+      await recordReconciliation(client, plan, jobId, planJson);
       return;
     case 'credits':
-      await recordReconciledCredits(tx, plan, jobId);
+      await recordReconciledCredits(client, plan, jobId);
       return;
     case 'debits':
-      await recordReconciledDebits(tx, plan, jobId);
+      await recordReconciledDebits(client, plan, jobId);
       return;
     case 'advices':
-      await updateReconciledAdvices(tx, plan, jobId);
+      await updateReconciledAdvices(client, plan, jobId);
       return;
     case 'complete':
       if (jobId === undefined) throw new Error('Reconciliation completion requires jobId');
-      await completeReconciliationJob(tx, plan, jobId);
+      await completeReconciliationJob(client, plan, jobId);
       return;
   }
 }
 
 export async function finalizePreliminaryReconciliation(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId: string,
 ) {
-  await verifyReconciliationResult(tx, plan, jobId);
+  await verifyReconciliationResult(client, plan, jobId);
   const completedAt = new Date();
-  await tx.reconciliationRun.updateMany({
+  await client.reconciliationRun.updateMany({
     where: { jobId, status: ReconciliationRunStatus.VERIFYING },
     data: {
       status: ReconciliationRunStatus.COMPLETED,

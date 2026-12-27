@@ -1,20 +1,20 @@
 import { getFutureMatches } from '@datasert/cronjs-matcher';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { selectDueMerchantTasks } from '@/system/scheduling/merchants';
 import { selectDueTrusteeTasks } from '@/system/scheduling/trustees';
 
-export async function selectDueScheduledTasks(tx: TransactionClient, scheduledAt: Date) {
+export async function selectDueScheduledTasks(client: Database, scheduledAt: Date) {
   const [merchantTasks, trusteeTasks] = await Promise.all([
-    selectDueMerchantTasks(tx, scheduledAt),
-    selectDueTrusteeTasks(tx, scheduledAt),
+    selectDueMerchantTasks(client, scheduledAt),
+    selectDueTrusteeTasks(client, scheduledAt),
   ]);
 
   return [...merchantTasks, ...trusteeTasks];
 }
 
-export async function selectNextScheduledAt(tx: TransactionClient, from: Date, includeFrom = true) {
+export async function selectNextScheduledAt(client: Database, from: Date, includeFrom = true) {
   const [merchants, bankAccounts] = await Promise.all([
-    tx.merchant.findMany({
+    client.merchant.findMany({
       select: {
         acknowledgementFrequency: true,
         remittanceAdviceFrequency: true,
@@ -22,7 +22,7 @@ export async function selectNextScheduledAt(tx: TransactionClient, from: Date, i
         remittanceSimulation: { select: { remittanceFrequency: true } },
       },
     }),
-    tx.bankAccount.findMany({
+    client.bankAccount.findMany({
       where: { trusteeships: { some: {} } },
       select: {
         reconciliationFrequency: true,

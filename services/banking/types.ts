@@ -1,4 +1,4 @@
-import { type TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 export type BankingContext = {
   bankAccount: {
@@ -40,22 +40,22 @@ export type RetriedEntries = Array<[number, number]>;
 
 export type ReconciliationConfig = {
   regex: RegExp;
-  getEntries: (tx: TransactionClient, bankAccountId: number) => Promise<Entry[]>;
-  getAdvices: (tx: TransactionClient, bankAccountId: number) => Promise<Advice[]>;
+  getEntries: (client: Database, bankAccountId: number) => Promise<Entry[]>;
+  getAdvices: (client: Database, bankAccountId: number) => Promise<Advice[]>;
   saveReconciledEntries: (
     matchedEntries: MatchedEntries,
     terminalUnmatchedEntries: UnmatchedEntries,
     retriedEntries: RetriedEntries,
     countedEntryIds: number[],
     reconciliation: BankingContext['reconciliation'],
-    tx: TransactionClient,
+    client: Database,
   ) => Promise<void>;
   updateAdvicesAndDonations: (
     matchedAdvices: Map<string, MatchingAdvice>,
     donationIds: number[],
     reconciliationTimestamp: Date,
     reconciliationTag: string,
-    tx: TransactionClient,
+    client: Database,
   ) => Promise<void>;
 };
 

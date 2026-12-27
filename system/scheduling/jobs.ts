@@ -6,7 +6,7 @@ import {
   ScheduledJobType,
 } from '@/database/resources/enums';
 import type { PrismaClient } from '@/database/resources/client';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import { inTransaction, type Database } from '@/libraries/prisma';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 import {
   assertBankAccountReconciliationAvailable,
@@ -186,12 +186,12 @@ export function parseScheduledJobPlan(planJson: string): ScheduledJobPlan {
   return plan;
 }
 
-export async function discoverScheduledJobs(tx: TransactionClient, tasks: ScheduledTask[]) {
+export async function discoverScheduledJobs(client: Database, tasks: ScheduledTask[]) {
   for (const task of tasks) {
     const inputJson = serializeScheduledJobInput(task);
     let job;
     try {
-      job = await tx.scheduledJobRun.create({
+      job = await client.scheduledJobRun.create({
         data: {
           id: task.jobId,
           type: getScheduledJobType(task),
@@ -203,7 +203,7 @@ export async function discoverScheduledJobs(tx: TransactionClient, tasks: Schedu
     } catch (error) {
       // The deterministic primary key arbitrates concurrent discovery. A
       // matching readback means another dispatcher won safely.
-      job = await tx.scheduledJobRun.findUnique({ where: { id: task.jobId } });
+      job = await client.scheduledJobRun.findUnique({ where: { id: task.jobId } });
       if (job === null) throw error;
     }
     if (
@@ -271,8 +271,8 @@ function compareRecoverableJobsForDispatch(
   return left.id.localeCompare(right.id);
 }
 
-export async function loadRecoverableScheduledJobs(tx: TransactionClient, take = 100) {
-  return await tx.scheduledJobRun.findMany({
+export async function loadRecoverableScheduledJobs(client: Database, take = 100) {
+  return await client.scheduledJobRun.findMany({
     where: { status: incompleteScheduledJobStatusFilter() },
     orderBy: [{ updatedAt: 'asc' }, { scheduledAt: 'asc' }],
     take: Math.min(take, 100),
@@ -330,11 +330,11 @@ export function filterRecoverableJobsForDispatch(
 }
 
 async function assertPipelineReadyForSettlementSimulation(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   scheduledAt: Date,
 ) {
-  const settlementSimulation = await tx.scheduledJobRun.findFirst({
+  const settlementSimulation = await client.scheduledJobRun.findFirst({
     where: {
       type: ScheduledJobType.SETTLEMENT_SIMULATION,
       entityKey: String(bankAccountId),
@@ -352,11 +352,11 @@ async function assertPipelineReadyForSettlementSimulation(
 }
 
 async function assertPipelineReadyForRemittanceSimulation(
-  tx: TransactionClient,
+  client: Database,
   merchantId: number,
   scheduledAt: Date,
 ) {
-  const remittanceSimulation = await tx.scheduledJobRun.findFirst({
+  const remittanceSimulation = await client.scheduledJobRun.findFirst({
     where: {
       type: ScheduledJobType.REMITTANCE_SIMULATION,
       entityKey: String(merchantId),
@@ -374,13 +374,13 @@ async function assertPipelineReadyForRemittanceSimulation(
 }
 
 async function assertPipelineReadyForTrusteeReconciliation(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   scheduledAt: Date,
 ) {
-  await assertPipelineReadyForSettlementSimulation(tx, bankAccountId, scheduledAt);
+  await assertPipelineReadyForSettlementSimulation(client, bankAccountId, scheduledAt);
 
-  const merchants = await tx.merchant.findMany({
+  const merchants = await client.merchant.findMany({
     where: {
       partnerships: {
         some: {
@@ -393,12 +393,12 @@ async function assertPipelineReadyForTrusteeReconciliation(
     select: { id: true },
   });
   for (const { id } of merchants) {
-    await assertPipelineReadyForRemittanceSimulation(tx, id, scheduledAt);
+    await assertPipelineReadyForRemittanceSimulation(client, id, scheduledAt);
   }
 }
 
-export async function loadScheduledJob(tx: TransactionClient, jobId: string) {
-  const job = await tx.scheduledJobRun.findUnique({ where: { id: jobId } });
+export async function loadScheduledJob(client: Database, jobId: string) {
+  const job = await client.scheduledJobRun.findUnique({ where: { id: jobId } });
   if (job === null) throw new Error(`Scheduled job ${jobId} does not exist`);
   const input = parseScheduledJobInput(job.inputJson);
   if (input.jobId !== job.id) throw new Error(`Scheduled job ${jobId} input mismatch`);
@@ -418,11 +418,11 @@ export function reconciliationPlanFromJob(plan: ScheduledJobPlan) {
  * is reconciled once a minute at most. The first job reconciles; the others use its result.
  */
 async function preparePreliminaryReconciliation(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   scheduledAt: Date,
 ) {
-  const completed = await tx.reconciliationRun.findFirst({
+  const completed = await client.reconciliationRun.findFirst({
     where: {
       status: ReconciliationRunStatus.COMPLETED,
       reconciliation: { bankAccountId, createdAt: scheduledAt },
@@ -436,23 +436,25 @@ async function preparePreliminaryReconciliation(
       sharesReconciliation: true,
     };
   }
-  return { preliminaryReconciliation: await prepareReconciliation(tx, bankAccountId, scheduledAt) };
+  return {
+    preliminaryReconciliation: await prepareReconciliation(client, bankAccountId, scheduledAt),
+  };
 }
 
 async function preparePlan(
-  tx: TransactionClient,
+  client: Database,
   input: ScheduledJobInputV1,
 ): Promise<ScheduledJobPlan> {
   const scheduledAt = new Date(input.scheduledAt);
   switch (input.type) {
     case 'rotate-acknowledgement': {
       const [acknowledgements, remittances] = await Promise.all([
-        tx.acknowledgement.findMany({
+        client.acknowledgement.findMany({
           where: { partnershipId: input.partnershipId, status: AcknowledgementStatus.OPEN },
           orderBy: [{ createdAt: 'desc' }, { tag: 'asc' }],
           select: { tag: true },
         }),
-        tx.remittance.findMany({
+        client.remittance.findMany({
           where: {
             merchant: { partnerships: { some: { id: input.partnershipId } } },
             status: RemittanceStatus.OPEN,
@@ -472,15 +474,15 @@ async function preparePlan(
       return {
         version: 1,
         type: input.type,
-        ...(await prepareMerchantRemittanceIssuance(tx, {
+        ...(await prepareMerchantRemittanceIssuance(client, {
           merchantId: input.merchantId,
           timestamp: scheduledAt,
           scheduledJobId: input.jobId,
         })),
       };
     case 'simulate-merchant-remittance': {
-      const bankAccountId = await resolveMerchantTrusteeAccount(tx, input.merchantId);
-      const items = await tx.remittance.findMany({
+      const bankAccountId = await resolveMerchantTrusteeAccount(client, input.merchantId);
+      const items = await client.remittance.findMany({
         where: {
           merchantId: input.merchantId,
           amount: { gt: 0 },
@@ -503,7 +505,7 @@ async function preparePlan(
       };
     }
     case 'reconcile-trustee': {
-      const activeJob = await tx.scheduledJobRun.findFirst({
+      const activeJob = await client.scheduledJobRun.findFirst({
         where: {
           id: { not: input.jobId },
           type: ScheduledJobType.RECONCILIATION,
@@ -515,7 +517,7 @@ async function preparePlan(
       if (activeJob !== null) {
         throw new Error(`Active reconciliation job ${activeJob.id} must complete first`);
       }
-      const olderJob = await tx.scheduledJobRun.findFirst({
+      const olderJob = await client.scheduledJobRun.findFirst({
         where: {
           id: { not: input.jobId },
           type: ScheduledJobType.RECONCILIATION,
@@ -529,35 +531,39 @@ async function preparePlan(
       if (olderJob !== null) {
         throw new Error(`Older reconciliation job ${olderJob.id} must complete first`);
       }
-      await assertBankAccountReconciliationAvailable(tx, input.bankAccountId, input.jobId);
-      await assertPipelineReadyForTrusteeReconciliation(tx, input.bankAccountId, scheduledAt);
+      await assertBankAccountReconciliationAvailable(client, input.bankAccountId, input.jobId);
+      await assertPipelineReadyForTrusteeReconciliation(client, input.bankAccountId, scheduledAt);
       return {
         version: 1,
         type: input.type,
-        reconciliation: await prepareReconciliation(tx, input.bankAccountId, scheduledAt),
+        reconciliation: await prepareReconciliation(client, input.bankAccountId, scheduledAt),
       };
     }
     case 'collect-overdue-remittances': {
-      const bankAccountId = await resolveMerchantTrusteeAccount(tx, input.merchantId);
-      await assertBankAccountReconciliationAvailable(tx, bankAccountId, input.jobId);
-      await assertPipelineReadyForRemittanceSimulation(tx, input.merchantId, scheduledAt);
-      const reconciliation = await preparePreliminaryReconciliation(tx, bankAccountId, scheduledAt);
+      const bankAccountId = await resolveMerchantTrusteeAccount(client, input.merchantId);
+      await assertBankAccountReconciliationAvailable(client, bankAccountId, input.jobId);
+      await assertPipelineReadyForRemittanceSimulation(client, input.merchantId, scheduledAt);
+      const reconciliation = await preparePreliminaryReconciliation(
+        client,
+        bankAccountId,
+        scheduledAt,
+      );
       return {
         version: 1,
         type: input.type,
         bankAccountId,
         ...reconciliation,
         overdueRemittanceTags: withoutPaidAdvices(
-          await prepareOverdueRemittanceTags(tx, input.merchantId, scheduledAt),
+          await prepareOverdueRemittanceTags(client, input.merchantId, scheduledAt),
           reconciliation.preliminaryReconciliation.credits.advices,
         ),
       };
     }
     case 'settle-overdue-settlements': {
-      await assertBankAccountReconciliationAvailable(tx, input.bankAccountId, input.jobId);
-      await assertPipelineReadyForSettlementSimulation(tx, input.bankAccountId, scheduledAt);
+      await assertBankAccountReconciliationAvailable(client, input.bankAccountId, input.jobId);
+      await assertPipelineReadyForSettlementSimulation(client, input.bankAccountId, scheduledAt);
       const reconciliation = await preparePreliminaryReconciliation(
-        tx,
+        client,
         input.bankAccountId,
         scheduledAt,
       );
@@ -566,13 +572,13 @@ async function preparePlan(
         type: input.type,
         ...reconciliation,
         overdueSettlementTags: withoutPaidAdvices(
-          await prepareOverdueSettlementTags(tx, input.bankAccountId, scheduledAt),
+          await prepareOverdueSettlementTags(client, input.bankAccountId, scheduledAt),
           reconciliation.preliminaryReconciliation.debits.advices,
         ),
       };
     }
     case 'issue-trustee-settlements': {
-      const olderJob = await tx.scheduledJobRun.findFirst({
+      const olderJob = await client.scheduledJobRun.findFirst({
         where: {
           id: { not: input.jobId },
           type: ScheduledJobType.SETTLEMENT_ISSUANCE,
@@ -590,7 +596,7 @@ async function preparePlan(
         version: 1,
         type: input.type,
         ...(await prepareCharitySettlementIssuance(
-          tx,
+          client,
           input.bankAccountId,
           scheduledAt,
           input.jobId,
@@ -598,7 +604,7 @@ async function preparePlan(
       };
     }
     case 'simulate-trustee-settlement': {
-      const items = await tx.settlement.findMany({
+      const items = await client.settlement.findMany({
         where: {
           trusteeAccountId: input.bankAccountId,
           status: { in: ['SCHEDULED', 'PARTIAL', 'PENDING', 'INCOMPLETE'] },
@@ -620,23 +626,23 @@ async function preparePlan(
   }
 }
 
-export async function prepareScheduledJob(tx: TransactionClient, jobId: string) {
-  const { job, input } = await loadScheduledJob(tx, jobId);
+export async function prepareScheduledJob(client: Database, jobId: string) {
+  const { job, input } = await loadScheduledJob(client, jobId);
   const plan =
-    job.planJson === null ? await preparePlan(tx, input) : parseScheduledJobPlan(job.planJson);
+    job.planJson === null ? await preparePlan(client, input) : parseScheduledJobPlan(job.planJson);
   if (plan.type !== input.type) throw new Error(`Scheduled job ${jobId} plan type mismatch`);
   const planJson = stableJson(plan);
 
   if (job.planJson === null) {
-    await tx.scheduledJobRun.updateMany({
+    await client.scheduledJobRun.updateMany({
       where: { id: jobId, planJson: null, status: ScheduledJobStatus.DISCOVERED },
       data: { planJson, status: ScheduledJobStatus.PREPARED },
     });
   }
-  const persisted = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  const persisted = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
   if (persisted.planJson !== planJson) throw new Error(`Scheduled job ${jobId} plan changed`);
   if (persisted.status === ScheduledJobStatus.DISCOVERED) {
-    await tx.scheduledJobRun.updateMany({
+    await client.scheduledJobRun.updateMany({
       where: { id: jobId, status: ScheduledJobStatus.DISCOVERED },
       data: { status: ScheduledJobStatus.PREPARED },
     });
@@ -644,23 +650,23 @@ export async function prepareScheduledJob(tx: TransactionClient, jobId: string) 
   return plan;
 }
 
-async function setResultKey(tx: TransactionClient, jobId: string, resultKey: string) {
-  await tx.scheduledJobRun.updateMany({
+async function setResultKey(client: Database, jobId: string, resultKey: string) {
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, resultKey: null },
     data: { resultKey },
   });
-  const job = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  const job = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
   if (job.resultKey !== resultKey) throw new Error(`Scheduled job ${jobId} result key changed`);
 }
 
 async function completeRemittancePlan(
-  tx: TransactionClient,
+  client: Database,
   plan: RemittanceIssuancePlan,
   { merchantId, scheduledAt, jobId }: { merchantId: number; scheduledAt: string; jobId: string },
 ): Promise<RemittanceIssuancePlanData> {
   const { supersedingRemittance, issuedAt, sourceRemittanceTags } = plan;
   if (supersedingRemittance === undefined || issuedAt === undefined) {
-    return await prepareMerchantRemittanceIssuance(tx, {
+    return await prepareMerchantRemittanceIssuance(client, {
       merchantId,
       timestamp: new Date(scheduledAt),
       scheduledJobId: jobId,
@@ -688,20 +694,17 @@ async function issueRemittanceOnce(
   jobId: string,
   plan: RemittanceIssuancePlanData,
 ) {
-  await client.$transaction(
-    async (tx) => {
-      await tx.$queryRaw`SELECT 1 FROM "ScheduledJobRun" WHERE "id" = ${jobId} FOR UPDATE`;
-      const { resultKey } = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
-      if (resultKey !== null) return;
-      const remittance = await issueMerchantRemittance(tx, plan);
-      await setResultKey(tx, jobId, remittance?.tag ?? 'zero-work');
-    },
-    { maxWait: 10_000, timeout: 20_000 },
-  );
+  await inTransaction(client, async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "ScheduledJobRun" WHERE "id" = ${jobId} FOR UPDATE`;
+    const { resultKey } = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+    if (resultKey !== null) return;
+    const remittance = await issueMerchantRemittance(tx, plan);
+    await setResultKey(tx, jobId, remittance?.tag ?? 'zero-work');
+  });
 }
 
-export async function executeNonReconciliationJob(tx: PrismaClient, jobId: string) {
-  const { job, input } = await loadScheduledJob(tx, jobId);
+export async function executeNonReconciliationJob(client: PrismaClient, jobId: string) {
+  const { job, input } = await loadScheduledJob(client, jobId);
   if (job.planJson === null) throw new Error(`Scheduled job ${jobId} is not prepared`);
   const plan = parseScheduledJobPlan(job.planJson);
   if (plan.type === 'reconcile-trustee') throw new Error('Reconciliation uses phased execution');
@@ -712,7 +715,7 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
     throw new Error('Overdue settlement uses phased execution');
   }
 
-  await tx.scheduledJobRun.updateMany({
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.PREPARED },
     data: { status: ScheduledJobStatus.RUNNING, startedAt: new Date(input.scheduledAt) },
   });
@@ -723,26 +726,26 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
       // Fill the closing periods first, so that closing them counts the generated donations.
       for (const tag of plan.priorAcknowledgementTags) {
         await fillAcknowledgement({
-          client: tx,
+          client,
           tag,
           trigger: 'rotation',
           now: new Date(input.scheduledAt),
         });
       }
-      const acknowledgement = await ensureOpenAcknowledgement(tx, {
+      const acknowledgement = await ensureOpenAcknowledgement(client, {
         partnershipId: input.partnershipId,
         scheduled: true,
         timestamp: new Date(input.scheduledAt),
         scheduledJobId: jobId,
       });
-      await setResultKey(tx, jobId, acknowledgement.tag);
+      await setResultKey(client, jobId, acknowledgement.tag);
       break;
     }
     case 'issue-merchant-remittance': {
       if (input.type !== plan.type) throw new Error('Remittance input mismatch');
       if (job.resultKey !== null) break; // An earlier attempt has issued it.
       // Issuing ends the current periods early, so they get their last donations now.
-      const openAcknowledgements = await tx.acknowledgement.findMany({
+      const openAcknowledgements = await client.acknowledgement.findMany({
         where: {
           partnership: { merchantId: input.merchantId },
           status: AcknowledgementStatus.OPEN,
@@ -751,36 +754,36 @@ export async function executeNonReconciliationJob(tx: PrismaClient, jobId: strin
       });
       for (const { tag } of openAcknowledgements) {
         await fillAcknowledgement({
-          client: tx,
+          client,
           tag,
           trigger: 'remittance',
           now: new Date(input.scheduledAt),
         });
       }
       // Outside the transaction, so that new donations see at once which period is open.
-      await ensureOpenRemittance(tx, {
+      await ensureOpenRemittance(client, {
         merchantId: input.merchantId,
         scheduled: true,
         timestamp: new Date(input.scheduledAt),
       });
-      await issueRemittanceOnce(tx, jobId, await completeRemittancePlan(tx, plan, input));
+      await issueRemittanceOnce(client, jobId, await completeRemittancePlan(client, plan, input));
       break;
     }
     case 'simulate-merchant-remittance':
-      await recordMerchantInboundRemittances(tx, plan.items);
-      await setResultKey(tx, jobId, `credits:${plan.items.length}`);
+      await recordMerchantInboundRemittances(client, plan.items);
+      await setResultKey(client, jobId, `credits:${plan.items.length}`);
       break;
     case 'issue-trustee-settlements':
-      await issueCharitySettlements(tx, plan);
-      await setResultKey(tx, jobId, plan.paymentSchedule?.tag ?? 'zero-work');
+      await issueCharitySettlements(client, plan);
+      await setResultKey(client, jobId, plan.paymentSchedule?.tag ?? 'zero-work');
       break;
     case 'simulate-trustee-settlement':
-      await recordTrusteeOutboundSettlements(tx, plan.items);
-      await setResultKey(tx, jobId, `debits:${plan.items.length}`);
+      await recordTrusteeOutboundSettlements(client, plan.items);
+      await setResultKey(client, jobId, `debits:${plan.items.length}`);
       break;
   }
-  await verifyScheduledJobResult(tx, jobId);
-  await tx.scheduledJobRun.updateMany({
+  await verifyScheduledJobResult(client, jobId);
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.RUNNING },
     data: { status: ScheduledJobStatus.VERIFYING },
   });
@@ -807,15 +810,15 @@ function logJobVerification(
   });
 }
 
-export async function verifyScheduledJobResult(tx: TransactionClient, jobId: string) {
-  const { job, input } = await loadScheduledJob(tx, jobId);
+export async function verifyScheduledJobResult(client: Database, jobId: string) {
+  const { job, input } = await loadScheduledJob(client, jobId);
   if (job.planJson === null) throw new Error(`Scheduled job ${jobId} has no persisted plan`);
   const plan = parseScheduledJobPlan(job.planJson);
   switch (plan.type) {
     case 'rotate-acknowledgement': {
       if (input.type !== plan.type || job.resultKey === null)
         throw new Error('Missing acknowledgement result');
-      const result = await tx.acknowledgement.findUnique({
+      const result = await client.acknowledgement.findUnique({
         where: { tag: job.resultKey },
         include: { remittance: true },
       });
@@ -837,7 +840,7 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
       ) {
         throw new Error(`Remittance ${result.remittance.tag} is missing its scheduled job marker`);
       }
-      const unclosedPrior = await tx.acknowledgement.count({
+      const unclosedPrior = await client.acknowledgement.count({
         where: {
           tag: { in: plan.priorAcknowledgementTags.filter((tag) => tag !== result.tag) },
           status: AcknowledgementStatus.OPEN,
@@ -861,8 +864,8 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
       }
       const issued = job.resultKey === 'zero-work' ? 0 : 1;
       await verifyMerchantRemittanceIssuance(
-        tx,
-        await completeRemittancePlan(tx, plan, input),
+        client,
+        await completeRemittancePlan(client, plan, input),
         issued === 0 ? null : job.resultKey,
       );
       const counts = { sources: plan.sourceRemittanceTags.length, issuedRemittances: issued };
@@ -872,7 +875,9 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
     case 'simulate-merchant-remittance': {
       let actual = 0;
       for (const item of plan.items) {
-        const credits = await tx.credit.findMany({ where: { simulationKey: item.simulationKey } });
+        const credits = await client.credit.findMany({
+          where: { simulationKey: item.simulationKey },
+        });
         assertExactCount(credits.length, 1, `credit ${item.simulationKey}`);
         actual += credits.length;
         const credit = credits[0];
@@ -890,7 +895,9 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
     case 'simulate-trustee-settlement': {
       let actual = 0;
       for (const item of plan.items) {
-        const debits = await tx.debit.findMany({ where: { simulationKey: item.simulationKey } });
+        const debits = await client.debit.findMany({
+          where: { simulationKey: item.simulationKey },
+        });
         assertExactCount(debits.length, 1, `debit ${item.simulationKey}`);
         actual += debits.length;
         const debit = debits[0];
@@ -911,7 +918,7 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
       if (job.resultKey !== expectedResult) {
         throw new Error(`Settlement issuance ${jobId} has an incorrect result key`);
       }
-      await verifyCharitySettlementIssuance(tx, plan);
+      await verifyCharitySettlementIssuance(client, plan);
       logJobVerification(
         job,
         { paymentSchedules: plan.paymentSchedule === null ? 0 : 1, advices: plan.advices.length },
@@ -926,10 +933,10 @@ export async function verifyScheduledJobResult(tx: TransactionClient, jobId: str
   }
 }
 
-export async function completeScheduledJob(tx: TransactionClient, jobId: string) {
-  await verifyScheduledJobResult(tx, jobId);
+export async function completeScheduledJob(client: Database, jobId: string) {
+  await verifyScheduledJobResult(client, jobId);
   const verifiedAt = new Date();
-  await tx.scheduledJobRun.updateMany({
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.VERIFYING },
     data: {
       status: ScheduledJobStatus.COMPLETED,
@@ -938,21 +945,17 @@ export async function completeScheduledJob(tx: TransactionClient, jobId: string)
       lastError: null,
     },
   });
-  const completed = await tx.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
+  const completed = await client.scheduledJobRun.findUniqueOrThrow({ where: { id: jobId } });
   if (completed.status !== ScheduledJobStatus.COMPLETED) {
     throw new Error(`Scheduled job ${jobId} did not persist completion`);
   }
-  await verifyScheduledJobResult(tx, jobId);
+  await verifyScheduledJobResult(client, jobId);
   return completed;
 }
 
-export async function recordScheduledJobFailure(
-  tx: TransactionClient,
-  jobId: string,
-  error: unknown,
-) {
+export async function recordScheduledJobFailure(client: Database, jobId: string, error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
-  const result = await tx.scheduledJobRun.update({
+  const result = await client.scheduledJobRun.update({
     where: { id: jobId },
     data: { failureCount: { increment: 1 }, lastError: message.slice(0, 4_000) },
     select: { type: true, status: true, failureCount: true },
@@ -962,7 +965,7 @@ export async function recordScheduledJobFailure(
     result.status !== ScheduledJobStatus.COMPLETED &&
     result.status !== ScheduledJobStatus.FAILED
   ) {
-    await tx.scheduledJobRun.updateMany({
+    await client.scheduledJobRun.updateMany({
       where: {
         id: jobId,
         status: { notIn: [...TERMINAL_SCHEDULED_JOB_STATUSES] },

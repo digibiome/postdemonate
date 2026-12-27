@@ -1,4 +1,4 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 
 export type TrusteeSettlementSimulationItem = {
   simulationKey: string;
@@ -8,11 +8,11 @@ export type TrusteeSettlementSimulationItem = {
 };
 
 export async function recordTrusteeOutboundSettlements(
-  tx: TransactionClient,
+  client: Database,
   items: TrusteeSettlementSimulationItem[],
 ) {
   for (const item of items) {
-    await tx.debit.upsert({
+    await client.debit.upsert({
       where: { simulationKey: item.simulationKey },
       create: {
         bankAccountId: item.bankAccountId,

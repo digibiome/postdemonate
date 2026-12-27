@@ -1,12 +1,12 @@
-import { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 export async function reconcileCharitySettlementCount(
-  tx: TransactionClient,
+  client: Database,
   charityId: number,
   storedCount: number,
 ) {
-  const actualCount = await tx.settlement.count({ where: { charityId } });
+  const actualCount = await client.settlement.count({ where: { charityId } });
   if (storedCount < actualCount)
-    await tx.charity.update({
+    await client.charity.update({
       where: { id: charityId },
       data: { settlementAdviceCount: actualCount },
     });

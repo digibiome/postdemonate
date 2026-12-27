@@ -39,8 +39,8 @@ export function splitFailedEntries(
 // without the `ID` prefix that `domain/tags.ts` gives advices opened outside a scheduled job.
 export const creditConfig: ReconciliationConfig = {
   regex: /REM-[A-Za-z0-9]+-[A-Za-z0-9]+-(?:ID)?\d{7,12}-V\d+/,
-  getEntries: async (tx, bankAccountId) =>
-    await tx.credit.findMany({
+  getEntries: async (client, bankAccountId) =>
+    await client.credit.findMany({
       where: {
         bankAccountId,
         status: BankRecordStatus.UNRECONCILED,
@@ -59,8 +59,8 @@ export const creditConfig: ReconciliationConfig = {
         createdAt: 'asc',
       },
     }),
-  getAdvices: async (tx, bankAccountId) =>
-    await tx.remittance.findMany({
+  getAdvices: async (client, bankAccountId) =>
+    await client.remittance.findMany({
       where: {
         balance: { gt: 0 },
         ...remittancesForTrusteeBankAccount(bankAccountId),
@@ -72,13 +72,20 @@ export const creditConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedCredits, terminalUnmatchedCredits, retriedCredits, countedIds, reconciliation, tx) => {
-    await tx.credit.updateMany({
+  saveReconciledEntries: async (
+    matchedCredits,
+    terminalUnmatchedCredits,
+    retriedCredits,
+    countedIds,
+    reconciliation,
+    client,
+  ) => {
+    await client.credit.updateMany({
       where: { id: { in: countedIds } },
       data: { countedAt: reconciliation.timestamp },
     });
     for (const [id, tag] of matchedCredits) {
-      await tx.creditReconciliation.upsert({
+      await client.creditReconciliation.upsert({
         where: { creditId: id },
         create: {
           creditId: id,
@@ -88,7 +95,7 @@ export const creditConfig: ReconciliationConfig = {
         update: {},
       });
     }
-    await tx.credit.updateMany({
+    await client.credit.updateMany({
       where: { id: { in: Array.from(matchedCredits.keys()) } },
       data: {
         status: BankRecordStatus.RECONCILED,
@@ -96,7 +103,7 @@ export const creditConfig: ReconciliationConfig = {
         updatedAt: reconciliation.timestamp,
       },
     });
-    await tx.credit.updateMany({
+    await client.credit.updateMany({
       where: { id: { in: Array.from(terminalUnmatchedCredits) } },
       data: {
         status: BankRecordStatus.UNMATCHED,
@@ -105,7 +112,7 @@ export const creditConfig: ReconciliationConfig = {
       },
     });
     for (const [id, matchAttemptCount] of retriedCredits) {
-      await tx.credit.update({
+      await client.credit.update({
         where: { id },
         data: { matchAttemptCount, updatedAt: reconciliation.timestamp },
       });
@@ -116,12 +123,11 @@ export const creditConfig: ReconciliationConfig = {
     donationIds,
     reconciliationTimestamp,
     reconciliationTag,
-    tx,
+    client,
   ) => {
     for (const [tag, remittance] of matchedRemittances) {
-      const status =
-        remittance.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
-      await tx.remittance.update({
+      const status = remittance.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
+      await client.remittance.update({
         where: { tag },
         data: {
           balance: remittance.balance,
@@ -131,7 +137,7 @@ export const creditConfig: ReconciliationConfig = {
         },
       });
       if (status === RemittanceStatus.RECEIVED) {
-        await tx.donation.updateMany({
+        await client.donation.updateMany({
           where: {
             id: { in: donationIds },
             acknowledgement: { remittanceTag: tag },
@@ -148,8 +154,8 @@ export const creditConfig: ReconciliationConfig = {
 };
 export const debitConfig: ReconciliationConfig = {
   regex: /ADV-[A-Za-z0-9]+-[A-Za-z0-9]+-(?:ID)?\d{7,12}-V\d+/,
-  getEntries: (tx, bankAccountId) =>
-    tx.debit.findMany({
+  getEntries: (client, bankAccountId) =>
+    client.debit.findMany({
       where: {
         bankAccountId,
         status: BankRecordStatus.UNRECONCILED,
@@ -168,8 +174,8 @@ export const debitConfig: ReconciliationConfig = {
         createdAt: 'asc',
       },
     }),
-  getAdvices: (tx, bankAccountId) =>
-    tx.settlement.findMany({
+  getAdvices: (client, bankAccountId) =>
+    client.settlement.findMany({
       where: {
         trusteeAccountId: bankAccountId,
         balance: { gt: 0 },
@@ -181,13 +187,20 @@ export const debitConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedDebits, terminalUnmatchedDebits, retriedDebits, countedIds, reconciliation, tx) => {
-    await tx.debit.updateMany({
+  saveReconciledEntries: async (
+    matchedDebits,
+    terminalUnmatchedDebits,
+    retriedDebits,
+    countedIds,
+    reconciliation,
+    client,
+  ) => {
+    await client.debit.updateMany({
       where: { id: { in: countedIds } },
       data: { countedAt: reconciliation.timestamp },
     });
     for (const [id, tag] of matchedDebits) {
-      await tx.debitReconciliation.upsert({
+      await client.debitReconciliation.upsert({
         where: { debitId: id },
         create: {
           debitId: id,
@@ -197,7 +210,7 @@ export const debitConfig: ReconciliationConfig = {
         update: {},
       });
     }
-    await tx.debit.updateMany({
+    await client.debit.updateMany({
       where: { id: { in: Array.from(matchedDebits.keys()) } },
       data: {
         status: BankRecordStatus.RECONCILED,
@@ -205,7 +218,7 @@ export const debitConfig: ReconciliationConfig = {
         updatedAt: reconciliation.timestamp,
       },
     });
-    await tx.debit.updateMany({
+    await client.debit.updateMany({
       where: { id: { in: Array.from(terminalUnmatchedDebits) } },
       data: {
         status: BankRecordStatus.UNMATCHED,
@@ -214,7 +227,7 @@ export const debitConfig: ReconciliationConfig = {
       },
     });
     for (const [id, matchAttemptCount] of retriedDebits) {
-      await tx.debit.update({
+      await client.debit.update({
         where: { id },
         data: { matchAttemptCount, updatedAt: reconciliation.timestamp },
       });
@@ -225,12 +238,11 @@ export const debitConfig: ReconciliationConfig = {
     donationIds,
     reconciliationTimestamp,
     reconciliationTag,
-    tx,
+    client,
   ) => {
     for (const [tag, settlement] of matchedSettlements) {
-      const status =
-        settlement.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
-      await tx.settlement.update({
+      const status = settlement.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
+      await client.settlement.update({
         where: { tag },
         data: {
           balance: settlement.balance,

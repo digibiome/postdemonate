@@ -1,5 +1,5 @@
 import { DonationStatus } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { stableID } from '@/domain/tags';
 import { getNextOccurrence } from '@/system/scheduling/cron';
 import { reconcileCharitySettlementCount } from '@/services/delivery/reconcilation';
@@ -7,12 +7,12 @@ import type { SettlementIssuancePlanData } from '@/services/delivery/types';
 import { equalNumbers, equalStrings } from '@/services/delivery/utilities';
 
 export async function prepareCharitySettlementIssuance(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   timestamp: Date,
   scheduledJobId: string,
 ): Promise<SettlementIssuancePlanData> {
-  const bankAccount = await tx.bankAccount.findUnique({
+  const bankAccount = await client.bankAccount.findUnique({
     where: { id: bankAccountId },
     select: {
       id: true,
@@ -35,7 +35,7 @@ export async function prepareCharitySettlementIssuance(
     throw new Error('Settlement issuance currently supports MYR only');
   }
 
-  const donations = await tx.donation.findMany({
+  const donations = await client.donation.findMany({
     where: {
       status: DonationStatus.REMITTED,
       settlementTag: null,
@@ -121,13 +121,10 @@ export async function prepareCharitySettlementIssuance(
   };
 }
 
-export async function issueCharitySettlements(
-  tx: TransactionClient,
-  plan: SettlementIssuancePlanData,
-) {
+export async function issueCharitySettlements(client: Database, plan: SettlementIssuancePlanData) {
   const payment = plan.paymentSchedule;
   if (payment === null) return;
-  await tx.paymentSchedule.upsert({
+  await client.paymentSchedule.upsert({
     where: { tag: payment.tag },
     create: {
       ...payment,
@@ -138,7 +135,7 @@ export async function issueCharitySettlements(
   });
 
   for (const advice of plan.advices) {
-    await tx.settlement.upsert({
+    await client.settlement.upsert({
       where: { tag: advice.tag },
       create: {
         tag: advice.tag,
@@ -155,7 +152,7 @@ export async function issueCharitySettlements(
       update: {},
     });
     for (const remittanceTag of advice.remittanceTags) {
-      await tx.remittanceSettlement.upsert({
+      await client.remittanceSettlement.upsert({
         where: {
           remittanceTag_settlementTag: { remittanceTag, settlementTag: advice.tag },
         },
@@ -163,7 +160,7 @@ export async function issueCharitySettlements(
         update: {},
       });
     }
-    await tx.donation.updateMany({
+    await client.donation.updateMany({
       where: {
         id: { in: advice.donationIds },
         status: DonationStatus.REMITTED,
@@ -171,16 +168,16 @@ export async function issueCharitySettlements(
       },
       data: { settlementTag: advice.tag, status: DonationStatus.SCHEDULED },
     });
-    const charity = await tx.charity.findUniqueOrThrow({
+    const charity = await client.charity.findUniqueOrThrow({
       where: { id: advice.charityId },
       select: { settlementAdviceCount: true },
     });
-    await reconcileCharitySettlementCount(tx, advice.charityId, charity.settlementAdviceCount);
+    await reconcileCharitySettlementCount(client, advice.charityId, charity.settlementAdviceCount);
   }
 }
 
 export async function verifyCharitySettlementIssuance(
-  tx: TransactionClient,
+  client: Database,
   plan: SettlementIssuancePlanData,
 ) {
   const payment = plan.paymentSchedule;
@@ -188,7 +185,7 @@ export async function verifyCharitySettlementIssuance(
     if (plan.advices.length !== 0) throw new Error('Zero-work settlement plan contains advices');
     return;
   }
-  const storedPayment = await tx.paymentSchedule.findUnique({
+  const storedPayment = await client.paymentSchedule.findUnique({
     where: { tag: payment.tag },
     include: { settlements: { orderBy: { tag: 'asc' } } },
   });
@@ -213,7 +210,7 @@ export async function verifyCharitySettlementIssuance(
   }
 
   for (const advice of plan.advices) {
-    const stored = await tx.settlement.findUnique({
+    const stored = await client.settlement.findUnique({
       where: { tag: advice.tag },
       include: {
         donations: { orderBy: { id: 'asc' }, select: { id: true, status: true } },

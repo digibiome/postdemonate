@@ -6,7 +6,7 @@ import {
   ScheduledJobStatus,
   SettlementStatus,
 } from '@/database/resources/enums';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { formatTimestamp } from '@/domain/tags';
 import type { ReconciliationPlan, ScheduledMatchingAdvice } from '@/services/banking/types';
 
@@ -45,11 +45,11 @@ const OPEN_SETTLEMENT_STATUSES = [
 const ACTIVE_JOB_STATUSES = [ScheduledJobStatus.RUNNING, ScheduledJobStatus.VERIFYING] as const;
 
 export async function assertBankAccountReconciliationAvailable(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   jobId: string,
 ) {
-  const activeReconciliation = await tx.reconciliationRun.findFirst({
+  const activeReconciliation = await client.reconciliationRun.findFirst({
     where: {
       jobId: { not: jobId },
       status: { not: ReconciliationRunStatus.COMPLETED },
@@ -61,7 +61,7 @@ export async function assertBankAccountReconciliationAvailable(
   if (activeReconciliation !== null) {
     throw new Error(`Active reconciliation ${activeReconciliation.jobId} must complete first`);
   }
-  const activeOverdue = await tx.overdueRun.findFirst({
+  const activeOverdue = await client.overdueRun.findFirst({
     where: {
       jobId: { not: jobId },
       status: { not: OverdueRunStatus.COMPLETED },
@@ -76,11 +76,11 @@ export async function assertBankAccountReconciliationAvailable(
 }
 
 export async function prepareOverdueRemittanceTags(
-  tx: TransactionClient,
+  client: Database,
   merchantId: number,
   scheduledAt: Date,
 ) {
-  const remittances = await tx.remittance.findMany({
+  const remittances = await client.remittance.findMany({
     where: {
       merchantId,
       balance: { gt: 0 },
@@ -94,11 +94,11 @@ export async function prepareOverdueRemittanceTags(
 }
 
 export async function prepareOverdueSettlementTags(
-  tx: TransactionClient,
+  client: Database,
   bankAccountId: number,
   scheduledAt: Date,
 ) {
-  const settlements = await tx.settlement.findMany({
+  const settlements = await client.settlement.findMany({
     where: {
       trusteeAccountId: bankAccountId,
       balance: { gt: 0 },
@@ -127,29 +127,29 @@ export function withoutPaidAdvices(tags: string[], advices: ScheduledMatchingAdv
 
 /** Starts a job that uses a reconciliation another job has completed. */
 export async function adoptPreliminaryReconciliation(
-  tx: TransactionClient,
+  client: Database,
   plan: ReconciliationPlan,
   jobId: string,
 ) {
   const { tag } = plan.reconciliation;
-  const run = await tx.reconciliationRun.findUnique({ where: { reconciliationTag: tag } });
+  const run = await client.reconciliationRun.findUnique({ where: { reconciliationTag: tag } });
   if (run?.status !== ReconciliationRunStatus.COMPLETED) {
     throw new Error(`Shared reconciliation ${tag} is not complete`);
   }
-  await tx.scheduledJobRun.updateMany({
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.PREPARED },
     data: { status: ScheduledJobStatus.RUNNING, startedAt: new Date(), resultKey: tag },
   });
 }
 
 export async function recordOverdueRun(
-  tx: TransactionClient,
+  client: Database,
   jobId: string,
   planJson: string,
   preliminaryReconciliationTag: string,
   expectedOverdueCount: number,
 ) {
-  const run = await tx.overdueRun.upsert({
+  const run = await client.overdueRun.upsert({
     where: { jobId },
     create: {
       jobId,
@@ -170,22 +170,22 @@ export async function recordOverdueRun(
 }
 
 export async function markOverdueRemittances(
-  tx: TransactionClient,
+  client: Database,
   plan: CollectOverdueRemittancesPlan,
   jobId: string,
 ) {
   const scheduledAt = new Date(plan.preliminaryReconciliation.reconciliation.timestamp);
-  await tx.overdueRun.updateMany({
+  await client.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.PRELIMINARY_RECONCILIATION },
     data: { status: OverdueRunStatus.MARKING_OVERDUE },
   });
   for (const tag of plan.overdueRemittanceTags) {
-    const remittance = await tx.remittance.findUnique({ where: { tag } });
+    const remittance = await client.remittance.findUnique({ where: { tag } });
     if (remittance === null) throw new Error(`Remittance ${tag} does not exist`);
     // Only an earlier attempt at this job can have written this notice. Its remittance is then
     // already marked, or open again because the retry repeated the reconciliation.
     const supplementaryTag = supplementaryRemittanceTag(tag, scheduledAt);
-    const supplementary = await tx.remittanceSupplementary.findUnique({
+    const supplementary = await client.remittanceSupplementary.findUnique({
       where: { tag: supplementaryTag },
     });
     const isOpen = OPEN_REMITTANCE_STATUSES.includes(
@@ -196,7 +196,7 @@ export async function markOverdueRemittances(
       throw new Error(`Remittance ${tag} is not eligible for overdue collection`);
     }
     if (supplementary === null) {
-      await tx.remittanceSupplementary.create({
+      await client.remittanceSupplementary.create({
         data: {
           tag: supplementaryTag,
           remittanceTag: tag,
@@ -204,11 +204,11 @@ export async function markOverdueRemittances(
         },
       });
     }
-    await tx.remittance.update({
+    await client.remittance.update({
       where: { tag },
       data: { status: RemittanceStatus.DELAYED },
     });
-    await tx.donation.updateMany({
+    await client.donation.updateMany({
       where: {
         acknowledgement: { remittanceTag: tag },
         status: { in: [DonationStatus.ACKNOWLEDGED, DonationStatus.ISSUED] },
@@ -216,29 +216,29 @@ export async function markOverdueRemittances(
       data: { status: DonationStatus.DELAYED },
     });
   }
-  await tx.overdueRun.updateMany({
+  await client.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.MARKING_OVERDUE },
     data: { status: OverdueRunStatus.VERIFYING },
   });
 }
 
 export async function markOverdueSettlements(
-  tx: TransactionClient,
+  client: Database,
   plan: SettleOverdueSettlementsPlan,
   jobId: string,
 ) {
   const scheduledAt = new Date(plan.preliminaryReconciliation.reconciliation.timestamp);
-  await tx.overdueRun.updateMany({
+  await client.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.PRELIMINARY_RECONCILIATION },
     data: { status: OverdueRunStatus.MARKING_OVERDUE },
   });
   for (const tag of plan.overdueSettlementTags) {
-    const settlement = await tx.settlement.findUnique({ where: { tag } });
+    const settlement = await client.settlement.findUnique({ where: { tag } });
     if (settlement === null) throw new Error(`Settlement ${tag} does not exist`);
     // Only an earlier attempt at this job can have written this notice. Its settlement is then
     // already marked, or open again because the retry repeated the reconciliation.
     const supplementaryTag = supplementarySettlementTag(tag, scheduledAt);
-    const supplementary = await tx.settlementSupplementary.findUnique({
+    const supplementary = await client.settlementSupplementary.findUnique({
       where: { tag: supplementaryTag },
     });
     const isOpen = OPEN_SETTLEMENT_STATUSES.includes(
@@ -249,7 +249,7 @@ export async function markOverdueSettlements(
       throw new Error(`Settlement ${tag} is not eligible for overdue settlement`);
     }
     if (supplementary === null) {
-      await tx.settlementSupplementary.create({
+      await client.settlementSupplementary.create({
         data: {
           tag: supplementaryTag,
           settlementTag: tag,
@@ -257,11 +257,11 @@ export async function markOverdueSettlements(
         },
       });
     }
-    await tx.settlement.update({
+    await client.settlement.update({
       where: { tag },
       data: { status: SettlementStatus.PENDING },
     });
-    await tx.donation.updateMany({
+    await client.donation.updateMany({
       where: {
         settlementTag: tag,
         status: DonationStatus.SCHEDULED,
@@ -269,18 +269,18 @@ export async function markOverdueSettlements(
       data: { status: DonationStatus.PENDING },
     });
   }
-  await tx.overdueRun.updateMany({
+  await client.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.MARKING_OVERDUE },
     data: { status: OverdueRunStatus.VERIFYING },
   });
 }
 
 export async function verifyOverduePipelineResult(
-  tx: TransactionClient,
+  client: Database,
   plan: OverduePipelinePlan,
   jobId: string,
 ) {
-  const run = await tx.overdueRun.findUnique({ where: { jobId } });
+  const run = await client.overdueRun.findUnique({ where: { jobId } });
   if (run === null) throw new Error(`Overdue run ${jobId} is missing`);
   const expectedCount =
     plan.type === 'collect-overdue-remittances'
@@ -294,11 +294,11 @@ export async function verifyOverduePipelineResult(
   }
   if (plan.type === 'collect-overdue-remittances') {
     for (const tag of plan.overdueRemittanceTags) {
-      const remittance = await tx.remittance.findUnique({ where: { tag } });
+      const remittance = await client.remittance.findUnique({ where: { tag } });
       if (remittance === null || remittance.status !== RemittanceStatus.DELAYED) {
         throw new Error(`Remittance ${tag} was not marked overdue`);
       }
-      const supplementary = await tx.remittanceSupplementary.findFirst({
+      const supplementary = await client.remittanceSupplementary.findFirst({
         where: { remittanceTag: tag },
         orderBy: { createdAt: 'desc' },
       });
@@ -309,11 +309,11 @@ export async function verifyOverduePipelineResult(
     return;
   }
   for (const tag of plan.overdueSettlementTags) {
-    const settlement = await tx.settlement.findUnique({ where: { tag } });
+    const settlement = await client.settlement.findUnique({ where: { tag } });
     if (settlement === null || settlement.status !== SettlementStatus.PENDING) {
       throw new Error(`Settlement ${tag} was not marked overdue`);
     }
-    const supplementary = await tx.settlementSupplementary.findFirst({
+    const supplementary = await client.settlementSupplementary.findFirst({
       where: { settlementTag: tag },
       orderBy: { createdAt: 'desc' },
     });
@@ -324,13 +324,13 @@ export async function verifyOverduePipelineResult(
 }
 
 export async function completeOverduePipelineJob(
-  tx: TransactionClient,
+  client: Database,
   plan: OverduePipelinePlan,
   jobId: string,
 ) {
-  await verifyOverduePipelineResult(tx, plan, jobId);
+  await verifyOverduePipelineResult(client, plan, jobId);
   const completedAt = new Date();
-  await tx.overdueRun.updateMany({
+  await client.overdueRun.updateMany({
     where: { jobId, status: OverdueRunStatus.VERIFYING },
     data: {
       status: OverdueRunStatus.COMPLETED,
@@ -338,12 +338,12 @@ export async function completeOverduePipelineJob(
       completedAt,
     },
   });
-  await tx.scheduledJobRun.updateMany({
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.RUNNING },
     data: { status: ScheduledJobStatus.VERIFYING, verifiedAt: completedAt },
   });
-  await verifyOverduePipelineResult(tx, plan, jobId);
-  await tx.scheduledJobRun.updateMany({
+  await verifyOverduePipelineResult(client, plan, jobId);
+  await client.scheduledJobRun.updateMany({
     where: { id: jobId, status: ScheduledJobStatus.VERIFYING },
     data: {
       status: ScheduledJobStatus.COMPLETED,
