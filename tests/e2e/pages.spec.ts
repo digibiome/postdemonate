@@ -43,6 +43,34 @@ for (const path of ['/', '/besco', '/campaigns', '/ack/none']) {
   });
 }
 
+// One page for each root layout; the donations and the report do not need to exist. Safari looks for
+// the manifest in the head only.
+for (const path of [
+  '/',
+  '/besco',
+  '/besco/receipt/none',
+  '/besco/print/none',
+  '/campaigns',
+  '/ack/none',
+  '/ground',
+]) {
+  test(`${path} saves to the home screen as the whole demo, opening at its home page`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const link = page.locator('head > link[rel="manifest"]');
+    await expect(link).toHaveCount(1);
+    const response = await page.request.get((await link.getAttribute('href')) ?? '');
+    expect(response.ok()).toBe(true);
+    expect(await response.json()).toMatchObject({
+      id: '/',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+    });
+  });
+}
+
 for (const path of ['/', '/donations']) {
   test(`${path} has a menu that tells screen readers whether it is open`, async ({ page }) => {
     await page.goto(path);

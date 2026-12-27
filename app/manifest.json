@@ -1,6 +1,9 @@
 {
+  "id": "/",
   "name": "Postdonate",
   "short_name": "Postdonate",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
