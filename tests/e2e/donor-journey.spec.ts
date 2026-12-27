@@ -74,6 +74,9 @@ async function donate(page: Page) {
 }
 
 test('donor can check out, and inspect tracking and reports', async ({ page }) => {
+  // Headless Chromium blocks notifications. The tracking page then explains that in a longer note,
+  // which moves the report link just as the test clicks it.
+  await stubPushSubscription(page);
   await page.goto('/mcgyver');
 
   await page.getByRole('button', { name: 'Round up RM0.08' }).click();

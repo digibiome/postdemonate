@@ -1,4 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  createTrackingWithClient,
+  deleteTrackingWithClient,
+  updateTrackingStatusWithClient,
+} from '@/repositories/tracking';
+import { ensureTrackerProfileWithClient } from '@/services/account/tracker/profile';
+import { getFollowingDonationsWithClient } from '@/services/tracking';
+import { readTrackingDonationWithClient } from '@/services/tracking/donation';
+import { followDonationWithClient, unfollowDonationWithClient } from '@/services/tracking/follow';
+import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('isolated donation tracking', () => {
@@ -6,40 +16,36 @@ describe.sequential('isolated donation tracking', () => {
   let donationTag: string;
   const userId = 'tracking-test-user';
 
-  beforeAll(async () => {
-    fixture = await startDatabaseFixture();
-    const [journey] = await fixture.sql<{
-      partnershipId: number;
-      pointId: number;
-      currency: 'MYR';
-      amounts: number[];
-    }>(
-      `SELECT partnershipId, pointId, currency, amounts
-       FROM DemoJourney WHERE key = 'mcgyver'`,
-    );
-    const donation = await fixture.rpc<{
-      ok: true;
-      data: { tag: string };
-    }>({
-      action: 'createDonation',
+  async function addUser(id: string, name: string, isAnonymous = false) {
+    const at = new Date('2027-04-01T00:00:00.000Z');
+    await fixture.client.user.create({
       data: {
-        partnershipId: journey.partnershipId,
-        pointId: journey.pointId,
-        currency: journey.currency,
-        amount: journey.amounts[0],
-        timezone: 'Asia/Kuala_Lumpur',
-        timestamp: '2027-04-01T00:00:00.000Z',
+        id,
+        name,
+        email: `${id}@example.test`,
+        emailVerified: !isAnonymous,
+        createdAt: at,
+        updatedAt: at,
+        isAnonymous,
       },
     });
-    if (!donation.body.ok) throw new Error(donation.body.error);
-    donationTag = donation.body.result.data.tag;
-    await fixture.run(
-      `INSERT INTO User
-       (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
-       VALUES (?, 'Tracking Test', ?, TRUE, ?, ?, FALSE)`,
-      [userId, 'tracking@example.test', '2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
-    );
-    await fixture.rpc({ action: 'trackerProfileEnsure', userId });
+  }
+
+  beforeAll(async () => {
+    fixture = await startDatabaseFixture();
+    const { client } = fixture;
+    const { partnershipId, pointId, currency, amounts } =
+      await client.demoJourney.findUniqueOrThrow({ where: { key: 'mcgyver' } });
+    ({ tag: donationTag } = await makeDonation(client, {
+      partnershipId,
+      pointId,
+      currency,
+      amount: amounts[0],
+      timezone: 'Asia/Kuala_Lumpur',
+      timestamp: new Date('2027-04-01T00:00:00.000Z'),
+    }));
+    await addUser(userId, 'Tracking Test');
+    await ensureTrackerProfileWithClient(client, userId);
   });
 
   afterAll(async () => {
@@ -47,130 +53,75 @@ describe.sequential('isolated donation tracking', () => {
   });
 
   it('upserts, updates, and deletes a tracker without leaking database state', async () => {
+    const { client } = fixture;
     for (const timezone of ['Asia/Kuala_Lumpur', 'UTC']) {
-      await fixture.rpc({
-        action: 'trackingCreate',
+      await createTrackingWithClient(client, {
         userId,
         donationTag,
         status: 'TRACKING',
         timezone,
       });
     }
-    const [tracking] = await fixture.sql<{ id: number; status: string; timezone: string }>(
-      'SELECT id, status, timezone FROM Tracking WHERE userId = ? AND donationTag = ?',
-      [userId, donationTag],
-    );
-    expect(tracking).toMatchObject({ status: 'TRACKING', timezone: 'UTC' });
+    const trackings = await client.tracking.findMany({ where: { userId, donationTag } });
+    expect(trackings).toMatchObject([{ status: 'TRACKING', timezone: 'UTC' }]);
+    const [{ id }] = trackings;
 
-    await fixture.rpc({
-      action: 'trackingUpdate',
-      ids: [tracking.id],
+    await updateTrackingStatusWithClient(client, [id], 'REMITTED');
+    expect(await client.tracking.findUniqueOrThrow({ where: { id } })).toMatchObject({
       status: 'REMITTED',
     });
-    const [updated] = await fixture.sql<{ status: string }>(
-      'SELECT status FROM Tracking WHERE id = ?',
-      [tracking.id],
-    );
-    expect(updated.status).toBe('REMITTED');
 
-    await fixture.rpc({ action: 'trackingDelete', userId, donationTag });
-    const [remaining] = await fixture.sql<{ count: number }>(
-      'SELECT COUNT(*) AS count FROM Tracking WHERE id = ?',
-      [tracking.id],
-    );
-    expect(remaining.count).toBe(0);
+    await deleteTrackingWithClient(client, { userId, donationTag });
+    expect(await client.tracking.count({ where: { id } })).toBe(0);
   });
 
   it('lets anonymous and signed-in visitors follow, and reads and unfollows only their own', async () => {
-    await fixture.run(
-      `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
-       VALUES ('anonymous-tracker', 'Anonymous', 'anonymous@example.test', FALSE, ?, ?, TRUE)`,
-      ['2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
-    );
-    await fixture.rpc({
-      action: 'trackingFollow',
+    const { client } = fixture;
+    await addUser('anonymous-tracker', 'Anonymous', true);
+    await followDonationWithClient(client, {
       userId: 'anonymous-tracker',
       donationTag,
       timezone: 'UTC',
     });
 
-    await fixture.rpc({
-      action: 'trackingFollow',
-      userId,
-      donationTag,
-      timezone: 'Asia/Kuala_Lumpur',
-    });
-    await fixture.rpc({ action: 'trackingFollow', userId, donationTag, timezone: 'UTC' });
-    const followed = await fixture.rpc<{ tracking: Array<{ timezone: string }> }>({
-      action: 'trackingRead',
-      userId,
-      donationTag,
-    });
-    if (!followed.body.ok) throw new Error(followed.body.error);
-    expect(followed.body.result.tracking).toEqual([
+    for (const timezone of ['Asia/Kuala_Lumpur', 'UTC']) {
+      await followDonationWithClient(client, { userId, donationTag, timezone });
+    }
+    const followed = await readTrackingDonationWithClient(client, donationTag, userId);
+    expect(followed?.tracking).toEqual([
       {
         id: expect.any(Number),
         status: 'TRACKING',
         timezone: 'UTC',
-        createdAt: expect.any(String),
+        createdAt: expect.any(Date),
       },
     ]);
-    const listed = await fixture.rpc<Array<{ tag: string }>>({
-      action: 'trackingList',
-      userId,
-    });
-    if (!listed.body.ok) throw new Error(listed.body.error);
-    expect(listed.body.result).toEqual([{ tag: donationTag }]);
+    expect(await getFollowingDonationsWithClient(client, userId)).toEqual([{ tag: donationTag }]);
 
-    await fixture.rpc({ action: 'trackingUnfollow', userId, donationTag });
-    const unfollowed = await fixture.rpc<{ tracking: unknown[] }>({
-      action: 'trackingRead',
-      userId,
-      donationTag,
-    });
-    if (!unfollowed.body.ok) throw new Error(unfollowed.body.error);
-    expect(unfollowed.body.result.tracking).toEqual([]);
-    const emptyList = await fixture.rpc<Array<{ tag: string }>>({
-      action: 'trackingList',
-      userId,
-    });
-    if (!emptyList.body.ok) throw new Error(emptyList.body.error);
-    expect(emptyList.body.result).toEqual([]);
-    const others = await fixture.rpc<Array<{ tag: string }>>({
-      action: 'trackingList',
-      userId: 'anonymous-tracker',
-    });
-    if (!others.body.ok) throw new Error(others.body.error);
-    expect(others.body.result).toEqual([{ tag: donationTag }]);
+    await unfollowDonationWithClient(client, { userId, donationTag });
+    const unfollowed = await readTrackingDonationWithClient(client, donationTag, userId);
+    expect(unfollowed?.tracking).toEqual([]);
+    expect(await getFollowingDonationsWithClient(client, userId)).toEqual([]);
+    expect(await getFollowingDonationsWithClient(client, 'anonymous-tracker')).toEqual([
+      { tag: donationTag },
+    ]);
   });
 
   it('cascades tracker memberships and followed donations when an account is deleted', async () => {
+    const { client } = fixture;
     const deletedUserId = 'deleted-tracker';
-    await fixture.run(
-      `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous)
-       VALUES (?, 'Deleted Tracker', ?, TRUE, ?, ?, FALSE)`,
-      [
-        deletedUserId,
-        'deleted@example.test',
-        '2027-04-01T00:00:00.000Z',
-        '2027-04-01T00:00:00.000Z',
-      ],
-    );
-    await fixture.rpc({ action: 'trackerProfileEnsure', userId: deletedUserId });
-    await fixture.rpc({
-      action: 'trackingCreate',
+    await addUser(deletedUserId, 'Deleted Tracker');
+    await ensureTrackerProfileWithClient(client, deletedUserId);
+    await createTrackingWithClient(client, {
       userId: deletedUserId,
       donationTag,
       status: 'TRACKING',
       timezone: 'UTC',
     });
-    await fixture.run('DELETE FROM User WHERE id = ?', [deletedUserId]);
-    const [rows] = await fixture.sql<{ profiles: number; trackings: number }>(
-      `SELECT
-         (SELECT COUNT(*) FROM TrackerProfile WHERE userId = ?) AS profiles,
-         (SELECT COUNT(*) FROM Tracking WHERE userId = ?) AS trackings`,
-      [deletedUserId, deletedUserId],
-    );
-    expect(rows).toEqual({ profiles: 0, trackings: 0 });
+    await client.user.delete({ where: { id: deletedUserId } });
+    expect({
+      profiles: await client.trackerProfile.count({ where: { userId: deletedUserId } }),
+      trackings: await client.tracking.count({ where: { userId: deletedUserId } }),
+    }).toEqual({ profiles: 0, trackings: 0 });
   });
 });

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getDetails as getCharity } from '@/services/charity';
 import { getDetails as getMerchant } from '@/services/merchant';
+import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('merchant and charity page totals', () => {
@@ -59,10 +60,7 @@ describe.sequential('merchant and charity page totals', () => {
     expect(new Set(journeys.map(({ partnershipId }) => partnershipId)).size).toBeGreaterThan(1);
     for (const { partnershipId, pointId, amounts } of journeys) {
       for (const amount of amounts) {
-        await fixture.rpc({
-          action: 'createDonation',
-          data: { partnershipId, pointId, amount },
-        });
+        await makeDonation(fixture.client, { partnershipId, pointId, amount });
       }
     }
     expect(await fixture.client.donation.count()).toBe(

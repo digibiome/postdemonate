@@ -3,6 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AccountErrorCode } from '@/domain/errors/account';
+import { notifyFollowers } from '@/services/notification/followers';
+import { followDonationWithClient } from '@/services/tracking/follow';
+import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('accounts and browser notifications', () => {
@@ -28,7 +31,7 @@ describe.sequential('accounts and browser notifications', () => {
 
   async function follow(userId: string, endpoint: string) {
     await notifications.savePushSubscription(userId, { endpoint, p256dh: 'key', auth: 'auth' });
-    await fixture.rpc({ action: 'trackingFollow', userId, donationTag, timezone: 'UTC' });
+    await followDonationWithClient(fixture.client, { userId, donationTag, timezone: 'UTC' });
   }
 
   async function sentMessages() {
@@ -40,10 +43,8 @@ describe.sequential('accounts and browser notifications', () => {
   }
 
   async function userIdFor(email: string) {
-    const [user] = await fixture.sql<{ id: string }>('SELECT id FROM "User" WHERE email = ?', [
-      email,
-    ]);
-    return user?.id;
+    const { id } = await fixture.client.user.findUniqueOrThrow({ where: { email } });
+    return id;
   }
 
   async function sentResetTokens(email: string) {
@@ -71,21 +72,17 @@ describe.sequential('accounts and browser notifications', () => {
     reset = await import('@/services/account/password-reset');
     notifications = await import('@/services/account/tracker/notification');
 
-    const [journey] = await fixture.sql<{ partnershipId: number; pointId: number }>(
-      "SELECT partnershipId, pointId FROM DemoJourney WHERE key = 'mcgyver'",
-    );
-    const donation = await fixture.rpc<{ data: { tag: string } }>({
-      action: 'createDonation',
-      data: {
-        ...journey,
-        currency: 'MYR',
-        amount: 100,
-        timezone: 'Asia/Kuala_Lumpur',
-        timestamp: '2027-04-01T00:00:00.000Z',
-      },
+    const { client } = fixture;
+    const { partnershipId, pointId } = await client.demoJourney.findUniqueOrThrow({
+      where: { key: 'mcgyver' },
     });
-    if (!donation.body.ok) throw new Error(donation.body.error);
-    donationTag = donation.body.result.data.tag;
+    ({ tag: donationTag } = await makeDonation(client, {
+      partnershipId,
+      pointId,
+      amount: 100,
+      timezone: 'Asia/Kuala_Lumpur',
+      timestamp: new Date('2027-04-01T00:00:00.000Z'),
+    }));
   });
 
   afterAll(async () => {
@@ -96,28 +93,29 @@ describe.sequential('accounts and browser notifications', () => {
   it('notifies an anonymous follower once per step, and stays quiet while paused', async () => {
     const { userId } = await newBrowser();
     await follow(userId, 'https://fcm.googleapis.com/anonymous');
-    await fixture.rpc({ action: 'notifyFollowers' });
+    await notifyFollowers(fixture.client);
     expect(await sentMessages()).toEqual([]);
 
-    await fixture.run('UPDATE Donation SET status = ? WHERE tag = ?', ['REMITTED', donationTag]);
-    await Promise.all([
-      fixture.rpc({ action: 'notifyFollowers' }),
-      fixture.rpc({ action: 'notifyFollowers' }),
-    ]);
+    await fixture.client.donation.update({
+      where: { tag: donationTag },
+      data: { status: 'REMITTED' },
+    });
+    await Promise.all([notifyFollowers(fixture.client), notifyFollowers(fixture.client)]);
     const [message, ...others] = await sentMessages();
     expect(others).toEqual([]);
     expect(message.url).toBe(`/donations/${encodeURIComponent(donationTag)}`);
     expect(message.body).toContain('RM');
 
     await notifications.updateNotifications(userId, false);
-    await fixture.run('UPDATE Donation SET status = ? WHERE tag = ?', ['RELEASED', donationTag]);
-    await fixture.rpc({ action: 'notifyFollowers' });
+    await fixture.client.donation.update({
+      where: { tag: donationTag },
+      data: { status: 'RELEASED' },
+    });
+    await notifyFollowers(fixture.client);
     expect(await sentMessages()).toHaveLength(1);
-    const [tracking] = await fixture.sql<{ status: string }>(
-      'SELECT status FROM Tracking WHERE userId = ?',
-      [userId],
-    );
-    expect(tracking.status).toBe('RELEASED');
+    expect(await fixture.client.tracking.findMany({ where: { userId } })).toMatchObject([
+      { status: 'RELEASED' },
+    ]);
   });
 
   it('moves the browser list and notifications into a new account', async () => {
@@ -127,14 +125,12 @@ describe.sequential('accounts and browser notifications', () => {
 
     const accountId = await userIdFor('donor@example.test');
     expect(accountId).not.toBe(browser.userId);
-    const [moved] = await fixture.sql<{ trackings: number; subscriptions: number; old: number }>(
-      `SELECT
-         (SELECT COUNT(*) FROM Tracking WHERE userId = ?) AS trackings,
-         (SELECT COUNT(*) FROM PushSubscription WHERE userId = ?) AS subscriptions,
-         (SELECT COUNT(*) FROM "User" WHERE id = ?) AS old`,
-      [accountId, accountId, browser.userId],
-    );
-    expect(moved).toEqual({ trackings: 1, subscriptions: 1, old: 0 });
+    const { client } = fixture;
+    expect({
+      trackings: await client.tracking.count({ where: { userId: accountId } }),
+      subscriptions: await client.pushSubscription.count({ where: { userId: accountId } }),
+      old: await client.user.count({ where: { id: browser.userId } }),
+    }).toEqual({ trackings: 1, subscriptions: 1, old: 0 });
     expect(await credentials.hasPassword(accountId)).toBe(true);
   });
 
@@ -146,11 +142,8 @@ describe.sequential('accounts and browser notifications', () => {
     ).rejects.toMatchObject({ code: AccountErrorCode.EMAIL_TAKEN });
 
     await credentials.signIn({ email: 'donor@example.test', password }, browser.headers);
-    const [merged] = await fixture.sql<{ count: number }>(
-      'SELECT COUNT(*) AS count FROM PushSubscription WHERE userId = ?',
-      [await userIdFor('donor@example.test')],
-    );
-    expect(merged.count).toBe(2);
+    const userId = await userIdFor('donor@example.test');
+    expect(await fixture.client.pushSubscription.count({ where: { userId } })).toBe(2);
   });
 
   it('tracks and removes notifications for one browser at a time', async () => {
@@ -200,11 +193,19 @@ describe.sequential('accounts and browser notifications', () => {
   });
 
   it('lets an existing phone-only account add an email and password', async () => {
-    await fixture.run(
-      `INSERT INTO User (id, name, email, emailVerified, createdAt, updatedAt, isAnonymous, phoneNumber)
-       VALUES ('phone-user', '+60123', '+60123@postdonate.com', FALSE, ?, ?, FALSE, '+60123')`,
-      ['2027-04-01T00:00:00.000Z', '2027-04-01T00:00:00.000Z'],
-    );
+    const at = new Date('2027-04-01T00:00:00.000Z');
+    await fixture.client.user.create({
+      data: {
+        id: 'phone-user',
+        name: '+60123',
+        email: '+60123@postdonate.com',
+        emailVerified: false,
+        createdAt: at,
+        updatedAt: at,
+        isAnonymous: false,
+        phoneNumber: '+60123',
+      },
+    });
     await expect(
       credentials.addCredentials('phone-user', { email: 'donor@example.test', password }),
     ).rejects.toMatchObject({ code: AccountErrorCode.EMAIL_TAKEN });
@@ -226,10 +227,10 @@ describe.sequential('accounts and browser notifications', () => {
     await reset.sendResetLink(email);
     await reset.sendResetLink(email);
     const [first, second] = await sentResetTokens(email);
-    const stored = await fixture.sql<{ identifier: string }>(
-      'SELECT identifier FROM Verification WHERE value = ?',
-      [userId],
-    );
+    const stored = await fixture.client.verification.findMany({
+      where: { value: userId },
+      select: { identifier: true },
+    });
     expect(stored).toHaveLength(2);
     expect(JSON.stringify(stored)).not.toContain(first);
 
@@ -241,7 +242,7 @@ describe.sequential('accounts and browser notifications', () => {
         code: AccountErrorCode.INVALID_RESET_LINK,
       });
     }
-    expect(await fixture.sql('SELECT id FROM Session WHERE userId = ?', [userId])).toEqual([]);
+    expect(await fixture.client.session.count({ where: { userId } })).toBe(0);
 
     const browser = await newBrowser();
     await expect(credentials.signIn({ email, password }, browser.headers)).rejects.toMatchObject({
@@ -254,10 +255,10 @@ describe.sequential('accounts and browser notifications', () => {
     const email = 'phone@example.test';
     await reset.sendResetLink(email);
     const [token] = await sentResetTokens(email);
-    await fixture.run('UPDATE Verification SET expiresAt = ? WHERE value = ?', [
-      '2020-01-01T00:00:00.000Z',
-      'phone-user',
-    ]);
+    await fixture.client.verification.updateMany({
+      where: { value: 'phone-user' },
+      data: { expiresAt: new Date('2020-01-01T00:00:00.000Z') },
+    });
     expect(await reset.isResetTokenValid(token)).toBe(false);
     await expect(reset.resetPassword(token, password)).rejects.toMatchObject({
       code: AccountErrorCode.INVALID_RESET_LINK,
@@ -266,10 +267,9 @@ describe.sequential('accounts and browser notifications', () => {
 
   it('sends nothing to unknown or placeholder addresses', async () => {
     const { userId } = await newBrowser();
-    const [{ email: placeholder }] = await fixture.sql<{ email: string }>(
-      'SELECT email FROM "User" WHERE id = ?',
-      [userId],
-    );
+    const { email: placeholder } = await fixture.client.user.findUniqueOrThrow({
+      where: { id: userId },
+    });
     for (const email of ['nobody@example.test', placeholder]) {
       await reset.sendResetLink(email);
       expect(await sentResetTokens(email)).toEqual([]);
@@ -285,10 +285,8 @@ describe.sequential('accounts and browser notifications', () => {
         });
       }
       // Refused requests are not counted, so they cannot extend the wait.
-      const rows = await fixture.sql('SELECT id FROM Verification WHERE identifier = ?', [
-        `reset-request:${email}`,
-      ]);
-      expect(rows).toHaveLength(3);
+      const identifier = `reset-request:${email}`;
+      expect(await fixture.client.verification.count({ where: { identifier } })).toBe(3);
     }
   });
 
