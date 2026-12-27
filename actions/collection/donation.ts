@@ -1,11 +1,10 @@
 'use server';
 import { parseTimezone } from '@/domain/timezone';
 import { ActionResult } from '@/domain/types';
-import { DonationRequestDTO } from '@/repositories/types';
 import { ensureSession } from '@/services/account/session/server';
 import { createDonation } from '@/services/collection/donation';
 import { fillAcknowledgement } from '@/services/collection/generation';
-import { DonateResponse } from '@/services/collection/types';
+import type { DonateResponse, DonationRequest } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { ensureScheduler } from '@/system/scheduling/scheduler';
 import { after } from 'next/server';
@@ -63,7 +62,7 @@ export async function handleDonate(
   redirect(`/${parsed.data.demoKey}/receipt/${result.data.tag}`);
 }
 
-type DemoDonationRequest = Pick<DonationRequestDTO, 'amount' | 'timezone'> & {
+type DemoDonationRequest = Pick<DonationRequest, 'amount' | 'timezone'> & {
   demoKey: string;
 };
 

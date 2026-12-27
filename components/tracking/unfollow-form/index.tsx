@@ -1,6 +1,6 @@
 'use client';
 
-import { handleUnfollow } from '@/services/tracking/actions/unfollowing';
+import { handleUnfollow } from '@/actions/tracking/unfollowing';
 import { useActionState } from 'react';
 
 export default function UnfollowForm({ donationTag }: { donationTag: string }) {

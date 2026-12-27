@@ -8,7 +8,6 @@ import { handleGroundSignOut } from '@/actions/ground/session';
 import GroundForm from '@/components/ground/form';
 import GroundSignIn from '@/components/ground/sign-in';
 import { withCurrency } from '@/libraries/money';
-import { getPrisma } from '@/libraries/prisma';
 import { getDateTimeLocale } from '@/libraries/temporal';
 import { listDemoJourneys } from '@/services/demo';
 import { readGroundAccess } from '@/services/ground/access';
@@ -41,13 +40,12 @@ export default async function Ground({ searchParams }: Props) {
 
   const { donation: requested } = await searchParams;
   const tag = (Array.isArray(requested) ? requested[0] : requested)?.trim();
-  const client = getPrisma();
   const [journeys, recent, donation, jobOptions, jobs] = await Promise.all([
     listDemoJourneys(),
-    listRecentDonations(client),
-    tag ? readDonationStages(client, tag) : null,
-    listJobOptions(client),
-    listRecentJobs(client),
+    listRecentDonations(),
+    tag ? readDonationStages(tag) : null,
+    listJobOptions(),
+    listRecentJobs(),
   ]);
 
   return (

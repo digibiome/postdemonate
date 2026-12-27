@@ -6,13 +6,12 @@ import type { PrismaClient } from '@/database/resources/client';
 import { inTransaction, prisma } from '@/libraries/prisma';
 import { holdOpenPeriod } from '@/repositories/acknowledgement';
 import { recordDonation } from '@/repositories/donation';
-import { DonationRequestDTO } from '@/repositories/types';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { composeDonation } from '@/services/collection/compose';
-import { DonateResponse } from '@/services/collection/types';
+import type { DonateResponse, DonationRequest } from '@/services/collection/types';
 import {
-  verifyDonationAmountWithClient,
-  verifyPartnershipForDonationTaggingWithClient,
+  verifyDonationAmount,
+  verifyPartnershipForDonationTagging,
 } from '@/services/collection/verification';
 import { retry } from '@/system/retry';
 import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
@@ -25,9 +24,9 @@ const PERIOD_ATTEMPTS = 5;
  * recording the donation are two transactions: stopped in between, it leaves an open period that
  * the next donation uses.
  */
-export async function createDonationWithClient(
-  client: PrismaClient,
-  data: DonationRequestDTO,
+export async function createDonation(
+  data: DonationRequest,
+  client: PrismaClient = prisma,
 ): Promise<ActionResult<DonateResponse>> {
   try {
     return await processDonation(client, data);
@@ -48,10 +47,10 @@ export async function createDonationWithClient(
 
 async function processDonation(
   client: PrismaClient,
-  data: DonationRequestDTO,
+  data: DonationRequest,
 ): Promise<ActionResult<DonateResponse>> {
-  await verifyDonationAmountWithClient(client, data);
-  const partnership = await verifyPartnershipForDonationTaggingWithClient(
+  await verifyDonationAmount(client, data);
+  const partnership = await verifyPartnershipForDonationTagging(
     client,
     data.partnershipId,
     data.pointId,
@@ -89,10 +88,4 @@ async function processDonation(
     };
   }
   throw new DomainError(AcknowledgementErrorCode.ACKNOWLEDGEMENT_CANNOT_OPEN);
-}
-
-export async function createDonation(
-  data: DonationRequestDTO,
-): Promise<ActionResult<DonateResponse>> {
-  return await createDonationWithClient(prisma, data);
 }

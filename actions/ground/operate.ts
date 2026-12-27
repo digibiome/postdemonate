@@ -4,7 +4,6 @@ import { createDonation } from '@/services/collection/donation';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { requireGroundAccess } from '@/services/ground/access';
 import { countNotifiableFollowers, notifyFollowers } from '@/services/notification/followers';
-import { getPrisma } from '@/libraries/prisma';
 import {
   canNotifyFollowers,
   createManualJob,
@@ -97,13 +96,12 @@ export async function handleRunStage(
   formData: FormData,
 ): Promise<GroundState> {
   const { shared } = await requireGroundAccess();
-  const client = getPrisma();
   const tag = text(formData, 'tag');
   const mode = text(formData, 'mode');
   const done: string[] = [];
   let notified = '';
   try {
-    let donation = await readDonationStages(client, tag);
+    let donation = await readDonationStages(tag);
     if (donation === null) return { error: 'There is no donation with that tag.' };
 
     const ahead = donation.stages.slice(donation.reached + 1);
@@ -114,7 +112,7 @@ export async function handleRunStage(
 
     for (let count = 0; count < planned.length && donation.next !== null; count += 1) {
       const stage = donation.next;
-      const result = await runNextStage(client, tag);
+      const result = await runNextStage(tag);
       record('stage', { stage: stage.key, tag, jobId: result.jobId });
       done.push(stage.title);
       if (stageNotifies(stage.key)) notified += await notify();
@@ -140,7 +138,7 @@ export async function handleCreateJob(
   const input = taskInputFor(parsed.data.type, parsed.data.entityId);
   let jobId: string;
   try {
-    jobId = await createManualJob(getPrisma(), input);
+    jobId = await createManualJob(input);
   } catch (error) {
     return describeError('create-job', error, input);
   }
@@ -154,12 +152,11 @@ export async function handleRunJob(
   formData: FormData,
 ): Promise<GroundState> {
   const { shared } = await requireGroundAccess();
-  const client = getPrisma();
   const jobId = text(formData, 'jobId');
   const mode = text(formData, 'mode');
   let message: string;
   try {
-    const before = await readManualJob(client, jobId);
+    const before = await readManualJob(jobId);
     const reaches =
       mode === 'finish' ||
       before.nextStep === 'reconciliation-advices' ||
@@ -168,10 +165,10 @@ export async function handleRunJob(
       return { confirm: { followers: await countNotifiableFollowers(), mode } };
     }
 
-    const step = mode === 'finish' ? 'finish' : await runNextJobStep(client, jobId);
-    if (mode === 'finish') await finishManualJob(client, jobId);
+    const step = mode === 'finish' ? 'finish' : await runNextJobStep(jobId);
+    if (mode === 'finish') await finishManualJob(jobId);
     record('run-job', { jobId, type: before.type, step });
-    const { nextStep } = await readManualJob(client, jobId);
+    const { nextStep } = await readManualJob(jobId);
     message = nextStep === null ? 'Finished.' : `Ran ${step}.`;
     if (nextStep === null && canNotifyFollowers(before.type)) message += await notify();
   } catch (error) {

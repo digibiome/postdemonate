@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
 import { handleDonate } from '@/actions/collection/donation';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
-import { createDonationWithClient } from '@/services/collection/donation';
+import { createDonation } from '@/services/collection/donation';
 import { ensureAcknowledgementVolume, fillAcknowledgement } from '@/services/collection/generation';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { prepareJobPlan, runJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
@@ -122,13 +122,16 @@ describe.sequential('acknowledgement volume', () => {
     });
     let liveTag: string | undefined;
     if (live) {
-      const result = await createDonationWithClient(client, {
-        partnershipId,
-        pointId,
-        currency,
-        amount: amounts[0],
-        timestamp: new Date('2027-05-01T02:30:00.000Z'),
-      });
+      const result = await createDonation(
+        {
+          partnershipId,
+          pointId,
+          currency,
+          amount: amounts[0],
+          timestamp: new Date('2027-05-01T02:30:00.000Z'),
+        },
+        client,
+      );
       if (!result.ok) throw new Error(result.message);
       expect(result.data.acknowledgementTag).toBe(tag);
       liveTag = result.data.tag;

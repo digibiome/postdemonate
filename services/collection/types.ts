@@ -1,3 +1,15 @@
+import type { Currency } from '@/database/resources/enums';
+
+/** What someone asks for when they donate. */
+export type DonationRequest = {
+  partnershipId: number;
+  pointId: number;
+  currency?: Currency;
+  amount: number;
+  timezone?: string;
+  timestamp?: Date;
+};
+
 export type DonateResponse = { tag: string; slug: string; acknowledgementTag: string };
 
 /**

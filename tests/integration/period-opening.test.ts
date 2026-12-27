@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PrismaClient } from '@/database/resources/client';
 import type { Transaction } from '@/libraries/prisma';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
-import { createDonationWithClient } from '@/services/collection/donation';
+import { createDonation } from '@/services/collection/donation';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
 import { runJobPhase } from '@/system/scheduling/phases';
 import { loadDemo } from '@/tests/integration/demos';
@@ -131,7 +131,7 @@ describe.sequential('opening, closing and issuing periods', () => {
   it('leaves an empty period for the next donation when it stops before recording one', async () => {
     const { client } = fixture;
     await interruptAt(client, { table: 'Donation', on: 'INSERT' }, async () => {
-      expect(await createDonationWithClient(client, donation())).toMatchObject({ ok: false });
+      expect(await createDonation(donation(), client)).toMatchObject({ ok: false });
     });
     const before = await readPeriods();
     expect(before).toMatchObject({

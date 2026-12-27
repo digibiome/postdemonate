@@ -9,7 +9,7 @@ import {
 } from '@/components/notifications/browser';
 import { useNotifications, type FollowState } from '@/components/tracking/donation/hooks';
 import { DEFAULT_TIMEZONE } from '@/domain/timezone';
-import { handleFollowingToggle } from '@/services/tracking/actions/following';
+import { handleFollowingToggle } from '@/actions/tracking/following';
 import { cn } from '@sglara/cn';
 import { Bell, BellOff } from 'lucide-react';
 import Link from 'next/link';

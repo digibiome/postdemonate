@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AccountErrorCode } from '@/domain/errors/account';
 import { notifyFollowers } from '@/services/notification/followers';
-import { followDonationWithClient } from '@/services/tracking/follow';
+import { followDonation } from '@/services/tracking/follow';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -31,7 +31,7 @@ describe.sequential('accounts and browser notifications', () => {
 
   async function follow(userId: string, endpoint: string) {
     await notifications.savePushSubscription(userId, { endpoint, p256dh: 'key', auth: 'auth' });
-    await followDonationWithClient(fixture.client, { userId, donationTag, timezone: 'UTC' });
+    await followDonation({ userId, donationTag, timezone: 'UTC' }, fixture.client);
   }
 
   async function sentMessages() {

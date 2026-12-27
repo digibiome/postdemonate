@@ -5,8 +5,8 @@ import { DonationErrorCode, mapDonateError } from '@/domain/errors/donation';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { formatTimestamp } from '@/domain/tags';
-import { createDonationWithClient } from '@/services/collection/donation';
-import { resolveDemoDonationTargetWithClient } from '@/services/demo';
+import { createDonation } from '@/services/collection/donation';
+import { resolveDemoDonationTarget } from '@/services/demo';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
@@ -48,13 +48,13 @@ describe.sequential('isolated donation collection', () => {
     const { client } = fixture;
     const journeys = await client.demoJourney.findMany({ orderBy: { position: 'asc' } });
     for (const { key, partnershipId, pointId } of journeys) {
-      expect(await resolveDemoDonationTargetWithClient(client, key)).toEqual({
+      expect(await resolveDemoDonationTarget(key, client)).toEqual({
         partnershipId,
         pointId,
         currency: 'MYR',
       });
     }
-    await expect(resolveDemoDonationTargetWithClient(client, 'missing-demo')).rejects.toThrow(
+    await expect(resolveDemoDonationTarget('missing-demo', client)).rejects.toThrow(
       'does not exist',
     );
 
@@ -63,9 +63,7 @@ describe.sequential('isolated donation collection', () => {
       client.demoJourney.update({ where: { key }, data: { pointId: id } });
     await setPoint(other.pointId);
     try {
-      await expect(resolveDemoDonationTargetWithClient(client, key)).rejects.toThrow(
-        'different merchants',
-      );
+      await expect(resolveDemoDonationTarget(key, client)).rejects.toThrow('different merchants');
     } finally {
       await setPoint(pointId);
     }
@@ -114,13 +112,16 @@ describe.sequential('isolated donation collection', () => {
       amount?: number;
     }) {
       const { timestamp, ...rest } = data;
-      return await createDonationWithClient(fixture.client, {
-        currency: 'MYR',
-        amount: 100,
-        timezone: 'Asia/Kuala_Lumpur',
-        timestamp: new Date(timestamp),
-        ...rest,
-      });
+      return await createDonation(
+        {
+          currency: 'MYR',
+          amount: 100,
+          timezone: 'Asia/Kuala_Lumpur',
+          timestamp: new Date(timestamp),
+          ...rest,
+        },
+        fixture.client,
+      );
     }
 
     async function countDonations() {

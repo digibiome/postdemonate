@@ -2,6 +2,7 @@ import type { PrismaClient } from '@/database/resources/client';
 import { AcknowledgementStatus, DonationStatus } from '@/database/resources/enums';
 import { statusRules } from '@/domain/donation-status';
 import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
+import { getPrisma } from '@/libraries/prisma';
 import { createManualJob, finishManualJob, ManualJobError } from '@/system/operator/manual';
 import type { ScheduledTaskInput } from '@/system/scheduling/types';
 
@@ -19,7 +20,7 @@ type Evidence = { label: string; href: string };
 export type DonationStage = { key: StageKey; title: string; done: boolean; evidence: Evidence[] };
 
 /** Reads how far a donation has come from its records, whoever moved it. Null if unknown. */
-export async function readDonationStages(client: PrismaClient, tag: string) {
+export async function readDonationStages(tag: string, client: PrismaClient = getPrisma()) {
   const donation = await client.donation.findUnique({
     where: { tag },
     include: {
@@ -176,14 +177,14 @@ async function stageJob(
  * Moves a donation to its next stage by running that stage's job now. The job is the
  * scheduler's own, so everything else waiting for the same job moves along with it.
  */
-export async function runNextStage(client: PrismaClient, tag: string) {
-  const before = await readDonationStages(client, tag);
+export async function runNextStage(tag: string, client: PrismaClient = getPrisma()) {
+  const before = await readDonationStages(tag, client);
   if (before === null) throw new ManualJobError('There is no donation with that tag.');
   if (before.next === null) return { jobId: null, donation: before };
 
-  const jobId = await createManualJob(client, await stageJob(client, before.next.key, before));
-  await finishManualJob(client, jobId);
-  const donation = await readDonationStages(client, tag);
+  const jobId = await createManualJob(await stageJob(client, before.next.key, before), client);
+  await finishManualJob(jobId, client);
+  const donation = await readDonationStages(tag, client);
   if (donation === null || donation.reached <= before.reached) {
     throw new ManualJobError(
       `${jobId} finished, but the donation did not reach “${before.next.title}”.`,

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
-import { createDonationWithClient } from '@/services/collection/donation';
+import { createDonation } from '@/services/collection/donation';
 import {
   ensureOpenRemittance,
   issueMerchantRemittance,
@@ -60,12 +60,15 @@ describe.sequential('donations around remittance issuance', () => {
         remittance: { status: 'CLOSED', amount: 0, issuedAt: null },
       });
 
-      const donated = await createDonationWithClient(client, {
-        partnershipId,
-        pointId,
-        currency,
-        amount: amounts[0],
-      });
+      const donated = await createDonation(
+        {
+          partnershipId,
+          pointId,
+          currency,
+          amount: amounts[0],
+        },
+        client,
+      );
       if (!donated.ok) throw new Error(donated.message);
       const { remittance } = await client.acknowledgement.findUniqueOrThrow({
         where: { tag: donated.data.acknowledgementTag },

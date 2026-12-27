@@ -1,9 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  countLedgerEntriesWithClient,
-  getLedgerPageWithClient,
-  getTrusteeAccountWithClient,
-} from '@/services/ledger';
+import { countLedgerEntries, getLedgerPage, getTrusteeAccount } from '@/services/ledger';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 describe.sequential('isolated trustee ledger', () => {
@@ -22,7 +18,7 @@ describe.sequential('isolated trustee ledger', () => {
   beforeAll(async () => {
     fixture = await startDatabaseFixture();
     const { client } = fixture;
-    const account = await getTrusteeAccountWithClient(client);
+    const account = await getTrusteeAccount(client);
     expect(account?.tag).toBe('KULMBB');
     bankAccountId = account!.id;
 
@@ -49,9 +45,7 @@ describe.sequential('isolated trustee ledger', () => {
   });
 
   it('counts every credit and debit that moved money', async () => {
-    expect(await countLedgerEntriesWithClient(fixture.client, bankAccountId)).toBe(
-      seededMovements.length,
-    );
+    expect(await countLedgerEntries(bankAccountId, fixture.client)).toBe(seededMovements.length);
   });
 
   it('returns merged credits and debits newest first across pages', async () => {
@@ -64,7 +58,7 @@ describe.sequential('isolated trustee ledger', () => {
     ];
     const collected: [string, number][] = [];
     for (const page of [1, 2, 3]) {
-      const movements = await getLedgerPageWithClient(fixture.client, bankAccountId, page, 2);
+      const movements = await getLedgerPage(bankAccountId, page, 2, fixture.client);
       expect(movements.every(({ reconciliationTag }) => reconciliationTag === null)).toBe(true);
       collected.push(...movements.map(({ type, amount }): [string, number] => [type, amount]));
     }
@@ -72,7 +66,7 @@ describe.sequential('isolated trustee ledger', () => {
   });
 
   it('bounds pages to the available movements', async () => {
-    expect(await getLedgerPageWithClient(fixture.client, bankAccountId, 3, 2)).toHaveLength(1);
-    expect(await getLedgerPageWithClient(fixture.client, bankAccountId, 4, 2)).toHaveLength(0);
+    expect(await getLedgerPage(bankAccountId, 3, 2, fixture.client)).toHaveLength(1);
+    expect(await getLedgerPage(bankAccountId, 4, 2, fixture.client)).toHaveLength(0);
   });
 });

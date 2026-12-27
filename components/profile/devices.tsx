@@ -1,7 +1,7 @@
 'use client';
 
 import { currentSubscription } from '@/components/notifications/browser';
-import { handleBrowserRemoval } from '@/services/tracking/actions/notifications';
+import { handleBrowserRemoval } from '@/actions/tracking/notifications';
 import { useEffect, useState, useTransition } from 'react';
 
 type Device = { endpoint: string; name: string; added: string };

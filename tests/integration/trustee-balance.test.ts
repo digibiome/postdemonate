@@ -22,8 +22,8 @@ describe.sequential('trustee account balance', () => {
     const closingAfter = async (day: number) => {
       const now = new Date(Date.UTC(2035, 0, day, 5));
       await finishManualJob(
+        await createManualJob({ type: 'reconcile-trustee', bankAccountId }, client, now),
         client,
-        await createManualJob(client, { type: 'reconcile-trustee', bankAccountId }, now),
       );
       const account = await client.bankAccount.findUniqueOrThrow({ where: { id: bankAccountId } });
       return account.balance - opening;
@@ -87,8 +87,8 @@ describe.sequential('trustee account balance', () => {
     for (let day = 1; day <= 3; day += 1) {
       const now = new Date(Date.UTC(2035, 1, day, 5));
       await finishManualJob(
+        await createManualJob({ type: 'reconcile-trustee', bankAccountId }, client, now),
         client,
-        await createManualJob(client, { type: 'reconcile-trustee', bankAccountId }, now),
       );
       const account = await client.bankAccount.findUniqueOrThrow({ where: { id: bankAccountId } });
       expect(account.balance - opening).toBe(700);

@@ -30,7 +30,7 @@ export async function getDemoJourney(key: string): Promise<DemoJourneyMetadata |
   });
 }
 
-export async function resolveDemoDonationTargetWithClient(client: Database, key: string) {
+export async function resolveDemoDonationTarget(key: string, client: Database = prisma) {
   const journey = await client.demoJourney.findUnique({
     where: { key },
     select: {
@@ -56,8 +56,4 @@ export async function resolveDemoDonationTargetWithClient(client: Database, key:
     pointId: journey.pointId,
     currency: journey.currency,
   };
-}
-
-export async function resolveDemoDonationTarget(key: string) {
-  return await resolveDemoDonationTargetWithClient(prisma, key);
 }

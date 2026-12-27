@@ -45,7 +45,7 @@ export async function verifyPartnershipForAcknowledgement(client: Database, part
     campaign: { tag: campaign.tag, charity: { tag: campaign.charity.tag } },
   };
 }
-export async function verifyPartnershipForDonationTaggingWithClient(
+export async function verifyPartnershipForDonationTagging(
   client: Database,
   partnershipId: number,
   pointId: number,
@@ -134,7 +134,7 @@ export async function verifyMerchantForRemittanceAdvice(client: Database, mercha
  * Amounts must be positive integer minor units. A partnership and point that belong
  * to a demo journey also accept only the amounts that journey offers.
  */
-export async function verifyDonationAmountWithClient(
+export async function verifyDonationAmount(
   client: Database,
   data: { partnershipId: number; pointId: number; amount: number },
 ) {

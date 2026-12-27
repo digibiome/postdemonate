@@ -7,7 +7,7 @@ import {
 } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { amountPicker, chooseCompanions, planMoments } from '@/domain/generation';
-import { verifyPartnershipForDonationTaggingWithClient } from '@/services/collection/verification';
+import { verifyPartnershipForDonationTagging } from '@/services/collection/verification';
 import { getPrisma } from '@/libraries/prisma';
 import { aggregateDonationsByAcknowledgement, recordDonations } from '@/repositories/donation';
 import { composeDonation } from '@/services/collection/compose';
@@ -162,11 +162,7 @@ async function fillPeriod({ tag, trigger, now, client }: Required<FillRequest>) 
       ).slice(acknowledgement._count.donations);
       if (missing.length === 0) return 0;
 
-      const partnership = await verifyPartnershipForDonationTaggingWithClient(
-        tx,
-        partnershipId,
-        pointId,
-      );
+      const partnership = await verifyPartnershipForDonationTagging(tx, partnershipId, pointId);
       const created = await recordDonations(
         tx,
         missing.map((planned) =>
