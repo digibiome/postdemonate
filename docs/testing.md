@@ -3,6 +3,7 @@
 ## Local Confidence Checks
 
 ```bash
+pnpm format:check
 pnpm docs:check
 pnpm exec prisma validate
 pnpm typecheck
@@ -11,6 +12,7 @@ pnpm check:unused
 pnpm test
 pnpm build
 pnpm check:actions
+pnpm test:e2e:production
 ```
 
 Run only the checks proportionate to the change while iterating, then run every applicable gate before opening a pull request. Do not copy passing test totals or bundle sizes into documentation; use current command and CI output.
@@ -84,6 +86,8 @@ pnpm run test:e2e                     # every browser
 pnpm run test:e2e --project=chromium  # one browser
 ```
 
+The dev server can hide faults that only a production build has. `pnpm test:e2e:production` runs the tests tagged `@production` in Chromium against `pnpm start`. Run `pnpm build` first. The tag is on the main donor journey and on the account pop-up, which once broke only in production. Add it to a test when the behavior depends on the build.
+
 ### Supported Browsers
 
 | Browser                                   | Playwright project | Engine   |
@@ -122,8 +126,12 @@ The validation job checks:
 
 - documentation formatting and repository-local links;
 - Prisma validation and generated-client consistency;
-- type-checking and lint;
-- pure and integration tests; and
-- the Next.js build, including workflow bundles.
+- type-checking;
+- source formatting;
+- lint, including which folder may import from which, and that no exceptions were added;
+- unused files, exports and packages;
+- pure and integration tests;
+- the Next.js build, including workflow bundles, and which functions it makes callable; and
+- the browser tests tagged `@production`, against that build. Its report is kept as `playwright-report-production` when the job fails.
 
-The browser job runs once per supported browser, side by side, each with its own database. Each run installs its browser, applies all migrations, runs that Playwright project, and retains its HTML report as `playwright-report-<browser>`. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.
+The browser job runs against the dev server, once per supported browser, side by side, each with its own database. Each run installs its browser, applies all migrations, runs that Playwright project, and retains its HTML report as `playwright-report-<browser>`. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.

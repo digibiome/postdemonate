@@ -1,4 +1,5 @@
 # Generated.
 /app/.well-known/
 /database/resources/
+eslint-suppressions.json
 pnpm-lock.yaml
