@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '@/tests/e2e/visitor';
 
 // `pnpm dev` with GROUND_ENABLED=true (playwright.config.ts): open, with no shared-data warning.
 test('staff take a new donation to the charity from /ground', { tag: '@dev' }, async ({ page }) => {

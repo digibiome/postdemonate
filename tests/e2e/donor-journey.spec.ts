@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import 'dotenv/config';
 import { Client } from 'pg';
 import { QRCodeSVG } from 'qrcode.react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { test } from '@/tests/e2e/visitor';
 
 /**
  * `next dev` can hang while it optimizes an image, and hung images use up the browser's

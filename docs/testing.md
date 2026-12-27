@@ -99,6 +99,8 @@ pnpm test:e2e:dev         # the tests tagged @dev, against `pnpm dev`
 
 Tag a test `@dev` only when it needs something that production refuses: the local email or push outbox, or staff controls without a sign-in. Both commands accept `--project`.
 
+Import `test` from `tests/e2e/visitor.ts`, not from Playwright. It gives each test its own visitor address, because a production build limits how often one address may ask for its session.
+
 ### Supported Browsers
 
 | Browser                                   | Playwright project | Engine   |

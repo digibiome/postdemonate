@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '@/tests/e2e/visitor';
 
 test.beforeEach(async ({ page }) => {
   // `next dev` can stall on an optimized image when the browser leaves the page mid-load.
