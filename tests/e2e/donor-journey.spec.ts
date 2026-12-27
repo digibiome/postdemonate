@@ -3,8 +3,21 @@ import { expect, test, type Page } from '@playwright/test';
 import 'dotenv/config';
 import { Client } from 'pg';
 
+/** Safari has the Push API, but Playwright's WebKit build does not, so add the parts the site uses. */
+async function ensurePushManager(page: Page) {
+  await page.addInitScript(() => {
+    if ('PushManager' in window) return;
+    class PushManagerStandIn {}
+    Object.assign(window, { PushManager: PushManagerStandIn });
+    Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', {
+      get: () => new PushManagerStandIn(),
+    });
+  });
+}
+
 /** Browsers under test cannot reach a real push service, so stand in for the subscription. */
 async function stubPushSubscription(page: Page) {
+  await ensurePushManager(page);
   await page.addInitScript(() => {
     const subscription = {
       toJSON: () => ({
@@ -119,6 +132,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
 });
 
 test('donor can still follow when notifications are blocked', async ({ page }) => {
+  await ensurePushManager(page);
   await page.addInitScript(() => {
     Notification.requestPermission = async () => 'denied';
   });
