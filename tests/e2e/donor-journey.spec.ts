@@ -50,25 +50,6 @@ async function stubPushSubscription(page: Page) {
   });
 }
 
-/**
- * Turns on the bell and waits for the refresh that follows. In Firefox and WebKit, a full page
- * load that interrupts the refresh can return to the current page instead (#73).
- */
-async function turnOnBell(page: Page) {
-  const { pathname } = new URL(page.url());
-  const refreshed = page.waitForResponse((response) => {
-    const headers = response.request().headers();
-    return (
-      response.request().method() === 'GET' &&
-      new URL(response.url()).pathname === pathname &&
-      headers['rsc'] === '1' &&
-      !headers['next-router-prefetch']
-    );
-  });
-  await page.getByRole('button', { name: 'Turn on notifications' }).click();
-  await (await refreshed).finished();
-}
-
 async function ageAcknowledgement(donationTag: string) {
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
@@ -135,6 +116,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
 
   await page.getByRole('button', { name: 'Get notified' }).click();
   const bellOn = page.getByRole('button', { name: 'Turn off notifications' });
+  const bellOff = page.getByRole('button', { name: 'Turn on notifications' });
   const notifiedHere = /You’ll get a notification in this browser/;
   const offHere = /Notifications are off in this browser/;
   await expect(page.getByText(notifiedHere)).toBeVisible();
@@ -148,7 +130,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
   await page.reload();
   await expect(page.getByText(offHere)).toBeVisible();
-  await turnOnBell(page);
+  await bellOff.click();
   await expect(bellOn).toBeVisible();
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
 
@@ -178,7 +160,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await expect(second).toHaveURL(/\/donations$/);
   await second.goto(`/donations/${encodeURIComponent(tag)}`);
   await expect(second.getByText(offHere)).toBeVisible();
-  await turnOnBell(second);
+  await second.getByRole('button', { name: 'Turn on notifications' }).click();
   await expect(second.getByText(notifiedHere)).toBeVisible();
   // The account lists both browsers and can turn off the other one.
   await second.goto('/profile');
@@ -195,7 +177,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await other.close();
   await page.reload();
   await expect(page.getByText(offHere)).toBeVisible();
-  await turnOnBell(page);
+  await bellOff.click();
   await expect(bellOn).toBeVisible();
 
   await page.goto('/profile');
