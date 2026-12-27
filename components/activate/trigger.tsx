@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import AccountLink from '@/components/activate/link';
 import type { ReactNode } from 'react';
 
 export default function ActivationTrigger({
@@ -13,8 +13,8 @@ export default function ActivationTrigger({
   className?: string;
 }) {
   return (
-    <Link className={className} href="/activate?mode=signin" onClick={callback}>
+    <AccountLink className={className} href="/activate?mode=signin" onClick={callback}>
       {children}
-    </Link>
+    </AccountLink>
   );
 }

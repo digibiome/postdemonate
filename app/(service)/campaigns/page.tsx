@@ -40,13 +40,13 @@ export default async function Campaigns() {
               <p className="overview__featuredpara">{featured.summary}</p>
             </hgroup>
             <dl className="overview__featuredlist">
-              <dd className="overview__featuredlisticon">
+              <dt className="overview__featuredlisticon">
                 <Money className="size-6" />
                 <span className="sr-only">Donation collected</span>
-              </dd>
-              <dt className="overview__featuredlistitem">
-                {withCurrency(featured.donationTotal)} collected
               </dt>
+              <dd className="overview__featuredlistitem">
+                {withCurrency(featured.donationTotal)} collected
+              </dd>
             </dl>
           </article>
         </div>
@@ -81,15 +81,15 @@ export default async function Campaigns() {
                   </h3>
                 </div>
                 <dl className="flex items-stretch text-xs leading-none sm:col-[2] sm:row-[1] sm:justify-self-end">
-                  <dd>
+                  <dt>
                     <Money className="size-6 rounded-xl bg-stone-700 p-1 text-stone-300" />
                     <span className="sr-only">Donation collected</span>
-                  </dd>
-                  <dt className="flex grow justify-between sm:grow-0 sm:justify-normal">
+                  </dt>
+                  <dd className="flex grow justify-between sm:grow-0 sm:justify-normal">
                     <p className="grid items-center rounded-xl bg-stone-700 px-3 py-0.5 font-medium text-stone-300">
                       {withCurrency(campaign.donationTotal)} collected
                     </p>
-                  </dt>
+                  </dd>
                 </dl>
               </article>
             </li>

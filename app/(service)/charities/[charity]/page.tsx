@@ -1,6 +1,7 @@
 import { withCurrency } from '@/libraries/money';
 import { getDetails } from '@/services/charity';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import Money from '@/components/graphics/money';
 import News from '@/components/graphics/news';
 import QRCode from '@/components/graphics/qrCode';
@@ -9,9 +10,7 @@ import Flag from '@/components/graphics/flag';
 export default async function Charity({ params }: { params: Promise<{ charity: string }> }) {
   const charitySlug = decodeURIComponent((await params).charity);
   const charity = await getDetails(charitySlug);
-  if (!charity) {
-    return;
-  }
+  if (!charity) notFound();
   return (
     <main className="partner__profile group" aria-labelledby="hero">
       <header className="partner__header">

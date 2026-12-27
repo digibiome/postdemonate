@@ -115,7 +115,7 @@ describe.sequential('campaign upkeep', () => {
       launchedAt: date('2026-12-21T22:44:11.844Z'),
       endedAt: date('2027-03-21T22:44:11.844Z'),
     });
-    expect((await getDetails('gala')).launchedAt).toEqual(running.launchedAt);
+    expect(await getDetails('gala')).toMatchObject({ launchedAt: running.launchedAt });
   });
 
   it('counts a campaign by period, and merchants and charities for all time', async () => {

@@ -3,6 +3,7 @@ import { handleCreateAccount, handleSignIn } from '@/actions/account/credentials
 import { selectFieldMessage, selectFormMessage } from '@/actions/form';
 import Field, { submitStyle } from '@/components/activate/field';
 import { useActionRedirect } from '@/components/activate/hooks';
+import AccountLink from '@/components/activate/link';
 import { accountPath, type AccountMode } from '@/components/activate/utilities';
 import type { ActionState } from '@/domain/types';
 import Link from 'next/link';
@@ -74,13 +75,12 @@ export default function AccountForm({ mode, redirect }: AccountFormProps) {
               ? 'Signing in…'
               : 'Sign in'}
         </button>
-        <Link
+        <AccountLink
           className="text-sm underline underline-offset-2"
           href={accountPath(redirect, creating ? 'signin' : 'create')}
-          replace
         >
           {creating ? 'I have an account' : 'Create an account'}
-        </Link>
+        </AccountLink>
       </div>
     </form>
   );
