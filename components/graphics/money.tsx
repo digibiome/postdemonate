@@ -1,4 +1,4 @@
-export default function Money ({
+export default function Money({
   className,
   strokeWidth = 1.5,
 }: {

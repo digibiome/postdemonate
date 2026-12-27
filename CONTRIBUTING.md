@@ -1,31 +1,35 @@
 # Contributing
 
-This guide is for engineers and coding agents making changes to Postdonate Play. Read [Product Status](docs/product-status.md) and [Architecture](docs/architecture.md) before changing unfamiliar behavior. Agents must also follow `AGENTS.md`.
+This guide is for engineers and coding agents making changes to the Postdonate demo. Read [Product Status](docs/product-status.md) and [Architecture](docs/architecture.md) before changing unfamiliar behavior. Agents must also follow `AGENTS.md`.
 
 ## First Change
 
 1. Update local `main` from `origin/main`.
-2. Create a focused branch named `codex/<short-topic>` for agent work or an equivalent short topic branch for human work.
+2. Create a focused branch: `claude/<short-topic>` for agent work, or a short topic name for human work.
 3. Follow the [local setup](docs/local-development.md) and confirm the application opens.
 4. Locate the route under `app/`, then follow its imports into components, actions, services, repositories, and domain rules.
 5. Make one reviewable behavioral change. Avoid unrelated formatting, renames, or cleanup.
 6. Add or update the closest test for the behavior.
 7. Run the applicable checks below and record the results in the pull request.
 
-Do not use the separate `donaidsystem/demo` repository as an implementation base. This repository continues the former Demo `refactor` lineage; Demo `main` remains the legacy live demo.
+Do not use the separate `donaidsystem/demo` repository as an implementation base. It is a legacy demo.
 
 ## Ownership Boundaries
 
-| Area                   | Primary location                           | Responsibility                                                        |
-| ---------------------- | ------------------------------------------ | --------------------------------------------------------------------- |
-| Routes and actions     | `app/`, `actions/`                         | Request parsing, navigation, server-action boundaries                 |
-| User interface         | `components/`                              | Rendered behavior, interaction, accessibility, presentation helpers   |
-| Domain rules           | `domain/`                                  | Validation, invariants, errors, deterministic tags                    |
-| Data access            | `repositories/`                            | Focused Prisma reads and writes                                       |
-| Application workflows  | `services/`                                | Collection, tracking, account, reporting, and financial orchestration |
-| Runtime infrastructure | `system/`                                  | Scheduling, simulation, guards, retries, and telemetry                |
-| Database               | `database/models/`, `database/migrations/` | Prisma source models and applied migration history                    |
-| Tests                  | `tests/integration/`, `tests/e2e/`         | Domain, Postgres and workflow integration, and browser behavior       |
+| Area                   | Primary location                           | Responsibility                                                                   |
+| ---------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
+| Routes and actions     | `app/`, `actions/`                         | Request parsing, navigation, server-action boundaries                            |
+| User interface         | `components/`                              | Rendered behavior, interaction, accessibility, presentation helpers              |
+| Domain rules           | `domain/`                                  | Validation, invariants, errors, deterministic tags                               |
+| Shared helpers         | `libraries/`                               | Sign-in, Prisma client, money, dates, fonts, email and push clients              |
+| Data access            | `repositories/`                            | Focused Prisma reads and writes                                                  |
+| Application workflows  | `services/`                                | Collection, tracking, account, reporting, and financial orchestration            |
+| Runtime infrastructure | `system/`                                  | Scheduling, staff controls, simulation, settings, guards, retries, and telemetry |
+| Durable workflows      | `workflows/`                               | Workflow SDK entry points for the scheduler and jobs                             |
+| Database               | `database/models/`, `database/migrations/` | Prisma source models and applied migration history                               |
+| Tests                  | `tests/integration/`, `tests/e2e/`         | Domain, Postgres and workflow integration, and browser behavior                  |
+
+ESLint checks which folder may import from which. See [Import Rules](docs/architecture.md#import-rules).
 
 Keep non-JSX helpers in `.ts`; use `.tsx` only for modules that contain JSX.
 
@@ -34,16 +38,21 @@ Keep non-JSX helpers in `.ts`; use `.tsx` only for modules that contain JSX.
 Always run:
 
 ```bash
+pnpm format:check
 pnpm docs:check
 pnpm typecheck
 pnpm lint
+pnpm check:unused
 pnpm test
 ```
 
+`pnpm format` fixes formatting.
+
 Also run:
 
-- `pnpm build` for application, dependency, configuration, or build changes.
+- `pnpm build`, then `pnpm check:actions`, for application, dependency, configuration, or build changes.
 - `pnpm run test:e2e` for rendered donor journeys or navigation changes.
+- `pnpm build`, then `pnpm test:e2e:production`, for anything that could behave differently in a production build.
 - `pnpm exec prisma validate` and `pnpm run db:generate` for Prisma model changes.
 - `pnpm build` and a Vercel preview deployment for `vercel.json`, workflow, or deployment changes.
 

@@ -182,7 +182,6 @@ export async function inspectScheduler(client: PrismaClient = getPrisma()) {
             reason: state.reason,
             updatedAt: state.updatedAt.toISOString(),
           },
-    alarmAt:
-      state === null ? null : alarmFor(state.logicalScheduledAt, 'domain').alarmAt,
+    alarmAt: state === null ? null : alarmFor(state.logicalScheduledAt, 'domain').alarmAt,
   };
 }

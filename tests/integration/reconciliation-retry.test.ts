@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MAX_MATCH_ATTEMPTS,
-  splitFailedEntries,
-} from '@/services/banking/reconciliation/config';
+import { MAX_MATCH_ATTEMPTS, splitFailedEntries } from '@/services/banking/reconciliation/config';
 
 describe('splitFailedEntries', () => {
   it('retries failed entries until the fifth attempt', () => {

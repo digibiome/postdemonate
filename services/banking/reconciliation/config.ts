@@ -72,7 +72,14 @@ export const creditConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedCredits, terminalUnmatchedCredits, retriedCredits, countedIds, reconciliation, tx) => {
+  saveReconciledEntries: async (
+    matchedCredits,
+    terminalUnmatchedCredits,
+    retriedCredits,
+    countedIds,
+    reconciliation,
+    tx,
+  ) => {
     await tx.credit.updateMany({
       where: { id: { in: countedIds } },
       data: { countedAt: reconciliation.timestamp },
@@ -119,8 +126,7 @@ export const creditConfig: ReconciliationConfig = {
     tx,
   ) => {
     for (const [tag, remittance] of matchedRemittances) {
-      const status =
-        remittance.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
+      const status = remittance.balance > 0 ? RemittanceStatus.PARTIAL : RemittanceStatus.RECEIVED;
       await tx.remittance.update({
         where: { tag },
         data: {
@@ -181,7 +187,14 @@ export const debitConfig: ReconciliationConfig = {
         dueBy: true,
       },
     }),
-  saveReconciledEntries: async (matchedDebits, terminalUnmatchedDebits, retriedDebits, countedIds, reconciliation, tx) => {
+  saveReconciledEntries: async (
+    matchedDebits,
+    terminalUnmatchedDebits,
+    retriedDebits,
+    countedIds,
+    reconciliation,
+    tx,
+  ) => {
     await tx.debit.updateMany({
       where: { id: { in: countedIds } },
       data: { countedAt: reconciliation.timestamp },
@@ -228,8 +241,7 @@ export const debitConfig: ReconciliationConfig = {
     tx,
   ) => {
     for (const [tag, settlement] of matchedSettlements) {
-      const status =
-        settlement.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
+      const status = settlement.balance > 0 ? SettlementStatus.PARTIAL : SettlementStatus.RELEASED;
       await tx.settlement.update({
         where: { tag },
         data: {
