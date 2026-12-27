@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${found?.title ?? 'Not found'} | Postdonate`, robots: { index: false } };
 }
 
-// Unstyled on purpose: the design is Richard's.
+// Unstyled on purpose: the design is still open.
 export default async function Page({ params, searchParams }: Props) {
   const found = findFailureCase((await params).case);
   if (found === null) notFound();

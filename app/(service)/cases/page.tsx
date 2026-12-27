@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// Unstyled on purpose: the design is Richard's. No other page links here yet.
+// Unstyled on purpose: the design is still open. No other page links here yet.
 export default function Page() {
   const cases = listFailureCases();
   if (cases.length === 0) notFound();

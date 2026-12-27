@@ -3,7 +3,7 @@ import { withCurrency } from '@/libraries/money';
 
 /**
  * What a donor would read when a partner's payment fails for good, told with an example. Nothing
- * here touches real donations. The wording and the look are drafts for Richard to replace.
+ * here touches real donations. The wording and the look are placeholders.
  */
 type FailureCase = {
   title: string;
