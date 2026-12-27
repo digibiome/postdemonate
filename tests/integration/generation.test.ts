@@ -455,10 +455,13 @@ describe.sequential('acknowledgement volume', () => {
     await expect(
       fillAcknowledgement({ client, tag: 'ACK-ANY', trigger: 'post-donation' }),
     ).resolves.toBeUndefined();
-    expect(error).toHaveBeenCalledWith(
-      'Failed to fill acknowledgement',
-      expect.objectContaining({ trigger: 'post-donation' }),
-    );
+    expect(JSON.parse(error.mock.calls[0][0])).toMatchObject({
+      level: 'error',
+      message: 'Failed to fill acknowledgement',
+      acknowledgementTag: 'ACK-ANY',
+      trigger: 'post-donation',
+      error: { message: 'database unavailable' },
+    });
     error.mockRestore();
   });
 });

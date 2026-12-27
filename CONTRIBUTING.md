@@ -7,7 +7,7 @@ This guide is for engineers and coding agents making changes to the Postdonate d
 1. Update local `main` from `origin/main`.
 2. Create a focused branch: `claude/<short-topic>` for agent work, or a short topic name for human work.
 3. Follow the [local setup](docs/local-development.md) and confirm the application opens.
-4. Locate the route under `app/`, then follow its imports into components, actions, services, repositories, and domain rules.
+4. Locate the route under `app/`, then follow its imports into components, actions, services, and domain rules.
 5. Make one reviewable behavioral change. Avoid unrelated formatting, renames, or cleanup.
 6. Add or update the closest test for the behavior.
 7. Run the applicable checks below and record the results in the pull request.
@@ -18,18 +18,18 @@ Do not use the separate `donaidsystem/demo` repository as an implementation base
 
 | Area                   | Primary location                           | Responsibility                                                                   |
 | ---------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
-| Routes and actions     | `app/`, `actions/`                         | Request parsing, navigation, server-action boundaries                            |
+| Routes and actions     | `app/`, `actions/`                         | Request parsing, navigation, form actions and the error text they show           |
 | User interface         | `components/`                              | Rendered behavior, interaction, accessibility, presentation helpers              |
-| Domain rules           | `domain/`                                  | Validation, invariants, errors, deterministic tags                               |
+| Domain rules           | `domain/`                                  | Rules without a database: validation, statuses, error codes, deterministic tags  |
 | Shared helpers         | `libraries/`                               | Sign-in, Prisma client, money, dates, fonts, email and push clients              |
-| Data access            | `repositories/`                            | Focused Prisma reads and writes                                                  |
+| Data access            | `services/<feature>/`                      | Queries beside the workflow that uses them. `repositories/` holds older ones     |
 | Application workflows  | `services/`                                | Collection, tracking, account, reporting, and financial orchestration            |
 | Runtime infrastructure | `system/`                                  | Scheduling, staff controls, simulation, settings, guards, retries, and telemetry |
 | Durable workflows      | `workflows/`                               | Workflow SDK entry points for the scheduler and jobs                             |
 | Database               | `database/models/`, `database/migrations/` | Prisma source models and applied migration history                               |
 | Tests                  | `tests/integration/`, `tests/e2e/`         | Domain, Postgres and workflow integration, and browser behavior                  |
 
-ESLint checks which folder may import from which. See [Import Rules](docs/architecture.md#import-rules).
+ESLint checks which folder may import from which. See [Import Rules](docs/architecture.md#import-rules) and [Where Code Goes](docs/architecture.md#where-code-goes).
 
 Keep non-JSX helpers in `.ts`; use `.tsx` only for modules that contain JSX.
 

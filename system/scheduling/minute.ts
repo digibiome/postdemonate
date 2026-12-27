@@ -12,6 +12,7 @@ import {
 } from '@/system/scheduling/dispatch';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
 import { donationJob } from '@/workflows/job';
+import { log } from '@/system/telemetry';
 
 // Apart from `scheduler.ts`, which starts the workflow that calls this, so that the two files do
 // not import each other.
@@ -113,8 +114,7 @@ export async function processSchedulerMinute(
     recover ? 'recovery' : 'domain',
   );
 
-  console.dir({
-    message: 'scheduler minute completed',
+  log.info('scheduler minute completed', {
     scheduler: SCHEDULER_NAME,
     scheduledAt: scheduledAt.toISOString(),
     discovered: tasks.length,

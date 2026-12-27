@@ -24,6 +24,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { z } from 'zod';
+import { log } from '@/system/telemetry';
 
 const JobSchema = z.object({
   type: z.string().refine(isJobType),
@@ -40,13 +41,13 @@ function text(formData: FormData, name: string) {
 }
 
 function record(action: string, details: Record<string, unknown>) {
-  console.log(JSON.stringify({ message: 'ground action', action, ...details }));
+  log.info('ground action', { action, ...details });
 }
 
 function describeError(action: string, error: unknown, details: Record<string, unknown>) {
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof ManualJobError) record(action, { ...details, refused: message });
-  else console.error('Ground action failed', { action, ...details, error });
+  else log.error('Ground action failed', error, { action, ...details });
   return refuse(message);
 }
 
@@ -56,7 +57,7 @@ async function notify() {
     const { sent } = await notifyFollowers();
     return sent === 0 ? '' : ` Sent ${sent} ${sent === 1 ? 'notification' : 'notifications'}.`;
   } catch (error) {
-    console.error('Failed to notify followers', error);
+    log.error('Failed to notify followers', error);
     return ' Some notifications could not be sent.';
   }
 }
@@ -85,12 +86,12 @@ export async function handleGroundDonate(
   } catch (error) {
     return describeError('donate', error, { demoKey });
   }
-  record('donate', { demoKey, tag });
+  record('donate', { demoKey, donationTag: tag });
   after(async () => {
     try {
       await ensureScheduler();
     } catch (error) {
-      console.error('Scheduler ensure after donation failed', error);
+      log.error('Scheduler ensure after donation failed', error);
     }
   });
   redirect(`/ground?donation=${encodeURIComponent(tag)}`);
@@ -118,14 +119,14 @@ export async function handleRunStage(
     for (let count = 0; count < planned.length && donation.next !== null; count += 1) {
       const stage = donation.next;
       const result = await runNextStage(tag);
-      record('stage', { stage: stage.key, tag, jobId: result.jobId });
+      record('stage', { stage: stage.key, donationTag: tag, jobId: result.jobId });
       done.push(stage.title);
       if (stageNotifies(stage.key)) notified += await notify();
       donation = result.donation;
     }
   } catch (error) {
     revalidatePath('/ground');
-    const { message } = describeError('stage', error, { tag });
+    const { message } = describeError('stage', error, { donationTag: tag });
     return refuse(done.length === 0 ? message : `Done: ${done.join(', ')}. Then: ${message}`);
   }
   revalidatePath('/ground');

@@ -14,7 +14,7 @@ import {
 } from '@/services/collection/verification';
 import { isUniqueConflict } from '@/system/guards/prisma';
 import { retry } from '@/system/retry';
-import { recordDomainFailure, recordSystemFailure } from '@/system/telemetry';
+import { log } from '@/system/telemetry';
 
 /** A period closes at most once an hour, so a second one closing meanwhile is already unlikely. */
 const PERIOD_ATTEMPTS = 5;
@@ -36,15 +36,11 @@ export async function createDonation(
     const error = isUniqueConflict(caught, 'Donation')
       ? new DomainError(DonationErrorCode.DONATION_DUPLICATE)
       : caught;
-    const context = {
-      operation: 'createDonation',
-      partnershipId: data.partnershipId,
-      pointId: data.pointId,
-    };
+    const { partnershipId, pointId } = data;
     if (error instanceof DomainError) {
-      recordDomainFailure(error, context);
+      log.warn('donation refused', { code: error.code, partnershipId, pointId, ...error.context });
     } else {
-      recordSystemFailure(error, context);
+      log.error('donation failed', error, { partnershipId, pointId });
     }
     throw error;
   }

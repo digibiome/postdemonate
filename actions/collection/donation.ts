@@ -12,6 +12,7 @@ import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import z, { ZodSafeParseResult } from 'zod';
 import { zfd } from 'zod-form-data';
+import { log } from '@/system/telemetry';
 
 export async function handleDonate(
   _previous: ActionResult<never> | undefined,
@@ -24,9 +25,8 @@ export async function handleDonate(
   try {
     target = await resolveDemoDonationTarget(parsed.data.demoKey);
   } catch (error) {
-    console.error('Demo donation configuration is unavailable', {
+    log.error('Demo donation configuration is unavailable', error, {
       demoKey: parsed.data.demoKey,
-      error,
     });
     return {
       ok: false,
@@ -52,7 +52,7 @@ export async function handleDonate(
     try {
       await ensureScheduler();
     } catch (error) {
-      console.error('Scheduler ensure after donation failed', error);
+      log.error('Scheduler ensure after donation failed', error);
     }
   });
 

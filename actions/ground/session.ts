@@ -11,6 +11,7 @@ import {
 } from '@/services/ground/access';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
+import { log } from '@/system/telemetry';
 
 const MAX_ATTEMPTS = 10;
 
@@ -39,7 +40,7 @@ export async function handleGroundSignIn(
     password: String(formData.get('password') ?? ''),
   };
   if (!matchesCredentials(input, ground.credentials)) {
-    console.warn(JSON.stringify({ message: 'ground sign-in refused', address }));
+    log.warn('ground sign-in refused', { address });
     return { ok: false, errorCode: 'INVALID', message: 'Wrong username or password.' };
   }
   await clearAttempts(attempts);
