@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request stops the checks on the older one. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -66,7 +71,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        # The pull request already ran every browser. Chromium on main catches changes that clash once merged.
+        browser: ${{ fromJSON(github.event_name == 'push' && '["chromium"]' || '["chromium","firefox","webkit"]') }}
     services:
       postgres:
         image: postgres:17
