@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// `pnpm test:e2e:production` runs the tests tagged @production against an existing `pnpm build`.
+const production = process.env.E2E_SERVER === 'production';
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
@@ -29,9 +32,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    command: production ? 'pnpm start' : 'pnpm dev',
     url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    // A dev server left running must not stand in for the production build.
+    reuseExistingServer: !process.env.CI && !production,
     timeout: 120_000,
     env: {
       PUSH_DELIVERY: 'local',

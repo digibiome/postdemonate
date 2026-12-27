@@ -215,9 +215,7 @@ export async function prepareReconciliation(
     bankAccount: {
       id: bankAccount.id,
       openingBalance: bankAccount.balance,
-      closingBalance: bankAccount.balance +
-        entryTotal(countedCredits) -
-        entryTotal(countedDebits),
+      closingBalance: bankAccount.balance + entryTotal(countedCredits) - entryTotal(countedDebits),
     },
     reconciliation: {
       tag: reconciliation.tag,

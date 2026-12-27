@@ -1,16 +1,18 @@
-# Repository Lineage
+# Repository
 
-This repository is the continuation of the former `refactor` branch from
-`donaidsystem/demo`.
+This is `digibiome/postdemonate`, the Postdonate demo at
+[demo.postdonate.com](https://demo.postdonate.com). The main site is a separate
+repository, `digibiome/postdonate`.
 
-Prior Codex threads and memories that mention
-`/Users/firasrazak/Projects/donaidsystem/demo` while working on the `refactor`
-branch belong to this Play implementation. Apply that history to this repository
-at `/Users/firasrazak/Projects/digibiome/demo` on `main`.
+Older notes may call this repository `digibiome/demo`, Postdonate Play, or the
+`refactor` branch of `donaidsystem/demo`. `donaidsystem/demo` itself is a
+separate legacy demo. Do not merge it, compare against it, or build on it unless
+explicitly asked.
 
-The current `donaidsystem/demo` repository is the separate legacy live demo.
-Do not merge or compare Play against Demo, or treat Demo as Play's implementation
-base, unless explicitly requested.
+Work on a `claude/<short-topic>` branch from an up-to-date `main`. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run and
+[docs/architecture.md](docs/architecture.md) for which folder may import from
+which.
 
 ## Database Migrations
 

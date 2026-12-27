@@ -66,25 +66,29 @@ Integration tests use disposable databases and do not replace this persistent mi
 
 ## Complete Command Reference
 
-| Command                     | Purpose                                                     |
-| --------------------------- | ----------------------------------------------------------- |
-| `pnpm dev`                  | Start Next.js development, including workflows              |
-| `pnpm build`                | Create the production Next.js build                         |
-| `pnpm start`                | Start the previously built Next.js server                   |
-| `pnpm run db:generate`      | Regenerate the committed Prisma client                      |
-| `pnpm run db:migrate`       | Apply pending migrations to `DATABASE_URL`                  |
-| `pnpm run db:reset`         | Drop all data and reapply migrations (asks Prisma to reset) |
-| `pnpm run db:studio`        | Browse the database in Prisma Studio                        |
-| `pnpm docs:check`           | Check Markdown formatting and repository-local links        |
-| `pnpm test`                 | Run the integration suite against disposable databases      |
-| `pnpm run test:integration` | Run the same Vitest suite directly                          |
-| `pnpm run test:e2e`         | Run the browser tests in Chromium, Firefox, and WebKit      |
-| `pnpm run test:e2e:ui`      | Open Playwright’s interactive runner                        |
-| `pnpm check:actions`        | After a build, check that only actions can be called        |
-| `pnpm check:unused`         | Find unused files, exports and packages with knip           |
-| `pnpm typecheck`            | Type-check the repository                                   |
-| `pnpm lint`                 | Run ESLint, excluding generated Prisma output               |
-| `pnpm exec prisma validate` | Validate the split Prisma schema                            |
+| Command                        | Purpose                                                       |
+| ------------------------------ | ------------------------------------------------------------- |
+| `pnpm dev`                     | Start Next.js development, including workflows                |
+| `pnpm build`                   | Create the production Next.js build                           |
+| `pnpm start`                   | Start the previously built Next.js server                     |
+| `pnpm run db:generate`         | Regenerate the committed Prisma client                        |
+| `pnpm run db:migrate`          | Apply pending migrations to `DATABASE_URL`                    |
+| `pnpm run db:reset`            | Drop all data and reapply migrations (asks Prisma to reset)   |
+| `pnpm run db:studio`           | Browse the database in Prisma Studio                          |
+| `pnpm docs:check`              | Check Markdown formatting and repository-local links          |
+| `pnpm test`                    | Run the integration suite against disposable databases        |
+| `pnpm run test:integration`    | Run the same Vitest suite directly                            |
+| `pnpm run test:e2e`            | Run the browser tests in Chromium, Firefox, and WebKit        |
+| `pnpm run test:e2e:ui`         | Open Playwright’s interactive runner                          |
+| `pnpm run test:e2e:production` | After a build, run the `@production` browser tests against it |
+| `pnpm check:actions`           | After a build, check that only actions can be called          |
+| `pnpm check:exceptions`        | Check that no lint exceptions were added since `origin/main`  |
+| `pnpm check:unused`            | Find unused files, exports and packages with knip             |
+| `pnpm format`                  | Format every file with Prettier                               |
+| `pnpm format:check`            | Check that every file is formatted                            |
+| `pnpm typecheck`               | Type-check the repository                                     |
+| `pnpm lint`                    | Run ESLint, excluding generated Prisma output                 |
+| `pnpm exec prisma validate`    | Validate the split Prisma schema                              |
 
 Production migrations run during Vercel production builds. See [Deployment](deployment.md).
 

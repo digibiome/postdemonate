@@ -73,41 +73,45 @@ async function donate(page: Page) {
   return tag;
 }
 
-test('donor can check out, and inspect tracking and reports', async ({ page }) => {
-  // Headless Chromium blocks notifications. The tracking page then explains that in a longer note,
-  // which moves the report link just as the test clicks it.
-  await stubPushSubscription(page);
-  await page.goto('/mcgyver');
+test(
+  'donor can check out, and inspect tracking and reports',
+  { tag: '@production' },
+  async ({ page }) => {
+    // Headless Chromium blocks notifications. The tracking page then explains that in a longer note,
+    // which moves the report link just as the test clicks it.
+    await stubPushSubscription(page);
+    await page.goto('/mcgyver');
 
-  await page.getByRole('button', { name: 'Round up RM0.08' }).click();
-  await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
-  await expect(page.getByRole('link', { name: 'View tracking' })).toBeVisible();
-  // The receipt's QR tracking link points at the configured demo host, not a hardcoded one.
-  const tag = decodeURIComponent(page.url().split('/').pop()!);
-  await expect(page.getByRole('link', { name: tag, exact: true }).first()).toHaveAttribute(
-    'href',
-    new RegExp(
-      `^${(process.env.NEXT_PUBLIC_DEMO_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/donations/`,
-    ),
-  );
+    await page.getByRole('button', { name: 'Round up RM0.08' }).click();
+    await expect(page).toHaveURL(/\/mcgyver\/receipt\/[^/]+$/);
+    await expect(page.getByRole('link', { name: 'View tracking' })).toBeVisible();
+    // The receipt's QR tracking link points at the configured demo host, not a hardcoded one.
+    const tag = decodeURIComponent(page.url().split('/').pop()!);
+    await expect(page.getByRole('link', { name: tag, exact: true }).first()).toHaveAttribute(
+      'href',
+      new RegExp(
+        `^${(process.env.NEXT_PUBLIC_DEMO_URL ?? 'http://localhost:3000').replace(/\/+$/, '')}/donations/`,
+      ),
+    );
 
-  await page.getByRole('link', { name: 'View tracking' }).click();
-  await expect(page).toHaveURL(/\/donations\/[^/]+$/);
-  await expect(page.getByRole('heading', { name: 'Tracking', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
+    await page.getByRole('link', { name: 'View tracking' }).click();
+    await expect(page).toHaveURL(/\/donations\/[^/]+$/);
+    await expect(page.getByRole('heading', { name: 'Tracking', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible();
 
-  const auditReport = page.locator('a[href^="/ack/"]').first();
-  await expect(auditReport).toBeVisible();
-  // Reports fill up over the hour, so give this one the whole previous hour: McGyver reaches at least 175.
-  await ageAcknowledgement(tag);
-  await auditReport.click();
-  await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
-  const rows = page.locator('tr[id^="donation-"]');
-  const own = page.locator(`[id="donation-${tag}"]`);
-  await expect(own).toHaveClass(/bg-brand-tint/);
-  await expect(own).toBeInViewport();
-  expect(await rows.count()).toBeGreaterThanOrEqual(175);
-});
+    const auditReport = page.locator('a[href^="/ack/"]').first();
+    await expect(auditReport).toBeVisible();
+    // Reports fill up over the hour, so give this one the whole previous hour: McGyver reaches at least 175.
+    await ageAcknowledgement(tag);
+    await auditReport.click();
+    await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
+    const rows = page.locator('tr[id^="donation-"]');
+    const own = page.locator(`[id="donation-${tag}"]`);
+    await expect(own).toHaveClass(/bg-brand-tint/);
+    await expect(own).toBeInViewport();
+    expect(await rows.count()).toBeGreaterThanOrEqual(175);
+  },
+);
 
 test('the donation summary has a QR code for the full tracking address', async ({ page }) => {
   const tag = await donate(page);
@@ -387,16 +391,20 @@ for (const { choice, donation, total } of [
   });
 }
 
-test('the account pop-up switches between creating an account and signing in', async ({ page }) => {
-  await page.goto('/terms');
-  await page.getByRole('link', { name: 'Terms & Conditions' }).first().click();
-  const popUp = page.getByRole('dialog');
-  await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
-  await popUp.getByRole('link', { name: 'I have an account' }).click();
-  await expect(popUp.getByRole('button', { name: 'Sign in' })).toBeVisible();
-  await popUp.getByRole('link', { name: 'Create an account' }).click();
-  await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
-});
+test(
+  'the account pop-up switches between creating an account and signing in',
+  { tag: '@production' },
+  async ({ page }) => {
+    await page.goto('/terms');
+    await page.getByRole('link', { name: 'Terms & Conditions' }).first().click();
+    const popUp = page.getByRole('dialog');
+    await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
+    await popUp.getByRole('link', { name: 'I have an account' }).click();
+    await expect(popUp.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await popUp.getByRole('link', { name: 'Create an account' }).click();
+    await expect(popUp.getByRole('button', { name: 'Create account' })).toBeVisible();
+  },
+);
 
 test('the full account page switches in place, without a pop-up', async ({ page }) => {
   await page.goto('/activate?redirect=/profile');

@@ -12,7 +12,7 @@
   {
     "name": "area:platform",
     "color": "2A3948",
-    "description": "Cloudflare, scheduling infrastructure, CI, deployment, runtime, and developer tooling"
+    "description": "Vercel, Neon, scheduling infrastructure, CI, deployment, runtime, and developer tooling"
   },
   {
     "name": "priority:p0",
