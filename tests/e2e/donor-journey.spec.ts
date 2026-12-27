@@ -3,8 +3,31 @@ import { expect, test, type Page } from '@playwright/test';
 import 'dotenv/config';
 import { Client } from 'pg';
 
+/**
+ * `next dev` can hang while it optimizes an image, and hung images use up the browser's
+ * connections, which holds back a donation. These journeys do not need images.
+ */
+async function skipImages(page: Page) {
+  await page.route('**/_next/image**', (route) => route.abort());
+}
+
+test.beforeEach(async ({ page }) => skipImages(page));
+
+/** Safari has the Push API, but Playwright's WebKit build does not, so add the parts the site uses. */
+async function ensurePushManager(page: Page) {
+  await page.addInitScript(() => {
+    if ('PushManager' in window) return;
+    class PushManagerStandIn {}
+    Object.assign(window, { PushManager: PushManagerStandIn });
+    Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', {
+      get: () => new PushManagerStandIn(),
+    });
+  });
+}
+
 /** Browsers under test cannot reach a real push service, so stand in for the subscription. */
 async function stubPushSubscription(page: Page) {
+  await ensurePushManager(page);
   await page.addInitScript(() => {
     const key = 'test-push-endpoint';
     const existing = () => {
@@ -25,6 +48,25 @@ async function stubPushSubscription(page: Page) {
       return existing()!;
     };
   });
+}
+
+/**
+ * Turns on the bell and waits for the refresh that follows. In Firefox and WebKit, a full page
+ * load that interrupts the refresh can return to the current page instead (#73).
+ */
+async function turnOnBell(page: Page) {
+  const { pathname } = new URL(page.url());
+  const refreshed = page.waitForResponse((response) => {
+    const headers = response.request().headers();
+    return (
+      response.request().method() === 'GET' &&
+      new URL(response.url()).pathname === pathname &&
+      headers['rsc'] === '1' &&
+      !headers['next-router-prefetch']
+    );
+  });
+  await page.getByRole('button', { name: 'Turn on notifications' }).click();
+  await (await refreshed).finished();
 }
 
 async function ageAcknowledgement(donationTag: string) {
@@ -93,7 +135,6 @@ test('donor gets notified first, then keeps the list with an account', async ({
 
   await page.getByRole('button', { name: 'Get notified' }).click();
   const bellOn = page.getByRole('button', { name: 'Turn off notifications' });
-  const bellOff = page.getByRole('button', { name: 'Turn on notifications' });
   const notifiedHere = /You’ll get a notification in this browser/;
   const offHere = /Notifications are off in this browser/;
   await expect(page.getByText(notifiedHere)).toBeVisible();
@@ -107,7 +148,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
   await page.reload();
   await expect(page.getByText(offHere)).toBeVisible();
-  await bellOff.click();
+  await turnOnBell(page);
   await expect(bellOn).toBeVisible();
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
 
@@ -128,6 +169,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   // A second signed-in browser follows the same list but has its own bell.
   const other = await browser.newContext();
   const second = await other.newPage();
+  await skipImages(second);
   await stubPushSubscription(second);
   await second.goto('/activate?mode=signin');
   await second.getByLabel('Email').fill(email);
@@ -136,11 +178,11 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await expect(second).toHaveURL(/\/donations$/);
   await second.goto(`/donations/${encodeURIComponent(tag)}`);
   await expect(second.getByText(offHere)).toBeVisible();
-  await second.getByRole('button', { name: 'Turn on notifications' }).click();
+  await turnOnBell(second);
   await expect(second.getByText(notifiedHere)).toBeVisible();
   // The account lists both browsers and can turn off the other one.
   await second.goto('/profile');
-  const turnOff = second.getByRole('button', { name: /^Turn off notifications on Chrome/ });
+  const turnOff = second.getByRole('button', { name: /^Turn off notifications on / });
   await expect(turnOff).toHaveCount(2);
   await expect(second.getByText('(this browser)')).toHaveCount(1);
   await second
@@ -153,7 +195,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
   await other.close();
   await page.reload();
   await expect(page.getByText(offHere)).toBeVisible();
-  await bellOff.click();
+  await turnOnBell(page);
   await expect(bellOn).toBeVisible();
 
   await page.goto('/profile');
@@ -179,6 +221,7 @@ test('donor gets notified first, then keeps the list with an account', async ({
 });
 
 test('donor can still follow when notifications are blocked', async ({ page }) => {
+  await ensurePushManager(page);
   await page.addInitScript(() => {
     Object.defineProperty(Notification, 'permission', { get: () => 'default' });
     Notification.requestPermission = async () => 'denied';
@@ -203,6 +246,7 @@ test('someone opening a shared tracking link can follow on their first visit', a
   ]) {
     const context = await browser.newContext();
     const visitor = await context.newPage();
+    await skipImages(visitor);
     await stubPushSubscription(visitor);
     await visitor.goto(`/donations/${encodeURIComponent(tag)}`);
     await visitor.getByRole('button', { name: choice, exact: true }).click();

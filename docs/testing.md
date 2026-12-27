@@ -54,10 +54,29 @@ Playwright starts `pnpm dev` against the database in `DATABASE_URL`:
 
 ```bash
 pnpm run db:migrate
-pnpm run test:e2e
+pnpm exec playwright install chromium firefox webkit
+pnpm run test:e2e                     # every browser
+pnpm run test:e2e --project=chromium  # one browser
 ```
 
-The Chromium journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and opens the tracking page. A second journey turns on notifications without an account, switches the bell off and on, then creates an account, turns on notifications in a second browser, turns off the first from the device list, signs out, and signs back in to the same list. A third covers blocked notifications, and another a first visit from a shared link. A fourth resets a forgotten password with the link from the local email outbox. Another set checks that the McGyver receipt and printout show each selectable donation amount. The tests stand in for the browser’s push subscription, and `PUSH_DELIVERY=local` keeps the server from contacting a push service. `EMAIL_DELIVERY=local` does the same for email.
+### Supported Browsers
+
+| Browser                                   | Playwright project | Engine   |
+| ----------------------------------------- | ------------------ | -------- |
+| Chrome, Edge, and other Chromium browsers | `chromium`         | Chromium |
+| Firefox                                   | `firefox`          | Gecko    |
+| Safari                                    | `webkit`           | WebKit   |
+
+Every browser test runs in all three projects, at desktop size. Playwright's WebKit is Safari's engine, not Safari itself, so it does not cover what Apple adds around it, such as push notifications, or Home Screen apps on iPhone and iPad.
+
+Known differences:
+
+- WebKit: the tests add a stand-in for the Push API, which Playwright's build lacks and Safari has.
+- Firefox and WebKit: the tests wait for the page to refresh after turning on the bell, because leaving sooner can return to the same page ([issue 73](https://github.com/digibiome/postdemonate/issues/73)).
+
+### What the Tests Cover
+
+The main journey creates a McGyver donation, verifies receipt and tracking, opens the acknowledgement report, and opens the tracking page. A second journey turns on notifications without an account, switches the bell off and on, then creates an account, turns on notifications in a second browser, turns off the first from the device list, signs out, and signs back in to the same list. A third covers blocked notifications, and another a first visit from a shared link. A fourth resets a forgotten password with the link from the local email outbox. Another set checks that the McGyver receipt and printout show each selectable donation amount. The tests stand in for the browser’s push subscription, and `PUSH_DELIVERY=local` keeps the server from contacting a push service. `EMAIL_DELIVERY=local` does the same for email.
 
 `tests/e2e/demo-journeys.spec.ts` takes a donor through Besco, Melodies, AirMalaysia, and Chris, from the demo home page to checkout, receipt, printout, and tracking. One shared journey runs for all four; each demo lists only its own checkout, receipt lines, amount, campaign, partner, and charity. It also checks that every picture those pages, and the campaign pages, ask for exists. Behavior that does not depend on the demo, such as reports, following, and accounts, stays in the McGyver journeys.
 
@@ -81,4 +100,4 @@ The validation job checks:
 - pure and integration tests; and
 - the Next.js build, including workflow bundles.
 
-The browser job installs Chromium, applies all migrations, runs Playwright, and retains its HTML report as an artifact.
+The browser job runs once per supported browser, side by side, each with its own database. Each run installs its browser, applies all migrations, runs that Playwright project, and retains its HTML report as `playwright-report-<browser>`. A failed test is retried, and the report includes a trace of the first retry. A failure in one browser does not stop the others.
