@@ -107,8 +107,8 @@ describe.sequential('scheduled job state machines on Postgres', () => {
     }>({ action: 'schedulerEnsure', referenceTime });
     if (!first.body.ok) throw new Error(first.body.error);
     expect(first.body.result).toMatchObject({
-      logicalScheduledAt: '2040-01-01T00:12:00.000Z',
-      alarmAt: '2040-01-01T00:12:00.000Z',
+      logicalScheduledAt: '2040-01-01T01:00:00.000Z',
+      alarmAt: '2040-01-01T01:00:00.000Z',
       reason: 'domain',
     });
 
@@ -119,8 +119,8 @@ describe.sequential('scheduled job state machines on Postgres', () => {
     }>({ action: 'schedulerEnsure', referenceTime: Date.parse('2040-01-01T01:01:00.000Z') });
     if (!repaired.body.ok) throw new Error(repaired.body.error);
     expect(repaired.body.result).toMatchObject({
-      logicalScheduledAt: '2040-01-01T00:12:00.000Z',
-      alarmAt: '2040-01-01T00:12:00.000Z',
+      logicalScheduledAt: '2040-01-01T01:00:00.000Z',
+      alarmAt: '2040-01-01T01:00:00.000Z',
       reason: 'domain',
     });
 
@@ -146,7 +146,15 @@ describe.sequential('scheduled job state machines on Postgres', () => {
       state: { logicalScheduledAt: '2040-01-01T00:05:00.000Z', reason: 'domain' },
       alarmAt: '2040-01-01T00:05:00.000Z',
     });
-    await run("UPDATE Merchant SET acknowledgementFrequency = '12 * * * *' WHERE tag = 'CHRIS'");
+    await run("UPDATE Merchant SET acknowledgementFrequency = '0 * * * *' WHERE tag = 'CHRIS'");
+  });
+
+  it('closes the hourly periods of all shops in the same minute', async () => {
+    // Each separate minute wakes the database and keeps it awake for five more.
+    const frequencies = await sql<{ acknowledgementFrequency: string }>(
+      'SELECT DISTINCT acknowledgementFrequency FROM Merchant',
+    );
+    expect(frequencies).toEqual([{ acknowledgementFrequency: '0 * * * *' }]);
   });
 
   it('schedules every trustee account and rejects ambiguous merchant routing', async () => {
