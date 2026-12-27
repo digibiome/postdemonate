@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@/database/resources/client';
 import { getPrisma } from '@/libraries/prisma';
 import {
+  adoptPreliminaryReconciliation,
   completeOverduePipelineJob,
   markOverdueRemittances,
   markOverdueSettlements,
@@ -16,6 +17,7 @@ import {
   loadScheduledJob,
   parseScheduledJobPlan,
   prepareScheduledJob,
+  reconciliationPlanFromJob,
   recordScheduledJobFailure,
   type ScheduledJobPlan,
 } from '@/system/scheduling/jobs';
@@ -44,11 +46,14 @@ const RECONCILIATION_PHASES: JobPhase[] = [
   'reconciliation-advices',
 ];
 
-/** The ordered phases that follow preparation for a job type. */
-export function jobPhasesFor(type: ScheduledJobPlan['type']): JobPhase[] {
-  if (!isPhasedPipelineJob(type)) return ['execute', 'complete'];
-  if (type === 'reconcile-trustee') return [...RECONCILIATION_PHASES, 'reconciliation-complete'];
-  return [...RECONCILIATION_PHASES, 'preliminary-finalize', 'mark-overdue', 'overdue-complete'];
+/** The ordered phases that follow preparation for a job's plan. */
+export function jobPhasesFor(plan: ScheduledJobPlan): JobPhase[] {
+  if (!isPhasedPipelineJob(plan.type)) return ['execute', 'complete'];
+  if (plan.type === 'reconcile-trustee') {
+    return [...RECONCILIATION_PHASES, 'reconciliation-complete'];
+  }
+  const overduePhases: JobPhase[] = ['preliminary-finalize', 'mark-overdue', 'overdue-complete'];
+  return sharesReconciliation(plan) ? overduePhases : [...RECONCILIATION_PHASES, ...overduePhases];
 }
 
 /** The ScheduledJobRun phase label recorded with failures, for operator diagnosis. */
@@ -80,12 +85,8 @@ async function loadPipelineJob(client: PrismaClient, jobId: string) {
   return { job, plan };
 }
 
-function reconciliationPlanFromJob(plan: ScheduledJobPlan) {
-  if (plan.type === 'reconcile-trustee') return plan.reconciliation;
-  if (plan.type === 'collect-overdue-remittances' || plan.type === 'settle-overdue-settlements') {
-    return plan.preliminaryReconciliation;
-  }
-  throw new Error('Not a reconciliation pipeline plan');
+function sharesReconciliation(plan: ScheduledJobPlan) {
+  return 'sharesReconciliation' in plan && plan.sharesReconciliation === true;
 }
 
 function expectedOverdueCount(plan: ScheduledJobPlan) {
@@ -129,7 +130,11 @@ async function executePhase(client: PrismaClient, jobId: string, phase: JobPhase
     case 'preliminary-finalize': {
       const { job, plan } = await loadPipelineJob(client, jobId);
       const reconciliationPlan = reconciliationPlanFromJob(plan);
-      await finalizePreliminaryReconciliation(client, reconciliationPlan, jobId);
+      if (sharesReconciliation(plan)) {
+        await adoptPreliminaryReconciliation(client, reconciliationPlan, jobId);
+      } else {
+        await finalizePreliminaryReconciliation(client, reconciliationPlan, jobId);
+      }
       await recordOverdueRun(
         client,
         jobId,
@@ -195,7 +200,7 @@ async function withFailureRecording<T>(
 export async function prepareJob(jobId: string, client: PrismaClient = getPrisma()) {
   return await withFailureRecording(client, jobId, 'prepare', async () => {
     const plan = await prepareScheduledJob(client, jobId);
-    return { type: plan.type, phases: jobPhasesFor(plan.type) };
+    return { type: plan.type, phases: jobPhasesFor(plan) };
   });
 }
 

@@ -83,8 +83,8 @@ export default function AirMalaysia({ journey: site }: { journey: DemoJourneyMet
         </dl>
       </article>
       <p className="flex justify-between px-5 py-1.5 md:my-8 md:gap-x-5 md:place-self-end">
-        <span className="md:self-end md:opacity-50">SST (8%) 1.92</span>{' '}
-        <b className="ms-auto">Total 25.92</b>
+        <span className="md:self-end md:opacity-50">SST (8%) 57.11</span>{' '}
+        <b className="ms-auto">Total 771.00</b>
       </p>
       <button
         className="mx-5 mb-6 block rounded bg-red-600 px-5 py-3 font-bold tracking-wide text-white md:mt-0 md:w-fit md:min-w-[20ch] md:place-self-end md:py-4"

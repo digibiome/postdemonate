@@ -26,7 +26,7 @@ export default function MelodiesReceipt({
         <h2 id="receipt-title" className="font-bold">
           Melodies for Meals
         </h2>
-        <p>Chariy Gala</p>
+        <p>Charity Gala</p>
         <p>21 March 2025 · Saturday</p>
         <p>StarHill Banquet KL</p>
       </section>
@@ -43,7 +43,7 @@ export default function MelodiesReceipt({
           </figcaption>
         </figure>
         <p className="text-[0.75em]">
-          This QR is your table for the event. You can also scan it for more info about th appeal.
+          This QR is your table for the event. You can also scan it for more info about the appeal.
           And track your donation’s delivery
         </p>
       </footer>

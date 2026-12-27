@@ -47,7 +47,7 @@ If processing a minute keeps failing, the run retries it every minute up to 30 t
 The scheduled financial path includes:
 
 1. acknowledgement rotation, which first fills the closing period with [generated donations](product-status.md#generated-donations);
-2. remittance advice and reminders;
+2. remittance advice, which first does the same for periods it ends early, and reminders;
 3. simulated merchant bank credits;
 4. incoming reconciliation;
 5. trustee payment schedule and charity settlement advices;
@@ -56,6 +56,8 @@ The scheduled financial path includes:
 8. donation release and tracking updates.
 
 Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
+
+An account is reconciled at most once per minute. Every merchant's `collect-overdue-remittances` is due in the same minute, so the scheduler dispatches one at a time, a minute apart. The first reconciles the account and the others use its result. Their records all carry the minute they were due.
 
 ## Running Jobs by Hand
 

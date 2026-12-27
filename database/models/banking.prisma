@@ -78,7 +78,7 @@ model Reconciliation {
   creditReconciliations CreditReconciliation[]
   debitReconciliations DebitReconciliation[]
   reconciliationRun ReconciliationRun?
-  overdueRun OverdueRun?
+  overdueRuns OverdueRun[]
   // details
   reconciledRecords Int
   unreconciledRecords Int

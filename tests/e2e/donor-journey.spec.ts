@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import 'dotenv/config';
+import { Client } from 'pg';
 
 /** Browsers under test cannot reach a real push service, so stand in for the subscription. */
 async function stubPushSubscription(page: Page) {
@@ -13,6 +15,17 @@ async function stubPushSubscription(page: Page) {
     PushManager.prototype.getSubscription = async () => null;
     PushManager.prototype.subscribe = async () => subscription as unknown as PushSubscription;
   });
+}
+
+async function ageAcknowledgement(donationTag: string) {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  await client.query(
+    `UPDATE "Acknowledgement" SET "createdAt" = date_trunc('hour', "createdAt") - interval '1 hour'
+     WHERE "tag" = (SELECT "acknowledgementTag" FROM "Donation" WHERE "tag" = $1)`,
+    [donationTag],
+  );
+  await client.end();
 }
 
 async function donate(page: Page) {
@@ -46,9 +59,10 @@ test('donor can check out, and inspect tracking and reports', async ({ page }) =
 
   const auditReport = page.locator('a[href^="/ack/"]').first();
   await expect(auditReport).toBeVisible();
+  // Reports fill up over the hour, so give this one the whole previous hour: McGyver reaches at least 175.
+  await ageAcknowledgement(tag);
   await auditReport.click();
   await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
-  // The donation sits among generated ones: McGyver periods reach at least 175.
   const rows = page.locator('tr[id^="donation-"]');
   const own = page.locator(`[id="donation-${tag}"]`);
   await expect(own).toHaveClass(/bg-brand-50/);
