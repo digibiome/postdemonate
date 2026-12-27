@@ -42,7 +42,7 @@ for (const path of ['/', '/besco', '/campaigns', '/ack/none']) {
   });
 }
 
-for (const path of ['/', '/terms']) {
+for (const path of ['/', '/donations']) {
   test(`${path} has a menu that tells screen readers whether it is open`, async ({ page }) => {
     await page.goto(path);
     const button = page.getByRole('button', { name: 'Menu', exact: true });
