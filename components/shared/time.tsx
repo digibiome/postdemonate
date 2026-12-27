@@ -9,7 +9,7 @@ export default function Time({ className, date }: { className?: string; date: Da
       className={`${className} relative inline-grid grid-cols-[auto_1fr] gap-[1em] font-semibold`}
       dateTime=""
     >
-      <span className="size-[0.5em] self-center rounded-full bg-stone-800 outline-[0.25px] outline-offset-2"></span>
+      <span className="bg-callout size-[0.5em] self-center rounded-full outline-[0.25px] outline-offset-2"></span>
       <span className="first-letter:uppercase">
         <TimeWarp date={date} />
       </span>

@@ -63,6 +63,8 @@ The Chromium journey creates a McGyver donation, verifies receipt and tracking, 
 
 `tests/e2e/donation-errors.spec.ts` submits a duplicate donation from every checkout and from **Skip to QR code**, and checks that the donor sees the returned error.
 
+`tests/e2e/dark-mode.spec.ts` opens the main pages in light and dark mode, checks the background, and checks that print stays black on white.
+
 `tests/e2e/ground.spec.ts` takes a donation to the charity from the staff controls and runs a single job. It uses the open, local mode; sign-in rules are covered by integration tests.
 
 Browser tests should cover rendered journeys and navigation. Retry safety and reconciliation invariants belong in pure or integration tests.

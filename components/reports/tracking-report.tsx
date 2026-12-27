@@ -26,11 +26,11 @@ export function ReportPage({
   children: ReactNode;
 }) {
   return (
-    <main className="flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
-      <header className="border-b border-stone-300 pb-6">
-        <p className="text-brand-500 text-sm font-semibold tracking-widest uppercase">{code}</p>
+    <main className="dark:bg-page flex flex-1 flex-col gap-8 bg-white p-6 sm:p-10">
+      <header className="border-line border-b pb-6">
+        <p className="text-brand text-sm font-semibold tracking-widest uppercase">{code}</p>
         <h1 className="mt-2 text-2xl font-semibold">{title}</h1>
-        <p className="mt-3 text-sm break-all text-stone-500">{tag}</p>
+        <p className="text-ink-muted mt-3 text-sm break-all">{tag}</p>
       </header>
       {children}
     </main>
@@ -42,7 +42,7 @@ export function Facts({ items }: { items: { label: string; value: ReactNode }[] 
     <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
       {items.map((item) => (
         <div key={item.label}>
-          <dt className="text-sm text-stone-500">{item.label}</dt>
+          <dt className="text-ink-muted text-sm">{item.label}</dt>
           <dd className="mt-1 font-semibold">{item.value}</dd>
         </div>
       ))}
@@ -63,7 +63,7 @@ export function DonationRows({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-stone-300">
+            <tr className="border-line border-b">
               <th className="py-3 pr-4">Donation</th>
               <th className="py-3 pr-4">Partner</th>
               <th className="py-3 pr-4">Campaign</th>
@@ -75,7 +75,7 @@ export function DonationRows({
             {donations.map((donation) => (
               <tr
                 id={`donation-${donation.tag}`}
-                className={`border-b border-stone-200 ${donation.tag === highlightTag ? 'bg-brand-50 ring-brand-200 ring-1 ring-inset' : ''}`}
+                className={`border-line-soft border-b ${donation.tag === highlightTag ? 'bg-brand-tint ring-brand-edge ring-1 ring-inset' : ''}`}
                 key={donation.tag}
               >
                 <td className="py-3 pr-4">

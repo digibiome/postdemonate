@@ -26,9 +26,9 @@ export const dynamic = 'force-dynamic';
 // Running every stage in one go is several database-heavy jobs in a row.
 export const maxDuration = 120;
 
-const sectionStyle = 'grid gap-4 rounded bg-stone-50 p-4';
+const sectionStyle = 'grid gap-4 rounded bg-field p-4';
 const headingStyle = 'text-lg font-semibold';
-const selectStyle = 'h-10 w-full rounded border border-stone-300 bg-white px-2';
+const selectStyle = 'h-10 w-full rounded border border-line-control bg-control px-2';
 const linkStyle = 'underline underline-offset-2';
 
 type Props = { searchParams: Promise<{ donation?: string | string[] }> };
@@ -74,7 +74,7 @@ export default async function Ground({ searchParams }: Props) {
       )}
       <main className="grid min-w-0 gap-6">
         {tag && !donation && (
-          <p className="text-red-700" role="alert">
+          <p className="text-danger-deep" role="alert">
             There is no donation with the tag {tag}.
           </p>
         )}
@@ -108,7 +108,7 @@ export default async function Ground({ searchParams }: Props) {
                 autoComplete="off"
                 required
               />
-              <button className="rounded border border-stone-400 bg-white px-3 text-sm">
+              <button className="border-line-strong bg-control rounded border px-3 text-sm">
                 Open
               </button>
             </div>
@@ -162,13 +162,13 @@ export default async function Ground({ searchParams }: Props) {
             {jobs.map((job) => {
               const href = jobResultHref(job.resultKey);
               return (
-                <li key={job.id} className="grid gap-2 border-t border-stone-300 pt-3 text-sm">
+                <li key={job.id} className="border-line grid gap-2 border-t pt-3 text-sm">
                   <p>
                     <span className="font-medium">{JOB_TITLES[job.type]}</span>,{' '}
                     {job.status.toLowerCase()}
                     {job.manual && ', by hand'}
                   </p>
-                  <p className="break-all text-stone-500">
+                  <p className="text-ink-muted break-all">
                     {job.id}, {getDateTimeLocale(job.scheduledAt)}
                   </p>
                   {href ? (
@@ -178,7 +178,7 @@ export default async function Ground({ searchParams }: Props) {
                   ) : (
                     job.resultKey && <p>Result: {job.resultKey}</p>
                   )}
-                  {job.lastError && <p className="break-words text-red-700">{job.lastError}</p>}
+                  {job.lastError && <p className="text-danger-deep break-words">{job.lastError}</p>}
                   {job.nextStep && (
                     <GroundForm
                       action={handleRunJob}
@@ -208,13 +208,13 @@ function Stages({ donation }: { donation: DonationStages }) {
         <h2 className={headingStyle}>
           {withCurrency(amount, ['en-MY', currency])} from {merchant.name} to {charity}
         </h2>
-        <p className="text-sm break-all text-stone-500">{tag}</p>
+        <p className="text-ink-muted text-sm break-all">{tag}</p>
       </div>
       <ol className="grid gap-2">
         {stages.map(({ key, title, done, evidence }) => (
           <li key={key} className="flex gap-2" data-stage={key} data-done={done}>
             <span aria-hidden="true">{done ? '✓' : '○'}</span>
-            <span className={done ? undefined : 'text-stone-500'}>
+            <span className={done ? undefined : 'text-ink-muted'}>
               {title}
               <span className="sr-only">{done ? ' (done)' : ' (to do)'}</span>
               {evidence.map(({ label, href }) => (

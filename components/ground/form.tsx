@@ -4,7 +4,7 @@ import { useActionState, type ReactNode } from 'react';
 
 const buttonStyle = 'rounded px-3 py-2 text-sm leading-none disabled:opacity-50';
 const primaryStyle = `${buttonStyle} bg-brand-500 text-white`;
-const secondaryStyle = `${buttonStyle} border border-stone-400 bg-white`;
+const secondaryStyle = `${buttonStyle} border border-line-strong bg-control`;
 
 type Props = {
   action: (previous: GroundState, formData: FormData) => Promise<GroundState>;
@@ -22,7 +22,10 @@ export default function GroundForm({ action, buttons, children }: Props) {
     <form className="grid gap-3" action={formAction}>
       {children}
       {confirm ? (
-        <div className="grid gap-3 rounded border border-amber-500 bg-amber-50 p-3" role="alert">
+        <div
+          className="grid gap-3 rounded border border-amber-500 bg-amber-50 p-3 dark:bg-amber-950"
+          role="alert"
+        >
           <p>
             {confirm.followers === 0
               ? 'This step can send notifications. Nobody is waiting for one right now.'
@@ -57,7 +60,7 @@ export default function GroundForm({ action, buttons, children }: Props) {
         {isPending ? 'Working…' : state && 'message' in state ? state.message : null}
       </p>
       {!isPending && state && 'error' in state && (
-        <p className="text-sm break-words text-red-700" role="alert">
+        <p className="text-danger-deep text-sm break-words" role="alert">
           {state.error}
         </p>
       )}

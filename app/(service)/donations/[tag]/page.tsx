@@ -58,10 +58,10 @@ function Identity({
         <Image src={logo} alt="" fill sizes="3.5rem" className="object-contain" />
       </span>
       <span className={cn('flex flex-col gap-1', charity ? 'items-end' : 'items-start')}>
-        <span className="block max-w-32 text-base leading-[1.1] font-medium text-stone-700 group-hover:underline">
+        <span className="text-ink block max-w-32 text-base leading-[1.1] font-medium group-hover:underline">
           {name}
         </span>
-        <span className="inline-flex rounded-[2px] border-[0.5px] border-stone-500 px-1 py-0.5 text-[9px] leading-[1.1] font-normal text-stone-600">
+        <span className="text-ink-soft inline-flex rounded-[2px] border-[0.5px] border-stone-500 px-1 py-0.5 text-[9px] leading-[1.1] font-normal">
           {type}
         </span>
       </span>
@@ -88,25 +88,25 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
       : `/assets/campaigns/${campaign.slug ?? 'books'}/hero.jpg`;
 
   return (
-    <div className="min-h-lvh bg-stone-100">
+    <div className="dark:bg-page min-h-lvh bg-stone-100">
       <Header
         suffix="Demo"
-        className="mx-auto w-full max-w-[758px] rounded-none bg-stone-100 px-5 pt-4 pb-[11px] [&_a]:text-[18px] xl:[&_a]:text-[18px] [&_h2]:bg-transparent"
-        menuClassName="gap-1 rounded-lg border-[0.5px] border-stone-400 bg-white/50 p-2 text-xs leading-none xl:text-xs"
+        className="dark:bg-page mx-auto w-full max-w-[758px] rounded-none bg-stone-100 px-5 pt-4 pb-[11px] [&_a]:text-[18px] xl:[&_a]:text-[18px] [&_h2]:bg-transparent"
+        menuClassName="gap-1 rounded-lg border-[0.5px] border-line-strong bg-control/50 p-2 text-xs leading-none xl:text-xs"
       />
       <main className="w-full pb-5">
         <section className="w-full pb-3 sm:pb-[27px]">
           <div className="mx-auto flex w-full max-w-[832px] flex-col gap-3 px-5 pt-2.5 sm:px-14">
             <nav aria-label="Breadcrumb" className="flex min-w-0 gap-0.5 text-xs leading-none">
-              <Link className="text-stone-500 hover:underline" href="/donations">
+              <Link className="text-ink-muted hover:underline" href="/donations">
                 Donations
               </Link>
-              <span className="text-stone-400" aria-hidden="true">
+              <span className="text-ink-faint" aria-hidden="true">
                 /
               </span>
               <span
                 aria-current="page"
-                className="min-w-0 truncate text-stone-500 sm:text-stone-400"
+                className="text-ink-muted sm:text-ink-faint min-w-0 truncate"
               >
                 <span className="sm:hidden">Details</span>
                 <span className="hidden sm:inline">{tag}</span>
@@ -115,19 +115,19 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-baseline sm:justify-between">
               <div className="flex items-baseline justify-between gap-2 sm:justify-start sm:gap-3">
-                <h1 className={cn(LustriaType.className, 'text-lg leading-none text-stone-700')}>
+                <h1 className={cn(LustriaType.className, 'text-ink text-lg leading-none')}>
                   Tracking
                 </h1>
                 <GuideTrigger />
               </div>
-              <p className="flex items-center gap-1 text-sm leading-none font-medium text-stone-600">
+              <p className="text-ink-soft flex items-center gap-1 text-sm leading-none font-medium">
                 {amount}
                 <span aria-hidden="true">→</span>
                 {campaign.name ?? 'Campaign'}
               </p>
             </div>
 
-            <div className="relative aspect-[8/3] w-full overflow-hidden rounded-sm bg-stone-400">
+            <div className="dark:bg-panel relative aspect-[8/3] w-full overflow-hidden rounded-sm bg-stone-400">
               <Image src={hero} alt="" fill sizes="45rem" priority className="object-cover" />
             </div>
           </div>
@@ -144,7 +144,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
             <div className="relative z-10 col-span-2 row-start-2 mt-[19px] flex min-w-0 flex-col gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:pt-5">
               <ol
                 aria-label="Donation role progress"
-                className="flex w-full items-center gap-2 overflow-hidden rounded border-[0.5px] border-stone-300 bg-stone-50 px-3 py-[7px]"
+                className="border-line bg-field flex w-full items-center gap-2 overflow-hidden rounded border-[0.5px] px-3 py-[7px]"
               >
                 {roles.map(({ id, label, icon: Icon }, index) => (
                   <li key={id} className="contents">
@@ -153,10 +153,10 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                       className={cn(
                         'flex shrink-0 items-center gap-1.5 text-xs leading-none font-medium',
                         index === activeRole
-                          ? 'text-brand-500'
+                          ? 'text-brand'
                           : index < activeRole
-                            ? 'text-brand-900'
-                            : 'text-stone-400',
+                            ? 'text-brand-900 dark:text-brand-200'
+                            : 'text-ink-faint',
                       )}
                     >
                       <Icon className="size-[18px]" strokeWidth={1} />
@@ -166,7 +166,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
                       <span
                         className={cn(
                           'h-px min-w-3 grow border-t-[0.5px] border-dashed',
-                          index < activeRole ? 'border-brand-500' : 'border-stone-400',
+                          index < activeRole ? 'border-brand' : 'border-line-strong',
                         )}
                         aria-hidden="true"
                       />
@@ -199,7 +199,7 @@ export default async function Page({ params }: { params: Promise<{ tag: string }
         <section aria-labelledby="timeline-heading" className="w-full px-5 py-3">
           <h2
             id="timeline-heading"
-            className="px-3.5 text-base leading-none font-semibold tracking-[-0.01em] text-stone-600 sm:text-center"
+            className="text-ink-soft px-3.5 text-base leading-none font-semibold tracking-[-0.01em] sm:text-center"
           >
             Timeline
           </h2>

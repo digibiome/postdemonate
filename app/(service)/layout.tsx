@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import Head from 'next/head';
 import type { ReactNode } from 'react';
 
+export { viewport } from '@/libraries/viewport';
+
 // Service routes depend on request-scoped Cloudflare bindings and cannot be prerendered.
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +27,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Postdonate" />
       </Head>
       <body
-        className={`${WorkSansType.className} flex min-h-lvh flex-col bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}
+        className={`${WorkSansType.className} bg-page text-ink flex min-h-lvh flex-col text-[0.9375rem] leading-tight tracking-[-0.04em] antialiased`}
       >
         {children}
         {modal}

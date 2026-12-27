@@ -46,7 +46,7 @@ export default function TrackingGuide() {
     <dialog
       ref={dialog}
       aria-labelledby="tracking-guide-title"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto rounded-2xl bg-stone-100 p-0 text-stone-700 shadow-2xl backdrop:bg-stone-900/60"
+      className="bg-panel text-ink m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto rounded-2xl p-0 shadow-2xl backdrop:bg-stone-900/60"
       onCancel={(event) => {
         event.preventDefault();
         setOpen(false);
@@ -55,12 +55,12 @@ export default function TrackingGuide() {
         if (event.target === event.currentTarget) setOpen(false);
       }}
     >
-      <header className="sticky top-0 flex items-center justify-between border-b border-stone-300 bg-stone-100 px-5 py-4">
+      <header className="border-line bg-panel sticky top-0 flex items-center justify-between border-b px-5 py-4">
         <div>
           <h2 id="tracking-guide-title" className="font-semibold">
             Tracking Guide
           </h2>
-          <p className="mt-0.5 text-xs text-stone-500">How to read this donation journey</p>
+          <p className="text-ink-muted mt-0.5 text-xs">How to read this donation journey</p>
         </div>
         <button type="button" aria-label="Close Tracking Guide" onClick={() => setOpen(false)}>
           <X className="size-5" />
@@ -69,12 +69,12 @@ export default function TrackingGuide() {
       <div className="grid gap-5 p-5 sm:p-7">
         {sections.map(([Icon, title, copy]) => (
           <section key={title} className="grid grid-cols-[2.5rem_1fr] gap-3">
-            <span className="bg-brand-50 text-brand-600 grid size-10 place-items-center rounded-full">
+            <span className="bg-brand-tint text-brand-600 dark:text-brand-300 grid size-10 place-items-center rounded-full">
               <Icon className="size-5" />
             </span>
             <div>
               <h3 className="font-semibold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-stone-600">{copy}</p>
+              <p className="text-ink-soft mt-1 text-sm leading-relaxed">{copy}</p>
             </div>
           </section>
         ))}
