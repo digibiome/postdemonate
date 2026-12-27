@@ -3,6 +3,8 @@ import { WorkSansType } from '@/libraries/google-fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
 
+export { viewport } from '@/libraries/viewport';
+
 export const metadata: Metadata = {
   title: 'McGyver | Checkout',
   description:
@@ -20,7 +22,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Postdonate" />
       </Head>
       <body
-        className={`${WorkSansType.className} grid min-h-lvh grid-cols-1 bg-stone-200 text-[0.9375rem] leading-tight tracking-[-0.04em] text-stone-700 antialiased`}
+        className={`${WorkSansType.className} bg-page text-ink grid min-h-lvh grid-cols-1 text-[0.9375rem] leading-tight tracking-[-0.04em] antialiased`}
       >
         {children}
       </body>

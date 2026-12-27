@@ -3,6 +3,8 @@ import { WorkSansType } from '@/libraries/google-fonts';
 import type { Metadata } from 'next';
 import Head from 'next/head';
 
+export { viewport } from '@/libraries/viewport';
+
 export const metadata: Metadata = {
   title: 'Postdonate | Melodies for Meals Receipt',
   description:

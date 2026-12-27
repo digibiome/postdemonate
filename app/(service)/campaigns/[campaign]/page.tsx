@@ -25,13 +25,13 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         </hgroup>
         <Link className="flex items-center text-sm" href={`/charities/${campaign.charity.slug}`}>
           <Image
-            className="rounded-xl border border-stone-300 bg-white p-1"
+            className="border-line rounded-xl border bg-white p-1"
             src={`/assets/charities/${campaign.charity.slug}/logo.png`}
             alt=""
             width={32}
             height={32}
           />
-          <span className="rounded-xl bg-white px-3 py-1.25">{campaign.charity.name}</span>
+          <span className="bg-control rounded-xl px-3 py-1.25">{campaign.charity.name}</span>
         </Link>
       </header>
 
@@ -39,27 +39,27 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
         <fieldset className="me-4 flex shrink-0 gap-4">
           <label className="inline-flex items-center gap-2">
             <input className="peer sr-only" type="radio" name="menu" id="overview" defaultChecked />
-            <span className="inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 text-stone-500 peer-checked:border-b-stone-700 peer-checked:font-medium peer-checked:text-stone-700">
+            <span className="text-ink-muted peer-checked:border-b-ink peer-checked:text-ink inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 peer-checked:font-medium">
               <News className="size-3.5" />
               Overview
             </span>
           </label>
           {/* <label className="inline-flex">
             <input className="peer sr-only" type="radio" name="menu" id="donations" />
-            <span className="inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 text-stone-500 peer-checked:border-b-stone-700 peer-checked:font-medium peer-checked:text-stone-700">
+            <span className="inline-flex items-center gap-1.5 border-b-2 border-b-transparent py-2 text-ink-muted peer-checked:border-b-ink peer-checked:font-medium peer-checked:text-ink">
               <Money className="size-3" />
               Donations
             </span>
           </label> */}
         </fieldset>
         <a
-          className="my-1 ms-auto me-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
+          className="border-line-control my-1 ms-auto me-1 shrink-0 rounded-xl border px-3 py-1"
           href="mailto:campaign@postdonate.com"
         >
           Contact
         </a>
         <a
-          className="my-1 shrink-0 rounded-xl border border-stone-300 px-3 py-1"
+          className="border-line-control my-1 shrink-0 rounded-xl border px-3 py-1"
           href={`https://${campaign.url}` || undefined}
         >
           Visit site
@@ -113,7 +113,7 @@ export default async function Campaign({ params }: { params: Promise<{ campaign:
                   height={32}
                   alt=""
                 />
-                {/* size-6 rounded-xl border-[0.5px] border-stone-300 bg-stone-200 sm:size-8 sm:p-0.5 */}
+                {/* size-6 rounded-xl border-[0.5px] border-line bg-page sm:size-8 sm:p-0.5 */}
                 <Link className="partner__numbertext" href={`/merchants/${merchant.slug}`}>
                   {merchant.name}
                 </Link>

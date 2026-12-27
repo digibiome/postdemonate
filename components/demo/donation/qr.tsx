@@ -10,9 +10,10 @@ export default function QR({
   url: string;
   invert?: boolean;
 }) {
+  // Dark mode uses a white tile: some scanners reject light-on-dark codes.
   return (
     <QRCodeSVG
-      className={cn(className, invert && 'invert')}
+      className={cn('dark:bg-white dark:p-[0.75em]', className, invert && 'invert dark:invert-0')}
       value={url}
       size={128}
       level={'H'}

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 const inputStyle =
-  'h-10 w-full rounded border border-stone-300 bg-stone-50 px-3 tracking-normal focus:outline-2 focus:-outline-offset-2 focus:outline-current/75';
+  'h-10 w-full rounded border border-line-control bg-field px-3 tracking-normal focus:outline-2 focus:-outline-offset-2 focus:outline-current/75';
 
 export const submitStyle =
   'bg-brand-500 rounded px-4 py-2 text-base leading-none font-normal tracking-normal text-white disabled:opacity-50';
@@ -27,7 +27,7 @@ export default function Field({
         {...input}
       />
       {error && (
-        <p id={`${name}-error`} className="text-xs text-red-600">
+        <p id={`${name}-error`} className="text-danger text-xs">
           {error}
         </p>
       )}

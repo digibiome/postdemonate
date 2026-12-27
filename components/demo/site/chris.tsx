@@ -23,17 +23,17 @@ export default function Chris({ journey: site }: { journey: DemoJourneyMetadata 
         height={720}
         className="aspect-video h-auto w-full rounded-md object-cover md:aspect-5/2"
       />
-      <header className="rounded-md bg-stone-100 px-5 py-4 md:px-10 md:py-7">
+      <header className="bg-panel rounded-md px-5 py-4 md:px-10 md:py-7">
         <h1 className="font-black tracking-[0.05em] uppercase">Fun Run</h1>
         <p className="">11 Sep 2025 · MAEPS Serdang</p>
       </header>
-      <article className="grid grid-rows-[auto_1fr] rounded-md bg-stone-100 px-5 pt-4 md:px-10 md:pt-7">
+      <article className="bg-panel grid grid-rows-[auto_1fr] rounded-md px-5 pt-4 md:px-10 md:pt-7">
         <h2 className="mb-[0.1em] font-black tracking-[0.05em] uppercase">Ticket booking</h2>
         <p className="opacity-75">
           For every ticket, RM25 goes to Education Outreach supporting volunteers tutoring for free
           in rural areas.
         </p>
-        <aside className="relative -mx-5 my-5 bg-stone-800 px-5 py-3 text-center text-white md:-mx-10 md:px-10 md:pt-5 md:pb-7">
+        <aside className="bg-callout relative -mx-5 my-5 px-5 py-3 text-center text-white md:-mx-10 md:px-10 md:pt-5 md:pb-7">
           <p>
             In structure, this is a standard on-line fundraiser. Pay the participation fee, and
             you’ll receive your receipt and tracking QR code
@@ -45,8 +45,8 @@ export default function Chris({ journey: site }: { journey: DemoJourneyMetadata 
           <dd className="text-end">RM 50.00</dd>
           <dt>Platform fee</dt>
           <dd className="text-end">RM 5.00</dd>
-          <dt className="-mx-5 mt-4 border-t border-t-stone-200 px-5 py-3 md:pb-7">Amount due</dt>
-          <dd className="-mx-5 mt-4 border-t border-t-stone-200 px-5 py-3 text-end font-semibold md:pb-7">
+          <dt className="border-t-line-soft -mx-5 mt-4 border-t px-5 py-3 md:pb-7">Amount due</dt>
+          <dd className="border-t-line-soft -mx-5 mt-4 border-t px-5 py-3 text-end font-semibold md:pb-7">
             RM 55.00
           </dd>
         </dl>
@@ -59,7 +59,7 @@ export default function Chris({ journey: site }: { journey: DemoJourneyMetadata 
         isPending={isPending}
       >
         <button
-          className="rounded-md bg-[#FE8906] px-5 py-3 font-black tracking-[0.1em] text-white uppercase"
+          className="rounded-md bg-[#FE8906] px-5 py-3 font-black tracking-[0.1em] text-white uppercase dark:text-black"
           type="submit"
           name="amount"
           value={site.amounts[0]}

@@ -64,6 +64,10 @@ Disposable integration-test databases do not replace local migration verificatio
 
 Amounts are integer minor units: `100` means RM1.00.
 
+## Colors and Dark Mode
+
+Dark mode follows the device setting. Use the colors named by purpose in `app/globals.css`, such as `bg-page`, `bg-panel`, `text-ink`, `border-line` and `text-brand`, because they switch by themselves. Use a `dark:` class only for a one-off. A new root layout must also export `viewport` from `@/libraries/viewport`.
+
 ## Scheduled and Financial Workflows
 
 - Preserve idempotency and retry safety: concurrent or repeated delivery must not duplicate financial results.

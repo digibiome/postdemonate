@@ -38,8 +38,8 @@ export default function TimelineList({
               node.state === 'current'
                 ? 'border-brand-300'
                 : node.state === 'past'
-                  ? 'border-stone-400'
-                  : 'border-stone-300',
+                  ? 'border-line-strong'
+                  : 'border-line',
             )}
           >
             <button
@@ -59,10 +59,10 @@ export default function TimelineList({
                 className={cn(
                   'absolute top-6 -left-[8.5px] grid size-4 place-items-center rounded-full border-[0.5px]',
                   current
-                    ? 'border-brand-500 bg-brand-500 text-white'
+                    ? 'border-brand bg-brand-500 text-white'
                     : node.state === 'past'
                       ? 'border-stone-500 bg-stone-500 text-white'
-                      : 'border-stone-300 bg-stone-100 text-stone-400',
+                      : 'border-line-control bg-panel text-ink-faint',
                 )}
               >
                 {expanded ? (
@@ -75,13 +75,13 @@ export default function TimelineList({
                 <span
                   className={cn(
                     'font-medium tracking-[-0.03em] tabular-nums',
-                    current ? 'text-stone-700' : 'text-stone-500',
+                    current ? 'text-ink' : 'text-ink-muted',
                   )}
                 >
                   {date}
                   {node.state === 'future' ? '' : `, ${time}`}
                 </span>
-                <span className="font-normal tracking-[-0.05em] text-stone-500">{node.title}</span>
+                <span className="text-ink-muted font-normal tracking-[-0.05em]">{node.title}</span>
               </span>
             </button>
 
@@ -89,12 +89,12 @@ export default function TimelineList({
               <div className="mt-2.5 grid gap-3 text-sm leading-[1.35] tracking-[-0.02em]">
                 {node.details.map((detail, index) => (
                   <div className="grid gap-1" key={`${node.code}-${index}`}>
-                    <p className={detail.tone === 'muted' ? 'text-stone-500' : 'text-stone-700'}>
+                    <p className={detail.tone === 'muted' ? 'text-ink-muted' : 'text-ink'}>
                       {detail.description}
                     </p>
                     {detail.link && (
                       <Link
-                        className="text-brand-600 flex w-fit items-center font-medium"
+                        className="text-brand-600 dark:text-brand-300 flex w-fit items-center font-medium"
                         href={detail.link.href}
                       >
                         {detail.link.label}

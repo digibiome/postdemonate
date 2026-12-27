@@ -11,7 +11,7 @@ import { displayName, reportLink } from '../utilities';
 
 function InlineLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="font-medium text-stone-700">
+    <Link href={href} className="text-ink font-medium">
       ⛒{children}
     </Link>
   );
@@ -21,7 +21,7 @@ function ActionLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link
       href={href}
-      className="text-brand-500 inline-flex items-center gap-0.5 font-medium tracking-[-0.01em]"
+      className="text-brand inline-flex items-center gap-0.5 font-medium tracking-[-0.01em]"
     >
       {children}
       <ChevronRight aria-hidden="true" className="size-2 stroke-[2.5]" />
@@ -58,13 +58,13 @@ export default function DonationSummary({
   const notificationHref = `/donations/${encodeURIComponent(donation.tag)}`;
 
   return (
-    <article className="w-full bg-stone-100 text-stone-500">
-      <header className="bg-stone-100 px-5 pt-5 pb-3 sm:flex sm:h-[78px] sm:items-end sm:px-9 sm:pt-9 sm:pb-[18px]">
+    <article className="bg-panel text-ink-muted w-full">
+      <header className="bg-panel px-5 pt-5 pb-3 sm:flex sm:h-[78px] sm:items-end sm:px-9 sm:pt-9 sm:pb-[18px]">
         <div className="flex min-w-0 items-start gap-2 sm:w-full sm:items-baseline">
           <h1
             className={cn(
               LustriaType.className,
-              'min-w-0 grow pt-2 text-lg leading-none font-normal whitespace-nowrap text-stone-700 sm:shrink-0 sm:grow-0 sm:pt-0 sm:text-2xl',
+              'text-ink min-w-0 grow pt-2 text-lg leading-none font-normal whitespace-nowrap sm:shrink-0 sm:grow-0 sm:pt-0 sm:text-2xl',
             )}
           >
             Donation summary
@@ -75,7 +75,7 @@ export default function DonationSummary({
           <button
             type="submit"
             form="donation-summary-dismiss"
-            className="ml-auto shrink-0 text-sm leading-none text-stone-500"
+            className="text-ink-muted ml-auto shrink-0 text-sm leading-none"
           >
             Dismiss
           </button>
@@ -85,11 +85,11 @@ export default function DonationSummary({
         </p>
       </header>
 
-      <section className="flex h-25 items-center gap-3 bg-stone-100 px-5 sm:h-18 sm:gap-6 sm:px-9">
+      <section className="bg-panel flex h-25 items-center gap-3 px-5 sm:h-18 sm:gap-6 sm:px-9">
         <p className="min-w-0 grow text-sm leading-[1.35] sm:text-lg sm:tracking-[-0.01em]">
           This tag is for a donation of {amount} made via{' '}
           <InlineLink href={merchantHref}>{merchant}</InlineLink> and supporting{' '}
-          <Link href={campaignHref} className="font-medium text-stone-700">
+          <Link href={campaignHref} className="text-ink font-medium">
             {campaign}
           </Link>{' '}
           on {createdSentence}
@@ -97,15 +97,15 @@ export default function DonationSummary({
         <QR className="size-20 shrink-0" url={publicDemoUrl(notificationHref)} />
       </section>
 
-      <section className="h-[321px] bg-stone-100 px-5 py-3 sm:h-[198px] sm:px-9 sm:pt-3 sm:pb-[18px]">
+      <section className="bg-panel h-[321px] px-5 py-3 sm:h-[198px] sm:px-9 sm:pt-3 sm:pb-[18px]">
         <div className="grid sm:h-42 sm:grid-cols-[325px_323px]">
           <div className="relative z-10 h-38 sm:h-42">
-            <div className="border-brand-500 relative z-10 h-26 rounded-sm border-[0.5px] bg-stone-100 px-3 py-2.5 text-stone-700">
+            <div className="border-brand bg-panel text-ink relative z-10 h-26 rounded-sm border-[0.5px] px-3 py-2.5">
               <div className="flex items-baseline gap-3">
                 <p className="min-w-0 grow text-sm leading-[1.35] font-medium tracking-[-0.01em]">
                   {created}
                 </p>
-                <span className="border-brand-500 text-brand-500 bg-brand-50 rounded-sm border-[0.5px] px-1.5 py-[3px] text-xs leading-[1.05] font-medium">
+                <span className="border-brand text-brand bg-brand-tint rounded-sm border-[0.5px] px-1.5 py-[3px] text-xs leading-[1.05] font-medium">
                   Latest
                 </span>
               </div>
@@ -116,7 +116,7 @@ export default function DonationSummary({
                 <ActionLink href={acknowledgementHref}>View Acknowledgement report</ActionLink>
               </p>
             </div>
-            <div className="border-brand-500 bg-brand-50/75 text-brand-600 -mt-3 flex h-15 items-end rounded-sm border-[0.5px] px-3 pt-5 pb-2 text-xs leading-[1.35] tracking-[-0.01em]">
+            <div className="border-brand bg-brand-tint/75 text-brand-600 dark:text-brand-300 -mt-3 flex h-15 items-end rounded-sm border-[0.5px] px-3 pt-5 pb-2 text-xs leading-[1.35] tracking-[-0.01em]">
               <p>
                 Would you like to have updates on this donation’s progress or delivery?{' '}
                 <ActionLink href={notificationHref}>Get notified</ActionLink>
@@ -126,7 +126,7 @@ export default function DonationSummary({
 
           <div className="donation-summary-next h-[145px] px-3 py-6 sm:h-42 sm:px-8">
             <p className="text-sm leading-[1.35] tracking-[-0.01em]">
-              <strong className="font-semibold text-stone-700">Next</strong> It should appear in{' '}
+              <strong className="text-ink font-semibold">Next</strong> It should appear in{' '}
               {merchant}’s next remittance to the Trustee Clearing account on{' '}
               <strong className="font-semibold">{dueRemit}</strong>. It should reach the {charity}{' '}
               on <strong className="font-semibold">{dueRelease}</strong>.
@@ -138,7 +138,7 @@ export default function DonationSummary({
         </div>
       </section>
 
-      <footer className="border-t border-stone-300 bg-stone-100 px-5 pt-5 pb-8 sm:flex sm:h-[118px] sm:gap-6 sm:px-9 sm:pt-[18px] sm:pb-9">
+      <footer className="border-line bg-panel border-t px-5 pt-5 pb-8 sm:flex sm:h-[118px] sm:gap-6 sm:px-9 sm:pt-[18px] sm:pb-9">
         <Link
           href={campaignHref}
           className="relative block h-40 w-full shrink-0 overflow-hidden rounded-sm sm:h-16 sm:w-[143px]"
@@ -152,12 +152,7 @@ export default function DonationSummary({
           />
         </Link>
         <div className="px-3 pt-5 sm:min-w-0 sm:grow sm:px-0 sm:pt-0">
-          <h2
-            className={cn(
-              LustriaType.className,
-              'text-base leading-[1.35] text-stone-700 sm:text-lg',
-            )}
-          >
+          <h2 className={cn(LustriaType.className, 'text-ink text-base leading-[1.35] sm:text-lg')}>
             <Link href={campaignHref} className="inline-flex items-center gap-0.5">
               {campaign} Campaign
               <ChevronRight aria-hidden="true" className="size-2 stroke-[2.5]" />

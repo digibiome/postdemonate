@@ -22,7 +22,7 @@ export default function Nav() {
   ];
   const linkStyle = clsx(
     'sm:max-w-sm flex items-center col-start-2',
-    'px-5 py-3 bg-stone-200',
+    'px-5 py-3 bg-page',
     'leading-[-0.5] tracking-tight',
   );
   return (
@@ -35,23 +35,23 @@ export default function Nav() {
       <button
         type="button"
         className={clsx(
-          'row-[1/-1] inline-grid h-full justify-end bg-stone-700/75 px-2 py-4 text-stone-400 transition-[opacity,visibility]',
+          'text-ink-faint row-[1/-1] inline-grid h-full justify-end bg-stone-700/75 px-2 py-4 transition-[opacity,visibility]',
           menuOpen ? 'visible opacity-100 duration-500' : 'invisible opacity-0 duration-75',
         )}
         onClick={() => setMenuOpen(false)}
       >
         <span className="[writing-mode:vertical-rl]">Close</span>
       </button>
-      <nav className="flex flex-col bg-stone-200">
+      <nav className="bg-page flex flex-col">
         <Suspense fallback={<p>Checking...</p>}>
           {session && !session.user.isAnonymous ? (
             <header
-              className={clsx(linkStyle, 'mb-auto flex items-center gap-1 border border-stone-300')}
+              className={clsx(linkStyle, 'border-line mb-auto flex items-center gap-1 border')}
             >
               <Person className="size-4" /> {session.user.name}
               <button
                 type="button"
-                className="ms-auto rounded border border-stone-300 px-2 py-1 text-sm leading-none"
+                className="border-line-control ms-auto rounded border px-2 py-1 text-sm leading-none"
                 onClick={async () => {
                   await signOut();
                   router.refresh();
@@ -62,7 +62,7 @@ export default function Nav() {
             </header>
           ) : (
             <ActivationTrigger
-              className={`${linkStyle} mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border border-stone-300 text-start`}
+              className={`${linkStyle} border-line mb-auto inline-grid grid-cols-[auto_1fr_auto] items-center gap-2 border text-start`}
               callback={() => setMenuOpen(false)}
             >
               <Person className="size-4" />
