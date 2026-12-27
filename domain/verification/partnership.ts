@@ -3,7 +3,7 @@ import { CharityErrorCode } from '@/domain/errors/charity';
 import { MerchantErrorCode } from '@/domain/errors/merchant';
 import { PartnershipErrorCode } from '@/domain/errors/partnership';
 import { required } from '@/domain/utilities';
-import { reconcileMerchantAcknowledgementCount } from '@/services/collection/reconciliation';
+import { correctAcknowledgementCount } from '@/repositories/advice-count';
 import type { Database } from '@/libraries/prisma';
 
 export async function verifyPartnershipForAcknowledgement(client: Database, partnershipId: number) {
@@ -33,7 +33,7 @@ export async function verifyPartnershipForAcknowledgement(client: Database, part
   if (merchant.tag === null) throw new DomainError(MerchantErrorCode.MERCHANT_TAG_MISSING);
   if (campaign.tag === null) throw new DomainError(CharityErrorCode.CAMPAIGN_TAG_MISSING);
   if (campaign.charity.tag === null) throw new DomainError(CharityErrorCode.CHARITY_TAG_MISSING);
-  const reconciledAcknowledgementCount = await reconcileMerchantAcknowledgementCount(
+  const reconciledAcknowledgementCount = await correctAcknowledgementCount(
     client,
     merchant.id,
     merchant.acknowledgementCount,

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as acknowledgements from '@/services/collection/acknowledgment';
+import * as acknowledgements from '@/services/collection/acknowledgement';
 import { createDonationWithClient } from '@/services/collection/donation';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
@@ -8,7 +8,7 @@ import { startDatabaseFixture } from '@/tests/integration/fixture';
 const { afterPeriodFound } = vi.hoisted(() => ({
   afterPeriodFound: vi.fn<(period: { tag: string }) => Promise<void>>(),
 }));
-vi.mock('@/services/collection/acknowledgment', async (importOriginal) => {
+vi.mock('@/services/collection/acknowledgement', async (importOriginal) => {
   const original = await importOriginal<typeof acknowledgements>();
   return {
     ...original,

@@ -2,7 +2,7 @@ import { DonationStatus } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { stableID } from '@/domain/tags';
 import { getNextOccurrence } from '@/system/scheduling/cron';
-import { reconcileCharitySettlementCount } from '@/services/delivery/reconcilation';
+import { correctSettlementCount } from '@/repositories/advice-count';
 import type { SettlementIssuancePlanData } from '@/services/delivery/types';
 import { equalNumbers, equalStrings } from '@/services/delivery/utilities';
 
@@ -172,7 +172,7 @@ export async function issueCharitySettlements(client: Database, plan: Settlement
       where: { id: advice.charityId },
       select: { settlementAdviceCount: true },
     });
-    await reconcileCharitySettlementCount(client, advice.charityId, charity.settlementAdviceCount);
+    await correctSettlementCount(client, advice.charityId, charity.settlementAdviceCount);
   }
 }
 

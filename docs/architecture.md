@@ -70,6 +70,21 @@ TypeScript refuses a plain client where a `Transaction` is needed. `inTransactio
 
 Keep transactions short, and never send an email or notification inside one. Each occupies a connection, and Neon limits those.
 
+## Money In and Money Out
+
+Merchants pay remittances to the trustee, and the trustee pays settlements to charities. Matching payments, updating what is owed, and marking what is late work the same in both directions, so each is written once in `services/banking/`. `sides.ts` describes the two directions, `incoming` and `outgoing`, and holds everything in which they differ:
+
+|                      | Incoming                                      | Outgoing                                    |
+| -------------------- | --------------------------------------------- | ------------------------------------------- |
+| Payment and advice   | Credit pays a remittance (`REM-`)             | Debit pays a settlement (`ADV-`)            |
+| Paid in full         | `RECEIVED`, and its donations `REMITTED`      | `RELEASED`, and its donations `RELEASED`    |
+| Late                 | `DELAYED`, and its unpaid donations `DELAYED` | `PENDING`, and its scheduled ones `PENDING` |
+| Who is checked       | One merchant's remittances                    | All settlements of one trustee account      |
+| Notice               | `RemittanceSupplementary` (`RMD-`)            | `SettlementSupplementary` (`SMD-`)          |
+| Link from a donation | Through its acknowledgement                   | Direct                                      |
+
+Put a new difference in `sides.ts`, not in an `if` in the shared code.
+
 ## Data Model
 
 The Prisma schema targets Postgres and is split across `database/models/*.prisma`. The app uses one process-wide Prisma client over `@prisma/adapter-pg`, connecting with `DATABASE_URL` (Neon's pooled host in deployments).

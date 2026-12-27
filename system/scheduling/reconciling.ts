@@ -1,13 +1,23 @@
 import { z } from 'zod';
 import { ReconciliationRunStatus } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
-import { adoptPreliminaryReconciliation, recordOverdueRun } from '@/services/banking/overdue';
+import {
+  adoptPreliminaryReconciliation,
+  completeOverdueJob,
+  markOverdue,
+  recordOverdueRun,
+  type OverdueWork,
+} from '@/services/banking/overdue';
 import { reconciliationPlanSchema, type ReconciliationPlan } from '@/services/banking/plan';
 import { prepareReconciliation } from '@/services/banking/reconciliation';
 import {
-  executeReconciliationPhase,
-  finalizePreliminaryReconciliation,
+  completeReconciliationRun,
+  recordCredits,
+  recordDebits,
+  startReconciliationRun,
+  updateAdvices,
 } from '@/services/banking/reconciliation/run';
+import type { BankingSide } from '@/services/banking/sides';
 import type { JobContext, JobPhase } from '@/system/scheduling/definition';
 
 // What the three jobs that reconcile an account have in common.
@@ -16,22 +26,15 @@ type StepContext<Plan> = JobContext<{ jobId: string }, Plan>;
 
 /** The steps that match payments and update what is owed. */
 export function reconciliationSteps<Plan>(reconciliationOf: (plan: Plan) => ReconciliationPlan) {
-  const step =
-    (name: 'credits' | 'debits' | 'advices') =>
-    async ({ client, input, plan }: StepContext<Plan>) =>
-      await executeReconciliationPhase(client, reconciliationOf(plan), name, input.jobId);
   return {
     'reconciliation-header': async ({ client, job, plan }: StepContext<Plan>) =>
-      await executeReconciliationPhase(
-        client,
-        reconciliationOf(plan),
-        'header',
-        job.id,
-        job.planJson,
-      ),
-    'reconciliation-credits': step('credits'),
-    'reconciliation-debits': step('debits'),
-    'reconciliation-advices': step('advices'),
+      await startReconciliationRun(client, reconciliationOf(plan), job.id, job.planJson),
+    'reconciliation-credits': async ({ client, input, plan }: StepContext<Plan>) =>
+      await recordCredits(client, reconciliationOf(plan), input.jobId),
+    'reconciliation-debits': async ({ client, input, plan }: StepContext<Plan>) =>
+      await recordDebits(client, reconciliationOf(plan), input.jobId),
+    'reconciliation-advices': async ({ client, input, plan }: StepContext<Plan>) =>
+      await updateAdvices(client, reconciliationOf(plan), input.jobId),
   };
 }
 
@@ -84,27 +87,30 @@ export async function preparePreliminaryReconciliation(
   };
 }
 
-/** Reconciles, or takes over a shared result, and records how much the job has to chase. */
-export function preliminarySteps<Plan extends PreliminaryPlan>(
-  overdueTags: (plan: Plan) => string[],
+/** Reconciles, or takes over a shared result, and then marks what is late in one direction. */
+export function overdueSteps<Plan extends PreliminaryPlan>(
+  side: BankingSide,
+  overdueTagsOf: (plan: Plan) => string[],
 ) {
+  const workOf = (plan: Plan): OverdueWork => ({
+    side,
+    reconciliation: plan.preliminaryReconciliation.reconciliation,
+    overdueTags: overdueTagsOf(plan),
+  });
   return {
     ...reconciliationSteps<Plan>((plan) => plan.preliminaryReconciliation),
     'preliminary-finalize': async ({ client, job, plan }: StepContext<Plan>) => {
-      const { preliminaryReconciliation: reconciliation } = plan;
       if (plan.sharesReconciliation === true) {
-        await adoptPreliminaryReconciliation(client, reconciliation, job.id);
+        await adoptPreliminaryReconciliation(client, plan.preliminaryReconciliation, job.id);
       } else {
-        await finalizePreliminaryReconciliation(client, reconciliation, job.id);
+        await completeReconciliationRun(client, plan.preliminaryReconciliation, job.id);
       }
-      await recordOverdueRun(
-        client,
-        job.id,
-        job.planJson,
-        reconciliation.reconciliation.tag,
-        overdueTags(plan).length,
-      );
+      await recordOverdueRun(client, workOf(plan), job.id, job.planJson);
     },
+    'mark-overdue': async ({ client, input, plan }: StepContext<Plan>) =>
+      await markOverdue(client, workOf(plan), input.jobId),
+    'overdue-complete': async ({ client, input, plan }: StepContext<Plan>) =>
+      await completeOverdueJob(client, workOf(plan), input.jobId),
   };
 }
 

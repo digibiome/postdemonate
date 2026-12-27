@@ -1,13 +1,41 @@
-import { verifyBankAccountForReconciliation } from '@/domain/verification/banking';
-import type { Database } from '@/libraries/prisma';
-import { formatTimestamp } from '@/domain/tags';
 import type {
   Advice,
+  Entry,
   MatchedEntries,
-  UnmatchedEntries,
   MatchingAdvice,
-  BankingContext,
+  UnmatchedEntries,
 } from '@/services/banking/types';
+
+/** Failed auto-match attempts before a bank record is marked UNMATCHED for manual resolution. */
+export const MAX_MATCH_ATTEMPTS = 5;
+
+/**
+ * A payment that no advice fits is tried again by the next reconciliations. The last failure
+ * marks it UNMATCHED, which leaves it to the staff: further attempts would give the same result.
+ */
+export function splitFailedEntries(
+  failedEntryIds: Iterable<number>,
+  entriesById: Map<number, Pick<Entry, 'matchAttemptCount'>>,
+): [Set<number>, Array<[number, number]>] {
+  const terminalUnmatched = new Set<number>();
+  const retried: Array<[number, number]> = [];
+  for (const id of failedEntryIds) {
+    const attempts = entriesById.get(id)?.matchAttemptCount ?? 0;
+    if (attempts + 1 >= MAX_MATCH_ATTEMPTS) {
+      terminalUnmatched.add(id);
+    } else {
+      retried.push([id, attempts + 1]);
+    }
+  }
+  return [terminalUnmatched, retried];
+}
+
+/** Advices that no payment of this run has changed yet. */
+export function untouchedAdvices(advices: Advice[]): Map<string, MatchingAdvice> {
+  return new Map(
+    advices.map(({ tag, ...advice }) => [tag, { latestTransactionAt: undefined, ...advice }]),
+  );
+}
 
 export function matchEntriesToAdvices(
   entries: {
@@ -20,12 +48,7 @@ export function matchEntriesToAdvices(
   advices: Advice[],
   regex: RegExp,
 ): [MatchedEntries, UnmatchedEntries, Map<string, MatchingAdvice>] {
-  const matchingAdvices = new Map(
-    advices.map(({ tag, ...advice }) => [
-      tag,
-      { latestTransactionAt: undefined, ...advice } as MatchingAdvice,
-    ]),
-  );
+  const matchingAdvices = untouchedAdvices(advices);
   const unmatchedEntries = new Set<number>();
   const matchedEntries = new Map<number, string>();
   for (const entry of entries) {
@@ -51,19 +74,4 @@ export function matchEntriesToAdvices(
     matchingAdvices.set(adviceTag, adviceMatch);
   }
   return [matchedEntries, unmatchedEntries, matchingAdvices];
-}
-export async function prepareBankingContext(
-  client: Database,
-  bankAccountId: number,
-  timestamp = new Date(),
-): Promise<BankingContext> {
-  const { tags, account } = await verifyBankAccountForReconciliation(client, bankAccountId);
-  const reconciliation = {
-    timestamp,
-    tag: `REC-${tags.service}-${tags.account}-${formatTimestamp(timestamp)}-V0`,
-  }; // reconciliation identifier is time-derived and unique per run
-  return {
-    bankAccount: account,
-    reconciliation,
-  };
 }

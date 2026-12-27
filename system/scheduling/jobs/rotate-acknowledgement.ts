@@ -4,7 +4,7 @@ import {
   RemittanceStatus,
   ScheduledJobType,
 } from '@/database/resources/enums';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { fillAcknowledgement } from '@/services/collection/generation';
 import { defineJob } from '@/system/scheduling/definition';
 

@@ -3,16 +3,14 @@ import { ScheduledJobType } from '@/database/resources/enums';
 import { resolveMerchantTrusteeAccount } from '@/domain/verification/banking';
 import {
   assertBankAccountReconciliationAvailable,
-  completeOverduePipelineJob,
-  markOverdueRemittances,
-  prepareOverdueRemittanceTags,
-  withoutPaidAdvices,
+  prepareOverdueTags,
 } from '@/services/banking/overdue';
+import { incoming } from '@/services/banking/sides';
 import { defineSteppedJob } from '@/system/scheduling/definition';
 import { assertPaymentsSimulated } from '@/system/scheduling/readiness';
 import {
+  overdueSteps,
   preliminaryReconciliationFields,
-  preliminarySteps,
   preparePreliminaryReconciliation,
   skipsSharedReconciliation,
 } from '@/system/scheduling/reconciling';
@@ -48,18 +46,15 @@ export const collectOverdueRemittances = defineSteppedJob({
     return {
       bankAccountId,
       ...plan,
-      overdueRemittanceTags: withoutPaidAdvices(
-        await prepareOverdueRemittanceTags(client, merchantId, scheduledAt),
+      overdueRemittanceTags: await prepareOverdueTags(
+        client,
+        incoming,
+        merchantId,
+        scheduledAt,
         plan.preliminaryReconciliation.credits.advices,
       ),
     };
   },
-  steps: {
-    ...preliminarySteps<z.infer<typeof planSchema>>((plan) => plan.overdueRemittanceTags),
-    'mark-overdue': async ({ client, input, plan }) =>
-      await markOverdueRemittances(client, plan, input.jobId),
-    'overdue-complete': async ({ client, input, plan }) =>
-      await completeOverduePipelineJob(client, plan, input.jobId),
-  },
+  steps: overdueSteps<z.infer<typeof planSchema>>(incoming, (plan) => plan.overdueRemittanceTags),
   skips: skipsSharedReconciliation,
 });

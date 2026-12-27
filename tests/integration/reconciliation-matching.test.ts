@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { creditConfig, debitConfig } from '@/services/banking/reconciliation/config';
 import { matchEntriesToAdvices } from '@/services/banking/reconciliation/utilities';
+import { incoming, outgoing } from '@/services/banking/sides';
 import type { Advice } from '@/services/banking/types';
 
-const remittanceRegex = creditConfig.regex;
-const settlementRegex = debitConfig.regex;
+const remittanceRegex = incoming.tagPattern;
+const settlementRegex = outgoing.tagPattern;
 
 function advice(tag: string, balance: number): Advice {
   return { tag, amount: balance, balance, dueBy: new Date('2028-01-02T00:00:00.000Z') };

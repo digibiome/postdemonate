@@ -9,7 +9,7 @@ import { inTransaction, prisma } from '@/libraries/prisma';
 import { holdOpenPeriod } from '@/repositories/acknowledgement';
 import { recordDonation } from '@/repositories/donation';
 import { DonationRequestDTO } from '@/repositories/types';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { composeDonation } from '@/services/collection/compose';
 import { DonateResponse } from '@/services/collection/types';
 import { retry } from '@/system/retry';

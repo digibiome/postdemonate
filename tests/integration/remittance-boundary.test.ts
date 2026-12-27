@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { createDonationWithClient } from '@/services/collection/donation';
 import {
   ensureOpenRemittance,

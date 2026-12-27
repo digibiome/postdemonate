@@ -3,10 +3,8 @@ import { ScheduledJobType } from '@/database/resources/enums';
 import { remittancesForTrusteeBankAccount } from '@/domain/verification/banking';
 import { assertBankAccountReconciliationAvailable } from '@/services/banking/overdue';
 import { reconciliationPlanSchema } from '@/services/banking/plan';
-import {
-  completeReconciliationJob,
-  prepareReconciliation,
-} from '@/services/banking/reconciliation';
+import { prepareReconciliation } from '@/services/banking/reconciliation';
+import { completeReconciliationJob } from '@/services/banking/reconciliation/run';
 import { defineSteppedJob } from '@/system/scheduling/definition';
 import {
   assertNoActiveReconciliation,

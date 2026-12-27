@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PrismaClient } from '@/database/resources/client';
 import type { Transaction } from '@/libraries/prisma';
-import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgment';
+import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { createDonationWithClient } from '@/services/collection/donation';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
 import { runJobPhase } from '@/system/scheduling/phases';
