@@ -168,7 +168,9 @@ describe.sequential('the remittance issuance plan', () => {
         openReason: 'SYSTEM_RECOVERY',
       },
     });
-    await supersedeRemittances(fixture.client, [FIRST, SECOND], tag, SCHEDULED_AT);
+    await fixture.client.$transaction((tx) =>
+      supersedeRemittances(tx, [FIRST, SECOND], tag, SCHEDULED_AT),
+    );
     expect((await finish(jobId)).resultKey).toBe(tag);
     expect(await read(tag)).toMatchObject({ status: 'ISSUED', amount: 800, count: 2 });
   });

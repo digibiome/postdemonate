@@ -70,6 +70,44 @@ Anyone can call a function exported from a `'use server'` file, so only `handleâ
 
 Read environment settings through `system/settings.ts`, which checks them.
 
+## Saving Changes to Money Records
+
+A function that writes money records is one of two kinds, and its first parameter says which.
+
+| First parameter        | Meaning                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `tx: Transaction`      | All or nothing. Its writes only make sense together, so the caller must open a transaction            |
+| `client: PrismaClient` | Opens its own transactions, or is safe to repeat, or both                                             |
+| `client: Database`     | Takes either. It reads, or every write in it is safe to repeat or belongs to the caller's transaction |
+
+TypeScript refuses a plain client where a `Transaction` is needed. `inTransaction` in `libraries/prisma` opens one.
+
+**Use a transaction** when stopping halfway would leave records that contradict each other, and the next attempt could not tell. Opening and closing a merchant's periods (`ensureOpenAcknowledgement`, `ensureOpenRemittance`), recording a donation, and issuing a remittance work this way.
+
+**Rely on safe repeats** when the work follows a stored plan, and doing a step again changes nothing. Settlement issuance, reconciliation, overdue notices, and simulated payments work this way: tags are fixed by the plan, a record that exists is kept, and each step checks the result against the plan. A whole job is never one transaction, because it has to continue after a stop.
+
+**To stop two runs colliding**, lock the row they compete for before reading what to do. Always lock in this order, so that no two runs wait for each other: scheduled job, merchant, remittance, acknowledgement.
+
+- `lockMerchant` makes opening, closing and issuing take turns for one merchant.
+- `holdOpenPeriod` keeps a period open while a donation is recorded. Many donations can hold it at once.
+
+Keep transactions short, and never send an email or notification inside one. Each occupies a connection, and Neon limits those.
+
+## Money In and Money Out
+
+Merchants pay remittances to the trustee, and the trustee pays settlements to charities. Matching payments, updating what is owed, and marking what is late work the same in both directions, so each is written once in `services/banking/`. `sides.ts` describes the two directions, `incoming` and `outgoing`, and holds everything in which they differ:
+
+|                      | Incoming                                      | Outgoing                                    |
+| -------------------- | --------------------------------------------- | ------------------------------------------- |
+| Payment and advice   | Credit pays a remittance (`REM-`)             | Debit pays a settlement (`ADV-`)            |
+| Paid in full         | `RECEIVED`, and its donations `REMITTED`      | `RELEASED`, and its donations `RELEASED`    |
+| Late                 | `DELAYED`, and its unpaid donations `DELAYED` | `PENDING`, and its scheduled ones `PENDING` |
+| Who is checked       | One merchant's remittances                    | All settlements of one trustee account      |
+| Notice               | `RemittanceSupplementary` (`RMD-`)            | `SettlementSupplementary` (`SMD-`)          |
+| Link from a donation | Through its acknowledgement                   | Direct                                      |
+
+Put a new difference in `sides.ts`, not in an `if` in the shared code.
+
 ## Data Model
 
 The Prisma schema targets Postgres and is split across `database/models/*.prisma`. The app uses one process-wide Prisma client over `@prisma/adapter-pg`, connecting with `DATABASE_URL` (Neon's pooled host in deployments).

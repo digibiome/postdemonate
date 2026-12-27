@@ -1,8 +1,8 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';
 
 export async function readTrackingDonationWithClient(
-  client: TransactionClient,
+  client: Database,
   tag: string,
   userId: string,
 ) {

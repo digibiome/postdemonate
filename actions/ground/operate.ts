@@ -15,7 +15,8 @@ import {
 } from '@/system/operator/manual';
 import { readDonationStages, runNextStage, stageNotifies } from '@/system/operator/stages';
 import { ensureScheduler } from '@/system/scheduling/scheduler';
-import type { ScheduledTaskInput } from '@/system/scheduling/types';
+import { isJobType } from '@/system/scheduling/jobs';
+import { taskInputFor } from '@/system/scheduling/types';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
@@ -28,17 +29,10 @@ export type GroundState =
   | { confirm: { followers: number; mode: string } }
   | undefined;
 
-const id = z.coerce.number().int().positive();
-const JobSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('rotate-acknowledgement'), partnershipId: id }),
-  z.object({ type: z.literal('issue-merchant-remittance'), merchantId: id }),
-  z.object({ type: z.literal('simulate-merchant-remittance'), merchantId: id }),
-  z.object({ type: z.literal('collect-overdue-remittances'), merchantId: id }),
-  z.object({ type: z.literal('reconcile-trustee'), bankAccountId: id }),
-  z.object({ type: z.literal('issue-trustee-settlements'), bankAccountId: id }),
-  z.object({ type: z.literal('simulate-trustee-settlement'), bankAccountId: id }),
-  z.object({ type: z.literal('settle-overdue-settlements'), bankAccountId: id }),
-]) satisfies z.ZodType<ScheduledTaskInput>;
+const JobSchema = z.object({
+  type: z.string().refine(isJobType),
+  entityId: z.coerce.number().int().positive(),
+});
 
 function text(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -140,21 +134,17 @@ export async function handleCreateJob(
   formData: FormData,
 ): Promise<GroundState> {
   await requireGroundAccess();
-  const [type, entity] = text(formData, 'job').split(':');
-  const parsed = JobSchema.safeParse({
-    type,
-    partnershipId: entity,
-    merchantId: entity,
-    bankAccountId: entity,
-  });
+  const [type, entityId] = text(formData, 'job').split(':');
+  const parsed = JobSchema.safeParse({ type, entityId });
   if (!parsed.success) return { error: 'Choose a job.' };
+  const input = taskInputFor(parsed.data.type, parsed.data.entityId);
   let jobId: string;
   try {
-    jobId = await createManualJob(getPrisma(), parsed.data);
+    jobId = await createManualJob(getPrisma(), input);
   } catch (error) {
-    return describeError('create-job', error, parsed.data);
+    return describeError('create-job', error, input);
   }
-  record('create-job', { ...parsed.data, jobId });
+  record('create-job', { ...input, jobId });
   revalidatePath('/ground');
   return { message: `Added ${jobId}. Run it from the table below.` };
 }

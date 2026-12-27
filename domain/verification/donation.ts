@@ -1,4 +1,4 @@
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
+import type { Database } from '@/libraries/prisma';
 import { isAllowedDemoAmount } from '@/domain/demo';
 import { DomainError } from '@/domain/errors';
 import { DonationErrorCode } from '@/domain/errors/donation';
@@ -8,14 +8,14 @@ import { DonationErrorCode } from '@/domain/errors/donation';
  * to a demo journey also accept only the amounts that journey offers.
  */
 export async function verifyDonationAmountWithClient(
-  tx: TransactionClient,
+  client: Database,
   data: { partnershipId: number; pointId: number; amount: number },
 ) {
   const { partnershipId, pointId, amount } = data;
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     throw new DomainError(DonationErrorCode.INVALID_AMOUNT, { context: { amount } });
   }
-  const journey = await tx.demoJourney.findUnique({
+  const journey = await client.demoJourney.findUnique({
     where: { partnershipId_pointId: { partnershipId, pointId } },
     select: { key: true, amounts: true },
   });

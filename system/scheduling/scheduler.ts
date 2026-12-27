@@ -8,7 +8,8 @@ import {
   discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
-} from '@/system/scheduling/jobs';
+  type RecoverableJob,
+} from '@/system/scheduling/dispatch';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
 import { donationJob } from '@/workflows/job';
 import { donationScheduler } from '@/workflows/scheduler';
@@ -23,8 +24,6 @@ export type SchedulerAlarm = {
   alarmAt: string;
   reason: SchedulerReason;
 };
-
-type RecoverableJob = Awaited<ReturnType<typeof loadRecoverableScheduledJobs>>[number];
 
 export function utcMinute(timestamp: Date | number) {
   const milliseconds = timestamp instanceof Date ? timestamp.getTime() : timestamp;

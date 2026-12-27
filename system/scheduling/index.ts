@@ -1,68 +1,52 @@
-import { getFutureMatches } from '@datasert/cronjs-matcher';
-import type { TransactionClient } from '@/database/resources/internal/prismaNamespace';
-import { selectDueMerchantTasks } from '@/system/scheduling/merchants';
-import { selectDueTrusteeTasks } from '@/system/scheduling/trustees';
+import { getFutureMatches, isTimeMatches } from '@datasert/cronjs-matcher';
+import type { Database } from '@/libraries/prisma';
+import { JOB_DEFINITIONS, type JobType } from '@/system/scheduling/jobs';
+import { loadScheduleOwners } from '@/system/scheduling/schedules';
+import { createScheduledTask, taskInputFor } from '@/system/scheduling/types';
 
-export async function selectDueScheduledTasks(tx: TransactionClient, scheduledAt: Date) {
-  const [merchantTasks, trusteeTasks] = await Promise.all([
-    selectDueMerchantTasks(tx, scheduledAt),
-    selectDueTrusteeTasks(tx, scheduledAt),
-  ]);
+type Schedule = { type: JobType; frequency: string; tasks: { id: number; key: string }[] };
 
-  return [...merchantTasks, ...trusteeTasks];
-}
-
-export async function selectNextScheduledAt(tx: TransactionClient, from: Date, includeFrom = true) {
-  const [merchants, bankAccounts] = await Promise.all([
-    tx.merchant.findMany({
-      select: {
-        acknowledgementFrequency: true,
-        remittanceAdviceFrequency: true,
-        overdueRemittanceFrequency: true,
-        remittanceSimulation: { select: { remittanceFrequency: true } },
-      },
-    }),
-    tx.bankAccount.findMany({
-      where: { trusteeships: { some: {} } },
-      select: {
-        reconciliationFrequency: true,
-        settlementAdviceFrequency: true,
-        overdueSettlementFrequency: true,
-        settlementSimulation: { select: { settlementFrequency: true } },
-      },
-    }),
-  ]);
-
-  if (bankAccounts.length === 0) throw new Error('No trustee bank account found for scheduling');
-
-  const expressions = merchants.flatMap((merchant) => [
-    merchant.acknowledgementFrequency,
-    merchant.remittanceAdviceFrequency,
-    merchant.overdueRemittanceFrequency,
-    ...(merchant.remittanceSimulation === null
-      ? []
-      : [merchant.remittanceSimulation.remittanceFrequency]),
-  ]);
-  for (const bankAccount of bankAccounts) {
-    expressions.push(bankAccount.reconciliationFrequency);
-    expressions.push(bankAccount.settlementAdviceFrequency);
-    expressions.push(bankAccount.overdueSettlementFrequency);
-    if (bankAccount.settlementSimulation !== null) {
-      expressions.push(bankAccount.settlementSimulation.settlementFrequency);
+/** Every schedule in the database, with what it starts when it is due. */
+async function loadSchedules(client: Database) {
+  const { merchants, trusteeAccounts } = await loadScheduleOwners(client);
+  const schedules: Schedule[] = [];
+  const add = (type: JobType, frequency: string | undefined, tasks: Schedule['tasks']) => {
+    if (frequency !== undefined) schedules.push({ type, frequency, tasks });
+  };
+  for (const merchant of merchants) {
+    for (const { type, schedule } of JOB_DEFINITIONS) {
+      if (schedule.owner !== 'merchant') continue;
+      add(type, schedule.frequency(merchant), schedule.tasks(merchant));
     }
   }
-  if (expressions.length === 0) throw new Error('No database schedules are configured');
+  for (const account of trusteeAccounts) {
+    for (const { type, schedule } of JOB_DEFINITIONS) {
+      if (schedule.owner !== 'trustee') continue;
+      add(type, schedule.frequency(account), schedule.tasks(account));
+    }
+  }
+  return schedules;
+}
 
+export async function selectDueScheduledTasks(client: Database, scheduledAt: Date) {
+  const minute = scheduledAt.toISOString();
+  return (await loadSchedules(client))
+    .filter(({ frequency }) => isTimeMatches(frequency, minute))
+    .flatMap(({ type, tasks }) =>
+      tasks.map(({ id, key }) => createScheduledTask(taskInputFor(type, id), scheduledAt, key)),
+    );
+}
+
+export async function selectNextScheduledAt(client: Database, from: Date, includeFrom = true) {
   const utcMinute = new Date(Math.floor(from.getTime() / 60_000) * 60_000);
   const startAt = new Date(utcMinute.getTime() + (includeFrom ? 0 : 60_000));
-  const matches = expressions.map((expression) => {
-    const match = getFutureMatches(expression, {
+  const matches = (await loadSchedules(client)).map(({ frequency }) => {
+    const match = getFutureMatches(frequency, {
       startAt: startAt.toISOString(),
       matchCount: 1,
     })[0];
-    if (match === undefined) throw new Error(`Schedule has no future match: ${expression}`);
-    return new Date(match);
+    if (match === undefined) throw new Error(`Schedule has no future match: ${frequency}`);
+    return new Date(match).getTime();
   });
-
-  return new Date(Math.min(...matches.map((match) => match.getTime())));
+  return new Date(Math.min(...matches));
 }

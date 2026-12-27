@@ -7,13 +7,15 @@ import {
   ScheduledJobStatus,
 } from '@/database/resources/enums';
 import { selectDueScheduledTasks } from '@/system/scheduling';
-import { discoverScheduledJobs } from '@/system/scheduling/jobs';
-import { prepareJob, runJobPhase, type JobPhase } from '@/system/scheduling/phases';
+import type { JobPhase } from '@/system/scheduling/definition';
+import { discoverScheduledJobs } from '@/system/scheduling/dispatch';
+import { jobDefinition, reconciles } from '@/system/scheduling/jobs';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { FINISHED_JOB_STATUSES } from '@/repositories/scheduled-job';
 import {
   createScheduledTask,
   getScheduledJobType,
   getTaskEntityId,
-  isPhasedPipelineJob,
   parseScheduledJobInput,
   type ScheduledTaskInput,
 } from '@/system/scheduling/types';
@@ -38,7 +40,7 @@ export function isManualJob(job: { inputJson: string }) {
 }
 
 /** Jobs that can move donations to a status their followers are told about. */
-export const canNotifyFollowers = isPhasedPipelineJob;
+export const canNotifyFollowers = reconciles;
 
 /**
  * The first minute from now that no job of this kind uses or is due in. A job's ID holds
@@ -47,7 +49,7 @@ export const canNotifyFollowers = isPhasedPipelineJob;
  */
 async function findFreeMinute(client: PrismaClient, input: ScheduledTaskInput, now: Date) {
   const first = Math.ceil(now.getTime() / MINUTE_MS) * MINUTE_MS;
-  const reconciles = isPhasedPipelineJob(input.type);
+  const reconciling = reconciles(input.type);
   const entityKey = String(getTaskEntityId(input));
   const existing = await client.scheduledJobRun.findMany({
     where: {
@@ -61,14 +63,14 @@ async function findFreeMinute(client: PrismaClient, input: ScheduledTaskInput, n
       (job) =>
         job.scheduledAt.getTime() === minute.getTime() &&
         ((job.type === getScheduledJobType(input) && job.entityKey === entityKey) ||
-          (reconciles && isPhasedPipelineJob(parseScheduledJobInput(job.inputJson).type))),
+          (reconciling && reconciles(parseScheduledJobInput(job.inputJson).type))),
     );
     if (taken) continue;
     const due = await selectDueScheduledTasks(client, minute);
     const scheduled = due.some(
       (task) =>
         (task.type === input.type && task.entityKey === entityKey) ||
-        (reconciles && isPhasedPipelineJob(task.type)),
+        (reconciling && reconciles(task.type)),
     );
     if (!scheduled) return minute;
   }
@@ -85,7 +87,7 @@ export async function createManualJob(
     where: {
       type: getScheduledJobType(input),
       entityKey: String(getTaskEntityId(input)),
-      status: { notIn: [ScheduledJobStatus.COMPLETED, ScheduledJobStatus.FAILED] },
+      status: { notIn: FINISHED_JOB_STATUSES },
       inputJson: { contains: `"key":"${MANUAL_KEY_PREFIX}` },
     },
     orderBy: { scheduledAt: 'asc' },
@@ -118,13 +120,11 @@ type JobProgress = {
 
 /** The step a job is waiting for, read from its stored state. Null once it has ended. */
 export function nextJobStep(job: JobProgress): ManualJobStep | null {
-  if (job.status === ScheduledJobStatus.COMPLETED || job.status === ScheduledJobStatus.FAILED) {
-    return null;
-  }
+  if (FINISHED_JOB_STATUSES.includes(job.status)) return null;
   if (job.status === ScheduledJobStatus.DISCOVERED) return 'prepare';
 
   const { type } = parseScheduledJobInput(job.inputJson);
-  if (!isPhasedPipelineJob(type)) {
+  if (!reconciles(type)) {
     return job.status === ScheduledJobStatus.VERIFYING ? 'complete' : 'execute';
   }
   switch (job.reconciliationRun?.status) {
@@ -138,7 +138,7 @@ export function nextJobStep(job: JobProgress): ManualJobStep | null {
     case ReconciliationRunStatus.UPDATING_ADVICES:
       return 'reconciliation-advices';
   }
-  if (type === 'reconcile-trustee') return 'reconciliation-complete';
+  if ('reconciliation-complete' in jobDefinition(type).steps) return 'reconciliation-complete';
   if (job.overdueRun === null) return 'preliminary-finalize';
   return job.overdueRun.status === OverdueRunStatus.PRELIMINARY_RECONCILIATION ||
     job.overdueRun.status === OverdueRunStatus.MARKING_OVERDUE
@@ -218,7 +218,7 @@ export async function listRecentJobs(client: PrismaClient, take = 20) {
     const manual = isManualJob(job);
     return {
       id: job.id,
-      type: parseScheduledJobInput(job.inputJson).type,
+      title: jobDefinition(parseScheduledJobInput(job.inputJson).type).title,
       scheduledAt: job.scheduledAt,
       status: job.status,
       resultKey: job.resultKey,
