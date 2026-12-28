@@ -113,7 +113,7 @@ describe.sequential('the job scheduler', () => {
     expect(await dispatchableJobIds(client)).toEqual([simulation, overdue]);
 
     // A shop's payment too, although the job that needs it is for an account.
-    const { merchantId } = await loadDemo(client, 'verdant');
+    const { merchantId } = await loadDemo(client, 'mcgyver');
     const payment = await scheduleJob(
       client,
       { type: 'simulate-merchant-remittance', merchantId },
