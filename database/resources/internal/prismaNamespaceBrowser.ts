@@ -641,7 +641,9 @@ export const SchedulerStateScalarFieldEnum = {
   id: 'id',
   logicalScheduledAt: 'logicalScheduledAt',
   reason: 'reason',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  jobsOn: 'jobsOn',
+  jobsSwitchedAt: 'jobsSwitchedAt'
 } as const
 
 export type SchedulerStateScalarFieldEnum = (typeof SchedulerStateScalarFieldEnum)[keyof typeof SchedulerStateScalarFieldEnum]
