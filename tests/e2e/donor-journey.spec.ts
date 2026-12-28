@@ -5,7 +5,6 @@ import { Client } from 'pg';
 import { QRCodeSVG } from 'qrcode.react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { publicDonationTag } from '@/domain/donation-tag';
 import { test } from '@/tests/e2e/visitor';
 
 /**
@@ -105,18 +104,10 @@ test('donor can check out, and inspect tracking and reports', async ({ page }) =
   await auditReport.click();
   await expect(page).toHaveURL(/\/ack\/ACK-[^/?]+/);
   const rows = page.locator('tr[id^="donation-"]');
-  const own = page.locator(`[id="donation-${publicDonationTag(tag)}"]`);
+  const own = page.locator(`[id="donation-${tag}"]`);
   await expect(own).toHaveClass(/bg-brand-tint/);
   await expect(own).toBeInViewport();
   expect(await rows.count()).toBeGreaterThanOrEqual(175);
-
-  // The donor can open their own donation from the report, and nobody else's.
-  await expect(rows.getByRole('link')).toHaveCount(1);
-  await expect(own.getByRole('link')).toHaveAttribute('href', `/donations/${tag}`);
-  const codes = (await page.content()).match(/-K[0-9A-Z]{16}-V\d+/g);
-  expect(codes?.filter((code) => !tag.endsWith(code))).toEqual([]);
-  const response = await page.goto(`/donations/${publicDonationTag(tag)}`);
-  expect(response?.status()).toBe(404);
 });
 
 test('the donation summary has a QR code for the full tracking address', async ({ page }) => {

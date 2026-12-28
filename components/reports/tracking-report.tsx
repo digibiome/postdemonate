@@ -1,5 +1,4 @@
 import { getDateTimeLocale } from '@/libraries/temporal';
-import { publicDonationTag } from '@/domain/donation-tag';
 import { withCurrency } from '@/libraries/money';
 import { cn } from '@sglara/cn';
 import Link from 'next/link';
@@ -115,16 +114,6 @@ export function ReportTable({
   );
 }
 
-/** The row's place on the page, which says no more than the row itself. */
-export function donationRowId(tag: string) {
-  return `donation-${publicDonationTag(tag)}`;
-}
-
-/**
- * Anyone can open a report, so it shows each donation without its private code, and links only the
- * donor's own. The whole tag must not reach the browser in any other way either, such as in a key.
- * Donations from before the code existed keep their link.
- */
 export function DonationRows({
   donations,
   highlightTag,
@@ -149,18 +138,14 @@ export function DonationRows({
           ...(showStatus ? [{ label: 'Status' }] : []),
           { label: 'Amount', end: true },
         ]}
-        rows={donations.map(({ tag, amount, status, partnership }, index) => ({
-          key: String(index),
-          id: donationRowId(tag),
+        rows={donations.map(({ tag, amount, status, partnership }) => ({
+          key: tag,
+          id: `donation-${tag}`,
           highlighted: tag === highlightTag,
           cells: [
-            tag === highlightTag || tag === publicDonationTag(tag) ? (
-              <Link className="underline" href={`/donations/${tag}`} key="donation">
-                {publicDonationTag(tag)}
-              </Link>
-            ) : (
-              publicDonationTag(tag)
-            ),
+            <Link className="underline" href={`/donations/${tag}`} key="donation">
+              {tag}
+            </Link>,
             partnership.merchant.name,
             partnership.campaign.name,
             ...(showStatus ? [status] : []),

@@ -26,7 +26,6 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 
 ### Donor Tracking and Accounts
 
-- Tracking links that nobody can guess: see [Donation Tags](#donation-tags).
 - Responsive donation tracking with partner identities, lifecycle status, current role, and audit stages.
 - Expandable timelines linking the donation to available acknowledgement, remittance, reminder, settlement, and reconciliation evidence.
 - Donation summary and tracking-guide overlays for mobile and desktop.
@@ -84,14 +83,6 @@ Current and planned work is tracked in GitHub Issues. Use the [Roadmap Guide](ro
 
 Demo metadata lives in `DemoJourney`, is installed by the numbered migrations, and is read through `services/demo.ts`. Donation creation accepts only the amounts listed above: each journey's `amounts`, where the first is the default.
 
-### Donation Tags
-
-A tag names the partners, the currency, the amount and the time of a donation, then a private code, such as `K7Q2M9XR4TB6W0ZHA`, and a version. Whoever has the whole tag can open the donation, so it is the donor's key as well as its name. The rules are in `domain/donation-tag.ts`.
-
-- **Private code.** 16 characters worked out from the donation and `BETTER_AUTH_SECRET`. Nobody can work it out from the rest of the tag.
-- **Public pages.** Reports list donations without the code. Only the donor who arrived from their own tracking page sees a link, to their own donation.
-- **Earlier donations.** Tags from before the code existed keep working and stay as guessable as they were.
-
 ### Campaign Periods
 
 Demo campaigns run for three months and then start again, so there is always one to donate to. The rules are in `domain/campaign.ts`; the scheduler applies them ([Campaign Upkeep](scheduling.md#campaign-upkeep)).
@@ -132,7 +123,7 @@ Generated donations are real records that go through remittance and settlement l
 | `/<demo>/print/[tag]`                    | Printable receipt                                   |
 | `/donations`                             | Current user’s followed donations                   |
 | `/donations/[tag]`                       | Donor-facing tracking page                          |
-| `/track/[id]`                            | Redirect a follower's tracking ID to the donation   |
+| `/track/[id]`                            | Redirect numeric tracking ID to its donation tag    |
 | `/ledger`                                | Public trustee accounting ledger                    |
 | `/campaigns` and `/campaigns/[campaign]` | Campaign discovery and details                      |
 | `/charities` and `/charities/[charity]`  | Charity discovery and details                       |

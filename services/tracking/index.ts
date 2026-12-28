@@ -2,14 +2,9 @@ import 'server-only';
 import type { Database } from '@/libraries/prisma';
 import { prisma } from '@/libraries/prisma';
 
-/** The numbers count up, so a donation is found only for the person who follows it. */
-export async function getDonationTag(
-  trackingId: number,
-  userId: string,
-  client: Database = prisma,
-) {
-  return await client.tracking.findUnique({
-    where: { id: trackingId, userId },
+export async function getDonationTag(trackingId: number) {
+  return await prisma.tracking.findUnique({
+    where: { id: trackingId },
     select: { donationTag: true },
   });
 }
