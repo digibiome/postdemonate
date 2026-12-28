@@ -13,12 +13,12 @@ Merchant demo
 
 Postgres schedules
     -> donationScheduler workflow run per due minute (sleeps until it)
-    -> one donationJob workflow run per due job
+    -> the due jobs, one after another
     -> idempotent service and repository writes
     -> audit reports, tracking updates, and notifications
 ```
 
-The donor request path is synchronous through donation creation and receipt navigation. Financial progression is asynchronous and retryable. See [Scheduling](scheduling.md) for dispatch, persistence, and ordering.
+The donor request path is synchronous through donation creation and receipt navigation. Financial progression is asynchronous and retryable. See [Scheduling](scheduling.md) for persistence, retries, and ordering.
 
 ## Module Ownership
 
@@ -32,7 +32,7 @@ The donor request path is synchronous through donation creation and receipt navi
 | `repositories/`        | Older Prisma reads and writes that several features share. Add no new ones               |
 | `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows      |
 | `system/`              | Scheduling, staff controls, simulation, settings, runtime guards, retries, and telemetry |
-| `workflows/`           | Workflow SDK entry points: the scheduler chain and the per-job workflow                  |
+| `workflows/`           | Workflow SDK entry point: the scheduler chain                                            |
 | `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                               |
 | `database/models/`     | Split Prisma schema source                                                               |
 | `database/migrations/` | Numbered Prisma migration history                                                        |

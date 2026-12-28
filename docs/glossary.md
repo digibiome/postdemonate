@@ -60,7 +60,7 @@ The interface groups progress into three donor-facing timeline stages: **DON** f
 | Term               | Meaning                                                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------------- |
 | Postgres           | The Neon-hosted database and the source of truth for application records.                           |
-| Scheduler chain    | The sequence of short scheduler workflow runs, one per due minute, that dispatches scheduled jobs.  |
+| Scheduler chain    | The sequence of short scheduler workflow runs, one per due minute, that runs the scheduled jobs.    |
 | Workflow           | A durable, retryable Workflow SDK execution; one runs each scheduled job.                           |
 | Simulation         | Controlled creation of merchant bank credits or trustee bank debits without a real bank connection. |
 | Idempotent         | Safe to retry without creating duplicate financial results.                                         |

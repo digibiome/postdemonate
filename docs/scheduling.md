@@ -8,14 +8,12 @@ Schedules in Postgres (merchant and trustee cron expressions)
       v
 donationScheduler run for minute M          (workflows/scheduler)
   sleep until M  (uses no compute)
-  process M: discover due jobs, dispatch recoverable jobs,
-             persist next minute N in SchedulerState
+  process M, in one step:
+    discover due jobs
+    run the unfinished ones, one after another:
+      prepare immutable plan, then each phase
+    persist next minute N in SchedulerState
   start the run for minute N, then end
-      |
-      | one run per job, keyed by job ID
-      v
-donationJob run                             (workflows/job)
-  prepare immutable plan, then one durable step per phase
       |
       | idempotent writes and DB verification
       v
@@ -26,7 +24,25 @@ Donation created / weekly Vercel Cron ---> ensureScheduler(): restart the chain 
 
 The scheduler is a chain of short runs rather than one endless run, so no run's event log grows without bound, and on Vercel each new run starts on the latest deployment. Each run owns its logical minute through a deterministic hook token (`donation-scheduler:<minute>`). Starting a run for a minute that another run already owns is refused, so duplicate or rescheduled chains merge instead of running twice.
 
-Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. Job runs are keyed by job ID (`scheduled-job:<id>`): a job whose run is still active keeps it, and a job whose run ended without completing gets a new run on the next dispatch. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Issuing a remittance takes several dependent writes, so it runs in one transaction that locks the job's row: a second attempt waits, then finds the first one's result. Steps retry up to five times; failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
+Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. That is what makes a job durable, not the workflow: a job that stopped halfway stays unfinished in the database, and the next attempt goes through its phases again with the same plan. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Issuing a remittance takes several dependent writes, so it runs in one transaction that locks the job's row: a second attempt waits, then finds the first one's result. A job that fails is tried once more in the same minute, then again every minute, while the other jobs carry on. Failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
+
+No job starts later than 150 seconds into a minute's step, because Vercel stops a function after 300 seconds. The jobs left over run a minute later.
+
+## Workflow Events
+
+Vercel's free plan includes 50,000 workflow events a month, for all projects and previews of the team together. When they run out, workflows can stay blocked for up to 30 days, and the reports, reminders and updates stop with them. A run costs three events, a step three more, and a sleep two.
+
+| Per run of the scheduler      | Events |
+| ----------------------------- | -----: |
+| The run itself                |      3 |
+| Sleeping until its minute     |      2 |
+| Processing the minute         |      3 |
+| Starting the run that follows |      3 |
+| **Total**                     | **11** |
+
+An hourly run and one more at 11:30 UTC make 25 runs a day, so about 8,500 events in a month of 31 days. A minute that has to come back for a failed job costs 11 more.
+
+All the jobs of a minute therefore run inside one step. When every job was a run of its own with a step per phase, an hour took 89 events and a month about 75,000. Before adding a step, a run, or a schedule at a new minute, work out what it costs in a month.
 
 ## Job Definitions
 
@@ -39,6 +55,7 @@ Each kind of job has one file in `system/scheduling/jobs/`. It holds the job's n
 | `readiness.ts`               | Checks that other jobs have finished first                                |
 | `index.ts`, `schedules.ts`   | Which jobs are due, and when the next one is                              |
 | `dispatch.ts`                | Storing due jobs, and choosing which runs next                            |
+| `minute.ts`                  | Processing a minute: running its jobs and choosing the next minute        |
 | `plans.ts`                   | Storing and reading plans                                                 |
 | `phases.ts`                  | Running one step of a job                                                 |
 
@@ -52,13 +69,26 @@ Plans are stored as JSON and checked by a zod schema. A job may be planned befor
 
 `ensureScheduler()` runs:
 
-- after each donation is created;
+- after each donation is created, except on a preview;
 - from the weekly Vercel Cron watchdog, `GET /api/cron/scheduler`, protected by `CRON_SECRET`; it never runs business jobs itself; and
 - whenever an operator calls that route.
 
 When a schedule changes, call `ensureScheduler()` so the chain wakes for an earlier minute if needed. A run for the old minute still wakes, finds nothing due, and merges into the chain.
 
 If processing a minute keeps failing, the run retries it every minute up to 30 times without advancing the persisted position, then ends. The next `ensureScheduler()` call restarts from that minute.
+
+## Previews
+
+The scheduler is off on Vercel previews (`VERCEL_ENV` is `preview`), because a chain that nobody stops goes on using the workflow events that the live demo needs. A donation made there starts nothing. The integration tests cover the jobs, so most previews do not need them.
+
+To see what the jobs do on a preview, start one run by calling the watchdog there:
+
+```bash
+pnpm dlx vercel@latest curl /api/cron/scheduler --deployment <preview URL> \
+  -- --header "Authorization: Bearer $CRON_SECRET"
+```
+
+It waits for the next minute with something due, normally the next full hour, runs the jobs of that minute, and ends without starting another run. Call it again for another minute. A preview leaves out the minutes it missed while the scheduler was off.
 
 ## Database Wake-Ups
 
@@ -68,7 +98,7 @@ All merchants therefore rotate their acknowledgements in the same minute, on the
 
 ## Campaign Upkeep
 
-After dispatching the jobs of a minute, the scheduler renews ended campaigns and removes old donations ([rules](product-status.md#campaign-periods)). It has no schedule of its own, so it never wakes the database. A failure is logged as `Campaign upkeep failed` and tried again the next minute; it does not hold up the jobs.
+After running the jobs of a minute, the scheduler renews ended campaigns and removes old donations ([rules](product-status.md#campaign-periods)). It has no schedule of its own, so it never wakes the database. A failure is logged as `Campaign upkeep failed` and tried again the next minute; it does not hold up the jobs.
 
 Each run removes at most 200 acknowledgement reports per campaign, with their donations, and 1,000 finished job records. Each run that changed something logs `campaign upkeep completed` with the counts.
 
@@ -107,9 +137,9 @@ A donation and a closing period lock the same rows, in the [order that all money
 
 A merchant without donations has nothing to pay. Its remittance is closed but never issued, so no advice, bank credit, or reminder follows.
 
-Same-minute simulation jobs run before jobs that plan reconciliation. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
+Same-minute simulation jobs run before jobs that plan reconciliation, whichever shop or account they are for. This applies to standalone `reconcile-trustee` at 00:00, `collect-overdue-remittances`, and `settle-overdue-settlements`. Preparation is blocked while an incomplete simulation for the same entity is due at or before the pipeline minute.
 
-An account is reconciled at most once per minute. Every merchant's `collect-overdue-remittances` is due in the same minute, so the scheduler dispatches one at a time, a minute apart. The first reconciles the account and the others use its result. Their records all carry the minute they were due.
+An account is reconciled at most once per minute. Every merchant's `collect-overdue-remittances` is due in the same minute, and the scheduler runs them one after another. The first reconciles the account and the others use its result. Their records all carry the minute they were due.
 
 ## Running Jobs by Hand
 
@@ -122,4 +152,4 @@ Staff can run any job early from `/ground` ([deployment](deployment.md#staff-con
 
 ## Runtime Testing
 
-`pnpm dev` runs the full scheduler: a donation starts the chain and workflows execute in-process. Sleeps only advance while the dev server runs. `pnpm test` covers orchestration against disposable Postgres databases, including a job run started through the job workflow and a scheduler run that discovers and dispatches a due job.
+`pnpm dev` runs the full scheduler: a donation starts the chain and workflows execute in-process. Sleeps only advance while the dev server runs. `pnpm test` covers orchestration against disposable Postgres databases, including a whole minute of jobs, a job that fails and is picked up a minute later, and scheduler runs through the workflow.

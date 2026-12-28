@@ -1,7 +1,7 @@
 import { sleep } from 'workflow';
 import { start } from 'workflow/api';
 import { HookConflictError } from 'workflow/errors';
-import { processSchedulerMinuteStep, schedulerRunOptionsStep } from './steps';
+import { processSchedulerMinuteStep } from './steps';
 
 const MAX_MINUTE_ATTEMPTS = 30;
 
@@ -17,17 +17,19 @@ type SchedulerResult = {
  * One link in the scheduler chain. It sleeps until its logical minute without
  * using compute, processes that minute, then starts the run for the next due
  * minute and ends. Runs are keyed by minute, so duplicate or rescheduled
- * chains merge instead of running twice.
+ * chains merge instead of running twice. On a preview it ends without starting
+ * another.
  */
 export async function donationScheduler(input: SchedulerInput): Promise<SchedulerResult> {
   'use workflow';
 
-  await sleep(new Date(input.scheduledAt));
+  const { scheduledAt } = input;
+  await sleep(new Date(scheduledAt));
 
-  let next: { logicalScheduledAt: string } | undefined;
-  for (let attempt = 1; next === undefined; attempt += 1) {
+  let minute: Awaited<ReturnType<typeof processSchedulerMinuteStep>> | undefined;
+  for (let attempt = 1; minute === undefined; attempt += 1) {
     try {
-      next = await processSchedulerMinuteStep(input.scheduledAt);
+      minute = await processSchedulerMinuteStep(scheduledAt);
     } catch (error) {
       // Keep the minute: the persisted position still points here, so the
       // watchdog or the next donation restarts the chain if this run gives up.
@@ -36,25 +38,18 @@ export async function donationScheduler(input: SchedulerInput): Promise<Schedule
     }
   }
 
-  const { token, deploymentId } = await schedulerRunOptionsStep(next.logicalScheduledAt);
+  const { next, continues, token, deploymentId } = minute;
+  if (!continues) return { scheduledAt, next };
   try {
-    const args = [{ scheduledAt: next.logicalScheduledAt }] as [SchedulerInput];
+    const args = [{ scheduledAt: next }] as [SchedulerInput];
     const run: { runId: string } =
       deploymentId === undefined
         ? await start(donationScheduler, args, { hook: { token } })
         : await start(donationScheduler, args, { hook: { token }, deploymentId });
-    return {
-      scheduledAt: input.scheduledAt,
-      next: next.logicalScheduledAt,
-      continuedAs: run.runId,
-    };
+    return { scheduledAt, next, continuedAs: run.runId };
   } catch (error) {
     // Another chain already owns the next minute: this chain merges into it.
     if (!HookConflictError.is(error)) throw error;
-    return {
-      scheduledAt: input.scheduledAt,
-      next: next.logicalScheduledAt,
-      mergedInto: error.conflictingRunId,
-    };
+    return { scheduledAt, next, mergedInto: error.conflictingRunId };
   }
 }

@@ -1,17 +1,16 @@
-import { start } from 'workflow/api';
-import { HookConflictError } from 'workflow/errors';
+import { setTimeout as wait } from 'node:timers/promises';
 import type { PrismaClient } from '@/database/resources/client';
 import { getPrisma } from '@/libraries/prisma';
 import { keepProfilesCurrent } from '@/services/account/cleanup';
 import { keepCampaignsCurrent } from '@/services/campaigns/upkeep';
+import { notifyFollowers } from '@/services/notification/followers';
 import {
   discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
-  type RecoverableJob,
 } from '@/system/scheduling/dispatch';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
-import { donationJob } from '@/workflows/job';
+import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
 import { log } from '@/system/telemetry';
 
 // Apart from `scheduler.ts`, which starts the workflow that calls this, so that the two files do
@@ -19,6 +18,11 @@ import { log } from '@/system/telemetry';
 
 export const SCHEDULER_NAME = 'donation-scheduler';
 const RECOVERY_DELAY_MS = 60_000;
+/** A job that fails is tried once more in the same minute, and after that at the next one. */
+const ATTEMPTS_PER_MINUTE = 2;
+const RETRY_DELAY_MS = 1_000;
+/** A Vercel function is stopped after 300 seconds, so no job starts later than this. */
+const LAST_JOB_START_MS = 150_000;
 
 export type SchedulerReason = 'domain' | 'recovery' | 'retry';
 
@@ -37,11 +41,6 @@ export function utcMinute(timestamp: Date | number) {
 /** One scheduler run may own a logical minute; duplicates merge into the owner. */
 export function schedulerRunToken(logicalScheduledAt: string) {
   return `${SCHEDULER_NAME}:${logicalScheduledAt}`;
-}
-
-/** One workflow run may execute a scheduled job at a time. */
-export function scheduledJobRunToken(jobId: string) {
-  return `scheduled-job:${jobId}`;
 }
 
 export function alarmFor(logicalScheduledAt: Date, reason: SchedulerReason): SchedulerAlarm {
@@ -66,29 +65,57 @@ export async function storeSchedulerState(
   return alarmFor(data.logicalScheduledAt, reason);
 }
 
-/**
- * Starts one workflow run per dispatchable job. A job whose previous run is
- * still active keeps it; one whose run ended without completing gets a new run.
- */
-export async function dispatchScheduledJobs(jobs: RecoverableJob[]) {
-  const dispatchable = filterRecoverableJobsForDispatch(jobs);
-  let created = 0;
-  let active = 0;
-  for (const job of dispatchable) {
-    try {
-      await start(donationJob, [job.id], { hook: { token: scheduledJobRunToken(job.id) } });
-      created += 1;
-    } catch (error) {
-      if (!HookConflictError.is(error)) throw error;
-      active += 1;
-    }
+/** Tells followers what the job changed. A problem with that never fails a financial job. */
+async function notifyAfterJob(client: PrismaClient) {
+  try {
+    await notifyFollowers(client);
+  } catch (error) {
+    log.error('Failed to notify followers', error);
   }
-  return { created, active, skipped: jobs.length - dispatchable.length };
 }
 
 /**
- * Processes one logical minute: discovers due jobs, dispatches recoverable
- * jobs, and persists the next unprocessed logical minute.
+ * Runs a job from its first phase to its last, and returns whether it completed. Every phase is
+ * idempotent, so a job that stopped halfway goes through all of them again.
+ */
+async function runJob(client: PrismaClient, jobId: string) {
+  try {
+    const { phases } = await prepareJob(jobId, client);
+    for (const phase of phases) await runJobPhase(jobId, phase, client);
+  } catch {
+    // The failure is logged and counted on the job, which is given up after too many.
+    return false;
+  }
+  await notifyAfterJob(client);
+  return true;
+}
+
+/**
+ * Runs the unfinished jobs one after another. It looks again after every job, because one that
+ * completes can make way for the next. What is left stays recoverable, so the scheduler comes
+ * back for it a minute later.
+ */
+async function runRecoverableJobs(client: PrismaClient) {
+  const startedAt = Date.now();
+  const attempts = new Map<string, number>();
+  let completed = 0;
+  while (Date.now() - startedAt < LAST_JOB_START_MS) {
+    const jobs = await loadRecoverableScheduledJobs(client, 100);
+    const job = filterRecoverableJobsForDispatch(jobs).find(
+      ({ id }) => (attempts.get(id) ?? 0) < ATTEMPTS_PER_MINUTE,
+    );
+    if (job === undefined) break;
+    const earlier = attempts.get(job.id) ?? 0;
+    if (earlier > 0) await wait(RETRY_DELAY_MS);
+    attempts.set(job.id, earlier + 1);
+    if (await runJob(client, job.id)) completed += 1;
+  }
+  return { completed, unfinished: attempts.size - completed };
+}
+
+/**
+ * Processes one logical minute: discovers due jobs, runs the unfinished ones,
+ * and persists the next unprocessed logical minute.
  */
 export async function processSchedulerMinute(
   logicalScheduledAt: string,
@@ -97,8 +124,7 @@ export async function processSchedulerMinute(
   const scheduledAt = utcMinute(new Date(logicalScheduledAt));
   const tasks = await selectDueScheduledTasks(client, scheduledAt);
   await discoverScheduledJobs(client, tasks);
-  const jobs = await loadRecoverableScheduledJobs(client, 100);
-  const dispatch = await dispatchScheduledJobs(jobs);
+  const ran = await runRecoverableJobs(client);
   await keepCampaignsCurrent(client, scheduledAt);
   await keepProfilesCurrent(client, scheduledAt);
 
@@ -118,8 +144,7 @@ export async function processSchedulerMinute(
     scheduler: SCHEDULER_NAME,
     scheduledAt: scheduledAt.toISOString(),
     discovered: tasks.length,
-    recoverable: jobs.length,
-    ...dispatch,
+    ...ran,
     next,
   });
   return next;

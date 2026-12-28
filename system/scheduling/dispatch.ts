@@ -51,10 +51,9 @@ function dispatchOrder(type: ScheduledJobType) {
 function compareRecoverableJobsForDispatch(left: RecoverableJob, right: RecoverableJob) {
   const scheduledDiff = left.scheduledAt.getTime() - right.scheduledAt.getTime();
   if (scheduledDiff !== 0) return scheduledDiff;
-  if (left.entityKey === right.entityKey) {
-    const orderDiff = dispatchOrder(left.type) - dispatchOrder(right.type);
-    if (orderDiff !== 0) return orderDiff;
-  }
+  // Also between a shop and an account: an account is reconciled after its shops have paid.
+  const orderDiff = dispatchOrder(left.type) - dispatchOrder(right.type);
+  if (orderDiff !== 0) return orderDiff;
   const updatedDiff = left.updatedAt.getTime() - right.updatedAt.getTime();
   if (updatedDiff !== 0) return updatedDiff;
   return left.id.localeCompare(right.id);
@@ -90,8 +89,7 @@ export function filterRecoverableJobsForDispatch(jobs: RecoverableJob[]) {
   }
 
   // Collection jobs of one minute share a reconciliation, so they run one after another: the
-  // one already under way, or else the first by minute and ID. The rest stay recoverable, and
-  // the scheduler comes back for them every minute.
+  // one already under way, or else the first by minute and ID. The rest wait until it has ended.
   const [collection] = jobs
     .filter(({ type }) => type === ScheduledJobType.REMITTANCE_OVERDUE_COLLECTION)
     .sort(

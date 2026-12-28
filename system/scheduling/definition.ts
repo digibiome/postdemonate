@@ -72,7 +72,7 @@ export type JobDefinition<
   schedule:
     | ({ owner: 'merchant' } & ScheduleOf<ScheduledMerchant>)
     | ({ owner: 'trustee' } & ScheduleOf<ScheduledTrusteeAccount>);
-  /** Jobs of one minute and entity start in this order, so that payments exist before matching. */
+  /** Jobs of one minute start in this order, so that payments exist before matching. */
   dispatchOrder: 'first' | 'after-issuing' | 'after-payments';
   /** Reads stored plans, also those that an earlier version saved. */
   plan: z.ZodType<Plan>;
