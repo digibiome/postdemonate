@@ -324,6 +324,18 @@ test('someone opening a shared tracking link can follow on their first visit', a
   }
 });
 
+/** The newest link to `path` that was emailed to this address. */
+async function emailedLink(email: string, path: string) {
+  const outbox = await readFile('.email-outbox.jsonl', 'utf8').catch(() => '');
+  return outbox
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as { to: string; text: string })
+    .filter(({ to }) => to === email)
+    .map(({ text }) => text.match(/https?:\S+/)![0])
+    .findLast((link) => new URL(link).pathname === path);
+}
+
 test('donor can reset a forgotten password', { tag: '@dev' }, async ({ page }) => {
   const email = `forgot-${crypto.randomUUID()}@example.test`;
   const password = 'a brand new password';
@@ -343,13 +355,9 @@ test('donor can reset a forgotten password', { tag: '@dev' }, async ({ page }) =
   await page.getByRole('button', { name: 'Send link' }).click();
   await expect(page.getByText(/a reset link is on its way/)).toBeVisible();
 
-  const emailedLink = async () => {
-    const outbox = await readFile('.email-outbox.jsonl', 'utf8').catch(() => '');
-    const line = outbox.split('\n').find((entry) => entry.includes(email));
-    return line && (JSON.parse(line) as { text: string }).text.match(/https?:\S+/)?.[0];
-  };
-  await expect.poll(emailedLink).toBeTruthy();
-  const link = (await emailedLink())!;
+  const resetLink = () => emailedLink(email, '/reset-password');
+  await expect.poll(resetLink).toBeTruthy();
+  const link = (await resetLink())!;
 
   await page.goto(link);
   await page.getByLabel('New password').fill(password);
@@ -365,6 +373,46 @@ test('donor can reset a forgotten password', { tag: '@dev' }, async ({ page }) =
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/donations$/);
 });
+
+test(
+  'a new account confirms its email address with the emailed link',
+  { tag: '@dev' },
+  async ({ page, browser }) => {
+    const email = `confirm-${crypto.randomUUID()}@example.test`;
+    const confirmLink = () => emailedLink(email, '/confirm-email');
+    await page.goto('/activate?redirect=/profile');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password').fill('correct horse battery');
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page).toHaveURL('/profile');
+    await expect(page.getByText('Your email address is not confirmed yet.')).toBeVisible();
+    await expect.poll(confirmLink).toBeTruthy();
+    const first = (await confirmLink())!;
+
+    await page.getByRole('button', { name: 'Send confirmation email' }).click();
+    await expect(page.getByText(/Confirmation email sent/)).toBeVisible();
+    await expect.poll(confirmLink).not.toBe(first);
+
+    // People often read email in another browser, where they are not signed in.
+    const context = await browser.newContext();
+    const mail = await context.newPage();
+    await skipImages(mail);
+    await mail.goto((await confirmLink())!);
+    await expect(mail.getByText(email)).toBeVisible();
+    await mail.getByRole('button', { name: 'Confirm email' }).click();
+    await expect(mail.getByText('Your email address is confirmed.')).toBeVisible();
+    await mail.goto(first);
+    await expect(mail.getByText('Your email address is confirmed.')).toBeVisible();
+    await context.close();
+
+    await page.reload();
+    await expect(page.getByText(`${email} (confirmed)`)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send confirmation email' })).toHaveCount(0);
+
+    await page.goto('/confirm-email?token=made-up');
+    await expect(page.getByText(/This link has expired/)).toBeVisible();
+  },
+);
 
 for (const { choice, donation, total } of [
   { choice: 'Round up RM0.08', donation: '0.08', total: '23.30' },

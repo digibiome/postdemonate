@@ -37,10 +37,11 @@ describe('payment failure examples', () => {
     }
   });
 
-  it('shows only the cases on the list', () => {
-    expect(listFailureCases(['redirect']).map(({ key }) => key)).toEqual(['redirect']);
-    expect(findFailureCase('redirect', ['redirect'])?.title).toBe('After a redirect');
-    expect(findFailureCase('total-failure', ['redirect'])).toBeNull();
+  it('finds the three examples, and nothing else', () => {
+    const keys = listFailureCases().map(({ key }) => key);
+    expect(keys).toEqual(['total-failure', 'underpayment-timeout', 'redirect']);
+    expect(findFailureCase('redirect')?.title).toBe('After a redirect');
+    expect(findFailureCase('nope')).toBeNull();
     expect(findFailureCase('toString')).toBeNull();
   });
 });

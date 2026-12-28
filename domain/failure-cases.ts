@@ -3,7 +3,7 @@ import { withCurrency } from '@/libraries/money';
 
 /**
  * What a donor would read when a partner's payment fails for good, told with an example. Nothing
- * here touches real donations. The wording and the look are placeholders.
+ * here touches real donations. The wording and the look are placeholders until they are designed.
  */
 type FailureCase = {
   title: string;
@@ -54,7 +54,7 @@ const madeAvailable = [
 ];
 const intended = `This tag was for an intended donation of ${donation} made through ${PARTNER}.`;
 
-const CASES = {
+const CASES: Record<string, FailureCase> = {
   'total-failure': {
     title: 'Total payment failure',
     summary: `${PARTNER} never sends the money.`,
@@ -128,18 +128,14 @@ const CASES = {
     ],
     shares: SHARES,
   },
-} satisfies Record<string, FailureCase>;
+};
 
-export type FailureCaseKey = keyof typeof CASES;
-
-/** The cases that the demo shows, in this order. Take one out here and its page is gone. */
-const SHOWN: readonly FailureCaseKey[] = ['total-failure', 'underpayment-timeout', 'redirect'];
-
-export function listFailureCases(shown = SHOWN): (FailureCase & { key: FailureCaseKey })[] {
-  return shown.map((key) => ({ key, ...CASES[key] }));
+/** The examples, in the order that the demo lists them. */
+export function listFailureCases(): (FailureCase & { key: string })[] {
+  return Object.entries(CASES).map(([key, example]) => ({ key, ...example }));
 }
 
-/** Null for a case that does not exist or is not shown. */
-export function findFailureCase(key: string, shown = SHOWN) {
-  return listFailureCases(shown).find((candidate) => candidate.key === key) ?? null;
+/** Null for a case that does not exist. */
+export function findFailureCase(key: string) {
+  return listFailureCases().find((candidate) => candidate.key === key) ?? null;
 }
