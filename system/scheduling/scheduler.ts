@@ -12,6 +12,7 @@ import {
   utcMinute,
   type SchedulerReason,
 } from '@/system/scheduling/minute';
+import { isPreview } from '@/system/settings';
 import { donationScheduler } from '@/workflows/scheduler';
 
 /**
@@ -35,7 +36,8 @@ export async function startSchedulerRun(logicalScheduledAt: string) {
  * a run owns it. Safe to call any time: the weekly watchdog, donation creation,
  * and schedule changes all call it. It never skips a persisted minute, so
  * missed minutes are replayed; replay is safe because job IDs are
- * deterministic and writes are idempotent.
+ * deterministic and writes are idempotent. A preview is the exception: its
+ * scheduler is usually off, so it leaves out the minutes that have passed.
  */
 export async function ensureScheduler(
   referenceTime = Date.now(),
@@ -50,7 +52,9 @@ export async function ensureScheduler(
 
   let logicalScheduledAt = recoverable.length > 0 ? referenceMinute : nextScheduledAt;
   let reason: SchedulerReason = recoverable.length > 0 ? 'recovery' : 'domain';
-  if (persisted && persisted.logicalScheduledAt < logicalScheduledAt) {
+  const skipsPersisted =
+    isPreview() && persisted !== null && persisted.logicalScheduledAt < referenceMinute;
+  if (persisted && !skipsPersisted && persisted.logicalScheduledAt < logicalScheduledAt) {
     logicalScheduledAt = persisted.logicalScheduledAt;
     reason = persisted.reason as SchedulerReason;
   }
@@ -58,6 +62,15 @@ export async function ensureScheduler(
   const alarm = await storeSchedulerState(client, logicalScheduledAt, reason);
   const started = await startSchedulerRun(alarm.logicalScheduledAt);
   return { ...alarm, started };
+}
+
+/**
+ * A donation needs the scheduler to progress, so this restarts the chain if it stopped. On a
+ * preview it does nothing: an operator starts a run there when one is needed.
+ */
+export async function ensureSchedulerForDonation() {
+  if (isPreview()) return;
+  await ensureScheduler();
 }
 
 /** Reads the persisted scheduler position, for operators and tests. */

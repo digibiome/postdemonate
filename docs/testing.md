@@ -51,7 +51,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/campaign-periods.test.ts`         | Campaign renewal, period totals, and removal of old donations                                             |
 | `tests/integration/unused-profiles.test.ts`          | Which unused profiles are deleted, when, and what counts as use                                           |
 | `tests/integration/account.test.ts`                  | Accounts, list merging, password reset, email confirmation, sign-in limits, and one notification per step |
-| `tests/integration/scheduler.test.ts`                | Scheduler position, due jobs, dispatch order, giving up after failures, and whole workflow runs           |
+| `tests/integration/scheduler.test.ts`                | Scheduler position, due jobs, their order, whole minutes, failures, previews, and workflow runs           |
 | `tests/integration/acknowledgement-rotation.test.ts` | Closing a report period and opening the next                                                              |
 | `tests/integration/saved-plans.test.ts`              | Reading job plans that an earlier version stored                                                          |
 | `tests/integration/simulation.test.ts`               | Simulated bank payments from shops, and damaged job plans                                                 |
@@ -68,7 +68,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/period-opening.test.ts`           | Opening, closing and issuing periods several times at once, and stopped halfway                           |
 | `tests/integration/ledger.test.ts`                   | Ledger entry count, ordering, pagination, and bounds                                                      |
 
-Tests run jobs through `prepareJob` and `runJobPhase` in `system/scheduling/phases.ts`, the functions the live workflow calls. `scheduler.test.ts` also covers the workflow itself: a job run started directly, and a scheduler run that discovers and dispatches a due job.
+Tests run jobs through `prepareJob` and `runJobPhase` in `system/scheduling/phases.ts`, the functions the live scheduler calls. `scheduler.test.ts` also covers whole minutes, and the workflow itself: a run on a preview, and a run that discovers a due job and completes it.
 
 Helpers beside the tests set up situations. Add to them before repeating a setup in a test:
 

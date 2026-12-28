@@ -85,7 +85,7 @@ psql "$PREVIEW_DATABASE_URL_UNPOOLED" -c 'DROP SCHEMA public CASCADE; CREATE SCH
 
 ## Starting the Scheduler
 
-A production deployment does not start the scheduler by itself. It starts or resumes when any of these happens:
+On a preview the scheduler is off; see [Previews](scheduling.md#previews). A production deployment does not start the scheduler by itself. It starts or resumes when any of these happens:
 
 - a donation is created;
 - the weekly watchdog cron runs (Mondays 03:17 UTC); or
@@ -105,7 +105,7 @@ A successful build is not sufficient release proof. Verify:
 2. the build log shows migrations applied (or none pending) and `Compiled workflows`;
 3. the live application over HTTP;
 4. the watchdog route returns the scheduler position; and
-5. a real scheduled job reaches `COMPLETED` in `ScheduledJobRun`, with its runs visible under the project's Workflow observability tab in the Vercel dashboard.
+5. a real scheduled job reaches `COMPLETED` in `ScheduledJobRun`, with the scheduler's runs visible under the project's Workflow observability tab in the Vercel dashboard.
 
 ## Operational Requirements
 

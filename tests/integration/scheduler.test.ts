@@ -2,14 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { start } from 'workflow/api';
 import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
-import { scheduledJobRunToken } from '@/system/scheduling/minute';
+import { processSchedulerMinute } from '@/system/scheduling/minute';
 import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
-import { ensureScheduler, inspectScheduler } from '@/system/scheduling/scheduler';
+import {
+  ensureScheduler,
+  ensureSchedulerForDonation,
+  inspectScheduler,
+} from '@/system/scheduling/scheduler';
 import { addTrusteeAccount, loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { interruptAt } from '@/tests/integration/interruptions';
 import { dispatchableJobIds, readJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
 import { createIssuedRemittance } from '@/tests/integration/remittances';
-import { donationJob } from '@/workflows/job';
+import { donationScheduler } from '@/workflows/scheduler';
 
 describe.sequential('the job scheduler', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
@@ -19,6 +24,7 @@ describe.sequential('the job scheduler', () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await fixture?.dispose();
   });
 
@@ -105,6 +111,15 @@ describe.sequential('the job scheduler', () => {
       scheduledAt,
     );
     expect(await dispatchableJobIds(client)).toEqual([simulation, overdue]);
+
+    // A shop's payment too, although the job that needs it is for an account.
+    const { merchantId } = await loadDemo(client, 'mcgyver');
+    const payment = await scheduleJob(
+      client,
+      { type: 'simulate-merchant-remittance', merchantId },
+      scheduledAt,
+    );
+    expect(await dispatchableJobIds(client)).toEqual([simulation, payment, overdue]);
   });
 
   it('gives up on a job after five failures, and lets the next one run', async () => {
@@ -153,20 +168,76 @@ describe.sequential('the job scheduler', () => {
     expect(await dispatchableJobIds(client)).toEqual([next]);
   });
 
-  it('runs a stored job through its workflow', async () => {
+  it('runs every job of a minute, one after another, before it moves on', async () => {
     const { client } = fixture;
-    const { merchantId } = await loadDemo(client, 'chris');
-    const jobId = await scheduleJob(
-      client,
-      { type: 'simulate-merchant-remittance', merchantId },
-      '2027-01-01T00:04:00.000Z',
+    // Reports close and reminders go out at this minute, for every shop.
+    const minute = '2027-01-01T12:00:00.000Z';
+    const due = await selectDueScheduledTasks(client, new Date(minute));
+    const kinds = due.map(({ type }) => type);
+    expect(kinds.filter((type) => type === 'rotate-acknowledgement').length).toBeGreaterThan(4);
+    expect(kinds.filter((type) => type === 'collect-overdue-remittances').length).toBeGreaterThan(
+      4,
     );
-    const run = await start(donationJob, [jobId], { hook: { token: scheduledJobRunToken(jobId) } });
-    expect(await run.returnValue).toEqual({ jobId, status: 'COMPLETED' });
-    expect(await readJob(client, jobId)).toMatchObject({
-      status: 'COMPLETED',
-      resultKey: 'credits:0',
+
+    expect(await processSchedulerMinute(minute, client)).toMatchObject({
+      logicalScheduledAt: '2027-01-01T13:00:00.000Z',
+      reason: 'domain',
     });
+    const jobs = await client.scheduledJobRun.findMany();
+    expect(jobs).toHaveLength(due.length);
+    for (const job of jobs) expect(job).toMatchObject({ status: 'COMPLETED', failureCount: 0 });
+
+    // The same minute again finds nothing left to do.
+    await processSchedulerMinute(minute, client);
+    expect(await client.scheduledJobRun.findMany()).toEqual(jobs);
+  });
+
+  it('comes back a minute later for a job that fails, and finishes the others', async () => {
+    const { client } = fixture;
+    const minute = '2040-01-01T05:00:00.000Z';
+    const [{ jobId }, ...others] = await selectDueScheduledTasks(client, new Date(minute));
+    expect(others.length).toBeGreaterThan(0);
+
+    const next = await interruptAt(
+      client,
+      {
+        table: 'ScheduledJobRun',
+        on: 'UPDATE',
+        when: `NEW."id" = '${jobId}' AND NEW."status" = 'RUNNING'`,
+      },
+      () => processSchedulerMinute(minute, client),
+    );
+    expect(next).toMatchObject({ reason: 'recovery' });
+    expect(await readJob(client, jobId)).toMatchObject({ status: 'PREPARED', failureCount: 2 });
+    for (const other of others) {
+      expect(await readJob(client, other.jobId)).toMatchObject({ status: 'COMPLETED' });
+    }
+
+    await processSchedulerMinute((next as { logicalScheduledAt: string }).logicalScheduledAt);
+    expect(await readJob(client, jobId)).toMatchObject({ status: 'COMPLETED', failureCount: 2 });
+  });
+
+  it('runs a preview only when asked, once, and without the minutes it missed', async () => {
+    const { client } = fixture;
+    const missed = '2027-01-01T01:00:00.000Z';
+    await ensureScheduler(Date.parse('2027-01-01T00:01:00.000Z'), client);
+    expect(await inspectScheduler(client)).toMatchObject({ alarmAt: missed });
+
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    const before = await inspectScheduler(client);
+    await ensureSchedulerForDonation();
+    expect(await inspectScheduler(client)).toEqual(before);
+    expect(await ensureScheduler(Date.parse('2027-01-03T04:30:00.000Z'), client)).toMatchObject({
+      logicalScheduledAt: '2027-01-03T05:00:00.000Z',
+      reason: 'domain',
+    });
+
+    const scheduledAt = '2026-12-01T05:00:00.000Z';
+    const run = await start(donationScheduler, [{ scheduledAt }]);
+    expect(await run.returnValue).toEqual({ scheduledAt, next: expect.any(String) });
+    const jobs = await client.scheduledJobRun.findMany({ select: { status: true } });
+    expect(jobs.length).toBeGreaterThan(0);
+    expect(new Set(jobs.map(({ status }) => status))).toEqual(new Set(['COMPLETED']));
   });
 
   // Keep this last: it leaves a live every-minute schedule that a minute rollover fires.

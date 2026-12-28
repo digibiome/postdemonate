@@ -70,7 +70,7 @@ See [Testing and CI](docs/testing.md) for suite ownership and when each check ap
 | [Roadmap Guide](docs/roadmap.md)               | Product, engineers, agents   | GitHub Issues workflow, priorities, and milestones       |
 | [Contributing](CONTRIBUTING.md)                | Engineers and agents         | First change, branches, validation, and pull requests    |
 | [Architecture](docs/architecture.md)           | Engineers                    | Runtime shape, module ownership, and data model          |
-| [Scheduling](docs/scheduling.md)               | Engineers                    | Scheduler chain, job workflows, and job ordering         |
+| [Scheduling](docs/scheduling.md)               | Engineers                    | Scheduler chain, retries, job ordering, and event usage  |
 | [Local Development](docs/local-development.md) | Engineers                    | Environment, Postgres, commands, troubleshooting         |
 | [Testing and CI](docs/testing.md)              | Engineers                    | Pure, integration, browser, and CI coverage              |
 | [Deployment](docs/deployment.md)               | Release operators            | Vercel and Neon setup, deploys, and release verification |

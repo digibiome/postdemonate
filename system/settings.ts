@@ -36,8 +36,9 @@ const SettingsSchema = z.object({
   EMAIL_FROM: text,
   GROUND_ENABLED: text,
   NODE_ENV: text,
-  /** Set by Vercel on its own machines. */
+  /** The last two are set by Vercel on its own machines. */
   VERCEL: text,
+  VERCEL_ENV: text,
 });
 
 type Settings = z.infer<typeof SettingsSchema>;
@@ -73,6 +74,11 @@ export function requireSetting<Name extends SettingName>(
 /** Written out in full, so that the build fixes the answer and the environment cannot change it. */
 export function isDevelopment() {
   return process.env.NODE_ENV === 'development';
+}
+
+/** Whether this is a Vercel preview, where the scheduler must not keep itself running. */
+export function isPreview() {
+  return readSetting('VERCEL_ENV') === 'preview';
 }
 
 /** Settings that only work together. All of them missing means that the feature is off. */

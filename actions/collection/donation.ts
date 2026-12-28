@@ -7,7 +7,7 @@ import { createDonation } from '@/services/collection/donation';
 import { fillAcknowledgement } from '@/services/collection/generation';
 import type { DonationRequest, RecordedDonation } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
-import { ensureScheduler } from '@/system/scheduling/scheduler';
+import { ensureSchedulerForDonation } from '@/system/scheduling/scheduler';
 import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import z, { ZodSafeParseResult } from 'zod';
@@ -47,10 +47,9 @@ export async function handleDonate(
     return describeDonationFailure(error);
   }
 
-  // A donation needs the scheduler to progress; restart the chain if it stopped.
   after(async () => {
     try {
-      await ensureScheduler();
+      await ensureSchedulerForDonation();
     } catch (error) {
       log.error('Scheduler ensure after donation failed', error);
     }

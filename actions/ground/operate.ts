@@ -17,7 +17,7 @@ import {
   runNextJobStep,
 } from '@/system/operator/manual';
 import { readDonationStages, runNextStage, stageNotifies } from '@/system/operator/stages';
-import { ensureScheduler } from '@/system/scheduling/scheduler';
+import { ensureSchedulerForDonation } from '@/system/scheduling/scheduler';
 import { isJobType } from '@/system/scheduling/jobs';
 import { taskInputFor } from '@/system/scheduling/types';
 import { revalidatePath } from 'next/cache';
@@ -89,7 +89,7 @@ export async function handleGroundDonate(
   record('donate', { staffId, demoKey, donationTag: tag });
   after(async () => {
     try {
-      await ensureScheduler();
+      await ensureSchedulerForDonation();
     } catch (error) {
       log.error('Scheduler ensure after donation failed', error);
     }
