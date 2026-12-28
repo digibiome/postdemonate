@@ -65,30 +65,27 @@ Plans are stored as JSON and checked by a zod schema. A job may be planned befor
 
 ## Scheduler Position and the Watchdog
 
-`SchedulerState` holds the next unprocessed logical minute. `ensureScheduler()` points the chain at the earlier of that minute and the next due minute, then starts the run that owns it if none does. It never skips a persisted minute, so a stopped chain replays the minutes it missed when restarted; replay is safe because job IDs are deterministic and writes are idempotent. While jobs are still recoverable, the next minute is at most one minute away (`reason: 'recovery'`).
+`SchedulerState` holds the next unprocessed logical minute. `ensureScheduler()` points the chain at the earlier of that minute and the next due minute, then starts the run that owns it if none does. It never skips a persisted minute, unless staff had [turned the jobs off](#turning-the-jobs-off-and-on), so a stopped chain replays the minutes it missed when restarted; replay is safe because job IDs are deterministic and writes are idempotent. While jobs are still recoverable, the next minute is at most one minute away (`reason: 'recovery'`).
 
 `ensureScheduler()` runs:
 
-- after each donation is created, except on a preview;
+- after each donation is created;
 - from the weekly Vercel Cron watchdog, `GET /api/cron/scheduler`, protected by `CRON_SECRET`; it never runs business jobs itself; and
-- whenever an operator calls that route.
+- when staff turn the jobs on, or an operator calls that route.
 
 When a schedule changes, call `ensureScheduler()` so the chain wakes for an earlier minute if needed. A run for the old minute still wakes, finds nothing due, and merges into the chain.
 
 If processing a minute keeps failing, the run retries it every minute up to 30 times without advancing the persisted position, then ends. The next `ensureScheduler()` call restarts from that minute.
 
-## Previews
+## Turning the Jobs Off and On
 
-The scheduler is off on Vercel previews (`VERCEL_ENV` is `preview`), because a chain that nobody stops goes on using the workflow events that the live demo needs. A donation made there starts nothing. The integration tests cover the jobs, so most previews do not need them.
+Staff can turn the scheduled jobs off and on under **Scheduled jobs** on [`/ground`](deployment.md#staff-controls). The choice is stored in `SchedulerState`, so the live demo and the previews, which have separate databases, each have their own. Until someone chooses, the jobs are on, except on previews. The code is in `system/scheduling/switch.ts`.
 
-To see what the jobs do on a preview, start one run by calling the watchdog there:
+While they are off, `ensureScheduler()` starts nothing, whoever calls it. A run that is asleep finds out when it wakes up, does nothing, and ends the chain. A minute that is being processed is finished. Staff can still run jobs by hand.
 
-```bash
-pnpm dlx vercel@latest curl /api/cron/scheduler --deployment <preview URL> \
-  -- --header "Authorization: Bearer $CRON_SECRET"
-```
+Turning them on starts from the next minute with something due. The hours in between are left out, not replayed: each job works on everything that is waiting for it, so the first run of each kind catches up in one go. Followers hear about a donation when it moves, once per step.
 
-It waits for the next minute with something due, normally the next full hour, runs the jobs of that minute, and ends without starting another run. Call it again for another minute. A preview leaves out the minutes it missed while the scheduler was off.
+All previews share one database, so they share one switch. There it turns itself off after 24 hours, because a chain that everyone forgot about goes on using the workflow events that the live demo needs. The integration tests cover the jobs, so most previews do not need them at all.
 
 ## Database Wake-Ups
 

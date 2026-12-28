@@ -17,7 +17,7 @@ import {
   runNextJobStep,
 } from '@/system/operator/manual';
 import { readDonationStages, runNextStage, stageNotifies } from '@/system/operator/stages';
-import { ensureSchedulerForDonation } from '@/system/scheduling/scheduler';
+import { ensureScheduler, switchJobs } from '@/system/scheduling/scheduler';
 import { isJobType } from '@/system/scheduling/jobs';
 import { taskInputFor } from '@/system/scheduling/types';
 import { revalidatePath } from 'next/cache';
@@ -89,12 +89,29 @@ export async function handleGroundDonate(
   record('donate', { staffId, demoKey, donationTag: tag });
   after(async () => {
     try {
-      await ensureSchedulerForDonation();
+      await ensureScheduler();
     } catch (error) {
       log.error('Scheduler ensure after donation failed', error);
     }
   });
   redirect(`/ground?donation=${encodeURIComponent(tag)}`);
+}
+
+export async function handleSwitchJobs(
+  _previous: GroundResult | undefined,
+  formData: FormData,
+): Promise<GroundResult> {
+  const { staffId } = await requireGroundAccess();
+  const mode = text(formData, 'mode');
+  if (mode !== 'on' && mode !== 'off') return refuse('Choose on or off.');
+  try {
+    await switchJobs(mode === 'on');
+  } catch (error) {
+    return describeError('switch-jobs', error, { staffId, mode });
+  }
+  record('switch-jobs', { staffId, mode });
+  revalidatePath('/ground');
+  return { ok: true, data: null, message: `Scheduled jobs are ${mode}.` };
 }
 
 export async function handleRunStage(

@@ -12,7 +12,7 @@ import {
   utcMinute,
   type SchedulerReason,
 } from '@/system/scheduling/minute';
-import { isPreview } from '@/system/settings';
+import { readJobSwitch } from '@/system/scheduling/switch';
 import { donationScheduler } from '@/workflows/scheduler';
 
 /**
@@ -36,13 +36,16 @@ export async function startSchedulerRun(logicalScheduledAt: string) {
  * a run owns it. Safe to call any time: the weekly watchdog, donation creation,
  * and schedule changes all call it. It never skips a persisted minute, so
  * missed minutes are replayed; replay is safe because job IDs are
- * deterministic and writes are idempotent. A preview is the exception: its
- * scheduler is usually off, so it leaves out the minutes that have passed.
+ * deterministic and writes are idempotent. While staff have the jobs switched
+ * off, it changes and starts nothing.
  */
 export async function ensureScheduler(
   referenceTime = Date.now(),
   client: PrismaClient = getPrisma(),
 ) {
+  if (!(await readJobSwitch(client, new Date(referenceTime))).on) {
+    return { on: false as const, started: false };
+  }
   const referenceMinute = utcMinute(referenceTime);
   const [persisted, nextScheduledAt, recoverable] = await Promise.all([
     client.schedulerState.findUnique({ where: { id: SCHEDULER_NAME } }),
@@ -52,25 +55,42 @@ export async function ensureScheduler(
 
   let logicalScheduledAt = recoverable.length > 0 ? referenceMinute : nextScheduledAt;
   let reason: SchedulerReason = recoverable.length > 0 ? 'recovery' : 'domain';
-  const skipsPersisted =
-    isPreview() && persisted !== null && persisted.logicalScheduledAt < referenceMinute;
-  if (persisted && !skipsPersisted && persisted.logicalScheduledAt < logicalScheduledAt) {
+  if (persisted && persisted.logicalScheduledAt < logicalScheduledAt) {
     logicalScheduledAt = persisted.logicalScheduledAt;
     reason = persisted.reason as SchedulerReason;
   }
 
   const alarm = await storeSchedulerState(client, logicalScheduledAt, reason);
   const started = await startSchedulerRun(alarm.logicalScheduledAt);
-  return { ...alarm, started };
+  return { on: true as const, ...alarm, started };
 }
 
 /**
- * A donation needs the scheduler to progress, so this restarts the chain if it stopped. On a
- * preview it does nothing: an operator starts a run there when one is needed.
+ * Turns the scheduled jobs on or off. A run that is asleep finds out when it wakes up, and ends.
+ *
+ * Turning them on starts from the next minute with something due, not from the ones that passed
+ * meanwhile. Each job works on everything that is waiting for it, so the first run of each kind
+ * catches up, without repeating every hour that was missed.
  */
-export async function ensureSchedulerForDonation() {
-  if (isPreview()) return;
-  await ensureScheduler();
+export async function switchJobs(
+  on: boolean,
+  client: PrismaClient = getPrisma(),
+  now = new Date(),
+) {
+  const current = await readJobSwitch(client, now);
+  if (current.on !== on) {
+    const switched = { jobsOn: on, jobsSwitchedAt: now };
+    const position = {
+      logicalScheduledAt: await selectNextScheduledAt(client, utcMinute(now), true),
+      reason: 'domain' satisfies SchedulerReason,
+    };
+    await client.schedulerState.upsert({
+      where: { id: SCHEDULER_NAME },
+      create: { id: SCHEDULER_NAME, ...position, ...switched },
+      update: on ? { ...position, ...switched } : switched,
+    });
+  }
+  return await ensureScheduler(now.getTime(), client);
 }
 
 /** Reads the persisted scheduler position, for operators and tests. */

@@ -3,6 +3,7 @@ import {
   handleGroundDonate,
   handleRunJob,
   handleRunStage,
+  handleSwitchJobs,
 } from '@/actions/ground/operate';
 import GroundForm from '@/components/ground/form';
 import GroundSignIn from '@/components/ground/sign-in';
@@ -14,6 +15,7 @@ import { readGroundAccess } from '@/services/ground/access';
 import { jobResultHref, listJobOptions, listRecentDonations } from '@/system/operator/options';
 import { listRecentJobs } from '@/system/operator/manual';
 import { readDonationStages, type DonationStages } from '@/system/operator/stages';
+import { readJobSwitch } from '@/system/scheduling/switch';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
@@ -41,12 +43,13 @@ export default async function Ground({ searchParams }: Props) {
   const { shared } = access;
   const { donation: requested } = await searchParams;
   const tag = (Array.isArray(requested) ? requested[0] : requested)?.trim();
-  const [journeys, recent, donation, jobOptions, jobs] = await Promise.all([
+  const [journeys, recent, donation, jobOptions, jobs, jobSwitch] = await Promise.all([
     listDemoJourneys(),
     listRecentDonations(),
     tag ? readDonationStages(tag) : null,
     listJobOptions(),
     listRecentJobs(),
+    readJobSwitch(),
   ]);
 
   return (
@@ -120,6 +123,26 @@ export default async function Ground({ searchParams }: Props) {
               </ul>
             </div>
           )}
+        </section>
+
+        <section className={sectionStyle}>
+          <h2 className={headingStyle}>Scheduled jobs: {jobSwitch.on ? 'on' : 'off'}</h2>
+          <p className="text-sm">
+            {jobSwitch.on
+              ? 'Donations move by themselves, and followers hear about it.'
+              : 'Donations wait where they are. You can still move them by hand here.'}
+            {jobSwitch.until &&
+              ` This preview turns them off by itself at ${getDateTimeLocale(jobSwitch.until)}.`}
+          </p>
+          <GroundForm
+            key={jobSwitch.on ? 'on' : 'off'}
+            action={handleSwitchJobs}
+            buttons={[
+              jobSwitch.on
+                ? { label: 'Turn scheduled jobs off', mode: 'off' }
+                : { label: 'Turn scheduled jobs on', mode: 'on' },
+            ]}
+          />
         </section>
 
         <section className={sectionStyle}>

@@ -1,20 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { start } from 'workflow/api';
 import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
 import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
 import { processSchedulerMinute } from '@/system/scheduling/minute';
 import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
-import {
-  ensureScheduler,
-  ensureSchedulerForDonation,
-  inspectScheduler,
-} from '@/system/scheduling/scheduler';
+import { ensureScheduler, inspectScheduler } from '@/system/scheduling/scheduler';
 import { addTrusteeAccount, loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { interruptAt } from '@/tests/integration/interruptions';
 import { dispatchableJobIds, readJob, runPhases, scheduleJob } from '@/tests/integration/jobs';
 import { createIssuedRemittance } from '@/tests/integration/remittances';
-import { donationScheduler } from '@/workflows/scheduler';
 
 describe.sequential('the job scheduler', () => {
   let fixture: Awaited<ReturnType<typeof startDatabaseFixture>>;
@@ -24,7 +18,6 @@ describe.sequential('the job scheduler', () => {
   });
 
   afterEach(async () => {
-    vi.unstubAllEnvs();
     await fixture?.dispose();
   });
 
@@ -215,29 +208,6 @@ describe.sequential('the job scheduler', () => {
 
     await processSchedulerMinute((next as { logicalScheduledAt: string }).logicalScheduledAt);
     expect(await readJob(client, jobId)).toMatchObject({ status: 'COMPLETED', failureCount: 2 });
-  });
-
-  it('runs a preview only when asked, once, and without the minutes it missed', async () => {
-    const { client } = fixture;
-    const missed = '2027-01-01T01:00:00.000Z';
-    await ensureScheduler(Date.parse('2027-01-01T00:01:00.000Z'), client);
-    expect(await inspectScheduler(client)).toMatchObject({ alarmAt: missed });
-
-    vi.stubEnv('VERCEL_ENV', 'preview');
-    const before = await inspectScheduler(client);
-    await ensureSchedulerForDonation();
-    expect(await inspectScheduler(client)).toEqual(before);
-    expect(await ensureScheduler(Date.parse('2027-01-03T04:30:00.000Z'), client)).toMatchObject({
-      logicalScheduledAt: '2027-01-03T05:00:00.000Z',
-      reason: 'domain',
-    });
-
-    const scheduledAt = '2026-12-01T05:00:00.000Z';
-    const run = await start(donationScheduler, [{ scheduledAt }]);
-    expect(await run.returnValue).toEqual({ scheduledAt, next: expect.any(String) });
-    const jobs = await client.scheduledJobRun.findMany({ select: { status: true } });
-    expect(jobs.length).toBeGreaterThan(0);
-    expect(new Set(jobs.map(({ status }) => status))).toEqual(new Set(['COMPLETED']));
   });
 
   // Keep this last: it leaves a live every-minute schedule that a minute rollover fires.

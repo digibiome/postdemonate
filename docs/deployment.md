@@ -24,7 +24,7 @@ Set these in the Vercel project for Production (and Preview where noted):
 | `VAPID_SUBJECT`         | Browser notifications: `mailto:` or `https:` contact address       |
 | `RESEND_API_KEY`        | Account emails: Resend key that may send email; keep secret        |
 | `EMAIL_FROM`            | Account emails: sender, on a domain verified in Resend             |
-| `GROUND_ENABLED`        | Staff controls: `true` turns `/ground` on. Production only         |
+| `GROUND_ENABLED`        | Staff controls: `true` turns `/ground` on. Previews need no value  |
 
 The server checks these settings when it starts and logs `Check the environment settings` with the name of each one that is missing or badly formed. It keeps running, and only what needs that setting fails. Add new settings to `system/settings.ts`, or to `libraries/public-settings.ts` when browser code reads them.
 
@@ -54,7 +54,9 @@ Without `DATABASE_URL` in front, the command uses the database in `.env`. It pri
 
 The controls ask for the password again 12 hours after signing in, while the rest of the site stays signed in. After ten wrong passwords in 15 minutes, that account has to wait, or reset its password. Each action is logged with the `staffId` of the account that ran it. Staff accounts are not deleted for being [unused](product-status.md#unused-profiles).
 
-Previews have their own database, so using it there does not move live donations.
+On a preview, `/ground` is always on and asks for no sign-in: Vercel Authentication already limits previews to members of the Vercel team, and accounts cannot sign in there. Keep that protection on. Previews have their own database, so using `/ground` there does not move live donations.
+
+[Turning the scheduled jobs off](scheduling.md#turning-the-jobs-off-and-on) stops reports, reminders and updates until someone turns them on again.
 
 ## Deploy
 
@@ -85,7 +87,7 @@ psql "$PREVIEW_DATABASE_URL_UNPOOLED" -c 'DROP SCHEMA public CASCADE; CREATE SCH
 
 ## Starting the Scheduler
 
-On a preview the scheduler is off; see [Previews](scheduling.md#previews). A production deployment does not start the scheduler by itself. It starts or resumes when any of these happens:
+On a preview the scheduler is off until staff [turn it on](scheduling.md#turning-the-jobs-off-and-on). A production deployment does not start the scheduler by itself. It starts or resumes when any of these happens:
 
 - a donation is created;
 - the weekly watchdog cron runs (Mondays 03:17 UTC); or
