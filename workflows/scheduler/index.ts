@@ -1,52 +1,15 @@
-import { sleep } from 'workflow';
-import { start } from 'workflow/api';
-import { HookConflictError } from 'workflow/errors';
-import { processSchedulerMinuteStep, schedulerRunOptionsStep } from './steps';
-
-const MAX_MINUTE_ATTEMPTS = 30;
-
 type SchedulerInput = { scheduledAt: string };
-type SchedulerResult = {
-  scheduledAt: string;
-  next: string;
-  continuedAs?: string;
-  mergedInto?: string;
-};
+type SchedulerResult = { scheduledAt: string; stopped: true };
 
 /**
- * One link in the scheduler chain. It sleeps until its logical minute without
- * using compute, processes that minute, then starts the run for the next due
- * minute and ends. Runs are keyed by minute, so duplicate or rescheduled
- * chains merge instead of running twice.
+ * Ends the scheduler chain of an old preview. The chain starts each run on the
+ * latest deployment of its branch, so deploying this over it makes its next
+ * run stop at once. The stored position stays as it is.
+ *
+ * Only for that preview: never merge or release this.
  */
 export async function donationScheduler(input: SchedulerInput): Promise<SchedulerResult> {
   'use workflow';
 
-  await sleep(new Date(input.scheduledAt));
-
-  let next: { logicalScheduledAt: string } | undefined;
-  for (let attempt = 1; next === undefined; attempt += 1) {
-    try {
-      next = await processSchedulerMinuteStep(input.scheduledAt);
-    } catch (error) {
-      // Keep the minute: the persisted position still points here, so the
-      // watchdog or the next donation restarts the chain if this run gives up.
-      if (attempt >= MAX_MINUTE_ATTEMPTS) throw error;
-      await sleep('1m');
-    }
-  }
-
-  const { token, deploymentId } = await schedulerRunOptionsStep(next.logicalScheduledAt);
-  try {
-    const args = [{ scheduledAt: next.logicalScheduledAt }] as [SchedulerInput];
-    const run: { runId: string } =
-      deploymentId === undefined
-        ? await start(donationScheduler, args, { hook: { token } })
-        : await start(donationScheduler, args, { hook: { token }, deploymentId });
-    return { scheduledAt: input.scheduledAt, next: next.logicalScheduledAt, continuedAs: run.runId };
-  } catch (error) {
-    // Another chain already owns the next minute: this chain merges into it.
-    if (!HookConflictError.is(error)) throw error;
-    return { scheduledAt: input.scheduledAt, next: next.logicalScheduledAt, mergedInto: error.conflictingRunId };
-  }
+  return { scheduledAt: input.scheduledAt, stopped: true };
 }
