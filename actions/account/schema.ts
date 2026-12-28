@@ -63,7 +63,11 @@ export const SignInSchema = zfd.formData({
 
 export const RequestResetSchema = zfd.formData({ email: EmailSchema });
 
+const TokenSchema = zfd.text(z.string().max(128).catch(''));
+
+export const ConfirmEmailSchema = zfd.formData({ token: TokenSchema });
+
 export const ResetPasswordSchema = zfd.formData({
-  token: zfd.text(z.string().max(128).catch('')),
+  token: TokenSchema,
   password: NewPasswordSchema,
 });

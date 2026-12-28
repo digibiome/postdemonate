@@ -42,31 +42,31 @@ Vitest's global setup migrates a template database once per run. Each integratio
 
 Workflows run in-process through `@workflow/vitest`, which builds the workflow bundles and uses an isolated Local World.
 
-| Test file                                            | Ownership                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `tests/integration/donation.test.ts`                 | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors        |
-| `tests/integration/generation.test.ts`               | Generated donations: targets, period bounds, triggers, and concurrent fills                      |
-| `tests/integration/tracking.test.ts`                 | Following, tracking, and account deletion                                                        |
-| `tests/integration/partner-totals.test.ts`           | Donation counts and totals shown on merchant and charity pages                                   |
-| `tests/integration/campaign-periods.test.ts`         | Campaign renewal, period totals, and removal of old donations                                    |
-| `tests/integration/unused-profiles.test.ts`          | Which unused profiles are deleted, when, and what counts as use                                  |
-| `tests/integration/account.test.ts`                  | Accounts, list merging, password reset, sign-in limits, and one notification per step            |
-| `tests/integration/scheduler.test.ts`                | Scheduler position, due jobs, dispatch order, giving up after failures, and whole workflow runs  |
-| `tests/integration/acknowledgement-rotation.test.ts` | Closing a report period and opening the next                                                     |
-| `tests/integration/saved-plans.test.ts`              | Reading job plans that an earlier version stored                                                 |
-| `tests/integration/simulation.test.ts`               | Simulated bank payments from shops, and damaged job plans                                        |
-| `tests/integration/settlement-issuance.test.ts`      | Paying charities, from planning to released donations                                            |
-| `tests/integration/reconciliation.test.ts`           | Matching bank payments, interrupted steps, partial and excessive payments, and separate accounts |
-| `tests/integration/overdue-collection.test.ts`       | Late remittances and settlements: reminders, shared reconciliations, and retries                 |
-| `tests/integration/trustee-balance.test.ts`          | Counting each payment once in the trustee balance                                                |
-| `tests/integration/ground.test.ts`                   | Staff controls: stages for every demo, manual jobs, and free minutes                             |
-| `tests/integration/staff.test.ts`                    | Staff accounts: granting and removing access, first passwords, and who may open the controls     |
-| `tests/integration/remittance-plan.test.ts`          | Planning, issuing and verifying remittances, and jobs planned by an earlier version              |
-| `tests/integration/remittance-concurrency.test.ts`   | Simultaneous attempts to issue the same remittance                                               |
-| `tests/integration/remittance-boundary.test.ts`      | Donations made just after a remittance is issued                                                 |
-| `tests/integration/period-close.test.ts`             | Donations made while a period closes, and extra open acknowledgements                            |
-| `tests/integration/period-opening.test.ts`           | Opening, closing and issuing periods several times at once, and stopped halfway                  |
-| `tests/integration/ledger.test.ts`                   | Ledger entry count, ordering, pagination, and bounds                                             |
+| Test file                                            | Ownership                                                                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `tests/integration/donation.test.ts`                 | Seeded journeys, donation creation, acknowledgement links, amounts, and structured errors                 |
+| `tests/integration/generation.test.ts`               | Generated donations: targets, period bounds, triggers, and concurrent fills                               |
+| `tests/integration/tracking.test.ts`                 | Following, tracking, and account deletion                                                                 |
+| `tests/integration/partner-totals.test.ts`           | Donation counts and totals shown on merchant and charity pages                                            |
+| `tests/integration/campaign-periods.test.ts`         | Campaign renewal, period totals, and removal of old donations                                             |
+| `tests/integration/unused-profiles.test.ts`          | Which unused profiles are deleted, when, and what counts as use                                           |
+| `tests/integration/account.test.ts`                  | Accounts, list merging, password reset, email confirmation, sign-in limits, and one notification per step |
+| `tests/integration/scheduler.test.ts`                | Scheduler position, due jobs, dispatch order, giving up after failures, and whole workflow runs           |
+| `tests/integration/acknowledgement-rotation.test.ts` | Closing a report period and opening the next                                                              |
+| `tests/integration/saved-plans.test.ts`              | Reading job plans that an earlier version stored                                                          |
+| `tests/integration/simulation.test.ts`               | Simulated bank payments from shops, and damaged job plans                                                 |
+| `tests/integration/settlement-issuance.test.ts`      | Paying charities, from planning to released donations                                                     |
+| `tests/integration/reconciliation.test.ts`           | Matching bank payments, interrupted steps, partial and excessive payments, and separate accounts          |
+| `tests/integration/overdue-collection.test.ts`       | Late remittances and settlements: reminders, shared reconciliations, and retries                          |
+| `tests/integration/trustee-balance.test.ts`          | Counting each payment once in the trustee balance                                                         |
+| `tests/integration/ground.test.ts`                   | Staff controls: stages for every demo, manual jobs, and free minutes                                      |
+| `tests/integration/staff.test.ts`                    | Staff accounts: granting and removing access, first passwords, and who may open the controls              |
+| `tests/integration/remittance-plan.test.ts`          | Planning, issuing and verifying remittances, and jobs planned by an earlier version                       |
+| `tests/integration/remittance-concurrency.test.ts`   | Simultaneous attempts to issue the same remittance                                                        |
+| `tests/integration/remittance-boundary.test.ts`      | Donations made just after a remittance is issued                                                          |
+| `tests/integration/period-close.test.ts`             | Donations made while a period closes, and extra open acknowledgements                                     |
+| `tests/integration/period-opening.test.ts`           | Opening, closing and issuing periods several times at once, and stopped halfway                           |
+| `tests/integration/ledger.test.ts`                   | Ledger entry count, ordering, pagination, and bounds                                                      |
 
 Tests run jobs through `prepareJob` and `runJobPhase` in `system/scheduling/phases.ts`, the functions the live workflow calls. `scheduler.test.ts` also covers the workflow itself: a job run started directly, and a scheduler run that discovers and dispatches a due job.
 
@@ -122,7 +122,7 @@ Known differences:
 
 ### What the Tests Cover
 
-`tests/e2e/donor-journey.spec.ts` holds the McGyver journeys. The main journey creates a donation, verifies receipt and tracking, opens the acknowledgement report, and opens the tracking page. A second journey turns on notifications without an account, switches the bell off and on, then creates an account, turns on notifications in a second browser, turns off the first from the device list, signs out, and signs back in to the same list. A third covers blocked notifications, and another a first visit from a shared link. A fourth resets a forgotten password with the link from the local email outbox. Another checks that the donation summary’s QR code holds the full tracking address. The staff controls test opens a delivered donation’s reconciliation report from the timeline, the old `/prc` and `/rrc` addresses, and the ledger. Another set checks that the McGyver receipt and printout show each selectable donation amount. `tests/e2e/pages.spec.ts` covers unknown shop, charity and campaign addresses, receipts and printouts of donations that do not exist, screen reader labels, the home screen name, and that every layout saves to the home screen as one app that opens at the demo home page. The tests stand in for the browser’s push subscription, and `PUSH_DELIVERY=local` keeps the server from contacting a push service. `EMAIL_DELIVERY=local` does the same for email.
+`tests/e2e/donor-journey.spec.ts` holds the McGyver journeys. The main journey creates a donation, verifies receipt and tracking, opens the acknowledgement report, and opens the tracking page. A second journey turns on notifications without an account, switches the bell off and on, then creates an account, turns on notifications in a second browser, turns off the first from the device list, signs out, and signs back in to the same list. A third covers blocked notifications, and another a first visit from a shared link. A fourth resets a forgotten password with the link from the local email outbox, and another confirms a new account’s address the same way. Another checks that the donation summary’s QR code holds the full tracking address. The staff controls test opens a delivered donation’s reconciliation report from the timeline, the old `/prc` and `/rrc` addresses, and the ledger. Another set checks that the McGyver receipt and printout show each selectable donation amount. `tests/e2e/pages.spec.ts` covers unknown shop, charity and campaign addresses, receipts and printouts of donations that do not exist, screen reader labels, the home screen name, and that every layout saves to the home screen as one app that opens at the demo home page. The tests stand in for the browser’s push subscription, and `PUSH_DELIVERY=local` keeps the server from contacting a push service. `EMAIL_DELIVERY=local` does the same for email.
 
 `tests/e2e/demo-journeys.spec.ts` takes a donor through Besco, Melodies, AirMalaysia, and Chris, from the demo home page to checkout, receipt, printout, and tracking. One shared journey runs for all four; each demo lists only its own checkout, receipt lines, amount, campaign, partner, and charity. It also checks that every picture those pages, and the campaign pages, ask for exists, and that the arrow on Besco’s note does not cover its text on phones, tablets, and desktops. Behavior that does not depend on the demo, such as reports, following, and accounts, stays in the McGyver journeys.
 

@@ -38,6 +38,7 @@ for (const path of [
   '/charities',
   '/activate',
   '/reset-password',
+  '/confirm-email',
   '/donations',
   '/ledger',
   '/terms',

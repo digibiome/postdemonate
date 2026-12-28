@@ -1,3 +1,4 @@
+import ConfirmEmail from '@/components/profile/confirm-email';
 import Devices from '@/components/profile/devices';
 import NotificationForm from '@/components/profile/notification-form';
 import SignOut from '@/components/profile/sign-out';
@@ -29,12 +30,16 @@ export default async function Profile() {
         {credentials && (
           <>
             <dt>Email</dt>
-            <dd>{user.email}</dd>
+            <dd>
+              {user.email}
+              {user.emailVerified && ' (confirmed)'}
+            </dd>
           </>
         )}
         <dt>Followed donations</dt>
         <dd>{followedDonations}</dd>
       </dl>
+      {credentials && !user.emailVerified && <ConfirmEmail />}
       <nav aria-label="Profile actions">
         <ul>
           <li>

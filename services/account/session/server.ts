@@ -1,6 +1,11 @@
 import { auth } from '@/services/account/auth';
 import { headers } from 'next/headers';
 
+/** The network address that requests count against. Vercel sets it, so visitors cannot choose it. */
+export async function visitorAddress() {
+  return (await headers()).get('x-forwarded-for')?.split(',')[0].trim() || null;
+}
+
 /** Finds the visitor, or creates an anonymous one. `created` means the request carried no session. */
 export async function ensureSession() {
   const requestHeaders = await headers();

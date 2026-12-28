@@ -36,9 +36,10 @@ See the [Glossary](glossary.md) for unfamiliar roles, statuses, and report codes
 - A test notification, steps for browsers that block notifications, and a list of the account’s devices with a way to turn each one off.
 - Email and password accounts, suggested after a donor follows a donation. Creating one or signing in moves the browser’s followed donations and notifications into the account.
 - Password reset by email. The link works once, for one hour, and using it signs the account out everywhere. Production needs a Resend key and sender address before it can send.
+- Email confirmation. A new account gets a link that works for 24 hours, and the profile page can send another. An unconfirmed account keeps working in every way; the profile only shows that its address is not confirmed. Resetting a password by email also confirms the address. Accounts from before this existed count as unconfirmed.
 - Service-scoped tracker profiles, a notification pause control, and confirmed account deletion.
 
-Email addresses are not verified. Accounts created earlier with a phone number can add an email and password from their profile while still signed in; once signed out, they cannot sign back in.
+Accounts created earlier with a phone number can add an email and password from their profile while still signed in; once signed out, they cannot sign back in.
 
 ### Financial Workflow and Audit
 
@@ -59,7 +60,7 @@ Postdonate Play combines real application behavior with controlled financial sim
 - Most donations in an acknowledgement report are generated; see [Generated Donations](#generated-donations).
 - Audit reports demonstrate the evidence chain but are not signed financial statements.
 - Browser notifications are sent for real in production, and recorded in a local file everywhere else unless live delivery is requested.
-- Password reset emails follow the same rule.
+- Password reset and confirmation emails follow the same rule.
 - The public deployment is a review environment, not a production donation platform.
 - The public deployment can lag the current `main` branch; use local development when a documented route is not present in the deployed version.
 
