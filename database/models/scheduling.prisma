@@ -99,4 +99,8 @@ model SchedulerState {
   logicalScheduledAt DateTime
   reason             String
   updatedAt          DateTime @updatedAt
+
+  /// Whether scheduled jobs run, as staff last chose. Null until someone does.
+  jobsOn         Boolean?
+  jobsSwitchedAt DateTime?
 }

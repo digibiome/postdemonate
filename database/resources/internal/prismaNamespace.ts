@@ -4727,7 +4727,9 @@ export const SchedulerStateScalarFieldEnum = {
   id: 'id',
   logicalScheduledAt: 'logicalScheduledAt',
   reason: 'reason',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  jobsOn: 'jobsOn',
+  jobsSwitchedAt: 'jobsSwitchedAt'
 } as const
 
 export type SchedulerStateScalarFieldEnum = (typeof SchedulerStateScalarFieldEnum)[keyof typeof SchedulerStateScalarFieldEnum]
@@ -5230,6 +5232,13 @@ export type ListEnumOverdueRunStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'SettlementStatus'
  */
 export type EnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettlementStatus'>
@@ -5240,13 +5249,6 @@ export type EnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'SettlementStatus[]'
  */
 export type ListEnumSettlementStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SettlementStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 

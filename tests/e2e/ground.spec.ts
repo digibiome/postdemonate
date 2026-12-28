@@ -68,6 +68,15 @@ test('staff add a single job and finish it', { tag: '@dev' }, async ({ page }) =
   await expect(job.getByRole('button')).toHaveCount(0);
 });
 
+test('staff turn the scheduled jobs off and on again', { tag: '@dev' }, async ({ page }) => {
+  await page.goto('/ground');
+  await page.getByRole('button', { name: 'Turn scheduled jobs off' }).click();
+  await expect(page.getByRole('heading', { name: 'Scheduled jobs: off' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Turn scheduled jobs on' }).click();
+  await expect(page.getByRole('heading', { name: 'Scheduled jobs: on' })).toBeVisible();
+});
+
 /** What `pnpm staff add` does, but keeping the password, because a build cannot write emails to a file. */
 async function makeStaff(email: string) {
   const client = new Client({ connectionString: process.env.DATABASE_URL });

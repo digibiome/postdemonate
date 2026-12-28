@@ -8,7 +8,8 @@ const MAX_MINUTE_ATTEMPTS = 30;
 type SchedulerInput = { scheduledAt: string };
 type SchedulerResult = {
   scheduledAt: string;
-  next: string;
+  /** Missing when the jobs are switched off. */
+  next?: string;
   continuedAs?: string;
   mergedInto?: string;
 };
@@ -17,8 +18,8 @@ type SchedulerResult = {
  * One link in the scheduler chain. It sleeps until its logical minute without
  * using compute, processes that minute, then starts the run for the next due
  * minute and ends. Runs are keyed by minute, so duplicate or rescheduled
- * chains merge instead of running twice. On a preview it ends without starting
- * another.
+ * chains merge instead of running twice. When staff have the jobs switched off,
+ * the run does nothing and the chain ends.
  */
 export async function donationScheduler(input: SchedulerInput): Promise<SchedulerResult> {
   'use workflow';
@@ -38,8 +39,8 @@ export async function donationScheduler(input: SchedulerInput): Promise<Schedule
     }
   }
 
-  const { next, continues, token, deploymentId } = minute;
-  if (!continues) return { scheduledAt, next };
+  if (minute.next === null) return { scheduledAt };
+  const { next, token, deploymentId } = minute;
   try {
     const args = [{ scheduledAt: next }] as [SchedulerInput];
     const run: { runId: string } =

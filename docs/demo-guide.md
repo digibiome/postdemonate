@@ -86,6 +86,8 @@ Before using it on the live demo:
 - **It can notify real people.** Reconciling tells followers that their donation moved. The page asks first, and says how many people could hear about it.
 - **It uses the current time.** Reports show when you ran each stage, rounded up to the minute, not the evening or morning it would normally happen.
 
+**Scheduled jobs** turns the hourly and daily jobs off and on for the whole site. While they are off, donations wait until you move them here.
+
 **Run a single job** is for engineers. It runs one job for one merchant or the trustee account, a step at a time or in one go.
 
 ## What This Demonstrates

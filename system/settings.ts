@@ -76,7 +76,7 @@ export function isDevelopment() {
   return process.env.NODE_ENV === 'development';
 }
 
-/** Whether this is a Vercel preview, where the scheduler must not keep itself running. */
+/** Whether this is a Vercel preview. The build machine says so; a request cannot. */
 export function isPreview() {
   return readSetting('VERCEL_ENV') === 'preview';
 }

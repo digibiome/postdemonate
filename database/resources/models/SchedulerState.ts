@@ -30,6 +30,8 @@ export type SchedulerStateMinAggregateOutputType = {
   logicalScheduledAt: Date | null
   reason: string | null
   updatedAt: Date | null
+  jobsOn: boolean | null
+  jobsSwitchedAt: Date | null
 }
 
 export type SchedulerStateMaxAggregateOutputType = {
@@ -37,6 +39,8 @@ export type SchedulerStateMaxAggregateOutputType = {
   logicalScheduledAt: Date | null
   reason: string | null
   updatedAt: Date | null
+  jobsOn: boolean | null
+  jobsSwitchedAt: Date | null
 }
 
 export type SchedulerStateCountAggregateOutputType = {
@@ -44,6 +48,8 @@ export type SchedulerStateCountAggregateOutputType = {
   logicalScheduledAt: number
   reason: number
   updatedAt: number
+  jobsOn: number
+  jobsSwitchedAt: number
   _all: number
 }
 
@@ -53,6 +59,8 @@ export type SchedulerStateMinAggregateInputType = {
   logicalScheduledAt?: true
   reason?: true
   updatedAt?: true
+  jobsOn?: true
+  jobsSwitchedAt?: true
 }
 
 export type SchedulerStateMaxAggregateInputType = {
@@ -60,6 +68,8 @@ export type SchedulerStateMaxAggregateInputType = {
   logicalScheduledAt?: true
   reason?: true
   updatedAt?: true
+  jobsOn?: true
+  jobsSwitchedAt?: true
 }
 
 export type SchedulerStateCountAggregateInputType = {
@@ -67,6 +77,8 @@ export type SchedulerStateCountAggregateInputType = {
   logicalScheduledAt?: true
   reason?: true
   updatedAt?: true
+  jobsOn?: true
+  jobsSwitchedAt?: true
   _all?: true
 }
 
@@ -147,6 +159,8 @@ export type SchedulerStateGroupByOutputType = {
   logicalScheduledAt: Date
   reason: string
   updatedAt: Date
+  jobsOn: boolean | null
+  jobsSwitchedAt: Date | null
   _count: SchedulerStateCountAggregateOutputType | null
   _min: SchedulerStateMinAggregateOutputType | null
   _max: SchedulerStateMaxAggregateOutputType | null
@@ -175,6 +189,8 @@ export type SchedulerStateWhereInput = {
   logicalScheduledAt?: Prisma.DateTimeFilter<"SchedulerState"> | Date | string
   reason?: Prisma.StringFilter<"SchedulerState"> | string
   updatedAt?: Prisma.DateTimeFilter<"SchedulerState"> | Date | string
+  jobsOn?: Prisma.BoolNullableFilter<"SchedulerState"> | boolean | null
+  jobsSwitchedAt?: Prisma.DateTimeNullableFilter<"SchedulerState"> | Date | string | null
 }
 
 export type SchedulerStateOrderByWithRelationInput = {
@@ -182,6 +198,8 @@ export type SchedulerStateOrderByWithRelationInput = {
   logicalScheduledAt?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  jobsOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  jobsSwitchedAt?: Prisma.SortOrderInput | Prisma.SortOrder
 }
 
 export type SchedulerStateWhereUniqueInput = Prisma.AtLeast<{
@@ -192,6 +210,8 @@ export type SchedulerStateWhereUniqueInput = Prisma.AtLeast<{
   logicalScheduledAt?: Prisma.DateTimeFilter<"SchedulerState"> | Date | string
   reason?: Prisma.StringFilter<"SchedulerState"> | string
   updatedAt?: Prisma.DateTimeFilter<"SchedulerState"> | Date | string
+  jobsOn?: Prisma.BoolNullableFilter<"SchedulerState"> | boolean | null
+  jobsSwitchedAt?: Prisma.DateTimeNullableFilter<"SchedulerState"> | Date | string | null
 }, "id">
 
 export type SchedulerStateOrderByWithAggregationInput = {
@@ -199,6 +219,8 @@ export type SchedulerStateOrderByWithAggregationInput = {
   logicalScheduledAt?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  jobsOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  jobsSwitchedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SchedulerStateCountOrderByAggregateInput
   _max?: Prisma.SchedulerStateMaxOrderByAggregateInput
   _min?: Prisma.SchedulerStateMinOrderByAggregateInput
@@ -212,6 +234,8 @@ export type SchedulerStateScalarWhereWithAggregatesInput = {
   logicalScheduledAt?: Prisma.DateTimeWithAggregatesFilter<"SchedulerState"> | Date | string
   reason?: Prisma.StringWithAggregatesFilter<"SchedulerState"> | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SchedulerState"> | Date | string
+  jobsOn?: Prisma.BoolNullableWithAggregatesFilter<"SchedulerState"> | boolean | null
+  jobsSwitchedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SchedulerState"> | Date | string | null
 }
 
 export type SchedulerStateCreateInput = {
@@ -219,6 +243,8 @@ export type SchedulerStateCreateInput = {
   logicalScheduledAt: Date | string
   reason: string
   updatedAt?: Date | string
+  jobsOn?: boolean | null
+  jobsSwitchedAt?: Date | string | null
 }
 
 export type SchedulerStateUncheckedCreateInput = {
@@ -226,6 +252,8 @@ export type SchedulerStateUncheckedCreateInput = {
   logicalScheduledAt: Date | string
   reason: string
   updatedAt?: Date | string
+  jobsOn?: boolean | null
+  jobsSwitchedAt?: Date | string | null
 }
 
 export type SchedulerStateUpdateInput = {
@@ -233,6 +261,8 @@ export type SchedulerStateUpdateInput = {
   logicalScheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobsOn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  jobsSwitchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SchedulerStateUncheckedUpdateInput = {
@@ -240,6 +270,8 @@ export type SchedulerStateUncheckedUpdateInput = {
   logicalScheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobsOn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  jobsSwitchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SchedulerStateCreateManyInput = {
@@ -247,6 +279,8 @@ export type SchedulerStateCreateManyInput = {
   logicalScheduledAt: Date | string
   reason: string
   updatedAt?: Date | string
+  jobsOn?: boolean | null
+  jobsSwitchedAt?: Date | string | null
 }
 
 export type SchedulerStateUpdateManyMutationInput = {
@@ -254,6 +288,8 @@ export type SchedulerStateUpdateManyMutationInput = {
   logicalScheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobsOn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  jobsSwitchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SchedulerStateUncheckedUpdateManyInput = {
@@ -261,6 +297,8 @@ export type SchedulerStateUncheckedUpdateManyInput = {
   logicalScheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  jobsOn?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  jobsSwitchedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SchedulerStateCountOrderByAggregateInput = {
@@ -268,6 +306,8 @@ export type SchedulerStateCountOrderByAggregateInput = {
   logicalScheduledAt?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  jobsOn?: Prisma.SortOrder
+  jobsSwitchedAt?: Prisma.SortOrder
 }
 
 export type SchedulerStateMaxOrderByAggregateInput = {
@@ -275,6 +315,8 @@ export type SchedulerStateMaxOrderByAggregateInput = {
   logicalScheduledAt?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  jobsOn?: Prisma.SortOrder
+  jobsSwitchedAt?: Prisma.SortOrder
 }
 
 export type SchedulerStateMinOrderByAggregateInput = {
@@ -282,6 +324,12 @@ export type SchedulerStateMinOrderByAggregateInput = {
   logicalScheduledAt?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  jobsOn?: Prisma.SortOrder
+  jobsSwitchedAt?: Prisma.SortOrder
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
 }
 
 
@@ -291,6 +339,8 @@ export type SchedulerStateSelect<ExtArgs extends runtime.Types.Extensions.Intern
   logicalScheduledAt?: boolean
   reason?: boolean
   updatedAt?: boolean
+  jobsOn?: boolean
+  jobsSwitchedAt?: boolean
 }, ExtArgs["result"]["schedulerState"]>
 
 export type SchedulerStateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -298,6 +348,8 @@ export type SchedulerStateSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   logicalScheduledAt?: boolean
   reason?: boolean
   updatedAt?: boolean
+  jobsOn?: boolean
+  jobsSwitchedAt?: boolean
 }, ExtArgs["result"]["schedulerState"]>
 
 export type SchedulerStateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -305,6 +357,8 @@ export type SchedulerStateSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   logicalScheduledAt?: boolean
   reason?: boolean
   updatedAt?: boolean
+  jobsOn?: boolean
+  jobsSwitchedAt?: boolean
 }, ExtArgs["result"]["schedulerState"]>
 
 export type SchedulerStateSelectScalar = {
@@ -312,9 +366,11 @@ export type SchedulerStateSelectScalar = {
   logicalScheduledAt?: boolean
   reason?: boolean
   updatedAt?: boolean
+  jobsOn?: boolean
+  jobsSwitchedAt?: boolean
 }
 
-export type SchedulerStateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "logicalScheduledAt" | "reason" | "updatedAt", ExtArgs["result"]["schedulerState"]>
+export type SchedulerStateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "logicalScheduledAt" | "reason" | "updatedAt" | "jobsOn" | "jobsSwitchedAt", ExtArgs["result"]["schedulerState"]>
 
 export type $SchedulerStatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SchedulerState"
@@ -324,6 +380,11 @@ export type $SchedulerStatePayload<ExtArgs extends runtime.Types.Extensions.Inte
     logicalScheduledAt: Date
     reason: string
     updatedAt: Date
+    /**
+     * Whether scheduled jobs run, as staff last chose. Null until someone does.
+     */
+    jobsOn: boolean | null
+    jobsSwitchedAt: Date | null
   }, ExtArgs["result"]["schedulerState"]>
   composites: {}
 }
@@ -751,6 +812,8 @@ export interface SchedulerStateFieldRefs {
   readonly logicalScheduledAt: Prisma.FieldRef<"SchedulerState", 'DateTime'>
   readonly reason: Prisma.FieldRef<"SchedulerState", 'String'>
   readonly updatedAt: Prisma.FieldRef<"SchedulerState", 'DateTime'>
+  readonly jobsOn: Prisma.FieldRef<"SchedulerState", 'Boolean'>
+  readonly jobsSwitchedAt: Prisma.FieldRef<"SchedulerState", 'DateTime'>
 }
     
 
