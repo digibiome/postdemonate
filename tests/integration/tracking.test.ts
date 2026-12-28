@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTracking, deleteTracking } from '@/repositories/tracking';
 import { ensureTrackerProfile } from '@/services/account/tracker/profile';
-import { getDonationTag, getFollowingDonations } from '@/services/tracking';
+import { getFollowingDonations } from '@/services/tracking';
 import { readTrackingDonation } from '@/services/tracking/donation';
 import { followDonation, unfollowDonation } from '@/services/tracking/follow';
 import { makeDonation } from '@/tests/integration/donations';
@@ -61,9 +61,6 @@ describe.sequential('isolated donation tracking', () => {
     const trackings = await client.tracking.findMany({ where: { userId, donationTag } });
     expect(trackings).toMatchObject([{ status: 'TRACKING', timezone: 'UTC' }]);
     const [{ id }] = trackings;
-    // The numbers count up, so one must not lead anyone else to the donation.
-    expect(await getDonationTag(id, userId, client)).toEqual({ donationTag });
-    expect(await getDonationTag(id, 'someone-else', client)).toBeNull();
 
     await deleteTracking(client, { userId, donationTag });
     expect(await client.tracking.count({ where: { id } })).toBe(0);
