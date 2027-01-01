@@ -32,7 +32,7 @@ The donor request path is synchronous through donation creation and receipt navi
 | `repositories/`        | Older Prisma reads and writes that several features share. Add no new ones               |
 | `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows      |
 | `system/`              | Scheduling, staff controls, simulation, settings, runtime guards, retries, and telemetry |
-| `workflows/`           | Workflow SDK entry point: the scheduler chain                                            |
+| `workflows/`           | Temporary: the scheduler's former path, until the live chain has moved to `system/`      |
 | `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                               |
 | `database/models/`     | Split Prisma schema source                                                               |
 | `database/migrations/` | Numbered Prisma migration history                                                        |

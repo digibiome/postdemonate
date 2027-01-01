@@ -6,7 +6,7 @@ The scheduler uses Postgres as its source of truth and the [Workflow SDK](https:
 Schedules in Postgres (merchant and trustee cron expressions)
       |
       v
-donationScheduler run for minute M          (workflows/scheduler)
+donationScheduler run for minute M          (alarm/workflow.ts)
   sleep until M  (uses no compute)
   process M, in one step:
     discover due jobs
@@ -23,6 +23,8 @@ Donation created / weekly Vercel Cron ---> ensureScheduler(): restart the chain 
 ```
 
 The scheduler is a chain of short runs rather than one endless run, so no run's event log grows without bound, and on Vercel each new run starts on the latest deployment. Each run owns its logical minute through a deterministic hook token (`donation-scheduler:<minute>`). Starting a run for a minute that another run already owns is refused, so duplicate or rescheduled chains merge instead of running twice.
+
+The workflow's path and function name are its ID, and a run that is asleep during a deployment starts the next one by that ID. So don't move or rename `donationScheduler` without leaving the former one in place until the live chain has moved on. `workflows/scheduler` is such a leftover, and can go after that.
 
 Each job also persists a deterministic ID, immutable plan, status, attempts, and result key. That is what makes a job durable, not the workflow: a job that stopped halfway stays unfinished in the database, and the next attempt goes through its phases again with the same plan. Repeated or concurrent delivery is safe because writes are idempotent and completion verifies stored results against the plan. Issuing a remittance takes several dependent writes, so it runs in one transaction that locks the job's row: a second attempt waits, then finds the first one's result. A job that fails is tried once more in the same minute, then again every minute, while the other jobs carry on. Failures are recorded on `ScheduledJobRun` and a job becomes `FAILED` after five recorded failures.
 
@@ -56,21 +58,22 @@ Each kind of job has one file in `system/scheduling/jobs/`. It holds the job's n
 | `queue/` | The to-do list: storing due jobs, choosing the next one, running and retrying it | One job failed, or ran in the wrong order    |
 | `jobs/`  | The work: one file for each kind of job                                          | A job does the wrong thing, or you add a job |
 
-| File in `system/scheduling/`      | What it does                                                                |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| `alarm/scheduler.ts`              | Starting the chain, restarting it, and turning the jobs on or off           |
-| `alarm/run-due-jobs.ts`           | What happens at a due minute: running its jobs and choosing the next minute |
-| `alarm/due.ts`, `alarm/owners.ts` | Which jobs are due, and when the next one is                                |
-| `alarm/position.ts`               | The next minute to run, as stored in `SchedulerState`                       |
-| `alarm/switch.ts`                 | Whether the jobs are on                                                     |
-| `queue/store.ts`                  | Storing due jobs                                                            |
-| `queue/next.ts`                   | Choosing which job runs next                                                |
-| `queue/run.ts`                    | Running a job step by step, and trying it again                             |
-| `queue/plans.ts`                  | Storing and reading plans                                                   |
-| `queue/tasks.ts`                  | A due job's ID and stored input                                             |
-| `jobs/shared/definition.ts`       | What a definition contains. `defineJob` is for a job that works in one go   |
-| `jobs/shared/reconciling.ts`      | The steps shared by the three jobs that reconcile an account                |
-| `jobs/shared/readiness.ts`        | Checks that other jobs have finished first                                  |
+| File in `system/scheduling/`          | What it does                                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `alarm/scheduler.ts`                  | Starting the chain, restarting it, and turning the jobs on or off                   |
+| `alarm/workflow.ts`, `alarm/steps.ts` | The workflow: sleeping until a due minute, processing it, and starting the next run |
+| `alarm/run-due-jobs.ts`               | What happens at a due minute: running its jobs and choosing the next minute         |
+| `alarm/due.ts`, `alarm/owners.ts`     | Which jobs are due, and when the next one is                                        |
+| `alarm/position.ts`                   | The next minute to run, as stored in `SchedulerState`                               |
+| `alarm/switch.ts`                     | Whether the jobs are on                                                             |
+| `queue/store.ts`                      | Storing due jobs                                                                    |
+| `queue/next.ts`                       | Choosing which job runs next                                                        |
+| `queue/run.ts`                        | Running a job step by step, and trying it again                                     |
+| `queue/plans.ts`                      | Storing and reading plans                                                           |
+| `queue/tasks.ts`                      | A due job's ID and stored input                                                     |
+| `jobs/shared/definition.ts`           | What a definition contains. `defineJob` is for a job that works in one go           |
+| `jobs/shared/reconciling.ts`          | The steps shared by the three jobs that reconcile an account                        |
+| `jobs/shared/readiness.ts`            | Checks that other jobs have finished first                                          |
 
 Job status changes are in `repositories/scheduled-job.ts`.
 

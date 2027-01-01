@@ -25,7 +25,7 @@ Do not use the separate `donaidsystem/demo` repository as an implementation base
 | Data access            | `services/<feature>/`                      | Queries beside the workflow that uses them. `repositories/` holds older ones     |
 | Application workflows  | `services/`                                | Collection, tracking, account, reporting, and financial orchestration            |
 | Runtime infrastructure | `system/`                                  | Scheduling, staff controls, simulation, settings, guards, retries, and telemetry |
-| Durable workflows      | `workflows/`                               | Workflow SDK entry points for the scheduler and jobs                             |
+| Durable workflows      | `workflows/`                               | Temporary: the former path of the scheduler, now in `system/scheduling/alarm/`   |
 | Database               | `database/models/`, `database/migrations/` | Prisma source models and applied migration history                               |
 | Tests                  | `tests/integration/`, `tests/e2e/`         | Domain, Postgres and workflow integration, and browser behavior                  |
 

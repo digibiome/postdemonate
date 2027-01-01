@@ -13,7 +13,9 @@ import {
   type SchedulerReason,
 } from '@/system/scheduling/alarm/position';
 import { readJobSwitch } from '@/system/scheduling/alarm/switch';
-import { donationScheduler } from '@/workflows/scheduler';
+import { donationScheduler } from '@/system/scheduling/alarm/workflow';
+// Temporary: only workflows that the app imports are built. See the file.
+import '@/workflows/scheduler';
 
 /**
  * Starts the scheduler run for a logical minute unless another run already
