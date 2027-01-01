@@ -186,7 +186,7 @@ export async function handleRunJob(
     const before = await readManualJob(jobId);
     const reaches =
       mode === 'finish' ||
-      before.nextStep === 'reconciliation-advices' ||
+      before.nextStep === 'reconciliation-payments' ||
       before.nextStep === 'mark-overdue';
     if (shared && !formData.has('confirmed') && reaches && canNotifyFollowers(before.type)) {
       return { ok: true, data: { confirm: { followers: await countNotifiableFollowers(), mode } } };

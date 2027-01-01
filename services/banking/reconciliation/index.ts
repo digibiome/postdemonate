@@ -1,7 +1,7 @@
 import { BankRecordStatus, ReconciliationType } from '@/database/resources/enums';
 import { formatTimestamp } from '@/domain/tags';
 import { verifyBankAccountForReconciliation } from '@/services/banking/verification';
-import type { Database } from '@/libraries/prisma';
+import type { Database, Transaction } from '@/libraries/prisma';
 import type {
   ReconciliationPlan,
   ReconciliationSidePlan,
@@ -128,6 +128,7 @@ export async function prepareReconciliation(
     bankAccount: {
       id: account.id,
       openingBalance: account.balance,
+      lastReconciliationTag: account.lastReconciliationTag,
       closingBalance: account.balance + credits.countedTotal - debits.countedTotal,
     },
     reconciliation: {
@@ -221,20 +222,18 @@ async function verifySidePayments(
 
 /** Records which payments of one direction were matched, and which were not. */
 export async function recordSidePayments(
-  client: Database,
+  tx: Transaction,
   side: BankingSide,
   plan: ReconciliationSidePlan,
   reconciliation: ReconciliationPlan['reconciliation'],
 ) {
-  const entries = side.entries(client);
+  const entries = side.entries(tx);
   const updatedAt = new Date(reconciliation.timestamp);
   await entries.updateMany({
     where: { id: { in: plan.counted ?? [] } },
     data: { countedAt: updatedAt },
   });
-  for (const [entryId, adviceTag] of plan.matched) {
-    await side.saveLink(client, { entryId, adviceTag, reconciliationTag: reconciliation.tag });
-  }
+  await side.saveLinks(tx, reconciliation.tag, plan.matched);
   await entries.updateMany({
     where: { id: { in: plan.matched.map(([id]) => id) } },
     data: { status: BankRecordStatus.RECONCILED, matchAttemptCount: 0, updatedAt },
@@ -250,7 +249,7 @@ export async function recordSidePayments(
   for (const [id, matchAttemptCount] of plan.retried) {
     await entries.updateMany({ where: { id }, data: { matchAttemptCount, updatedAt } });
   }
-  await verifySidePayments(client, side, plan, reconciliation.tag);
+  await verifySidePayments(tx, side, plan, reconciliation.tag);
 }
 
 /** Checks what is owed in one direction, and the donations it pays for. */
@@ -333,7 +332,7 @@ async function verifyReconciledAdvices(client: Database, plan: ReconciliationPla
 }
 
 /** Updates what is owed in both directions, the donations it pays for, and the balance. */
-export async function updateReconciledAdvices(client: Database, plan: ReconciliationPlan) {
+export async function updateReconciledAdvices(tx: Transaction, plan: ReconciliationPlan) {
   const { tag } = plan.reconciliation;
   const timestamp = new Date(plan.reconciliation.timestamp);
   for (const [side, sidePlan] of [
@@ -342,7 +341,7 @@ export async function updateReconciledAdvices(client: Database, plan: Reconcilia
   ] as const) {
     for (const advice of touchedAdvices(sidePlan)) {
       const { balance, paidAt } = plannedAdvice(side, advice);
-      await side.savePaidAdvice(client, advice.tag, {
+      await side.savePaidAdvice(tx, advice.tag, {
         balance,
         paidAt,
         reconciliationTag: tag,
@@ -350,7 +349,7 @@ export async function updateReconciledAdvices(client: Database, plan: Reconcilia
       });
     }
   }
-  await client.bankAccount.updateMany({
+  await tx.bankAccount.updateMany({
     where: {
       id: plan.bankAccount.id,
       OR: [{ lastReconciliationAt: null }, { lastReconciliationAt: { lte: timestamp } }],
@@ -361,7 +360,7 @@ export async function updateReconciledAdvices(client: Database, plan: Reconcilia
       lastReconciliationAt: timestamp,
     },
   });
-  await verifyReconciledAdvices(client, plan);
+  await verifyReconciledAdvices(tx, plan);
 }
 
 /** Checks everything the plan had to change, and returns how many payments were found. */

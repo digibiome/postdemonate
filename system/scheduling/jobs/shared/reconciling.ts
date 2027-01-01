@@ -12,10 +12,8 @@ import { reconciliationPlanSchema, type ReconciliationPlan } from '@/services/ba
 import { prepareReconciliation } from '@/services/banking/reconciliation';
 import {
   completeReconciliationRun,
-  recordCredits,
-  recordDebits,
+  recordPayments,
   startReconciliationRun,
-  updateAdvices,
 } from '@/services/banking/reconciliation/run';
 import type { BankingSide } from '@/services/banking/sides';
 import type { JobContext, JobPhase } from '@/system/scheduling/jobs/shared/definition';
@@ -29,12 +27,8 @@ export function reconciliationSteps<Plan>(reconciliationOf: (plan: Plan) => Reco
   return {
     'reconciliation-header': async ({ client, job, plan }: StepContext<Plan>) =>
       await startReconciliationRun(client, reconciliationOf(plan), job.id, job.planJson),
-    'reconciliation-credits': async ({ client, input, plan }: StepContext<Plan>) =>
-      await recordCredits(client, reconciliationOf(plan), input.jobId),
-    'reconciliation-debits': async ({ client, input, plan }: StepContext<Plan>) =>
-      await recordDebits(client, reconciliationOf(plan), input.jobId),
-    'reconciliation-advices': async ({ client, input, plan }: StepContext<Plan>) =>
-      await updateAdvices(client, reconciliationOf(plan), input.jobId),
+    'reconciliation-payments': async ({ client, input, plan }: StepContext<Plan>) =>
+      await recordPayments(client, reconciliationOf(plan), input.jobId),
   };
 }
 

@@ -78,9 +78,11 @@ export type BankingSide = {
     client: Database,
     reconciliationTag: string,
   ) => Promise<{ entryId: number; adviceTag: string }[]>;
-  saveLink: (
+  /** Links payments to the advices they pay. A payment that has a link keeps it. */
+  saveLinks: (
     client: Database,
-    link: { entryId: number; adviceTag: string; reconciliationTag: string },
+    reconciliationTag: string,
+    matched: [entryId: number, adviceTag: string][],
   ) => Promise<unknown>;
 
   /** What is still owed to or by a trustee account. */
@@ -165,11 +167,14 @@ export const incoming: BankingSide = {
       entryId: link.creditId,
       adviceTag: link.remittanceTag,
     })),
-  saveLink: async (client, { entryId, adviceTag, reconciliationTag }) =>
-    await client.creditReconciliation.upsert({
-      where: { creditId: entryId },
-      create: { creditId: entryId, remittanceTag: adviceTag, reconciliationTag },
-      update: {},
+  saveLinks: async (client, reconciliationTag, matched) =>
+    await client.creditReconciliation.createMany({
+      data: matched.map(([creditId, remittanceTag]) => ({
+        creditId,
+        remittanceTag,
+        reconciliationTag,
+      })),
+      skipDuplicates: true,
     }),
 
   unpaidAdvices: async (client, bankAccountId) =>
@@ -293,11 +298,14 @@ export const outgoing: BankingSide = {
       entryId: link.debitId,
       adviceTag: link.settlementTag,
     })),
-  saveLink: async (client, { entryId, adviceTag, reconciliationTag }) =>
-    await client.debitReconciliation.upsert({
-      where: { debitId: entryId },
-      create: { debitId: entryId, settlementTag: adviceTag, reconciliationTag },
-      update: {},
+  saveLinks: async (client, reconciliationTag, matched) =>
+    await client.debitReconciliation.createMany({
+      data: matched.map(([debitId, settlementTag]) => ({
+        debitId,
+        settlementTag,
+        reconciliationTag,
+      })),
+      skipDuplicates: true,
     }),
 
   unpaidAdvices: async (client, bankAccountId) =>

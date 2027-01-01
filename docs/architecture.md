@@ -112,13 +112,14 @@ A function that writes money records is one of two kinds, and the client it take
 
 TypeScript refuses a plain client where a `Transaction` is needed. `inTransaction` in `libraries/prisma` opens one.
 
-**Use a transaction** when stopping halfway would leave records that contradict each other, and the next attempt could not tell. Opening and closing a merchant's periods (`ensureOpenAcknowledgement`, `ensureOpenRemittance`), recording a donation, issuing a remittance, and issuing settlements work this way.
+**Use a transaction** when stopping halfway would leave records that contradict each other, and the next attempt could not tell. Opening and closing a merchant's periods (`ensureOpenAcknowledgement`, `ensureOpenRemittance`), recording a donation, issuing a remittance, issuing settlements, and recording the payments of a reconciliation work this way.
 
-**Rely on safe repeats** when the work follows a stored plan, and doing a step again changes nothing. Reconciliation, overdue notices, and simulated payments work this way: tags are fixed by the plan, a record that exists is kept, and each step checks the result against the plan. A whole job is never one transaction, because it has to continue after a stop.
+**Rely on safe repeats** when the work follows a stored plan, and doing a step again changes nothing. Overdue notices, simulated payments, and the other steps of a reconciliation work this way: tags are fixed by the plan, a record that exists is kept, and each step checks the result against the plan. A whole job is never one transaction, because it has to continue after a stop.
 
-**To stop two runs colliding**, lock the row they compete for before reading what to do. Always lock in this order, so that no two runs wait for each other: scheduled job, merchant, remittance, acknowledgement.
+**To stop two runs colliding**, lock the row they compete for before reading what to do. Always lock in this order, so that no two runs wait for each other: scheduled job, merchant, bank account, remittance, acknowledgement.
 
 - `lockMerchant` makes opening, closing and issuing take turns for one merchant.
+- `recordPayments` makes the reconciliations of one bank account take turns. It refuses a plan that was made before another one changed the account.
 - `holdOpenPeriod` keeps a period open while a donation is recorded. Many donations can hold it at once.
 
 Keep transactions short, and never send an email or notification inside one. Each occupies a connection, and Neon limits those.

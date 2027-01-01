@@ -218,13 +218,7 @@ describe.sequential('manual donation stages', () => {
       expect(job).toMatchObject({ status: 'COMPLETED', manual: true, nextStep: null });
     }
     expect(steps['rotate-acknowledgement']).toEqual(['prepare', 'execute', 'complete']);
-    const reconciling = [
-      'prepare',
-      'reconciliation-header',
-      'reconciliation-credits',
-      'reconciliation-debits',
-      'reconciliation-advices',
-    ];
+    const reconciling = ['prepare', 'reconciliation-header', 'reconciliation-payments'];
     expect(steps['reconcile-trustee']).toEqual([...reconciling, 'reconciliation-complete']);
     expect(steps['settle-overdue-settlements']).toEqual([
       ...reconciling,

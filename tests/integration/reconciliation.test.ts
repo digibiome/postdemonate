@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readReconciliationReport } from '@/services/reporting/tracking';
+import { MAX_SCHEDULED_JOB_FAILURES } from '@/repositories/scheduled-job';
 import { prepareJob, runJobPhase } from '@/system/scheduling/queue/run';
-import { addTrusteeAccount, loadTrusteeAccount } from '@/tests/integration/demos';
+import { addTrusteeAccount, loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { interruptAt } from '@/tests/integration/interruptions';
 import {
   dispatchableJobIds,
   prepareJobPlan,
@@ -58,7 +60,7 @@ describe.sequential('reconciliation', () => {
   const readCredit = (id: number) => fixture.client.credit.findUniqueOrThrow({ where: { id } });
   const readDebit = (id: number) => fixture.client.debit.findUniqueOrThrow({ where: { id } });
 
-  it('continues after an interruption in any step, and refuses to complete with a payment missing', async () => {
+  it('continues a run that was left halfway, and refuses to complete with a payment missing', async () => {
     const { client } = fixture;
     const { tag: remittanceTag } = await createIssuedRemittance(client, {
       ...TIMES,
@@ -78,33 +80,22 @@ describe.sequential('reconciliation', () => {
     expect(plan.debits.matched).toEqual([[debitId, settlementTag]]);
     const reconciliationTag = plan.reconciliation.tag;
 
-    // Before each step, store what an interrupted attempt could have written already.
+    // What a release that saved the payments in separate steps could have left behind.
     await runPhases(client, jobId, ['reconciliation-header', 'reconciliation-header']);
-
     await client.creditReconciliation.create({
       data: { creditId, reconciliationTag, remittanceTag },
     });
-    await client.credit.update({ where: { id: creditId }, data: { status: 'RECONCILED' } });
-    await runPhases(client, jobId, ['reconciliation-credits', 'reconciliation-credits']);
-
-    await client.debitReconciliation.create({
-      data: { debitId, reconciliationTag, settlementTag },
+    await client.credit.update({
+      where: { id: creditId },
+      data: { status: 'RECONCILED', countedAt: CREATED_AT },
     });
-    await client.debit.update({ where: { id: debitId }, data: { status: 'RECONCILED' } });
-    await runPhases(client, jobId, ['reconciliation-debits', 'reconciliation-debits']);
-
-    const advice = plan.credits.advices.find(({ tag }) => tag === remittanceTag)!;
-    expect(advice.balance).toBe(0);
-    await client.remittance.update({
-      where: { tag: remittanceTag },
-      data: {
-        balance: 0,
-        status: 'RECEIVED',
-        receivedAt: advice.latestTransactionAt,
-        lastReconciliationTag: reconciliationTag,
-      },
+    await client.reconciliationRun.update({
+      where: { jobId },
+      data: { status: 'RECORDING_DEBITS' },
     });
-    await runPhases(client, jobId, ['reconciliation-advices', 'reconciliation-advices']);
+    await runPhases(client, jobId, ['reconciliation-payments', 'reconciliation-payments']);
+    expect(await readRemittance(remittanceTag)).toMatchObject({ status: 'RECEIVED', balance: 0 });
+    expect(await readSettlement(settlementTag)).toMatchObject({ status: 'RELEASED', balance: 0 });
 
     await client.creditReconciliation.deleteMany({ where: { creditId } });
     await client.credit.update({ where: { id: creditId }, data: { status: 'UNRECONCILED' } });
@@ -114,7 +105,7 @@ describe.sequential('reconciliation', () => {
     expect(await readJob(client, jobId)).toMatchObject({ status: 'RUNNING', failureCount: 1 });
 
     await runPhases(client, jobId, [
-      'reconciliation-credits',
+      'reconciliation-payments',
       'reconciliation-complete',
       'reconciliation-complete',
     ]);
@@ -339,12 +330,8 @@ describe.sequential('reconciliation', () => {
     await client.bankAccount.update({ where: { id: bankAccountId }, data: newer });
     const jobId = await reconcile();
     await prepareJob(jobId, client);
-    await runPhases(client, jobId, [
-      'reconciliation-header',
-      'reconciliation-credits',
-      'reconciliation-debits',
-    ]);
-    await expect(runJobPhase(jobId, 'reconciliation-advices', client)).rejects.toThrow(
+    await runPhases(client, jobId, ['reconciliation-header']);
+    await expect(runJobPhase(jobId, 'reconciliation-payments', client)).rejects.toThrow(
       `Bank account ${bankAccountId} does not match reconciliation`,
     );
     expect(await loadTrusteeAccount(client)).toMatchObject(newer);
@@ -368,5 +355,111 @@ describe.sequential('reconciliation', () => {
     const second = await reconcile(newerAt, secondId);
     await prepareJob(second, client);
     expect((await readJob(client, second)).status).toBe('PREPARED');
+  });
+
+  /** Runs a job until it is given up, while nothing in `table` can be changed. */
+  async function giveUp(jobId: string, table: string) {
+    const { client } = fixture;
+    await interruptAt(client, { table, on: 'UPDATE' }, async () => {
+      for (let attempt = 1; attempt <= MAX_SCHEDULED_JOB_FAILURES; attempt += 1) {
+        await expect(runJob(client, jobId)).rejects.toThrow();
+      }
+    });
+    expect(await readJob(client, jobId)).toMatchObject({ status: 'FAILED' });
+  }
+
+  it.each(['reconcile-trustee', 'collect-overdue-remittances'] as const)(
+    'leaves a payment from a shop to the next job when %s is given up halfway',
+    async (type) => {
+      const { client } = fixture;
+      const { balance: opening } = await loadTrusteeAccount(client);
+      const { merchantId } = await loadDemo(client, 'mcgyver');
+      const { tag, donationTag } = await createIssuedRemittance(client, {
+        ...TIMES,
+        tag: 'REM-KUL-MCG-7340001-V0',
+        amount: 10_000,
+      });
+      const { id } = await payIn(tag, 10_000);
+      const job =
+        type === 'reconcile-trustee' ? { type, bankAccountId } : ({ type, merchantId } as const);
+      await giveUp(await scheduleJob(client, job, '2032-01-03T12:00:00.000Z'), 'Remittance');
+      expect(await readCredit(id)).toMatchObject({ status: 'UNRECONCILED', countedAt: null });
+      expect((await loadTrusteeAccount(client)).balance).toBe(opening);
+
+      // The remittance is late by now, so a job that misses the payment sends a reminder.
+      await runJob(client, await scheduleJob(client, job, '2032-01-04T12:00:00.000Z'));
+      await runJob(
+        client,
+        await scheduleJob(
+          client,
+          { type: 'collect-overdue-remittances', merchantId },
+          '2032-01-05T12:00:00.000Z',
+        ),
+      );
+      expect(await readCredit(id)).toMatchObject({ status: 'RECONCILED' });
+      expect(await readRemittance(tag)).toMatchObject({ status: 'RECEIVED', balance: 0 });
+      expect(await readDonation(donationTag)).toMatchObject({ status: 'REMITTED' });
+      expect(await client.remittanceSupplementary.count()).toBe(0);
+      expect((await loadTrusteeAccount(client)).balance).toBe(opening + 10_000);
+    },
+  );
+
+  it.each(['reconcile-trustee', 'settle-overdue-settlements'] as const)(
+    'leaves a payment to a charity to the next job when %s is given up halfway',
+    async (type) => {
+      const { client } = fixture;
+      const { balance: opening } = await loadTrusteeAccount(client);
+      const { tag, donationTag } = await createScheduledSettlement(client, {
+        ...TIMES,
+        tag: 'ADV-KUL-TLF-7341001-V0',
+        amount: 7_000,
+      });
+      const { id } = await payOut(tag, 7_000);
+      const job = { type, bankAccountId };
+      await giveUp(await scheduleJob(client, job, '2032-01-03T12:00:00.000Z'), 'Settlement');
+      expect(await readDebit(id)).toMatchObject({ status: 'UNRECONCILED', countedAt: null });
+
+      await runJob(client, await scheduleJob(client, job, '2032-01-04T12:00:00.000Z'));
+      expect(await readDebit(id)).toMatchObject({ status: 'RECONCILED' });
+      expect(await readSettlement(tag)).toMatchObject({ status: 'RELEASED', balance: 0 });
+      expect(await readDonation(donationTag)).toMatchObject({ status: 'RELEASED' });
+      expect(await client.settlementSupplementary.count()).toBe(0);
+      expect((await loadTrusteeAccount(client)).balance).toBe(opening - 7_000);
+    },
+  );
+
+  it('counts a payment once when two jobs that planned it run at once', async () => {
+    const { client } = fixture;
+    const { balance: opening } = await loadTrusteeAccount(client);
+    const { merchantId } = await loadDemo(client, 'mcgyver');
+    const { tag } = await createIssuedRemittance(client, {
+      ...TIMES,
+      tag: 'REM-KUL-MCG-7342001-V0',
+      amount: 10_000,
+    });
+    const matched = await payIn(tag, 4_000);
+    const unmatched = await payIn('NO REFERENCE', 700);
+    const jobs = [
+      await reconcile(),
+      await scheduleJob(
+        client,
+        { type: 'collect-overdue-remittances', merchantId },
+        A_MINUTE_LATER,
+      ),
+    ];
+    // Both are planned before either has changed anything.
+    for (const jobId of jobs) await prepareJob(jobId, client);
+    const results = await Promise.allSettled(jobs.map((jobId) => runJob(client, jobId)));
+
+    expect(results.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        reason: expect.objectContaining({ message: expect.stringContaining('has changed since') }),
+      }),
+    );
+    expect(await readRemittance(tag)).toMatchObject({ balance: 6_000, status: 'PARTIAL' });
+    expect(await client.creditReconciliation.count({ where: { creditId: matched.id } })).toBe(1);
+    expect(await readCredit(unmatched.id)).toMatchObject({ matchAttemptCount: 1 });
+    expect((await loadTrusteeAccount(client)).balance).toBe(opening + 4_700);
   });
 });
