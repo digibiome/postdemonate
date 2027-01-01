@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ScheduledJobType } from '@/database/resources/enums';
+import { inTransaction } from '@/libraries/prisma';
 import {
   issueCharitySettlements,
   prepareCharitySettlementIssuance,
@@ -42,7 +43,11 @@ export const issueTrusteeSettlements = defineJob({
     );
   },
   async run({ client, plan }) {
-    await issueCharitySettlements(client, plan);
+    // A settlement without its donations would be paid, and the next job would settle them again.
+    await inTransaction(client, async (tx) => {
+      await issueCharitySettlements(tx, plan);
+      await verifyCharitySettlementIssuance(tx, plan);
+    });
     return plan.paymentSchedule?.tag ?? 'zero-work';
   },
   async verify({ client, input, plan }, resultKey) {
