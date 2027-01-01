@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { RemittanceStatus, ScheduledJobType } from '@/database/resources/enums';
 import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
-import { defineJob } from '@/system/scheduling/definition';
+import { defineJob } from '@/system/scheduling/jobs/shared/definition';
 import {
   recordSimulatedPayments,
   simulatedPaymentSchema,

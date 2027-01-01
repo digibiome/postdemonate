@@ -3,9 +3,9 @@ import { start } from 'workflow/api';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { groundMode } from '@/services/ground/access';
 import { readDonationStages } from '@/system/operator/stages';
-import { processSchedulerMinute } from '@/system/scheduling/minute';
-import { ensureScheduler, inspectScheduler, switchJobs } from '@/system/scheduling/scheduler';
-import { readJobSwitch } from '@/system/scheduling/switch';
+import { runDueJobs } from '@/system/scheduling/alarm/run-due-jobs';
+import { ensureScheduler, inspectScheduler, switchJobs } from '@/system/scheduling/alarm/scheduler';
+import { readJobSwitch } from '@/system/scheduling/alarm/switch';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { donationScheduler } from '@/workflows/scheduler';
@@ -66,7 +66,7 @@ describe.sequential('the switch for scheduled jobs', () => {
 
     let minute = '2040-01-06T10:00:00.000Z';
     while (minute < '2040-01-07T04:00:00.000Z') {
-      minute = (await processSchedulerMinute(minute, client)).logicalScheduledAt;
+      minute = (await runDueJobs(minute, client)).logicalScheduledAt;
     }
     for (const tag of tags) {
       expect((await readDonationStages(tag, client))?.status).toBe('RELEASED');

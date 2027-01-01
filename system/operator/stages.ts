@@ -4,7 +4,7 @@ import { statusRules } from '@/domain/donation-status';
 import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
 import { getPrisma } from '@/libraries/prisma';
 import { createManualJob, finishManualJob, ManualJobError } from '@/system/operator/manual';
-import type { ScheduledTaskInput } from '@/system/scheduling/types';
+import type { ScheduledTaskInput } from '@/system/scheduling/queue/tasks';
 
 export type StageKey =
   | 'donated'

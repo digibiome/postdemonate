@@ -9,9 +9,9 @@ import {
   runNextJobStep,
 } from '@/system/operator/manual';
 import { readDonationStages, runNextStage } from '@/system/operator/stages';
-import { selectDueScheduledTasks } from '@/system/scheduling';
-import { discoverScheduledJobs } from '@/system/scheduling/dispatch';
-import type { ScheduledTaskInput } from '@/system/scheduling/types';
+import { selectDueScheduledTasks } from '@/system/scheduling/alarm/due';
+import { discoverScheduledJobs } from '@/system/scheduling/queue/store';
+import type { ScheduledTaskInput } from '@/system/scheduling/queue/tasks';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 
 const DEMOS = ['mcgyver', 'besco', 'melodies', 'airmalaysia', 'chris'];

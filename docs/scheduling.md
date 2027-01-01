@@ -48,16 +48,29 @@ All the jobs of a minute therefore run inside one step. When every job was a run
 
 Each kind of job has one file in `system/scheduling/jobs/`. It holds the job's name, schedule, plan format, planning, work and verification. To add a job, add its type to `ScheduledJobType` in the database, write its file, and add it to the list in `system/scheduling/jobs/index.ts`. Everything else reads that list.
 
-| File in `system/scheduling/` | What it does                                                              |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `definition.ts`              | What a definition contains. `defineJob` is for a job that works in one go |
-| `reconciling.ts`             | The steps shared by the three jobs that reconcile an account              |
-| `readiness.ts`               | Checks that other jobs have finished first                                |
-| `index.ts`, `schedules.ts`   | Which jobs are due, and when the next one is                              |
-| `dispatch.ts`                | Storing due jobs, and choosing which runs next                            |
-| `minute.ts`                  | Processing a minute: running its jobs and choosing the next minute        |
-| `plans.ts`                   | Storing and reading plans                                                 |
-| `phases.ts`                  | Running one step of a job                                                 |
+`system/scheduling/` has three folders:
+
+| Folder   | What it holds                                                                    | Look here when                               |
+| -------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
+| `alarm/` | When to wake up: the chain of runs, the on/off switch, and what is due next      | No jobs ran at all                           |
+| `queue/` | The to-do list: storing due jobs, choosing the next one, running and retrying it | One job failed, or ran in the wrong order    |
+| `jobs/`  | The work: one file for each kind of job                                          | A job does the wrong thing, or you add a job |
+
+| File in `system/scheduling/`      | What it does                                                                |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `alarm/scheduler.ts`              | Starting the chain, restarting it, and turning the jobs on or off           |
+| `alarm/run-due-jobs.ts`           | What happens at a due minute: running its jobs and choosing the next minute |
+| `alarm/due.ts`, `alarm/owners.ts` | Which jobs are due, and when the next one is                                |
+| `alarm/position.ts`               | The next minute to run, as stored in `SchedulerState`                       |
+| `alarm/switch.ts`                 | Whether the jobs are on                                                     |
+| `queue/store.ts`                  | Storing due jobs                                                            |
+| `queue/next.ts`                   | Choosing which job runs next                                                |
+| `queue/run.ts`                    | Running a job step by step, and trying it again                             |
+| `queue/plans.ts`                  | Storing and reading plans                                                   |
+| `queue/tasks.ts`                  | A due job's ID and stored input                                             |
+| `jobs/shared/definition.ts`       | What a definition contains. `defineJob` is for a job that works in one go   |
+| `jobs/shared/reconciling.ts`      | The steps shared by the three jobs that reconcile an account                |
+| `jobs/shared/readiness.ts`        | Checks that other jobs have finished first                                  |
 
 Job status changes are in `repositories/scheduled-job.ts`.
 
@@ -79,7 +92,7 @@ If processing a minute keeps failing, the run retries it every minute up to 30 t
 
 ## Turning the Jobs Off and On
 
-Staff can turn the scheduled jobs off and on under **Scheduled jobs** on [`/ground`](deployment.md#staff-controls). The choice is stored in `SchedulerState`, so the live demo and the previews, which have separate databases, each have their own. Until someone chooses, the jobs are on, except on previews. The code is in `system/scheduling/switch.ts`.
+Staff can turn the scheduled jobs off and on under **Scheduled jobs** on [`/ground`](deployment.md#staff-controls). The choice is stored in `SchedulerState`, so the live demo and the previews, which have separate databases, each have their own. Until someone chooses, the jobs are on, except on previews. The code is in `system/scheduling/alarm/switch.ts`.
 
 While they are off, `ensureScheduler()` starts nothing, whoever calls it. A run that is asleep finds out when it wakes up, does nothing, and ends the chain. A minute that is being processed is finished. Staff can still run jobs by hand.
 

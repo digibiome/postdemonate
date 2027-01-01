@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { prepareJob } from '@/system/scheduling/phases';
+import { prepareJob } from '@/system/scheduling/queue/run';
 import { loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import {

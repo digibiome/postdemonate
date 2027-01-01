@@ -10,7 +10,7 @@ import {
   verifyMerchantRemittanceIssuance,
 } from '@/services/collection/remittance';
 import type { RemittanceIssuancePlanData } from '@/services/collection/types';
-import { defineJob, type JobInput } from '@/system/scheduling/definition';
+import { defineJob, type JobInput } from '@/system/scheduling/jobs/shared/definition';
 import { setJobResult } from '@/repositories/scheduled-job';
 
 const NOTHING_OWED = 'zero-work';

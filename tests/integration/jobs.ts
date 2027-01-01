@@ -1,15 +1,15 @@
 import { expect } from 'vitest';
 import type { PrismaClient } from '@/database/resources/client';
 import {
-  discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
-} from '@/system/scheduling/dispatch';
-import type { JobPhase } from '@/system/scheduling/definition';
+} from '@/system/scheduling/queue/next';
+import { discoverScheduledJobs } from '@/system/scheduling/queue/store';
+import type { JobPhase } from '@/system/scheduling/jobs/shared/definition';
 import type { ScheduledJobPlan } from '@/system/scheduling/jobs';
-import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
-import { parseScheduledJobPlan } from '@/system/scheduling/plans';
-import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/types';
+import { prepareJob, runJobPhase } from '@/system/scheduling/queue/run';
+import { parseScheduledJobPlan } from '@/system/scheduling/queue/plans';
+import { createScheduledTask, type ScheduledTaskInput } from '@/system/scheduling/queue/tasks';
 
 // These helpers only call what the live workflow and scheduler call. Keep job steps out of them.
 

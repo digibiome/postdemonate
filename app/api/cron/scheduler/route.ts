@@ -1,4 +1,4 @@
-import { ensureScheduler } from '@/system/scheduling/scheduler';
+import { ensureScheduler } from '@/system/scheduling/alarm/scheduler';
 import { readSetting } from '@/system/settings';
 import { log } from '@/system/telemetry';
 

@@ -7,7 +7,7 @@ import { createDonation } from '@/services/collection/donation';
 import { fillAcknowledgement } from '@/services/collection/generation';
 import type { DonationRequest, RecordedDonation } from '@/services/collection/types';
 import { resolveDemoDonationTarget } from '@/services/demo';
-import { ensureScheduler } from '@/system/scheduling/scheduler';
+import { ensureScheduler } from '@/system/scheduling/alarm/scheduler';
 import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import z, { ZodSafeParseResult } from 'zod';

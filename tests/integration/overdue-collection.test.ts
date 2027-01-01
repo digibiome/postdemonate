@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  discoverScheduledJobs,
   filterRecoverableJobsForDispatch,
   loadRecoverableScheduledJobs,
-} from '@/system/scheduling/dispatch';
-import { prepareJob } from '@/system/scheduling/phases';
-import { createScheduledTask } from '@/system/scheduling/types';
+} from '@/system/scheduling/queue/next';
+import { discoverScheduledJobs } from '@/system/scheduling/queue/store';
+import { prepareJob } from '@/system/scheduling/queue/run';
+import { createScheduledTask } from '@/system/scheduling/queue/tasks';
 import { loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { prepareJobPlan, readJob, runJob, runPhases, scheduleJob } from '@/tests/integration/jobs';

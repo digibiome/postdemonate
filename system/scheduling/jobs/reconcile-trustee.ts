@@ -5,13 +5,13 @@ import { assertBankAccountReconciliationAvailable } from '@/services/banking/ove
 import { reconciliationPlanSchema } from '@/services/banking/plan';
 import { prepareReconciliation } from '@/services/banking/reconciliation';
 import { completeReconciliationJob } from '@/services/banking/reconciliation/run';
-import { defineSteppedJob } from '@/system/scheduling/definition';
+import { defineSteppedJob } from '@/system/scheduling/jobs/shared/definition';
 import {
   assertNoActiveReconciliation,
   assertNoOlderJob,
   assertPaymentsSimulated,
-} from '@/system/scheduling/readiness';
-import { reconciliationSteps } from '@/system/scheduling/reconciling';
+} from '@/system/scheduling/jobs/shared/readiness';
+import { reconciliationSteps } from '@/system/scheduling/jobs/shared/reconciling';
 
 const planSchema = z.object({
   version: z.literal(1),

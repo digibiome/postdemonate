@@ -6,14 +6,14 @@ import {
   prepareOverdueTags,
 } from '@/services/banking/overdue';
 import { incoming } from '@/services/banking/sides';
-import { defineSteppedJob } from '@/system/scheduling/definition';
-import { assertPaymentsSimulated } from '@/system/scheduling/readiness';
+import { defineSteppedJob } from '@/system/scheduling/jobs/shared/definition';
+import { assertPaymentsSimulated } from '@/system/scheduling/jobs/shared/readiness';
 import {
   overdueSteps,
   preliminaryReconciliationFields,
   preparePreliminaryReconciliation,
   skipsSharedReconciliation,
-} from '@/system/scheduling/reconciling';
+} from '@/system/scheduling/jobs/shared/reconciling';
 
 const planSchema = z.object({
   version: z.literal(1),
