@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { MAX_SCHEDULED_JOB_FAILURES } from '@/repositories/scheduled-job';
 import { loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
+import { interruptAt } from '@/tests/integration/interruptions';
 import {
   prepareJobPlan,
   readJob,
@@ -105,5 +107,59 @@ describe.sequential('settlement issuance', () => {
     );
     const released = { status: 'RELEASED', releasedAt: expect.any(Date) };
     expect(await donations()).toMatchObject([released, released]);
+  });
+
+  const received = {
+    tag: 'REM-KUL-MCG-7300003-V0',
+    amount: 100,
+    createdAt: new Date('2027-02-01T00:00:00.000Z'),
+    dueBy: new Date('2027-02-02T02:00:00.000Z'),
+  };
+
+  it('pays a charity once after an earlier job was given up halfway', async () => {
+    const { client } = fixture;
+    const { donationTag } = await createReceivedRemittance(client, received);
+    const givenUp = await scheduleJob(
+      client,
+      { type: 'issue-trustee-settlements', bankAccountId },
+      '2027-02-01T01:00:00.000Z',
+    );
+    await interruptAt(client, { table: 'Donation', on: 'UPDATE' }, async () => {
+      for (let attempt = 1; attempt <= MAX_SCHEDULED_JOB_FAILURES; attempt += 1) {
+        await expect(runJob(client, givenUp)).rejects.toThrow();
+      }
+    });
+    expect(await readJob(client, givenUp)).toMatchObject({ status: 'FAILED' });
+    expect(await client.settlement.count()).toBe(0);
+    expect(await client.paymentSchedule.count()).toBe(0);
+
+    for (const [type, time] of [
+      ['issue-trustee-settlements', '01:00'],
+      ['simulate-trustee-settlement', '02:00'],
+      ['reconcile-trustee', '03:00'],
+    ] as const) {
+      const job = { type, bankAccountId };
+      await runJob(client, await scheduleJob(client, job, `2027-02-02T${time}:00.000Z`));
+    }
+    expect(await client.debit.findMany()).toMatchObject([{ amount: 100 }]);
+    expect(await client.settlement.findMany({ include: { donations: true } })).toMatchObject([
+      { status: 'RELEASED', amount: 100, donations: [{ tag: donationTag, status: 'RELEASED' }] },
+    ]);
+  });
+
+  it('saves nothing when a donation in its plan can no longer be settled', async () => {
+    const { client } = fixture;
+    const { donationTag } = await createReceivedRemittance(client, received);
+    const jobId = await scheduleJob(
+      client,
+      { type: 'issue-trustee-settlements', bankAccountId },
+      '2027-02-01T01:00:00.000Z',
+    );
+    await prepareJobPlan(client, jobId, 'issue-trustee-settlements');
+    await client.donation.update({ where: { tag: donationTag }, data: { status: 'RELEASED' } });
+
+    await expect(runPhases(client, jobId, ['execute'])).rejects.toThrow('incorrect donations');
+    expect(await client.settlement.count()).toBe(0);
+    expect(await client.paymentSchedule.count()).toBe(0);
   });
 });

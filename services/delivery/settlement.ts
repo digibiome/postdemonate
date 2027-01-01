@@ -1,5 +1,5 @@
 import { DonationStatus } from '@/database/resources/enums';
-import type { Database } from '@/libraries/prisma';
+import type { Database, Transaction } from '@/libraries/prisma';
 import { stableID } from '@/domain/tags';
 import { getNextOccurrence } from '@/libraries/cron';
 import { correctSettlementCount } from '@/repositories/advice-count';
@@ -121,10 +121,11 @@ export async function prepareCharitySettlementIssuance(
   };
 }
 
-export async function issueCharitySettlements(client: Database, plan: SettlementIssuancePlanData) {
+/** Saves the payment, its settlements and the donations that they settle. */
+export async function issueCharitySettlements(tx: Transaction, plan: SettlementIssuancePlanData) {
   const payment = plan.paymentSchedule;
   if (payment === null) return;
-  await client.paymentSchedule.upsert({
+  await tx.paymentSchedule.upsert({
     where: { tag: payment.tag },
     create: {
       ...payment,
@@ -135,7 +136,7 @@ export async function issueCharitySettlements(client: Database, plan: Settlement
   });
 
   for (const advice of plan.advices) {
-    await client.settlement.upsert({
+    await tx.settlement.upsert({
       where: { tag: advice.tag },
       create: {
         tag: advice.tag,
@@ -152,7 +153,7 @@ export async function issueCharitySettlements(client: Database, plan: Settlement
       update: {},
     });
     for (const remittanceTag of advice.remittanceTags) {
-      await client.remittanceSettlement.upsert({
+      await tx.remittanceSettlement.upsert({
         where: {
           remittanceTag_settlementTag: { remittanceTag, settlementTag: advice.tag },
         },
@@ -160,7 +161,7 @@ export async function issueCharitySettlements(client: Database, plan: Settlement
         update: {},
       });
     }
-    await client.donation.updateMany({
+    await tx.donation.updateMany({
       where: {
         id: { in: advice.donationIds },
         status: DonationStatus.REMITTED,
@@ -168,11 +169,11 @@ export async function issueCharitySettlements(client: Database, plan: Settlement
       },
       data: { settlementTag: advice.tag, status: DonationStatus.SCHEDULED },
     });
-    const charity = await client.charity.findUniqueOrThrow({
+    const charity = await tx.charity.findUniqueOrThrow({
       where: { id: advice.charityId },
       select: { settlementAdviceCount: true },
     });
-    await correctSettlementCount(client, advice.charityId, charity.settlementAdviceCount);
+    await correctSettlementCount(tx, advice.charityId, charity.settlementAdviceCount);
   }
 }
 
