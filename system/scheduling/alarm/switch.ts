@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@/database/resources/client';
 import { getPrisma } from '@/libraries/prisma';
-import { SCHEDULER_NAME } from '@/system/scheduling/minute';
+import { SCHEDULER_NAME } from '@/system/scheduling/alarm/position';
 import { isPreview } from '@/system/settings';
 
 /** A preview that everyone forgot about must not go on using the workflow events of the demo. */

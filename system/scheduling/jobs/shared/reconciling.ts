@@ -18,7 +18,7 @@ import {
   updateAdvices,
 } from '@/services/banking/reconciliation/run';
 import type { BankingSide } from '@/services/banking/sides';
-import type { JobContext, JobPhase } from '@/system/scheduling/definition';
+import type { JobContext, JobPhase } from '@/system/scheduling/jobs/shared/definition';
 
 // What the three jobs that reconcile an account have in common.
 

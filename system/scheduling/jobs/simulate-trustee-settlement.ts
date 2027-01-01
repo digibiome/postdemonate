@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ScheduledJobType, SettlementStatus } from '@/database/resources/enums';
-import { defineJob } from '@/system/scheduling/definition';
+import { defineJob } from '@/system/scheduling/jobs/shared/definition';
 import {
   recordSimulatedPayments,
   simulatedPaymentSchema,

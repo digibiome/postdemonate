@@ -7,11 +7,11 @@ import {
   ScheduledJobStatus,
 } from '@/database/resources/enums';
 import { getPrisma } from '@/libraries/prisma';
-import { selectDueScheduledTasks } from '@/system/scheduling';
-import type { JobPhase } from '@/system/scheduling/definition';
-import { discoverScheduledJobs } from '@/system/scheduling/dispatch';
+import { selectDueScheduledTasks } from '@/system/scheduling/alarm/due';
+import type { JobPhase } from '@/system/scheduling/jobs/shared/definition';
+import { discoverScheduledJobs } from '@/system/scheduling/queue/store';
 import { jobDefinition, reconciles } from '@/system/scheduling/jobs';
-import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { prepareJob, runJobPhase } from '@/system/scheduling/queue/run';
 import { FINISHED_JOB_STATUSES } from '@/repositories/scheduled-job';
 import {
   createScheduledTask,
@@ -19,7 +19,7 @@ import {
   getTaskEntityId,
   parseScheduledJobInput,
   type ScheduledTaskInput,
-} from '@/system/scheduling/types';
+} from '@/system/scheduling/queue/tasks';
 
 /** Starts the key of every job made by hand, which is how the records tell them apart. */
 const MANUAL_KEY_PREFIX = 'ground-';

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ScheduledJobStatus } from '@/database/resources/enums';
 import type { Database } from '@/libraries/prisma';
 import { isJobType, jobDefinition, type ScheduledJobPlan } from '@/system/scheduling/jobs';
-import { parseScheduledJobInput } from '@/system/scheduling/types';
+import { parseScheduledJobInput } from '@/system/scheduling/queue/tasks';
 
 export function parseScheduledJobPlan(planJson: string): ScheduledJobPlan {
   const stored: unknown = JSON.parse(planJson);

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveMerchantTrusteeAccount } from '@/services/banking/verification';
-import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling';
-import { processSchedulerMinute } from '@/system/scheduling/minute';
-import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
-import { ensureScheduler, inspectScheduler } from '@/system/scheduling/scheduler';
+import { selectDueScheduledTasks, selectNextScheduledAt } from '@/system/scheduling/alarm/due';
+import { runDueJobs } from '@/system/scheduling/alarm/run-due-jobs';
+import { prepareJob, runJobPhase } from '@/system/scheduling/queue/run';
+import { ensureScheduler, inspectScheduler } from '@/system/scheduling/alarm/scheduler';
 import { addTrusteeAccount, loadDemo, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { interruptAt } from '@/tests/integration/interruptions';
@@ -172,7 +172,7 @@ describe.sequential('the job scheduler', () => {
       4,
     );
 
-    expect(await processSchedulerMinute(minute, client)).toMatchObject({
+    expect(await runDueJobs(minute, client)).toMatchObject({
       logicalScheduledAt: '2027-01-01T13:00:00.000Z',
       reason: 'domain',
     });
@@ -181,7 +181,7 @@ describe.sequential('the job scheduler', () => {
     for (const job of jobs) expect(job).toMatchObject({ status: 'COMPLETED', failureCount: 0 });
 
     // The same minute again finds nothing left to do.
-    await processSchedulerMinute(minute, client);
+    await runDueJobs(minute, client);
     expect(await client.scheduledJobRun.findMany()).toEqual(jobs);
   });
 
@@ -198,7 +198,7 @@ describe.sequential('the job scheduler', () => {
         on: 'UPDATE',
         when: `NEW."id" = '${jobId}' AND NEW."status" = 'RUNNING'`,
       },
-      () => processSchedulerMinute(minute, client),
+      () => runDueJobs(minute, client),
     );
     expect(next).toMatchObject({ reason: 'recovery' });
     expect(await readJob(client, jobId)).toMatchObject({ status: 'PREPARED', failureCount: 2 });
@@ -206,7 +206,7 @@ describe.sequential('the job scheduler', () => {
       expect(await readJob(client, other.jobId)).toMatchObject({ status: 'COMPLETED' });
     }
 
-    await processSchedulerMinute((next as { logicalScheduledAt: string }).logicalScheduledAt);
+    await runDueJobs((next as { logicalScheduledAt: string }).logicalScheduledAt);
     expect(await readJob(client, jobId)).toMatchObject({ status: 'COMPLETED', failureCount: 2 });
   });
 

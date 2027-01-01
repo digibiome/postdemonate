@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/services/account/session/server', () => ({ ensureSession: vi.fn() }));
-vi.mock('@/system/scheduling/scheduler', () => ({ ensureScheduler: vi.fn() }));
+vi.mock('@/system/scheduling/alarm/scheduler', () => ({ ensureScheduler: vi.fn() }));
 
 const PERIOD_START = new Date('2027-05-01T02:00:00.000Z');
 const PERIOD_END = new Date('2027-05-01T03:00:00.000Z');

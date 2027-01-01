@@ -15,7 +15,7 @@ import { readGroundAccess } from '@/services/ground/access';
 import { jobResultHref, listJobOptions, listRecentDonations } from '@/system/operator/options';
 import { listRecentJobs } from '@/system/operator/manual';
 import { readDonationStages, type DonationStages } from '@/system/operator/stages';
-import { readJobSwitch } from '@/system/scheduling/switch';
+import { readJobSwitch } from '@/system/scheduling/alarm/switch';
 import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';

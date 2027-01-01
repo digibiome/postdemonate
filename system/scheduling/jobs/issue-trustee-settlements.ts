@@ -6,8 +6,8 @@ import {
   verifyCharitySettlementIssuance,
 } from '@/services/delivery/settlement';
 import { settlementIssuancePlanSchema } from '@/services/delivery/types';
-import { defineJob } from '@/system/scheduling/definition';
-import { assertNoOlderJob } from '@/system/scheduling/readiness';
+import { defineJob } from '@/system/scheduling/jobs/shared/definition';
+import { assertNoOlderJob } from '@/system/scheduling/jobs/shared/readiness';
 
 /** Schedules the payment of received donations to their charities. */
 export const issueTrusteeSettlements = defineJob({

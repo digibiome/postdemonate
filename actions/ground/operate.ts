@@ -17,9 +17,9 @@ import {
   runNextJobStep,
 } from '@/system/operator/manual';
 import { readDonationStages, runNextStage, stageNotifies } from '@/system/operator/stages';
-import { ensureScheduler, switchJobs } from '@/system/scheduling/scheduler';
+import { ensureScheduler, switchJobs } from '@/system/scheduling/alarm/scheduler';
 import { isJobType } from '@/system/scheduling/jobs';
-import { taskInputFor } from '@/system/scheduling/types';
+import { taskInputFor } from '@/system/scheduling/queue/tasks';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readReconciliationReport } from '@/services/reporting/tracking';
-import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { prepareJob, runJobPhase } from '@/system/scheduling/queue/run';
 import { addTrusteeAccount, loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import {

@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { JobDefinition, JobTarget } from '@/system/scheduling/definition';
+import type { JobDefinition, JobTarget } from '@/system/scheduling/jobs/shared/definition';
 import { collectOverdueRemittances } from '@/system/scheduling/jobs/collect-overdue-remittances';
 import { issueMerchantRemittanceJob } from '@/system/scheduling/jobs/issue-merchant-remittance';
 import { issueTrusteeSettlements } from '@/system/scheduling/jobs/issue-trustee-settlements';

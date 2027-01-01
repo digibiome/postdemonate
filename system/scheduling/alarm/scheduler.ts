@@ -2,8 +2,8 @@ import { start } from 'workflow/api';
 import { HookConflictError } from 'workflow/errors';
 import type { PrismaClient } from '@/database/resources/client';
 import { getPrisma } from '@/libraries/prisma';
-import { selectNextScheduledAt } from '@/system/scheduling';
-import { loadRecoverableScheduledJobs } from '@/system/scheduling/dispatch';
+import { selectNextScheduledAt } from '@/system/scheduling/alarm/due';
+import { loadRecoverableScheduledJobs } from '@/system/scheduling/queue/next';
 import {
   alarmFor,
   SCHEDULER_NAME,
@@ -11,8 +11,8 @@ import {
   storeSchedulerState,
   utcMinute,
   type SchedulerReason,
-} from '@/system/scheduling/minute';
-import { readJobSwitch } from '@/system/scheduling/switch';
+} from '@/system/scheduling/alarm/position';
+import { readJobSwitch } from '@/system/scheduling/alarm/switch';
 import { donationScheduler } from '@/workflows/scheduler';
 
 /**

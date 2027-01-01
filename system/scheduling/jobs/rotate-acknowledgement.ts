@@ -6,7 +6,7 @@ import {
 } from '@/database/resources/enums';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { fillAcknowledgement } from '@/services/collection/generation';
-import { defineJob } from '@/system/scheduling/definition';
+import { defineJob } from '@/system/scheduling/jobs/shared/definition';
 
 /** Closes a partnership's acknowledgement report and opens the next. */
 export const rotateAcknowledgement = defineJob({

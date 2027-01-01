@@ -4,7 +4,7 @@ import type { Transaction } from '@/libraries/prisma';
 import { ensureOpenAcknowledgement } from '@/services/collection/acknowledgement';
 import { createDonation } from '@/services/collection/donation';
 import { ensureOpenRemittance } from '@/services/collection/remittance';
-import { runJobPhase } from '@/system/scheduling/phases';
+import { runJobPhase } from '@/system/scheduling/queue/run';
 import { loadDemo } from '@/tests/integration/demos';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';

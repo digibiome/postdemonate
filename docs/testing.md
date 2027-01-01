@@ -69,7 +69,7 @@ Workflows run in-process through `@workflow/vitest`, which builds the workflow b
 | `tests/integration/period-opening.test.ts`           | Opening, closing and issuing periods several times at once, and stopped halfway                           |
 | `tests/integration/ledger.test.ts`                   | Ledger entry count, ordering, pagination, and bounds                                                      |
 
-Tests run jobs through `prepareJob` and `runJobPhase` in `system/scheduling/phases.ts`, the functions the live scheduler calls. `scheduler.test.ts` also covers whole minutes, and the workflow itself, with a run that discovers a due job and completes it.
+Tests run jobs through `prepareJob` and `runJobPhase` in `system/scheduling/queue/run.ts`, the functions the live scheduler calls. `scheduler.test.ts` also covers whole minutes, and the workflow itself, with a run that discovers a due job and completes it.
 
 Helpers beside the tests set up situations. Add to them before repeating a setup in a test:
 

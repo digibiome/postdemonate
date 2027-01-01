@@ -1,5 +1,6 @@
-import { processSchedulerMinute, schedulerRunToken } from '@/system/scheduling/minute';
-import { readJobSwitch } from '@/system/scheduling/switch';
+import { schedulerRunToken } from '@/system/scheduling/alarm/position';
+import { runDueJobs } from '@/system/scheduling/alarm/run-due-jobs';
+import { readJobSwitch } from '@/system/scheduling/alarm/switch';
 import { readSetting } from '@/system/settings';
 
 /**
@@ -14,7 +15,7 @@ import { readSetting } from '@/system/settings';
 export async function processSchedulerMinuteStep(scheduledAt: string) {
   'use step';
   if (!(await readJobSwitch()).on) return { next: null };
-  const { logicalScheduledAt } = await processSchedulerMinute(scheduledAt);
+  const { logicalScheduledAt } = await runDueJobs(scheduledAt);
   return {
     next: logicalScheduledAt,
     token: schedulerRunToken(logicalScheduledAt),

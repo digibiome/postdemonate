@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { JOB_DEFINITIONS } from '@/system/scheduling/jobs';
-import { prepareJob } from '@/system/scheduling/phases';
-import { parseScheduledJobPlan } from '@/system/scheduling/plans';
+import { prepareJob } from '@/system/scheduling/queue/run';
+import { parseScheduledJobPlan } from '@/system/scheduling/queue/plans';
 import { loadTrusteeAccount } from '@/tests/integration/demos';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import { readJob, scheduleJob } from '@/tests/integration/jobs';

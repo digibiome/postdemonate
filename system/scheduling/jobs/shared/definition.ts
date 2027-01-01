@@ -3,7 +3,7 @@ import type { PrismaClient } from '@/database/resources/client';
 import type { ScheduledJobType } from '@/database/resources/enums';
 import type { ScheduledJobRunModel } from '@/database/resources/models/ScheduledJobRun';
 import type { Database } from '@/libraries/prisma';
-import type { ScheduledMerchant, ScheduledTrusteeAccount } from '@/system/scheduling/schedules';
+import type { ScheduledMerchant, ScheduledTrusteeAccount } from '@/system/scheduling/alarm/owners';
 import {
   completeJob,
   markJobRunning,

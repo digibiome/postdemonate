@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { supersedeRemittances } from '@/repositories/remittance';
 import type { RemittanceIssuancePlanData } from '@/services/collection/types';
-import { prepareJob, runJobPhase } from '@/system/scheduling/phases';
+import { prepareJob, runJobPhase } from '@/system/scheduling/queue/run';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
 import {
   prepareJobPlan,

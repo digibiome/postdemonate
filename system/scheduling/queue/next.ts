@@ -2,42 +2,6 @@ import { ScheduledJobStatus, ScheduledJobType } from '@/database/resources/enums
 import type { Database } from '@/libraries/prisma';
 import { JOB_DEFINITIONS } from '@/system/scheduling/jobs';
 import { ACTIVE_JOB_STATUSES, FINISHED_JOB_STATUSES } from '@/repositories/scheduled-job';
-import {
-  getScheduledJobType,
-  serializeScheduledJobInput,
-  type ScheduledTask,
-} from '@/system/scheduling/types';
-
-export async function discoverScheduledJobs(client: Database, tasks: ScheduledTask[]) {
-  for (const task of tasks) {
-    const inputJson = serializeScheduledJobInput(task);
-    let job;
-    try {
-      job = await client.scheduledJobRun.create({
-        data: {
-          id: task.jobId,
-          type: getScheduledJobType(task),
-          entityKey: task.entityKey,
-          scheduledAt: new Date(task.scheduledAt),
-          inputJson,
-        },
-      });
-    } catch (error) {
-      // The deterministic primary key arbitrates concurrent discovery. A
-      // matching readback means another dispatcher won safely.
-      job = await client.scheduledJobRun.findUnique({ where: { id: task.jobId } });
-      if (job === null) throw error;
-    }
-    if (
-      job.inputJson !== inputJson ||
-      job.type !== getScheduledJobType(task) ||
-      job.entityKey !== task.entityKey ||
-      job.scheduledAt.toISOString() !== task.scheduledAt
-    ) {
-      throw new Error(`Scheduled job identity collision for ${task.jobId}`);
-    }
-  }
-}
 
 export type RecoverableJob = Awaited<ReturnType<typeof loadRecoverableScheduledJobs>>[number];
 

@@ -1,8 +1,8 @@
 import { getFutureMatches, isTimeMatches } from '@datasert/cronjs-matcher';
 import type { Database } from '@/libraries/prisma';
 import { JOB_DEFINITIONS, type JobType } from '@/system/scheduling/jobs';
-import { loadScheduleOwners } from '@/system/scheduling/schedules';
-import { createScheduledTask, taskInputFor } from '@/system/scheduling/types';
+import { loadScheduleOwners } from '@/system/scheduling/alarm/owners';
+import { createScheduledTask, taskInputFor } from '@/system/scheduling/queue/tasks';
 
 type Schedule = { type: JobType; frequency: string; tasks: { id: number; key: string }[] };
 
