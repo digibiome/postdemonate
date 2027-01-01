@@ -1,5 +1,6 @@
+import type { PrismaClient } from '@/database/resources/client';
 import { ReconciliationRunStatus } from '@/database/resources/enums';
-import type { Database } from '@/libraries/prisma';
+import { inTransaction, type Database, type Transaction } from '@/libraries/prisma';
 import type { ReconciliationPlan } from '@/services/banking/plan';
 import {
   recordReconciliationHeader,
@@ -14,10 +15,11 @@ import {
   markJobVerifying,
   setJobResult,
 } from '@/repositories/scheduled-job';
+import { lockRemittances } from '@/repositories/remittance';
 import { log } from '@/system/telemetry';
 
-// The steps of a reconciliation that a scheduled job runs. Each one moves the run to its next
-// status, and changes nothing when it is repeated.
+// The steps of a reconciliation that a scheduled job runs. Each one changes nothing when it is
+// repeated.
 
 /** The numbers of payments that a run stores from its plan. */
 function plannedCounts({ credits, debits }: ReconciliationPlan) {
@@ -43,18 +45,6 @@ async function findPlannedRun(client: Database, plan: ReconciliationPlan, jobId:
     throw new Error(`Reconciliation run ${jobId} does not match its plan`);
   }
   return run;
-}
-
-async function moveRun(
-  client: Database,
-  jobId: string,
-  from: ReconciliationRunStatus,
-  to: ReconciliationRunStatus,
-) {
-  await client.reconciliationRun.updateMany({
-    where: { jobId, status: from },
-    data: { status: to },
-  });
 }
 
 export async function startReconciliationRun(
@@ -87,23 +77,55 @@ export async function startReconciliationRun(
   await setJobResult(client, jobId, tag);
 }
 
-export async function recordCredits(client: Database, plan: ReconciliationPlan, jobId: string) {
-  const { PREPARED, RECORDING_CREDITS, RECORDING_DEBITS } = ReconciliationRunStatus;
-  await moveRun(client, jobId, PREPARED, RECORDING_CREDITS);
-  await recordSidePayments(client, incoming, plan.credits, plan.reconciliation);
-  await moveRun(client, jobId, RECORDING_CREDITS, RECORDING_DEBITS);
+/** The states of a run whose payments are recorded. */
+const RECORDED_STATUSES: ReconciliationRunStatus[] = [
+  ReconciliationRunStatus.VERIFYING,
+  ReconciliationRunStatus.COMPLETED,
+];
+
+/**
+ * Makes the reconciliations of an account take turns, and refuses a plan that was made before
+ * another one changed the account: it could count the same payment again.
+ */
+async function claimAccount(tx: Transaction, plan: ReconciliationPlan, jobId: string) {
+  const { id, openingBalance, lastReconciliationTag } = plan.bankAccount;
+  const { tag } = plan.reconciliation;
+  await tx.$queryRaw`SELECT 1 FROM "BankAccount" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+  const account = await tx.bankAccount.findUniqueOrThrow({ where: { id } });
+  const { status } = await findPlannedRun(tx, plan, jobId);
+  const isRecorded = RECORDED_STATUSES.includes(status);
+  // The states in between are from a release that saved the payments in separate steps.
+  if (!isRecorded && status !== ReconciliationRunStatus.PREPARED) return;
+  const isCurrent = isRecorded
+    ? account.lastReconciliationTag === tag
+    : account.balance === openingBalance &&
+      (lastReconciliationTag === undefined ||
+        account.lastReconciliationTag === lastReconciliationTag);
+  if (!isCurrent) {
+    throw new Error(`Bank account ${id} has changed since ${tag} was planned`);
+  }
 }
 
-export async function recordDebits(client: Database, plan: ReconciliationPlan, jobId: string) {
-  const { RECORDING_DEBITS, UPDATING_ADVICES } = ReconciliationRunStatus;
-  await recordSidePayments(client, outgoing, plan.debits, plan.reconciliation);
-  await moveRun(client, jobId, RECORDING_DEBITS, UPDATING_ADVICES);
-}
-
-export async function updateAdvices(client: Database, plan: ReconciliationPlan, jobId: string) {
-  const { UPDATING_ADVICES, VERIFYING } = ReconciliationRunStatus;
-  await updateReconciledAdvices(client, plan);
-  await moveRun(client, jobId, UPDATING_ADVICES, VERIFYING);
+/**
+ * Records the payments of both directions with everything they pay for, or nothing. A payment
+ * that counts as matched while its remittance is still owed would never be looked at again.
+ */
+export async function recordPayments(
+  client: PrismaClient,
+  plan: ReconciliationPlan,
+  jobId: string,
+) {
+  await inTransaction(client, async (tx) => {
+    await claimAccount(tx, plan, jobId);
+    await lockRemittances(tx, plan.credits.touchedAdviceTags);
+    await recordSidePayments(tx, incoming, plan.credits, plan.reconciliation);
+    await recordSidePayments(tx, outgoing, plan.debits, plan.reconciliation);
+    await updateReconciledAdvices(tx, plan);
+    await tx.reconciliationRun.updateMany({
+      where: { jobId, status: { notIn: RECORDED_STATUSES } },
+      data: { status: ReconciliationRunStatus.VERIFYING },
+    });
+  });
 }
 
 async function verifyRun(client: Database, plan: ReconciliationPlan, jobId: string) {

@@ -132,12 +132,11 @@ export function nextJobStep(job: JobProgress): ManualJobStep | null {
     case undefined:
       return 'reconciliation-header';
     case ReconciliationRunStatus.PREPARED:
+    // An earlier release saved the payments in separate steps, with a state for each.
     case ReconciliationRunStatus.RECORDING_CREDITS:
-      return 'reconciliation-credits';
     case ReconciliationRunStatus.RECORDING_DEBITS:
-      return 'reconciliation-debits';
     case ReconciliationRunStatus.UPDATING_ADVICES:
-      return 'reconciliation-advices';
+      return 'reconciliation-payments';
   }
   if ('reconciliation-complete' in jobDefinition(type).steps) return 'reconciliation-complete';
   if (job.overdueRun === null) return 'preliminary-finalize';

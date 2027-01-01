@@ -30,6 +30,8 @@ export const reconciliationPlanSchema = z.object({
     id: z.int(),
     openingBalance: z.int(),
     closingBalance: z.int(),
+    /** The account's previous reconciliation. Plans saved before this was recorded lack it. */
+    lastReconciliationTag: z.string().nullable().optional(),
   }),
   reconciliation: z.object({ tag: z.string(), timestamp: z.string() }),
   credits: reconciliationSideSchema,
