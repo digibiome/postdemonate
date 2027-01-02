@@ -13,8 +13,7 @@ const mayImport = {
   app: ['actions', 'components', 'services', 'domain', 'libraries', 'system'],
   actions: ['services', 'domain', 'libraries', 'system'],
   components: ['actions', 'services', 'domain', 'libraries'],
-  workflows: ['services', 'domain', 'libraries', 'system', 'database'],
-  system: ['workflows', 'services', 'repositories', 'domain', 'libraries', 'database'],
+  system: ['services', 'repositories', 'domain', 'libraries', 'database'],
   services: ['repositories', 'domain', 'libraries', 'system helpers', 'database'],
   repositories: ['domain', 'libraries', 'system helpers', 'database'],
   libraries: ['domain', 'system helpers', 'database'],
@@ -75,7 +74,7 @@ const eslintConfig = defineConfig([
   },
   {
     // The server's log goes through `log`, which keeps private values out of it.
-    files: ['{app,actions,domain,libraries,repositories,services,system,workflows}/**/*.{ts,tsx}'],
+    files: ['{app,actions,domain,libraries,repositories,services,system}/**/*.{ts,tsx}'],
     ignores: ['system/telemetry/index.ts'],
     rules: { 'no-console': 'error' },
   },

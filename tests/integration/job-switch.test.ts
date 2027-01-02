@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getRun, start } from 'workflow/api';
+import { start } from 'workflow/api';
 import { resolveDemoDonationTarget } from '@/services/demo';
 import { groundMode } from '@/services/ground/access';
 import { readDonationStages } from '@/system/operator/stages';
@@ -8,7 +8,6 @@ import { ensureScheduler, inspectScheduler, switchJobs } from '@/system/scheduli
 import { readJobSwitch } from '@/system/scheduling/alarm/switch';
 import { makeDonation } from '@/tests/integration/donations';
 import { startDatabaseFixture } from '@/tests/integration/fixture';
-import { donationScheduler as formerScheduler } from '@/workflows/scheduler';
 import { donationScheduler } from '@/system/scheduling/alarm/workflow';
 
 const at = (time: string) => new Date(`2040-01-${time}:00.000Z`);
@@ -97,18 +96,5 @@ describe.sequential('the switch for scheduled jobs', () => {
     expect(await switchJobs(true, client, at('05T09:30'))).toMatchObject({
       logicalScheduledAt: '2040-01-05T10:00:00.000Z',
     });
-  });
-
-  // Remove this with workflows/scheduler.
-  it('moves a chain that started at the former path to the new one', async () => {
-    const scheduledAt = new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString();
-    const former = await start(formerScheduler, [{ scheduledAt }]);
-    expect(await former.workflowName).toContain('workflows/scheduler');
-
-    const { next, continuedAs } = await former.returnValue;
-    expect(next! > scheduledAt).toBe(true);
-    const following = getRun(continuedAs!);
-    expect(await following.workflowName).toContain('system/scheduling/alarm/workflow');
-    await following.cancel();
   });
 });
