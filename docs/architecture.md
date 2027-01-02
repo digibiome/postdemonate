@@ -32,7 +32,6 @@ The donor request path is synchronous through donation creation and receipt navi
 | `repositories/`        | Older Prisma reads and writes that several features share. Add no new ones               |
 | `services/`            | Account, donation, collection, delivery, banking, reporting, and tracking workflows      |
 | `system/`              | Scheduling, staff controls, simulation, settings, runtime guards, retries, and telemetry |
-| `workflows/`           | Temporary: the scheduler's former path, until the live chain has moved to `system/`      |
 | `system/simulation/`   | Deterministic merchant-credit and trustee-debit simulation                               |
 | `database/models/`     | Split Prisma schema source                                                               |
 | `database/migrations/` | Numbered Prisma migration history                                                        |
@@ -45,17 +44,16 @@ The donor request path is synchronous through donation creation and receipt navi
 
 `pnpm lint` checks these rules, which live in `eslint.config.mjs`. Any file may import from its own folder.
 
-| Folder          | May import from                                                                   |
-| --------------- | --------------------------------------------------------------------------------- |
-| `app/`          | `actions/`, `components/`, `services/`, `domain/`, `libraries/`, `system/`        |
-| `actions/`      | `services/`, `domain/`, `libraries/`, `system/`                                   |
-| `components/`   | `actions/`, `services/`, `domain/`, `libraries/`                                  |
-| `workflows/`    | `services/`, `domain/`, `libraries/`, `system/`, the database                     |
-| `system/`       | `workflows/`, `services/`, `repositories/`, `domain/`, `libraries/`, the database |
-| `services/`     | `repositories/`, `domain/`, `libraries/`, system helpers, the database            |
-| `repositories/` | `domain/`, `libraries/`, system helpers, the database                             |
-| `libraries/`    | `domain/`, system helpers, the database                                           |
-| `domain/`       | `libraries/`                                                                      |
+| Folder          | May import from                                                            |
+| --------------- | -------------------------------------------------------------------------- |
+| `app/`          | `actions/`, `components/`, `services/`, `domain/`, `libraries/`, `system/` |
+| `actions/`      | `services/`, `domain/`, `libraries/`, `system/`                            |
+| `components/`   | `actions/`, `services/`, `domain/`, `libraries/`                           |
+| `system/`       | `services/`, `repositories/`, `domain/`, `libraries/`, the database        |
+| `services/`     | `repositories/`, `domain/`, `libraries/`, system helpers, the database     |
+| `repositories/` | `domain/`, `libraries/`, system helpers, the database                      |
+| `libraries/`    | `domain/`, system helpers, the database                                    |
+| `domain/`       | `libraries/`                                                               |
 
 - **The database** means `database/` and `libraries/prisma`. Every folder may use the generated enums in `database/resources/enums.ts`.
 - **System helpers** are the parts of `system/` that do not run jobs: `delivery`, `errors`, `guards`, `retry`, `settings` and `telemetry`.
